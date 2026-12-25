@@ -10,11 +10,13 @@ import {
   KissaError,
   type CreatedRoom,
   type KissaClient,
+  type RoomEvent,
   type RoomSummary,
   type SceneObject,
   type SceneSnapshot,
   type SessionUser,
 } from "../contracts/rooms";
+import { subscribeToRoomEvents } from "../realtime/room";
 
 type SupabaseBundle = Awaited<ReturnType<typeof loadSupabase>>;
 
@@ -215,8 +217,14 @@ export function createLiveClient(): KissaClient {
       return unavailable("Undo on the server");
     },
 
-    subscribeToRoom() {
-      return () => {};
+    subscribeToRoom(roomId: string, onEvent: (event: RoomEvent) => void) {
+      let stop = () => {};
+      void supabase()
+        .then((client) => {
+          stop = subscribeToRoomEvents(client, roomId, onEvent);
+        })
+        .catch(() => {});
+      return () => stop();
     },
 
     async getMemories() {

@@ -18,6 +18,8 @@ export async function POST(
     const { data, error } = await client.rpc("kissa_decide_proposal", {
       p_proposal: proposalId,
       p_decision: decision,
+      // Off by default: rooms.scene stays authoritative for the current renderer.
+      p_object_events: process.env.KISSA_SCENE_EVENTS === "1",
     });
     if (error) throw error;
     return Response.json({ roomId, revision: Number(data) });
