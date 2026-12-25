@@ -58,6 +58,7 @@ const messages = {
     save: "Save memory",
     saved_local: "Saved in this browser only. A live room keeps it privately.",
     speaking: "Playing",
+    memoryFor: "Memory for",
   },
   hi: {
     title: "आप किस जगह को याद करना चाहेंगे?",
@@ -90,6 +91,7 @@ const messages = {
     save: "याद रखें",
     saved_local: "सिर्फ़ इस ब्राउज़र में सहेजा गया। असली कमरे में यह निजी तौर पर रहेगा।",
     speaking: "चल रहा है",
+    memoryFor: "याद इसके लिए",
   },
 };
 const useHistory = create<{ steps: Scene[] }>(() => ({ steps: [demoRoom] }));
@@ -109,25 +111,7 @@ export default function Studio(props: Props) {
       timeZone="Asia/Kolkata"
     >
       <main lang={lang}>
-        <header>
-          <strong>
-            <Sun size={32} />
-            kissa
-          </strong>
-          <Badge tone="success" dot>
-            {props.live ? "Sarvam" : messages[lang].local}
-          </Badge>
-          <select
-            aria-label="Language"
-            value={lang}
-            onChange={(e) => set(e.target.value as typeof lang)}
-          >
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-          </select>
-          {props.auth && <Login />}
-        </header>
-        <Editor {...props} />
+        <Editor {...props} lang={lang} setLang={set} />
       </main>
     </NextIntlClientProvider>
   );
@@ -259,7 +243,12 @@ function VoiceCard({
   );
 }
 
-function Editor({ live, auth }: Props) {
+function Editor({
+  live,
+  auth,
+  lang,
+  setLang,
+}: Props & { lang: "hi" | "en"; setLang: (next: "hi" | "en") => void }) {
   const t = useTranslations();
   const locale = useLocale();
   const [storage, setStorage] = useState<"loading" | "ready" | "failed">(
@@ -390,6 +379,34 @@ function Editor({ live, auth }: Props) {
   if (storage === "loading") return null;
   return (
     <>
+      <header>
+        <strong>
+          <Sun size={26} />
+          kissa
+        </strong>
+        <div className="room-head">
+          <h1>{t("room")}</h1>
+          <p>
+            {t("remembered")} {roster.length} ·{" "}
+            {objectIds(pending ?? scene).filter(
+              (object) => !describedIds(pending ?? scene, voices).has(object.id),
+            ).length}{" "}
+            {t("notYet")}
+          </p>
+        </div>
+        <Badge tone="success" dot>
+          {live ? "Sarvam" : t("local")}
+        </Badge>
+        <select
+          aria-label="Language"
+          value={lang}
+          onChange={(event) => setLang(event.target.value as "hi" | "en")}
+        >
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        {auth && <Login />}
+      </header>
       <div className="world">
         <World
           items={pending ?? scene}
@@ -422,16 +439,6 @@ function Editor({ live, auth }: Props) {
           </button>
         ))}
       </nav>
-      <div className="room-head">
-        <h1>{t("room")}</h1>
-        <p>
-          {t("remembered")} {roster.length} ·{" "}
-          {objectIds(pending ?? scene).filter(
-            (object) => !describedIds(pending ?? scene, voices).has(object.id),
-          ).length}{" "}
-          {t("notYet")}
-        </p>
-      </div>
       <aside>
         <button
           title={t("playRoom")}

@@ -23,14 +23,23 @@ aside {
 }
 header {
   position: relative;
-  padding: 20px 4%;
-  z-index: 2;
+  z-index: 3;
+  padding: 10px 14px;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+header > * {
+  flex: 0 0 auto;
+}
+header .room-head {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 strong {
-  font: bold italic 42px Georgia;
-  letter-spacing: -2px;
+  font: bold italic 22px Georgia;
+  letter-spacing: -1px;
   color: #a7472c;
-  margin-right: auto;
+  margin-right: 0;
 }
 
 select,
@@ -354,70 +363,48 @@ aside button.on {
   color: #8d7660;
 }
 
-/* Layout bands, bottom to top: input panel, primary action, people, gap count.
-   Nothing shares a band, so nothing overlaps on a phone. */
-.people button {
-  display: grid;
-  gap: 1px;
-  padding: 7px 11px;
-  border-radius: 13px;
-  border: 1px solid rgba(120, 88, 60, 0.16);
-  background: rgba(255, 251, 244, 0.92);
-  backdrop-filter: blur(8px);
-  text-align: left;
-  cursor: pointer;
-  font-size: 0.78rem;
-  color: #4b392b;
-}
-.people button.on {
-  border-color: #b3543a;
-  box-shadow: 0 0 0 2px rgba(179, 84, 58, 0.22);
-}
-.people small {
-  color: #8d7660;
-  font-size: 0.68rem;
-}
-.people em {
-  font-style: normal;
-  color: #a08a75;
-  font-size: 0.66rem;
-}
-
 /* Three bands that never touch: title in the header, people under it, and the
    primary action directly above the input panel. The scene keeps the middle. */
 .room-head {
   display: grid;
-  gap: 2px;
-  position: fixed;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 4;
-  text-align: center;
+  gap: 0;
+  position: static;
+  transform: none;
+  text-align: left;
   pointer-events: none;
 }
 .room-head h1 {
   position: static;
   inset: auto;
+  left: auto;
+  translate: none;
+  width: auto;
+  max-width: none;
+  padding: 0;
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 1rem;
   font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .room-head p {
   margin: 0;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #8d7660;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .people {
-  position: fixed;
-  top: 62px;
-  left: 16px;
-  right: 16px;
+  position: relative;
+  z-index: 5;
   display: flex;
   gap: 7px;
-  z-index: 5;
+  padding: 0 14px 8px;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -448,24 +435,43 @@ aside button.on {
   font-size: 0.64rem;
 }
 @media (max-width: 720px) {
-  .room-head { top: 6px; }
-  .room-head h1 { font-size: 0.9rem; }
-  /* The count line wraps into the strip on a narrow screen; the strip's own
-     counts say the same thing, so it is hidden here. */
-  .room-head p { display: none; }
+  header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  header strong {
+    font-size: 17px;
+  }
+  header select {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .room-head h1 {
+    font-size: 0.86rem;
+  }
+  /* The count line repeats the strip's own counts; the strip says it better. */
+  .room-head p {
+    display: none;
+  }
   /* One scrolling row, so the strip never wraps into the scene. */
   .people {
-    top: 40px;
     gap: 6px;
     flex-wrap: nowrap;
     justify-content: flex-start;
     overflow-x: auto;
-    padding: 2px 2px 6px;
+    padding: 0 10px 6px;
   }
+  /* The phone gets the compact chip: name and count, no relation line. */
   .people button {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
     padding: 5px 9px;
     font-size: 0.72rem;
     flex: 0 0 auto;
+  }
+  .people small {
+    display: none;
   }
 }
 
@@ -476,4 +482,16 @@ button.add-memory {
   padding: 9px 18px;
   border-radius: 999px;
   font-weight: 600;
+}
+
+/* The story chips are one scrolling row, so they cannot push the primary
+   action down into the scene on a narrow screen. */
+.t-panel-slide nav {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.t-panel-slide nav button {
+  flex: 0 0 auto;
 }
