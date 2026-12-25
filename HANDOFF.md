@@ -14,9 +14,10 @@ Node 24 on Windows. The baseline includes mocked provider checks, mobile and des
 
 ## Resume here
 
-1. Run npm run outreach and open TASKS.md. Post alternatives drafted only. Foundation pushed to public GitHub. No X post, leaderboard submission or verified points yet.
+1. Run npm run outreach and open TASKS.md. Day 1 announcement published and submitted to the Sarvam wall. See TASKS.md for the permalink. Separate project form submitted with the public repo and all three tested products. Both receipts confirmed. Approval and points pending.
 2. Seven live checks passed on Dec 25. The rooms migration was applied manually in the Kissa SQL editor. Do not rerun it there. The rollback test verified owner access and isolation. Email delivery verified, user callback pending. See TESTING.md for opt-in reproduction. No API quota or membership guard yet. Do not expose a credentialed server publicly.
 3. Review the diagrams together. Build membership and transactional approvals next. Replace fixed placements and array snapshots with object IDs and events. Approved demo layouts and undo history now survive reload in this browser when Supabase auth is unconfigured. No shared rooms, stored stories, integrated microphone or 23-language catalogue yet.
 4. Follow AGENTS.md after each change. Keep personal contacts and tokens outside Git.
 
 Team checks passed on a fresh Windows clone and GitHub Linux runner (10 unit tests, 3 browser tests, production build). Pinned checkout and setup-node to v6 commits to address the initial runner warning.
+The README links to Day 1 product evidence and the concept poster. Proposed extensions are recorded in ARCHITECTURE.md for review. The announcement already covers this documentation update.

@@ -22,6 +22,20 @@ flowchart LR
 
 The route passes typed descriptions and asset IDs to 105B, selected clips to Saaras and translation requests to Translate. Upload returns editable text. Preview requires another explicit action. No audio is written by Kissa. Configured sign-in is independent of local scene state. Without auth configuration, validated snapshots restore from browser storage. With auth configured the history remains in memory only to avoid sharing layouts between accounts. The owner-only rooms migration is applied to the development project. The SQL isolation test uses a transaction that rolls back. No server endpoint currently saves a scene.
 
+## Proposed Sarvam extensions
+
+These are ideas for team review. Only the three products in the README have live tests today.
+
+| Priority | Capability | First acceptance check |
+|---|---|---|
+| Next | Bulbul spoken prompts | A relative taps a question on the neem tree and hears it in Hindi. Written prompts remain available. |
+| Next | Transliteration | A reader can switch between the original script, Romanized text and an English translation without losing the original. |
+| After core collaboration | Document AI | With consent, extract a passage from a fictional handwritten letter and let the family correct it before attaching it to a scene object. |
+| Stretch | Voice Agents | Pilot a web storytelling session with opt-in participation and a preview before changes. Evaluate telephony costs separately. |
+| Stretch | Saaras speaker diarization | Separate speakers in a consented recording. Ask people to confirm labels before attribution. |
+
+For the first return-visit test, leave “Who planted this tree?” on the neem. A second relative opens the room, listens to the prompt, corrects their transcript and approves the answer. This depends on room membership, shared persistence and object IDs.
+
 ## Proposed pilot
 
 ```mermaid

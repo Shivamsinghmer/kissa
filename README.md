@@ -2,6 +2,18 @@
 
 Build a remembered place together. Day 1 is a single-browser courtyard prototype for Sarvam’s Call Family More track.
 
+## Sarvam integrations
+
+The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). See the [live integration tests](integration/live.test.ts) and [Day 1 results](TESTING.md#day-1-live-checks--dec-25).
+
+| Product | What to try with a configured key |
+|---|---|
+| Saaras | Upload a short fictional speech clip and check the editable transcript. |
+| Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. |
+| Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. |
+
+[Announcement on X](https://x.com/ShivamSinghMer/status/2136349460162871370) · [Concept poster](social/kissa-announcement.png) · [Proposed next integrations](ARCHITECTURE.md#proposed-sarvam-extensions)
+
 ## Join the build
 
 Read the [current handoff](HANDOFF.md), then [pick a first task and branch](CONTRIBUTING.md). Review the [architecture](ARCHITECTURE.md) and [full flow](FLOW.md) together. Record decisions in [REVIEW.md](REVIEW.md).

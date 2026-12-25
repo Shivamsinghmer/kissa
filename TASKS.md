@@ -17,11 +17,13 @@ The author owns the draft. The submission lead owns publication and verification
 
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
-| Public foundation 8bce97e and local scene restoration | Submission lead | [Draft 1](HACKATHON.md) | Both unsent | Unknown |
-| Team onboarding f704cc8 and Node 24 CI action updates | Submission lead | [Day 1 alternative](HACKATHON.md#team-update) | Both unsent | Unknown |
-| Live Sarvam and Supabase checks | Submission lead | [Live draft](HACKATHON.md#live-integrations) | Both unsent | Unknown |
+| Public foundation 8bce97e and local scene restoration | Submission lead | [Draft 1](HACKATHON.md) | Draft unused. Day 1 project submitted | Unknown |
+| Team onboarding f704cc8 and Node 24 CI action updates | Submission lead | [Day 1 alternative](HACKATHON.md#team-update) | Draft unused. Day 1 project submitted | Unknown |
+| Live Sarvam and Supabase checks | Submission lead | [Live draft](HACKATHON.md#live-integrations) | Draft unused. Day 1 project submitted | Unknown |
 
 ## Day 1 · Dec 25
+
+- [x] [Announcement with poster](https://x.com/ShivamSinghMer/status/2136349460162871370) published. Sarvam wall confirmed receipt at approximately 2026-12-25 12:04 IST. Await approval for 4 possible points. Do not resubmit this URL. The drafts above remain unused.
 - [x] B1 scaffold Next, responsive canvas, procedural assets, preview and undo
 - [x] B2 add validated server adapters, optional OTP UI, migration and two initial UI languages
 - [x] B2 configure credentials, run seven live checks, apply rooms schema and verify isolation
@@ -32,7 +34,8 @@ The author owns the draft. The submission lead owns publication and verification
 - [ ] Research lead collect volunteer phrases and schedule family tests
 - [ ] All review [architecture](REVIEW.md), register individually and confirm Discord team instructions
 - [x] Publish public repo and verify main on GitHub
-- [ ] Submission lead verify commit credit, submit Started and post 1
+- [x] Project update received by Sarvam at approximately 2026-12-25 12:07 IST with public GitHub repo, Sarvam 105B, Saaras and Mayura / Sarvam Translate. Review pending.
+- [ ] Verify Started stage, three products, commit day and post 1 approval on the leaderboard.
 
 ## Day 2 · Dec 26
 - [ ] B1 openings, placement, mobile controls and manual corrections
