@@ -1,3 +1,5 @@
+import { createFixtureClient } from "../client/fixture";
+import { FIXTURE_ROOM_ID } from "../contracts/rooms";
 import { expect, it } from "vitest";
 import {
   appendStep,
@@ -87,4 +89,13 @@ it("blocks intersections and retains the most recent 31 undo steps", () => {
   const history = Array.from({ length: 32 }, () => beds);
   const latest = nudge(beds, "bed-2", "left")!;
   expect(appendStep(history, latest)).toEqual([...history.slice(1), latest]);
+});
+
+it("uses the room client's IDs for the neem and both charpais", async () => {
+  const { objects } = await createFixtureClient().getScene(FIXTURE_ROOM_ID);
+  const demo = place(fixture("Neem + two charpais"));
+  expect(demo).toHaveLength(3);
+  for (const { id, asset } of demo) {
+    expect(objects).toContainEqual(expect.objectContaining({ id, asset }));
+  }
 });
