@@ -1,8 +1,8 @@
 "use client";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls } from "@react-three/drei";
-import { catalogue } from "../lib/catalogue";
-import type { Scene } from "../lib/scene";
+import { useLayoutEffect, useRef } from "react";
+import type { PlacedObject, SelectionHandler } from "../lib/contracts/scene";
 type XYZ = [number, number, number];
 function Box({ p, s, c }: { p: XYZ; s: XYZ; c: string }) {
   return (
@@ -12,9 +12,9 @@ function Box({ p, s, c }: { p: XYZ; s: XYZ; c: string }) {
     </mesh>
   );
 }
-function Bed({ z }: { z: number }) {
+function Bed() {
   return (
-    <group position={[-1.5, 0, z]}>
+    <group>
       <Box p={[0, 0.46, 0]} s={[2, 0.12, 0.94]} c="#aa623b" />
       {Array.from({ length: 18 }, (_, i) => (
         <Box
@@ -37,7 +37,7 @@ function Bed({ z }: { z: number }) {
     </group>
   );
 }
-import { useLayoutEffect } from "react";
+
 function Controls({ reset }: { reset: number }) {
   const { camera, size } = useThree();
   useLayoutEffect(() => {
@@ -56,50 +56,26 @@ function Controls({ reset }: { reset: number }) {
     />
   );
 }
-export default function World({
-  items,
-  reset,
-}: {
-  items: Scene;
-  reset: number;
-}) {
-  return (
-    <Canvas shadows camera={{ position: [9, 9, 13], fov: 36 }} dpr={[1, 1.6]}>
-      <hemisphereLight intensity={1.65} groundColor="#f3c9a1" />
-      <directionalLight
-        castShadow
-        position={[3, 9, 5]}
-        intensity={2.3}
-        shadow-mapSize={[1024, 1024]}
-      />
-      <Grid
-        args={[24, 24]}
-        position={[0, -0.16, 0]}
-        cellSize={0.5}
-        sectionSize={2}
-        cellColor="#d7c6ad"
-        sectionColor="#ccb99c"
-        fadeDistance={34}
-      />
-      {items.includes("floor") && (
-        <Box p={[0, -0.075, 0]} s={catalogue.floor.size} c="#dfaa7a" />
-      )}
-      {items.includes("back") && (
-        <Box p={[0, 1, -3]} s={catalogue.back.size} c="#edbd90" />
-      )}
-      {[-1, 1].map(
-        (x) =>
-          items.includes(x < 0 ? "left" : "right") && (
-            <Box
-              key={x}
-              p={[4 * x, 1, 0]}
-              s={catalogue[x < 0 ? "left" : "right"].size}
-              c="#e5ac7b"
-            />
-          ),
-      )}
-      {items.includes("neem") && (
-        <group position={[-2.5, 0, -1.7]}>
+function Model({ item }: { item: PlacedObject }) {
+  const { asset, size } = item;
+  switch (asset) {
+    case "floor":
+      return <Box p={[0, -size[1] / 2, 0]} s={size} c="#dfaa7a" />;
+    case "left":
+    case "right":
+    case "back":
+      return (
+        <Box
+          p={[0, size[1] / 2, 0]}
+          s={size}
+          c={asset === "back" ? "#edbd90" : "#e5ac7b"}
+        />
+      );
+    case "charpai":
+      return <Bed />;
+    case "neem":
+      return (
+        <group>
           <mesh castShadow position={[0, 1.5, 0]}>
             <cylinderGeometry args={[0.12, 0.23, 3, 8]} />
             <meshStandardMaterial color="#774734" />
@@ -122,20 +98,106 @@ export default function World({
             </mesh>
           ))}
         </group>
-      )}
-      {items
-        .filter((a) => a === "charpai")
-        .map((_, i) => (
-          <Bed key={i} z={i * 1.75} />
-        ))}
-      {items.includes("radio") && (
-        <group position={[2, 0.25, 1]}>
+      );
+    case "radio":
+      return (
+        <group position={[0, 0.25, 0]}>
           <Box p={[0, 0, 0]} s={[0.8, 0.5, 0.3]} c="#81472a" />
           <Box p={[-0.13, 0, 0.16]} s={[0.44, 0.36, 0.03]} c="#e5c083" />
           <Box p={[0.24, 0.1, 0.16]} s={[0.17, 0.1, 0.03]} c="#30281d" />
         </group>
-      )}
-      <Controls reset={reset} />
-    </Canvas>
+      );
+  }
+}
+
+function Highlight({ item }: { item: PlacedObject }) {
+  const [width, , depth] = item.asset === "neem" ? [0.7, 0, 0.7] : item.size;
+  return (
+    <group position={[0, 0.024, 0]}>
+      {[-1, 1].map((side) => (
+        <group key={side}>
+          <Box
+            p={[0, 0, side * (depth / 2 + 0.08)]}
+            s={[width + 0.24, 0.028, 0.08]}
+            c="#c83e11"
+          />
+          <Box
+            p={[side * (width / 2 + 0.08), 0, 0]}
+            s={[0.08, 0.028, depth + 0.16]}
+            c="#c83e11"
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+export default function World({
+  items,
+  reset,
+  selectedObjectId,
+  onSelect,
+}: {
+  items: PlacedObject[];
+  reset: number;
+  selectedObjectId: string | null;
+  onSelect: SelectionHandler;
+}) {
+  // Track the whole gesture, including orbits that end where they started.
+  const gesture = useRef({ x: 0, y: 0, drag: false });
+  return (
+    <div
+      className="scene-viewport"
+      onPointerDownCapture={(e) => {
+        gesture.current = { x: e.clientX, y: e.clientY, drag: !e.isPrimary };
+      }}
+      onPointerMoveCapture={(e) => {
+        const start = gesture.current;
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5)
+          start.drag = true;
+      }}
+    >
+      <Canvas
+        shadows
+        camera={{ position: [9, 9, 13], fov: 36 }}
+        dpr={[1, 1.6]}
+        onPointerMissed={() => {
+          if (!gesture.current.drag) onSelect(null);
+        }}
+      >
+        <hemisphereLight intensity={1.65} groundColor="#f3c9a1" />
+        <directionalLight
+          castShadow
+          position={[3, 9, 5]}
+          intensity={2.3}
+          shadow-mapSize={[1024, 1024]}
+        />
+        <Grid
+          args={[24, 24]}
+          position={[0, -0.16, 0]}
+          cellSize={0.5}
+          sectionSize={2}
+          cellColor="#d7c6ad"
+          sectionColor="#ccb99c"
+          fadeDistance={34}
+        />
+        {items.map((item) => (
+          <group
+            key={item.id}
+            position={[item.x, 0, item.z]}
+            rotation={[0, item.rotation, 0]}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (!gesture.current.drag && event.delta <= 5)
+                onSelect(item.asset === "floor" ? null : item.id);
+            }}
+          >
+            <Model item={item} />
+            {item.id === selectedObjectId && <Highlight item={item} />}
+          </group>
+        ))}
+        <Controls reset={reset} />
+      </Canvas>
+    </div>
   );
 }

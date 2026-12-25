@@ -1,0 +1,90 @@
+import { expect, it } from "vitest";
+import {
+  appendStep,
+  assetNames,
+  loadDemo,
+  nudge,
+  place,
+  saveDemo,
+} from "./demo";
+import { fixture, propose } from "../scene";
+
+const prompts = [
+  "Ek bada aangan tha",
+  "तीन दीवारें",
+  "Neem + two charpais",
+  "Radio",
+];
+const legacy = [
+  [],
+  ["floor"],
+  ["floor", "back", "left", "right"],
+  ["floor", "back", "left", "right", "neem", "charpai", "charpai"],
+  ["floor", "back", "left", "right", "neem", "charpai", "charpai", "radio"],
+];
+function cacheFor(value: unknown) {
+  const store = new Map([["kissa:demo:v1", JSON.stringify(value)]]);
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, data: string) => store.set(key, data),
+    removeItem: (key: string) => store.delete(key),
+  };
+}
+
+it("upgrades the four-prompt history, preserving every undo step", () => {
+  const cache = cacheFor(legacy);
+  const steps = loadDemo(cache);
+  expect(steps.map(assetNames)).toEqual(legacy);
+  expect(cache.getItem("kissa:demo:v1")).toBeNull();
+  expect(loadDemo(cache)).toEqual(steps);
+  prompts.forEach((text, i) => {
+    const assets = propose(assetNames(steps[i]), fixture(text));
+    expect(place(assets, steps[i])).toEqual(steps[i + 1]);
+  });
+  expect(steps[3].slice(-2)).toMatchObject([
+    { id: "bed-1", z: 0 },
+    { id: "bed-2", z: 1.75 },
+  ]);
+  saveDemo(cache, [[]]);
+  expect(loadDemo(cache)).toEqual([[]]);
+});
+
+it("reads v1 despite quota errors and refuses malformed snapshots", () => {
+  const cache = cacheFor(legacy);
+  expect(
+    loadDemo({
+      ...cache,
+      setItem() {
+        throw Error("quota");
+      },
+    }).map(assetNames),
+  ).toEqual(legacy);
+  expect(cache.getItem("kissa:demo:v1")).toBeTruthy();
+  expect(() => loadDemo(cacheFor([[], ["radio", "radio"]]))).toThrow();
+  const [bed] = place(["charpai"]);
+  cache.setItem("kissa:demo:v2", JSON.stringify([[], [bed, bed]]));
+  expect(() => loadDemo(cache)).toThrow();
+});
+
+it("moves only the selected bed and keeps its ID through floor insertion, save and undo", () => {
+  const beds = place(["charpai", "charpai"]);
+  const preview = nudge(beds, "bed-2", "right")!;
+  expect(preview[0]).toBe(beds[0]);
+  expect(preview[1]).toMatchObject({ id: "bed-2", x: -1.25 });
+  expect(beds[1].x).toBe(-1.5);
+  const more = place(propose(assetNames(preview), ["back"]), preview);
+  expect(more[2]).toBe(preview[1]);
+  const cache = cacheFor([[]]);
+  saveDemo(cache, [[], beds, preview, more]);
+  expect(loadDemo(cache).slice(0, -1).at(-1)).toEqual(preview);
+  expect(loadDemo(cache).slice(0, -2).at(-1)).toEqual(beds);
+});
+it("blocks intersections and retains the most recent 31 undo steps", () => {
+  const beds = place(["charpai", "charpai"]);
+  expect(nudge(beds, "neem-1", "right")).toBeNull();
+  expect(nudge([beds[0], { ...beds[1], z: 1 }], "bed-1", "forward")).toBeNull();
+  expect(nudge([{ ...beds[0], x: -2.75 }], "bed-1", "left")).toBeNull();
+  const history = Array.from({ length: 32 }, () => beds);
+  const latest = nudge(beds, "bed-2", "left")!;
+  expect(appendStep(history, latest)).toEqual([...history.slice(1), latest]);
+});

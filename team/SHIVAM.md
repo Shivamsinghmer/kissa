@@ -46,12 +46,27 @@ Anshika edits `app/page.tsx`, `app/demo/page.tsx`, layout, routing and the exist
 
 ## December 25 · Make the existing canvas safe to extend
 
-- [ ] Reproduce the existing flow. Enter “Ek bada aangan tha”, “तीन दीवारें”, “Neem + two charpais” and “Radio”. Inspect the accepted asset array and old `kissa:demo:v1` cache. Keep the old reader or provide a tested migration before changing it.
-- [ ] Add a studio wrapper class. Scope global `main`, `section`, `aside`, `header`, `h1`, form and button rules to the studio’s own elements. Nested invite and memory panels must not inherit absolute positioning. Keep theme variables and Tailwind import available. Check the canvas at 390 and 1280 px.
-- [ ] Publish a small types PR first. Define `SceneObject` with stable `id`, `asset`, metric coordinates and rotation. Define validated add, move, rotate, resize and attach-opening changes. Include an opening’s parent wall ID and offset. Preserve IDs during moves, reloads and undo. Nandi must be able to validate the same shapes without WebGL.
-- [ ] Add `selectedObjectId` to studio state. Attach selection to a mesh group, stop event bubbling, ignore orbit drags, clear on empty-ground click and offer a keyboard-accessible object list. For the two beds use separate IDs. Show a temporary local label until Janvi’s export lands.
+- [x] Reproduce the existing flow. Enter “Ek bada aangan tha”, “तीन दीवारें”, “Neem + two charpais” and “Radio”. Inspect the accepted asset array and old `kissa:demo:v1` cache. Keep the old reader or provide a tested migration before changing it.
+- [x] Add a studio wrapper class. Scope global `main`, `section`, `aside`, `header`, `h1`, form and button rules to the studio’s own elements. Nested invite and memory panels must not inherit absolute positioning. Keep theme variables and Tailwind import available. Check the canvas at 390 and 1280 px.
+- [x] Publish a small types PR first. Define `SceneObject` with stable `id`, `asset`, metric coordinates and rotation. Define validated add, move, rotate, resize and attach-opening changes. Include an opening’s parent wall ID and offset. Preserve IDs during moves, reloads and undo. Nandi must be able to validate the same shapes without WebGL.
+- [x] Add `selectedObjectId` to studio state. Attach selection to a mesh group, stop event bubbling, ignore orbit drags, clear on empty-ground click and offer a keyboard-accessible object list. For the two beds use separate IDs. Show a temporary local label until Janvi’s export lands.
 
 **Pass** when both beds have distinct identities, selection survives harmless rerenders and the original demo still passes. Send the scene example and selection callback to Nandi and Janvi.
+
+### Day 1 handoff · `feat/scene-selection`
+
+Test the local demo at `/` with `KISSA_FIXTURE_MODE=1`. Keep each of the four prompts above. Tap either bed or use the **Objects** dropdown and arrow keys. The coloured outline and label follow your selection. Use the movement buttons to preview 25 cm steps. **Discard** restores both positions. **Keep changes** then reload and **Undo** to reverse the move. Click clear ground to deselect.
+
+- **Nandi** can review [the shared types PR](https://github.com/Shivamsinghmer/kissa/pull/1). Import `sceneChangeSchema` and `sceneObjectsSchema` from [the contract](../lib/contracts/scene.ts) after merge. Example for the second bed in `demo-home`, with X/Y/Z dimensions in metres and rotation in radians around Y.
+
+  `{"id":"bed-2","asset":"charpai","x":-1.5,"z":1.75,"rotation":0,"size":[2,0.56,0.94]}`
+
+  A right step proposes `{"type":"MOVE_OBJECT","id":"bed-2","x":-1.25,"z":1.75}`. Real room writes still need UUIDs, authorization, revision and layout checks.
+- **Janvi** can exercise `const onSelect: SelectionHandler = (id) => setSelectedObjectId(id)` with `onSelect("bed-1")`, `onSelect("bed-2")` and `onSelect(null)`. The [studio](../app/studio.tsx) supplies the ID. [ObjectPicker](../components/studio/ObjectPicker.tsx) supplies `objectLabel(item, locale)` pending `MemoryPanel`. Keep stories keyed by object ID across moves and language changes.
+- **Anshika** can mount other panels alongside the scoped `.kissa-studio` controls. When moving the demo to `/demo`, coordinate an update to my [scene tests](../e2e/scene.spec.ts) with the route change.
+- **Evidence** — [placement](../lib/placement/demo.ts) migrates `kissa:demo:v1` to `kissa:demo:v2` and retains up to 32 confirmed snapshots. The API still receives repeated asset names. `npm run verify` passed with 46 unit tests, a production build and six Chrome tests, including touch emulation at 390 px and mouse input at 1280 px. These checks used fixtures. Physical devices and shared rooms remain unverified.
+- **Next** — integrate the room client after Nandi’s exports land. The local demo supports bed movement. Rotation, resize and wall openings currently have validation contracts only.
+- **Outreach queued** — “Which charpai was Dadi’s? In Kissa you can now pick either bed, move it a little, then keep or discard the change. Even after a reload, the demo remembers which bed moved.” Project update pending. Publish after approval, submit the post URL once and verify both Sarvam entries. No points claimed here.
 
 ## December 26 · Connect a real room
 

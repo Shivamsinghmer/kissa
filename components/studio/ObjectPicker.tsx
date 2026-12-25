@@ -1,0 +1,98 @@
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  X,
+  Layers,
+} from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { catalogue } from "../../lib/catalogue";
+import type { PlacedObject, SelectionHandler } from "../../lib/contracts/scene";
+import { nudge } from "../../lib/placement/demo";
+
+const arrows = [
+  ["left", ArrowLeft],
+  ["back", ArrowUp],
+  ["forward", ArrowDown],
+  ["right", ArrowRight],
+] as const;
+
+export function objectLabel(item: PlacedObject, locale: string) {
+  const name = catalogue[item.asset][locale === "hi" ? "hi" : "en"];
+  return item.asset === "charpai"
+    ? name + " " + item.id.split("-").at(-1)
+    : name;
+}
+
+export default function ObjectPicker({
+  items,
+  selectedObjectId,
+  onSelect,
+  onMove,
+  busy,
+  moving,
+}: {
+  items: PlacedObject[];
+  selectedObjectId: string | null;
+  onSelect: SelectionHandler;
+  onMove: (preview: PlacedObject[]) => void;
+  busy: boolean;
+  moving: boolean;
+}) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const selected = items.find((o) => o.id === selectedObjectId);
+  return (
+    <div className="object-picker" role="group" aria-label={t("objects")}>
+      <div className="object-choice">
+        <Layers size={17} aria-hidden />
+        <select
+          value={selectedObjectId ?? ""}
+          aria-label={t("objects")}
+          disabled={moving}
+          onChange={(event) => onSelect(event.target.value || null)}
+        >
+          <option value="">{t("select")}</option>
+          {items.map((item) => (
+            <option key={item.id} value={item.id}>
+              {objectLabel(item, locale)}
+            </option>
+          ))}
+        </select>
+        {selected && !moving && (
+          <button
+            aria-label={t("clear")}
+            title={t("clear")}
+            onClick={() => onSelect(null)}
+          >
+            <X size={17} />
+          </button>
+        )}
+      </div>
+      {selected?.asset === "charpai" && (
+        <div className="object-move">
+          <output aria-label={t("position")}>
+            X {selected.x.toFixed(2)} · Z {selected.z.toFixed(2)} {t("metre")}
+          </output>
+          <div role="group" aria-label={t("move")}>
+            {arrows.map(([direction, Icon]) => {
+              const next = nudge(items, selected.id, direction);
+              return (
+                <button
+                  key={direction}
+                  disabled={!next || busy}
+                  aria-label={t(direction)}
+                  title={t(direction)}
+                  onClick={() => next && onMove(next)}
+                >
+                  <Icon size={18} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

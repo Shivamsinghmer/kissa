@@ -1,0 +1,120 @@
+import { z } from "zod";
+import { catalogue } from "../catalogue";
+import { placedObjectSchema, type PlacedObject } from "../contracts/scene";
+import { schema, type Scene } from "../scene";
+
+const origins: Record<Scene[number], [number, number]> = {
+  floor: [0, 0],
+  back: [0, -3],
+  left: [-4, 0],
+  right: [4, 0],
+  neem: [-2.5, -1.7],
+  charpai: [-1.5, 0],
+  radio: [2, 1],
+};
+
+// The fixture parser only adds assets, with at most two beds. Their ordinal
+// stays fixed even when propose() inserts the floor at the front.
+export function place(
+  assets: Scene,
+  existing: PlacedObject[] = [],
+): PlacedObject[] {
+  let beds = 0;
+  return assets.map((asset) => {
+    const bed = asset === "charpai";
+    const id = bed ? "bed-" + ++beds : asset + "-1";
+    const [x, z] = origins[asset];
+    return (
+      existing.find((item) => item.id === id) ?? {
+        id,
+        asset,
+        x,
+        z: bed ? (beds - 1) * 1.75 : z,
+        rotation: 0,
+        size: catalogue[asset].size,
+      }
+    );
+  });
+}
+
+export const assetNames = (items: PlacedObject[]) =>
+  items.map((item) => item.asset);
+const maxSteps = 32;
+export function appendStep(steps: PlacedObject[][], next: PlacedObject[]) {
+  return [...steps, next].slice(-maxSteps);
+}
+
+const legacy = schema
+  .array()
+  .min(1)
+  .max(9)
+  .refine((steps) => steps[0].length === 0);
+const snapshot = placedObjectSchema
+  .array()
+  .max(8)
+  .refine((items) => {
+    const expected = place(assetNames(items));
+    return (
+      new Set(items.map((o) => o.id)).size === items.length &&
+      items.filter((o) => o.asset === "charpai").length <= 2 &&
+      items.every((o, i) => o.id === expected[i].id)
+    );
+  });
+const history = snapshot.array().min(1).max(maxSteps);
+const oldKey = "kissa:demo:v1";
+const key = "kissa:demo:v2";
+type Cache = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+export function saveDemo(cache: Cache, steps: PlacedObject[][]) {
+  if (steps.length === 1 && !steps[0].length) cache.removeItem(key);
+  else cache.setItem(key, JSON.stringify(steps));
+  cache.removeItem(oldKey);
+}
+export function loadDemo(cache: Cache): PlacedObject[][] {
+  const current = cache.getItem(key);
+  if (current !== null) return history.parse(JSON.parse(current));
+  const old = cache.getItem(oldKey);
+  if (old === null) return [[]];
+  const migrated = history.parse(
+    legacy.parse(JSON.parse(old)).map((assets) => place(assets)),
+  );
+  // A full browser cache should still allow reading the previous version.
+  try {
+    saveDemo(cache, migrated);
+  } catch {
+    /* Leave v1 intact. Retry on the next edit. */
+  }
+  return migrated;
+}
+
+export const directions = {
+  left: [-0.25, 0],
+  right: [0.25, 0],
+  back: [0, -0.25],
+  forward: [0, 0.25],
+} as const;
+export type Direction = keyof typeof directions;
+
+export function nudge(items: PlacedObject[], id: string, direction: Direction) {
+  const bed = items.find((o) => o.id === id);
+  if (!bed || bed.asset !== "charpai") return null;
+  const [dx, dz] = directions[direction];
+  const x = bed.x + dx,
+    z = bed.z + dz;
+  const halfX = bed.size[0] / 2,
+    halfZ = bed.size[2] / 2;
+  if (Math.abs(x) + halfX > 3.9 || Math.abs(z) + halfZ > 2.9) return null;
+
+  // Leave space for the fixed props even if a later prompt adds them.
+  const overlaps = (cx: number, cz: number, w: number, d: number) =>
+    Math.abs(x - cx) < halfX + w / 2 && Math.abs(z - cz) < halfZ + d / 2;
+  if (
+    overlaps(...origins.neem, 0.46, 0.46) ||
+    overlaps(...origins.radio, 0.8, 0.33)
+  )
+    return null;
+  const other = items.find((o) => o.asset === "charpai" && o.id !== id);
+  if (overlaps(other?.x ?? -1.5, other?.z ?? 1.75, bed.size[0], bed.size[2]))
+    return null;
+  return items.map((item) => (item === bed ? { ...item, x, z } : item));
+}

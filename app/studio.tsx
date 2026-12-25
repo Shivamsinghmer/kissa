@@ -4,7 +4,15 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { describeChanges } from "../lib/catalogue";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
-import { create } from "zustand";
+import ObjectPicker, { objectLabel } from "../components/studio/ObjectPicker";
+import type { PlacedObject, SelectionHandler } from "../lib/contracts/scene";
+import {
+  appendStep,
+  assetNames,
+  loadDemo,
+  place,
+  saveDemo,
+} from "../lib/placement/demo";
 import {
   Sun,
   RotateCcw,
@@ -13,11 +21,21 @@ import {
   Languages,
   AudioLines,
 } from "lucide-react";
-import { Scene, propose, schema } from "../lib/scene";
+import { propose } from "../lib/scene";
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
   en: {
+    objects: "Objects",
+    select: "Select an object",
+    clear: "Clear selection",
+    move: "Move",
+    position: "Position",
+    metre: "m",
+    left: "Move left 25 cm",
+    right: "Move right 25 cm",
+    back: "Move back 25 cm",
+    forward: "Move forward 25 cm",
     title: "Which place would you like to remember?",
     hint: "Describe a place or add a detail…",
     keep: "Keep changes",
@@ -31,6 +49,16 @@ const messages = {
     failed: "Browser storage unavailable. Changes are temporary.",
   },
   hi: {
+    objects: "वस्तुएँ",
+    select: "वस्तु चुनें",
+    clear: "चयन हटाएँ",
+    move: "खिसकाएँ",
+    position: "स्थान",
+    metre: "मी",
+    left: "25 सेमी बाएँ",
+    right: "25 सेमी दाएँ",
+    back: "25 सेमी पीछे",
+    forward: "25 सेमी आगे",
     title: "आप किस जगह को याद करना चाहेंगे?",
     hint: "किसी जगह के बारे में बताइए…",
     keep: "बदलाव रखें",
@@ -43,13 +71,6 @@ const messages = {
     failed: "ब्राउज़र में सहेज नहीं पाए। बदलाव अस्थायी हैं।",
   },
 };
-const useHistory = create<{ steps: Scene[] }>(() => ({ steps: [[]] }));
-const storageKey = "kissa:demo:v1";
-const historySchema = schema
-  .array()
-  .min(1)
-  .max(9)
-  .refine((steps) => steps[0].length === 0);
 type Props = { live: boolean; auth: boolean };
 export default function Studio(props: Props) {
   const [lang, set] = useState<"hi" | "en">("en");
@@ -59,8 +80,8 @@ export default function Studio(props: Props) {
       messages={messages[lang]}
       timeZone="Asia/Kolkata"
     >
-      <main lang={lang}>
-        <header>
+      <main className="kissa-studio" lang={lang}>
+        <header className="studio-header">
           <strong>
             <Sun size={32} />
             kissa
@@ -89,35 +110,40 @@ function Editor({ live, auth }: Props) {
   const [storage, setStorage] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
+  const [steps, setSteps] = useState<PlacedObject[][]>([[]]);
+  const [selectedObjectId, onSelect] = useState<string | null>(null);
+  const [pending, show] = useState<PlacedObject[] | null>(null);
+  const scene = steps.at(-1)!;
+  const moving = !!pending && pending.length === scene.length;
+  const visible = pending ?? scene;
+  const selected = visible.find((o) => o.id === selectedObjectId);
+  const select: SelectionHandler = (id) => {
+    if (!pending) onSelect(id);
+  };
   useEffect(() => {
     if (auth) {
       setStorage("ready");
       return;
     }
     try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw)
-        useHistory.setState({ steps: historySchema.parse(JSON.parse(raw)) });
+      setSteps(loadDemo(localStorage));
       setStorage("ready");
     } catch {
       setStorage("failed");
     }
   }, [auth]);
-  function commit(steps: Scene[]) {
-    useHistory.setState({ steps });
+  function commit(steps: PlacedObject[][]) {
+    setSteps(steps);
+    if (!steps.at(-1)!.some((o) => o.id === selectedObjectId)) onSelect(null);
     if (auth) return;
     try {
-      if (steps.length === 1) localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey, JSON.stringify(steps));
+      saveDemo(localStorage, steps);
       setStorage("ready");
     } catch {
       setStorage("failed");
     }
   }
-  const { steps } = useHistory(),
-    scene = steps.at(-1)!;
-  const [pending, show] = useState<Scene | null>(null),
-    [text, edit] = useState(""),
+  const [text, edit] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
     [reset, center] = useState(0);
@@ -128,7 +154,7 @@ function Editor({ live, auth }: Props) {
   async function submit(file?: File, translate = false) {
     const data = new FormData();
     data.set("text", text);
-    scene.forEach((a) => data.append("asset", a));
+    scene.forEach(({ asset }) => data.append("asset", asset));
     if (file) data.set("file", file);
     if (translate) {
       data.set("translate", "yes");
@@ -142,9 +168,9 @@ function Editor({ live, auth }: Props) {
       if (!res.ok) return say(body.error);
       if (file) return change(body.text);
       if (translate) return say(body.caption);
-      const next = propose(scene, body.actions);
+      const next = propose(assetNames(scene), body.actions);
       if (next.length === scene.length) return say(t("empty"));
-      show(next);
+      show(place(next, scene));
     } catch {
       say("Could not connect. Try again.");
     } finally {
@@ -155,10 +181,33 @@ function Editor({ live, auth }: Props) {
   return (
     <>
       <div className="world">
-        <World items={pending ?? scene} reset={reset} />
+        <World
+          items={visible}
+          reset={reset}
+          selectedObjectId={selectedObjectId}
+          onSelect={select}
+        />
       </div>
-      {!scene.length && !pending && <h1 key={t("title")}>{t("title")}</h1>}
-      <aside>
+      {!scene.length && !pending && (
+        <h1 className="studio-title" key={t("title")}>
+          {t("title")}
+        </h1>
+      )}
+      {!!scene.length && (!pending || moving) && (
+        <ObjectPicker
+          items={visible}
+          selectedObjectId={selectedObjectId}
+          onSelect={select}
+          busy={busy}
+          moving={moving}
+          onMove={(next) => {
+            const bed = next.find((o) => o.id === selectedObjectId)!;
+            const original = scene.find((o) => o.id === selectedObjectId)!;
+            show(bed.x === original.x && bed.z === original.z ? null : next);
+          }}
+        />
+      )}
+      <aside className="studio-tools">
         <button title="Reset view" onClick={() => center(reset + 1)}>
           <RotateCcw size={19} />
         </button>
@@ -170,19 +219,29 @@ function Editor({ live, auth }: Props) {
           <Undo2 size={19} />
         </button>
       </aside>
-      <section className="t-panel-slide" key={pending ? "review" : "describe"}>
+      <section
+        className="studio-composer t-panel-slide"
+        key={pending ? "review" : "describe"}
+      >
         {pending ? (
           <div className="row">
             <b>
-              {t("preview")} · {describeChanges(scene, pending, locale)}
+              {t("preview")} ·{" "}
+              {moving && selected
+                ? t("move") + " · " + objectLabel(selected, locale)
+                : describeChanges(
+                    assetNames(scene),
+                    assetNames(pending),
+                    locale,
+                  )}
             </b>
             <button onClick={() => show(null)}>{t("cancel")}</button>
             <button
               className="accent"
               onClick={() => {
-                commit([...steps, pending]);
+                commit(appendStep(steps, pending));
                 show(null);
-                change("");
+                if (!moving) change("");
               }}
             >
               {t("keep")}
