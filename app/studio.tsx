@@ -416,6 +416,7 @@ function Editor({
           onSelect={pick}
           highlight={highlighted}
           ghostLabel={t("notYet")}
+          focus={playing === null ? null : (voices[playing]?.objectId ?? null)}
         />
       </div>
       {selected && (
