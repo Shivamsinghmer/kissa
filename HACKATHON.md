@@ -61,8 +61,10 @@ Kissa now turns “Ek bada aangan tha” into a 3D courtyard. We tested Saaras s
 
 ## Language and house demos
 
-Day 1 snapshot supplied by Shivam showed 129 points, including four products, one language and three posts. [Ten live caption checks](TESTING.md#ten-language-caption-check) are now reproducible. No new points are confirmed. Record each public post once and verify the project review separately.
+Day 1 snapshot supplied by Shivam showed 129 points, including four products, one language and three posts. [Ten live caption checks](TESTING.md#ten-language-caption-check) are now reproducible. No new points are confirmed. Check the project review separately.
 
 [Language post](https://x.com/ShivamSinghMer/status/2136515525794800029) submitted once to Sarvam. Receipt confirmed, review pending. Can Dadi tell it in Tamil while you read it in Urdu? In Kissa, captions sit beside the original memory. We tested a family story in 10 Indian languages with Sarvam Translate. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
 
-**House draft** — Where did Dadi keep the quilts? Upstairs, in the room at the back. In Kissa you can describe that room, preview the layout, climb the stairs and tell the story at the bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+[Public demo announcement](https://x.com/ShivamSinghMer/status/2136518931741552923) submitted once. Both post receipts and the feedback submission are confirmed. The leaderboard was still showing 129 points at the last check. Do not resubmit these links.
+
+**Unused house draft** — Where did Dadi keep the quilts? Upstairs, in the room at the back. In Kissa you can describe that room, preview the layout, climb the stairs and tell the story at the bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon

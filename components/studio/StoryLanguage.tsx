@@ -8,6 +8,7 @@ export const StoryLanguage = createContext<{
   lang: Language;
   target: Language;
   auto: boolean;
+  prompt?: Language;
 }>({ lang: "en", target: "hi", auto: true });
 export function useStoryLanguage() {
   const prefs = useContext(StoryLanguage);

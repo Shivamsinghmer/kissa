@@ -2,6 +2,10 @@
 
 **BRX Devs** builds **Kissa** for Call Family More. See the [walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) and [Day 1 scorecard](https://x.com/ShivamSinghMer/status/2136420524511363306). The interactive house is on [PR #11](https://github.com/Shivamsinghmer/kissa/pull/11), branch `feat/courtyard-models`. The branch integrates main through #19. Nandi’s materials, soft shadows, moving camera and compact speaker card live in the narrated courtyard. The editable scene keeps its own placement controls. The voice camera tracks the actual object position during playback. Holding the card microphone pauses narration. Review the transcript before keeping a story. The studio uses the new shared palette, type scale and spacing, scoped so other pages keep their layouts. Run `node e2e/scene-voice.mjs` after the build for the simulated microphone check. The existing Day 1 queue groups these integration changes with the language milestone.
 
+## Public review
+
+[Try Kissa](https://kissa-sage.vercel.app) runs with sample stories and browser-local edits. Production follows the GitHub main branch. The combined tree with #20 and the language checks passed 132 unit tests, the production build, all 36 browser checks and the simulated microphone suite. [The demo announcement](https://x.com/ShivamSinghMer/status/2136518931741552923) and the earlier language post both have social receipts. The feedback form was submitted. Check approvals before counting points.
+
 ## Caption and correction evidence
 
 See [TESTING.md](TESTING.md#ten-language-caption-check) for the ten-script caption matrix. All 19 live tests passed with fictional input. The memory API uses Prism to check for an absent object and Token Factory for extraction. The hosted demo runs key-free and cannot call those APIs. The next review should cover mixed positive and negative descriptions with native speakers. The [language update](https://x.com/ShivamSinghMer/status/2136515525794800029) has a social receipt. The project claim and editorial review are pending.

@@ -11,7 +11,7 @@ for (const width of [390, 1280])
     await page.setViewportSize({ width, height: 820 });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/");
+    await page.goto("/demo");
     await expect(page.getByText("Local demo")).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Our aangan" }),
@@ -39,7 +39,7 @@ for (const width of [390, 1280])
   });
 
 test("a memory added here stays in this browser", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByRole("button", { name: "Add a memory" }).click();
   await page
     .getByLabel("Describe a detail")
@@ -59,7 +59,7 @@ test("a memory added here stays in this browser", async ({ page }) => {
 // layout passes shipped with them on top of each other, so measure the boxes.
 test("the phone header, strip and action never overlap", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 820 });
-  await page.goto("/");
+  await page.goto("/demo");
   await expect(
     page.getByRole("heading", { name: "Our aangan" }),
   ).toBeVisible();
