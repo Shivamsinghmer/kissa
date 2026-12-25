@@ -1,46 +1,866 @@
 @import "tailwindcss";
+
+/* One set of tokens for the whole surface: colour, spacing, radii and a type
+   scale. Nothing below should invent a size, a gap or a radius of its own. */
 :root {
+  --ink: #3b2a1c;
+  --ink-soft: #6f5a48;
+  --ink-faint: #9a8571;
+  --paper: #fbf5e9;
+  --surface: #fffdf8;
+  --surface-2: #f5ead8;
+  --accent: #a8452a;
+  --accent-strong: #88341e;
+  --accent-soft: #f3ddd2;
+  --line: rgba(88, 60, 36, 0.14);
+  --line-strong: rgba(88, 60, 36, 0.26);
+  --success: #4c6a3d;
+  --success-soft: #e2ead6;
+
+  --radius-chip: 12px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --text-xs: 0.7rem;
+  --text-sm: 0.8rem;
+  --text-base: 0.95rem;
+  --text-lg: 1.1rem;
+  --text-xl: 1.35rem;
+
+  --font-ui:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --shadow-1: 0 2px 10px rgba(96, 64, 36, 0.07);
+  --shadow-2: 0 14px 40px rgba(96, 64, 36, 0.15);
+
+  --panel-open-dur: 400ms;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --panel-translate-y: 14px;
+  --panel-blur: 2px;
+
+  /* Badge.css reads these. */
   --ss-success-text: #485e39;
   --ss-success-soft: #e2ead6;
   --ss-radius-pill: 40px;
-  --panel-open-dur: 400ms;
-  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --panel-translate-y: 18px;
-  --panel-blur: 2px;
 }
 
 .kissa-studio {
-  color: #45352a;
-  font:
-    16px Arial,
-    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font: var(--text-base) / 1.45 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
 
+.kissa-studio {
   height: 100dvh;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #f6e7cd, #faf7ef 78%);
-  & > .studio-header,
+  background: radial-gradient(ellipse at 50% 40%, #f7e8d0, #fbf8f1 76%);
+}
+
+.kissa-studio > .studio-header,
+.kissa-studio > .studio-header > strong,
+.kissa-studio > .studio-composer > nav,
+.kissa-studio > .studio-composer > .row,
+.kissa-studio > .studio-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* One header row. The room title takes the space that is left, so the badge
+   and the language control can never sit on top of it. */
+.kissa-studio > .studio-header {
+  position: relative;
+  z-index: 3;
+  padding: var(--space-3) var(--space-4);
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+.kissa-studio > .studio-header > * {
+  flex: 0 0 auto;
+}
+.kissa-studio > .studio-header .room-head {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kissa-studio > .studio-header > strong {
+  font: italic 600 var(--text-xl) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  margin-right: 0;
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  select,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  button,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  label,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  summary {
+  font: 500 var(--text-sm) var(--font-ui);
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  button,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  label,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  select,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  summary {
+  cursor: pointer;
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  button:hover:enabled,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  label:hover {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  button:focus-visible,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  select:focus-visible,
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  button.accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff8f2;
+  padding: 10px 16px;
+  font-weight: 600;
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  button.accent:hover:enabled {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.kissa-studio > .unused {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.kissa-studio > .world {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(
+    transparent 7%,
+    black 32%,
+    black 75%,
+    transparent 102%
+  );
+}
+
+.kissa-studio > .studio-header h1 {
+  max-width: 19em;
+  margin: 0;
+  font: 600 var(--text-xl) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.kissa-studio > .studio-tools {
+  position: absolute;
+  right: var(--space-4);
+  top: 42%;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.kissa-studio > .studio-tools button {
+  padding: 11px;
+}
+.kissa-studio > .studio-tools button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff8f2;
+}
+
+.kissa-studio > .studio-composer {
+  position: absolute;
+  width: min(700px, 94%);
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.kissa-studio > .studio-composer > nav {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+/* The story chips are one scrolling row, so they cannot push the primary
+   action down into the scene on a narrow screen. */
+.kissa-studio > .t-panel-slide nav {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+.kissa-studio > .t-panel-slide nav button {
+  flex: 0 0 auto;
+}
+
+.kissa-studio > .studio-composer > nav button {
+  box-shadow: none;
+  font-size: var(--text-sm);
+  padding: 8px 13px;
+}
+
+.kissa-studio > .studio-composer > .row,
+.kissa-studio > .studio-header > details form {
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  border: 1px solid var(--line);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  gap: var(--space-2);
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  input,
+.kissa-studio > .studio-composer > .row > b {
+  flex: 1;
+  min-width: 0;
+}
+
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  input {
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--text-base) var(--font-ui);
+}
+.kissa-studio
+  > :is(
+    .studio-header,
+    .studio-composer,
+    .studio-tools,
+    .object-picker,
+    .people,
+    .sheet,
+    .voice-card
+  )
+  input::placeholder {
+  color: var(--ink-faint);
+}
+
+.kissa-studio > .studio-header > details form {
+  position: absolute;
+  right: var(--space-4);
+  padding: var(--space-5);
+  max-width: 90vw;
+  border-radius: var(--radius-card);
+}
+
+.kissa-studio > .studio-composer > p:not(:empty),
+.kissa-studio > .studio-composer > small {
+  display: inline-block;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-radius: var(--radius-chip);
+  margin: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+.kissa-studio > .studio-composer > .row:focus-within {
+  box-shadow:
+    var(--shadow-2),
+    0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+@media (max-width: 720px) {
+  .kissa-studio > .studio-header {
+    padding: var(--space-2) 10px;
+    gap: 6px;
+  }
+  .kissa-studio > .studio-header strong {
+    font-size: 1.05rem;
+  }
+  .kissa-studio > .studio-header select {
+    padding: 6px 9px;
+    font-size: 0.75rem;
+  }
+  .kissa-studio > .studio-header .room-head h1 {
+    font-size: 0.85rem;
+  }
+  /* The count line repeats the strip's own counts; the strip says it better. */
+  .kissa-studio > .studio-header .room-head p {
+    display: none;
+  }
+  .kissa-studio > .studio-composer {
+    bottom: 2%;
+  }
+  .kissa-studio > .studio-composer > .row {
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    gap: 6px;
+  }
+  .kissa-studio > .studio-tools {
+    top: 34%;
+    right: var(--space-2);
+  }
+}
+
+@media (max-width: 540px) {
+  .kissa-studio > .studio-composer > .row:has(b) {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: var(--radius-card);
+  }
+  .kissa-studio > .studio-composer > .row b {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kissa-studio > .t-panel-slide,
+  .kissa-studio > .studio-header > details form {
+    animation: panel-in var(--panel-open-dur) var(--panel-ease);
+  }
+  .kissa-studio
+    > :is(
+      .studio-header,
+      .studio-composer,
+      .studio-tools,
+      .object-picker,
+      .people,
+      .sheet,
+      .voice-card
+    )
+    button {
+    transition:
+      transform 0.16s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease;
+  }
+  .kissa-studio
+    > :is(
+      .studio-header,
+      .studio-composer,
+      .studio-tools,
+      .object-picker,
+      .people,
+      .sheet,
+      .voice-card
+    )
+    button:active:enabled {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--panel-translate-y);
+    filter: blur(var(--panel-blur));
+  }
+}
+
+/* The room first: who remembers it, and what is still unremembered. */
+.kissa-studio > .studio-header .room-head {
+  display: grid;
+  gap: 0;
+  position: static;
+  transform: none;
+  text-align: left;
+  pointer-events: none;
+}
+.kissa-studio > .studio-header .room-head h1 {
+  position: static;
+  inset: auto;
+  left: auto;
+  translate: none;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  font: 600 var(--text-base) / 1.2 var(--font-display);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kissa-studio > .studio-header .room-head p {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: var(--text-xs);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The people strip sits in the flow under the header, one scrolling row. */
+.kissa-studio > .people {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  gap: 6px;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+.kissa-studio > .people button {
+  display: grid;
+  gap: 1px;
+  padding: 6px 11px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  flex: 0 0 auto;
+  box-shadow: none;
+}
+.kissa-studio > .people button.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.kissa-studio > .people small {
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+.kissa-studio > .people em {
+  font-style: normal;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 720px) {
+  /* The phone gets the compact chip: name and count, no relation line. */
+  .kissa-studio > .people {
+    padding: var(--space-1) 10px var(--space-2);
+  }
+  .kissa-studio > .people button {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 5px 9px;
+    font-size: 0.75rem;
+  }
+  .kissa-studio > .people small {
+    display: none;
+  }
+}
+
+.kissa-studio > .studio-composer > .save-status {
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-3);
+  color: var(--ink-soft);
+}
+
+.kissa-studio > .studio-composer button.add-memory {
+  display: block;
+  width: auto;
+  margin: 0 auto var(--space-2);
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.kissa-studio > .ghost-tag {
+  font-size: var(--text-xs);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink-soft);
+  border: 1px dashed var(--line-strong);
+  white-space: nowrap;
+}
+
+/* The voice card: the object under the finger is a person's memory. */
+.kissa-studio > .voice-card {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 118px;
+  width: min(560px, calc(100vw - 28px));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: blur(12px);
+  z-index: 6;
+  display: grid;
+  gap: var(--space-2);
+}
+.kissa-studio > .voice-card .original {
+  font: 500 var(--text-lg) / 1.4 var(--font-display);
+  margin: 0;
+}
+.kissa-studio > .voice-card .translation {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.kissa-studio > .voice-card .translation small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  color: var(--ink-faint);
+  background: none;
+  padding: 0;
+  margin: 0 0 2px;
+}
+.kissa-studio > .voice-card .row {
+  align-items: center;
+  gap: var(--space-2);
+  box-shadow: none;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.kissa-studio > .voice-card p:not(:empty) {
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .kissa-studio > .voice-card {
+    left: var(--space-5);
+    bottom: auto;
+    top: 104px;
+    transform: none;
+    width: 372px;
+  }
+}
+@media (max-width: 720px) {
+  .kissa-studio > .voice-card {
+    bottom: 150px;
+    padding: var(--space-3);
+  }
+  .kissa-studio > .voice-card .original {
+    font-size: var(--text-base);
+  }
+}
+
+/* Speaking a memory: hold to record, and the words arrive as the clips close. */
+.kissa-studio > .voice-card .listen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.kissa-studio > .voice-card .listen button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  touch-action: none;
+  user-select: none;
+  padding: 8px 13px;
+}
+.kissa-studio > .voice-card .listen small {
+  margin: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+}
+
+/* The add-memory sheet is pinned to the viewport, so its Save can never land
+   off screen, and it scrolls when it is taller than the phone. */
+.kissa-studio > .sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  /* It is a <section>, so undo the panel's own band: full width, no shift. */
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: none;
+  text-align: left;
+  z-index: 8;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  max-height: 82dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  box-shadow: 0 -18px 44px rgba(90, 58, 32, 0.16);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  border-top: 1px solid var(--line);
+}
+.kissa-studio > .sheet form {
+  display: grid;
+  gap: var(--space-3);
+}
+.kissa-studio > .sheet p {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.kissa-studio > .sheet input {
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: var(--text-base);
+}
+.kissa-studio > .sheet small {
+  color: var(--ink-faint);
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* The personal editor, object picker and visit controls share the room theme. */
+.kissa-studio {
   & > .studio-header > strong,
-  & > .studio-composer > nav,
-  & > .studio-composer > .row,
-  & > .studio-tools {
+  & > .voice-card .row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
   }
-  & > .studio-header {
-    position: relative;
-    padding: 20px 4%;
-    z-index: 2;
+  & > .voice-card .row {
+    flex-wrap: wrap;
   }
-  & > .studio-header > select {
-    max-width: min(200px, 32vw);
-    text-overflow: ellipsis;
+  & > .voice-card .listen {
+    pointer-events: auto;
   }
-  & > .studio-header .badge {
-    max-width: 28vw;
+  & > .studio-header .room-head {
     overflow: hidden;
+  }
+  & > .studio-composer .caption-select {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  & > .studio-composer button svg {
+    display: block;
+  }
+  & > .studio-composer nav select {
+    max-width: 13em;
+  }
+  & > .object-picker button {
+    cursor: pointer;
+  }
+  & > .studio-composer nav strong {
+    white-space: nowrap;
+  }
+  & > .studio-header select {
+    max-width: min(170px, 24vw);
     text-overflow: ellipsis;
+  }
+  & > .voice-card {
+    max-height: calc(100dvh - 220px);
+    overflow: auto;
   }
   & .caption-select {
     display: inline-flex;
@@ -54,7 +874,7 @@
     max-width: 160px;
     border-radius: 16px;
     padding: 5px 10px;
-    background: #fffcf4;
+    background: var(--surface);
     border: 1px solid #92462444;
   }
   & > .studio-composer > p[dir] {
@@ -62,254 +882,23 @@
     overflow: auto;
     overflow-wrap: anywhere;
   }
-  & > .studio-header > strong {
-    font: bold italic 42px Georgia;
-    letter-spacing: -2px;
-    color: #a7472c;
-    margin-right: auto;
-  }
-
-  & > .studio-tools > button,
-  & > .studio-header > :is(button, select),
-  & > .studio-header > details > summary,
-  & > .studio-header > details > form > button,
-  & > .studio-composer > :is(.row, nav) > :is(button, label, select),
-  & > .object-picker :is(select, button) {
-    cursor: pointer;
-    font-size: 14px;
-    padding: 11px 16px;
-    border-radius: 32px;
-    background: #fffcf6;
-    border: 1px solid #50391e21;
-    &:hover:not(:disabled) {
-      background: #eadac5;
-    }
-    &:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-    &:focus-visible {
-      outline: 3px solid #943819;
-      outline-offset: 2px;
-    }
-    &.accent {
-      background: #ad4527;
-      color: white;
-      padding: 13px;
-    }
-    &.accent:hover:enabled {
-      background: #82371e;
-    }
-    @media (max-width: 600px) {
-      font-size: 12px;
-      padding: 9px;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      transition:
-        transform 0.18s ease,
-        background-color 0.2s ease;
-      &:active:enabled {
-        transform: scale(0.95);
-      }
-    }
-  }
-  & > .world {
-    position: absolute;
-    inset: 0;
-  }
-  & > .studio-title {
-    position: absolute;
-    top: 16%;
-    width: 100%;
-    padding: 0 6%;
-    text-align: center;
-    font: normal clamp(30px, 4vw, 60px)/1.1 Georgia;
-    letter-spacing: -0.04em;
-    pointer-events: none;
-  }
-  & > .studio-tools {
-    position: absolute;
-    right: 4%;
-    top: 43%;
-    flex-direction: column;
-  }
-  & > .studio-tools > button {
-    padding: 13px;
-  }
   & > .studio-tools > .plan-link {
     font-size: 13px;
     color: #21534c;
-    background: #fffcf6;
+    background: var(--surface);
     border: 1px solid #50391e21;
     border-radius: 28px;
     padding: 12px 14px;
   }
-  & > .studio-composer {
-    position: absolute;
-    width: min(700px, 94%);
-    bottom: 5%;
-    left: 50%;
-    transform: translateX(-50%);
-    text-align: center;
-  }
   & > .studio-composer > nav > select {
     width: 10.8em;
-    color: #773e22;
-  }
-  & > .studio-composer > nav {
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-  & > .studio-composer > .row,
-  & > .studio-header > details > form {
-    background: #fffdf8;
-    box-shadow: 0 10px 40px #7b542522;
-    border: 1px solid #73462726;
-    padding: 10px 12px 10px 22px;
-    border-radius: 36px;
-  }
-  & > .studio-composer > .row > input,
-  & > .studio-header > details > form > input,
-  & > .studio-composer > .row > b {
-    flex: 1;
-    min-width: 0;
-  }
-  & > .studio-composer > .row > input,
-  & > .studio-header > details > form > input {
-    padding: 8px 0;
-  }
-  & > .studio-header > details > form {
-    position: absolute;
-    right: 4%;
-    padding: 20px;
-    max-width: 90vw;
-  }
-  & > .studio-composer > p:not(:empty),
-  & > .studio-composer > small {
-    display: inline-block;
-    padding: 8px;
-    background: #fffaf0;
-    border-radius: 14px;
-    margin: 6px;
-  }
-  @media (max-width: 600px) {
-    & > .studio-header {
-      gap: 4px;
-    }
-    & > .studio-header > select {
-      max-width: min(200px, 32vw);
-      text-overflow: ellipsis;
-    }
-    & > .studio-header .badge {
-      max-width: 28vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    & .caption-select {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: #7d422b;
-      font-size: 13px;
-      margin: 8px 6px 0;
-    }
-    & .caption-select select {
-      max-width: 160px;
-      border-radius: 16px;
-      padding: 5px 10px;
-      background: #fffcf4;
-      border: 1px solid #92462444;
-    }
-    & > .studio-composer > p[dir] {
-      max-height: 18dvh;
-      overflow: auto;
-      overflow-wrap: anywhere;
-    }
-    & > .studio-header > strong {
-      font-size: 30px;
-    }
-
-    & > .studio-composer > nav {
-      gap: 5px;
-    }
-    & > .studio-composer {
-      bottom: 2%;
-    }
-    & > .studio-composer > .row {
-      padding: 8px 8px 8px 15px;
-      gap: 4px;
-    }
-    & > .studio-tools {
-      top: 64%;
-      flex-direction: row;
-    }
-    & > .studio-title {
-      top: 13%;
-    }
-  }
-
-  & > .studio-title {
-    max-width: 19em;
-    left: 50%;
-    translate: -50%;
-    text-wrap: balance;
-    line-height: 1.05;
-  }
-  & > .world {
-    mask-image: linear-gradient(
-      transparent 0%,
-      black 13%,
-      black 75%,
-      transparent 102%
-    );
-  }
-  & > .studio-composer > .row:focus-within {
-    box-shadow:
-      0 8px 40px #60371e25,
-      0 0 0 2px #ba643e;
-  }
-  & > .studio-composer > nav > button {
-    box-shadow: 0 3px 10px #68482909;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    & > .studio-composer.t-panel-slide,
-    & > .studio-title,
-    & > .studio-header > details > form {
-      animation: studio-panel-in var(--panel-open-dur) var(--panel-ease);
-    }
-    & > .studio-composer > nav > button:hover:enabled {
-      transform: translateY(-2px);
-    }
-  }
-  @media (max-width: 540px) {
-    & > .studio-composer > .row:has(b) {
-      flex-wrap: wrap;
-      justify-content: center;
-      border-radius: 24px;
-    }
-    & > .studio-composer > .row > b {
-      flex-basis: 100%;
-    }
-    & > .studio-header {
-      flex-wrap: wrap;
-    }
-  }
-  & > .studio-composer > .save-status {
-    width: fit-content;
-    margin-inline: auto;
-    background: #fffcf6ec;
-    border-radius: 22px;
-    padding: 4px 12px;
-    font-size: 13px;
-    margin-bottom: 12px;
-    color: #444833;
+    color: var(--ink-soft);
   }
   & > .world > .scene-viewport {
     height: 100%;
   }
   & > .object-picker button[aria-pressed="true"] {
-    background: #f2dfca;
+    background: var(--accent-soft);
   }
   & > .object-picker {
     position: absolute;
@@ -320,12 +909,12 @@
     align-items: center;
     width: max-content;
     max-width: 96%;
-    background: #fffdf8;
-    border: 1px solid #73462726;
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 28px;
     box-shadow: 0 6px 26px #60371e15;
     padding: 4px 8px;
-    color: #81351e;
+    color: var(--accent-strong);
     & .object-choice,
     & .object-move,
     & .object-move > div {
@@ -337,7 +926,7 @@
       gap: 4px;
     }
     & .object-move {
-      border-top: 1px solid #73462726;
+      border-top: 1px solid var(--line);
       gap: 10px;
     }
     & output {
@@ -354,7 +943,7 @@
       padding: 10px 4px;
       &:disabled {
         opacity: 1;
-        color: #81351e;
+        color: var(--accent-strong);
       }
     }
     & button {
@@ -384,13 +973,6 @@
     }
   }
 }
-@keyframes studio-panel-in {
-  from {
-    opacity: 0;
-    translate: 0 var(--panel-translate-y);
-    filter: blur(var(--panel-blur));
-  }
-}
 .kissa-studio:has(.walk-active) > .studio-header {
   display: none;
 }
@@ -400,7 +982,7 @@
   left: 4%;
   display: flex;
   gap: 4px;
-  background: #fffaf0;
+  background: var(--paper);
   border: 1px solid #dac8ae;
   border-radius: 32px;
   padding: 4px;
@@ -421,317 +1003,21 @@
 .kissa-studio > .studio-visit > button:hover {
   box-shadow: inset 0 0 0 2px #c28a53;
 }
-.kissa-studio:has(.studio-title) > .studio-visit {
-  top: 36%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-}
+
 @media (max-width: 720px) {
-  .kissa-studio > .studio-visit {
-    top: 140px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-  }
-  .kissa-studio > .studio-visit > button {
-    font-size: 12px;
+  .kissa-studio > .studio-visit button {
     padding: 9px 12px;
+    font-size: 12px;
   }
-  .kissa-studio:has(.object-move) > .studio-visit {
-    top: 178px;
+  .kissa-studio > .studio-composer > .row :is(button, label) {
+    padding: 8px;
   }
-  .kissa-studio:has(.studio-title) > .studio-visit {
-    top: 29%;
-  }
-}
-
-/* The voice card: the object under the finger is a person's memory. */
-.kissa-studio > .voice-card {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 116px;
-  width: min(560px, calc(100vw - 28px));
-  padding: 14px 16px 12px;
-  border-radius: 20px;
-  background: rgba(255, 251, 244, 0.95);
-  box-shadow: 0 18px 44px rgba(90, 58, 32, 0.18);
-  backdrop-filter: blur(12px);
-  z-index: 6;
-  display: grid;
-  gap: 6px;
-}
-.kissa-studio > .voice-card .original {
-  font-size: 1.14rem;
-  margin: 0;
-  line-height: 1.4;
-}
-.kissa-studio > .voice-card .translation {
-  margin: 0;
-  color: #6b5544;
-  line-height: 1.45;
-}
-.kissa-studio > .voice-card .translation small {
-  display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.66rem;
-  color: #a08a75;
-}
-.kissa-studio > .voice-card .row {
-  align-items: center;
-  gap: 8px;
-}
-@media (min-width: 900px) {
-  .kissa-studio > .voice-card {
-    left: 24px;
-    bottom: auto;
-    top: 172px;
-    transform: none;
-    width: 360px;
+  .kissa-studio > .studio-composer > .row {
+    gap: 4px;
+    padding: 8px;
   }
 }
-@media (max-width: 720px) {
-  .kissa-studio > .voice-card {
-    bottom: 150px;
-    padding: 12px 14px 10px;
-  }
-  .kissa-studio > .voice-card .original {
-    font-size: 1.02rem;
-  }
-}
-
-.kissa-studio > .voice-card .row {
-  display: flex;
-  flex-wrap: wrap;
-}
-.kissa-studio > .voice-card button {
-  padding: 8px 12px;
-  cursor: pointer;
-  border-radius: 20px;
-  background: #f5e3cb;
-}
-.kissa-studio > .voice-card button.accent,
-.kissa-studio > .studio-visit button[aria-pressed="true"] {
-  color: white;
-  background: #953b22;
-}
-@media (max-width: 899px) {
-  .kissa-studio > .voice-card {
-    bottom: 8px;
-    max-height: 28dvh;
-    overflow: auto;
-  }
-}
-
 .kissa-studio {
-  /* The room first: who remembers it, and what is still unremembered. */
-  > .studio-tools button.on {
-    background: #b3543a;
-    color: #fff;
-  }
-  .ghost-tag {
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(255, 251, 244, 0.92);
-    color: #8d7660;
-    border: 1px dashed rgba(141, 118, 96, 0.6);
-    white-space: nowrap;
-  }
-  .sheet {
-    position: fixed;
-    inset: auto 0 0 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    transform: none;
-    max-height: 88dvh;
-    overflow-y: auto;
-    z-index: 8;
-    display: grid;
-    gap: 8px;
-    padding: 18px;
-    background: rgba(255, 251, 244, 0.97);
-    box-shadow: 0 -18px 44px rgba(90, 58, 32, 0.16);
-    border-radius: 22px 22px 0 0;
-  }
-  .sheet form {
-    display: grid;
-    gap: 10px;
-  }
-  .sheet p {
-    margin: 0;
-    font-weight: 600;
-  }
-  .sheet input {
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1px solid rgba(120, 88, 60, 0.24);
-    font-size: 0.95rem;
-  }
-  .sheet small {
-    color: #8d7660;
-  }
-
-  /* Three bands that never touch: title in the header, people under it, and the
-   primary action directly above the input panel. The scene keeps the middle. */
-  .room-head {
-    display: grid;
-    gap: 0;
-    position: static;
-    transform: none;
-    text-align: left;
-    pointer-events: none;
-  }
-  .room-head h1 {
-    position: static;
-    inset: auto;
-    left: auto;
-    translate: none;
-    width: auto;
-    max-width: none;
-    padding: 0;
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.15;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .room-head p {
-    margin: 0;
-    font-size: 0.64rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #8d7660;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .people {
-    position: relative;
-    z-index: 5;
-    display: flex;
-    gap: 7px;
-    padding: 0 14px 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .people button {
-    display: grid;
-    gap: 1px;
-    padding: 6px 10px;
-    border-radius: 12px;
-    border: 1px solid rgba(120, 88, 60, 0.16);
-    background: rgba(255, 251, 244, 0.92);
-    backdrop-filter: blur(8px);
-    text-align: left;
-    cursor: pointer;
-    font-size: 0.76rem;
-    color: #4b392b;
-  }
-  .people button.on {
-    border-color: #b3543a;
-    box-shadow: 0 0 0 2px rgba(179, 84, 58, 0.22);
-  }
-  .people small {
-    color: #8d7660;
-    font-size: 0.66rem;
-  }
-  .people em {
-    font-style: normal;
-    color: #a08a75;
-    font-size: 0.64rem;
-  }
-  @media (max-width: 720px) {
-    > .studio-header {
-      padding: 8px 10px;
-      gap: 6px;
-    }
-    > .studio-header strong {
-      font-size: 17px;
-    }
-    > .studio-header select {
-      padding: 7px 9px;
-      font-size: 12px;
-    }
-    .room-head h1 {
-      font-size: 0.86rem;
-    }
-    /* The count line repeats the strip's own counts; the strip says it better. */
-    .room-head p {
-      display: none;
-    }
-    /* One scrolling row, so the strip never wraps into the scene. */
-    .people {
-      gap: 6px;
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      overflow-x: auto;
-      padding: 0 10px 6px;
-    }
-    /* The phone gets the compact chip: name and count, no relation line. */
-    .people button {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
-      padding: 5px 9px;
-      font-size: 0.72rem;
-      flex: 0 0 auto;
-    }
-    .people small {
-      display: none;
-    }
-  }
-
-  button.add-memory {
-    display: block;
-    width: auto;
-    margin: 0 auto 6px;
-    padding: 9px 18px;
-    border-radius: 999px;
-    font-weight: 600;
-  }
-
-  /* The story chips are one scrolling row, so they cannot push the primary
-   action down into the scene on a narrow screen. */
-  > .studio-composer nav {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
-  > .studio-composer nav button {
-    flex: 0 0 auto;
-  }
-}
-
-.kissa-studio {
-  & > .studio-header {
-    z-index: 6;
-    padding: 10px 14px;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  & > .studio-header > * {
-    flex: 0 0 auto;
-  }
-  & > .studio-header .room-head {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  & > .studio-header > strong {
-    font-size: 22px;
-    letter-spacing: -1px;
-    margin-right: 0;
-  }
-  & > .studio-header select {
-    padding: 7px 9px;
-    max-width: min(170px, 24vw);
-  }
   & > .studio-header .ss-badge {
     max-width: 24vw;
     overflow: hidden;
@@ -764,7 +1050,7 @@
   & > .sheet button,
   & .memory-actions button {
     cursor: pointer;
-    background: #fffcf6;
+    background: var(--surface);
     color: #773c22;
     border-radius: 24px;
     border: 1px solid #50391e21;
@@ -773,7 +1059,7 @@
   }
   & > .sheet .accent,
   & .memory-actions .accent {
-    background: #ad4527;
+    background: var(--accent);
     color: white;
   }
   & > .studio-composer {
@@ -860,27 +1146,3 @@
     }
   }
 }
-
-/* Speaking a memory: hold to record, and the words arrive as the clips close. */
-.kissa-studio > .voice-card .listen {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.kissa-studio > .voice-card .listen button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  touch-action: none;
-  user-select: none;
-}
-.kissa-studio > .voice-card .listen small {
-  margin: 0;
-  background: none;
-  padding: 0;
-  color: #8d7660;
-  font-size: 0.68rem;
-}
-
-.kissa-studio > .voice-card .listen {pointer-events:auto}
