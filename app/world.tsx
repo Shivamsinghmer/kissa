@@ -16,7 +16,7 @@ function canvasTexture(
   draw: (ctx: CanvasRenderingContext2D, size: number) => void,
   repeat: number,
 ) {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -251,16 +251,16 @@ function Neem({
   const clusters = useMemo(() => {
     const out: { p: XYZ; r: number; shade: string }[] = [];
     const shades = ["#6f8b3f", "#4f7038", "#5f8138", "#3f5f33", "#7c9a48"];
-    for (let i = 0; i < 26; i += 1) {
-      const angle = (i / 26) * Math.PI * 2;
-      const ring = i < 8 ? 0.3 : i < 18 ? 1.05 : 1.5;
+    for (let i = 0; i < 13; i += 1) {
+      const angle = (i / 13) * Math.PI * 2;
+      const ring = i < 4 ? 0.3 : i < 9 ? 1.0 : 1.45;
       out.push({
         p: [
           Math.cos(angle) * ring * (0.7 + Math.random() * 0.5),
           3.1 + Math.random() * 1.5,
           Math.sin(angle) * ring * (0.7 + Math.random() * 0.5),
         ],
-        r: 0.42 + Math.random() * 0.38,
+        r: 0.6 + Math.random() * 0.45,
         shade: shades[i % shades.length],
       });
     }
@@ -561,13 +561,13 @@ export default function World({
         scale={26}
         blur={2.6}
         far={5}
-        resolution={512}
+        resolution={256}
         color="#6b4a2f"
       />
 
       <Controls reset={reset} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.14, 0]} receiveShadow>
-        <planeGeometry args={[60, 60]} />
+        <planeGeometry args={[40, 40]} />
         <meshStandardMaterial map={materials.ground} roughness={0.96} />
       </mesh>
     </Canvas>
