@@ -333,7 +333,6 @@ function Weave({
       position={[0, 0.52, 0]}
       rotation={[-Math.PI / 2, 0, 0]}
       castShadow
-      receiveShadow
     >
       <meshStandardMaterial
         map={map}
@@ -385,7 +384,7 @@ function Bed({
       {legs.map((p, i) => (
         <Slab key={i} p={p} s={[0.1, 0.56, 0.1]} map={wood} ghost={ghost} />
       ))}
-      <Slab p={[0, 0.44, 0]} s={[2.14, 0.07, 1.06]} map={wood} ghost={ghost} />
+      <Slab p={[0, 0.36, 0]} s={[2.14, 0.06, 1.06]} map={wood} ghost={ghost} />
       {ghost && <Outline p={[0, 0.5, 0]} s={[2.06, 0.1, 0.98]} />}
       {selected && <Marker size={1.5} />}
     </group>
@@ -706,9 +705,9 @@ export default function World({
         intensity={2.15}
         color="#ffeccd"
         shadow-mapSize={[2048, 2048]}
-        shadow-radius={4}
+        shadow-radius={7}
         shadow-bias={-0.00035}
-        shadow-normalBias={0.022}
+        shadow-normalBias={0.055}
         shadow-camera-left={-16}
         shadow-camera-right={16}
         shadow-camera-top={16}
@@ -847,9 +846,9 @@ export default function World({
 
       <ContactShadows
         position={[0, 0.005, 0]}
-        opacity={0.42}
+        opacity={0.3}
         scale={26}
-        blur={2.6}
+        blur={3.4}
         far={5}
         resolution={256}
         frames={1}

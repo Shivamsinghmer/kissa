@@ -136,6 +136,7 @@ function VoiceCard({
   voices,
   scene,
   remember,
+  compact,
 }: {
   id: string;
   t: (key: string) => string;
@@ -143,6 +144,7 @@ function VoiceCard({
   voices: VoiceMemory[];
   scene: Scene;
   remember: (objectId: string, text: string) => void;
+  compact?: boolean;
 }) {
   const voice = voiceFor(id, voices);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -300,6 +302,18 @@ function VoiceCard({
     window.speechSynthesis.speak(utterance);
     setEngine("browser");
   };
+
+  if (compact && voice)
+    return (
+      <section className="voice-card compact" aria-live="polite">
+        <div className="row">
+          <b>{voice.speaker}</b>
+          <small>
+            {voice.relation} · {voice.when}
+          </small>
+        </div>
+      </section>
+    );
 
   return (
     <section className="voice-card" aria-live="polite">
@@ -568,6 +582,7 @@ function Editor({
           voices={voices}
           scene={scene}
           remember={remember}
+          compact={playing !== null}
         />
       )}
 
