@@ -141,6 +141,28 @@ function VoiceCard({
 }) {
   const voice = voiceFor(id, voices);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [line, setLine] = useState(voice?.translation ?? "");
+
+  // The second language is Sarvam's translation of the original text, not a
+  // string someone typed into the fixture. It only runs when the memory has
+  // no translation already.
+  useEffect(() => {
+    if (!voice || voice.translation) return;
+    let alive = true;
+    const form = new FormData();
+    form.set("text", voice.original);
+    form.set("translate", "yes");
+    form.set("target", voice.language === "hi" ? "en" : "hi");
+    void fetch("/api/memory", { method: "POST", body: form })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        if (alive && typeof body?.caption === "string") setLine(body.caption);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [voice]);
   const [engine, setEngine] = useState<"idle" | "sarvam" | "browser">("idle");
 
   const play = () => {
@@ -205,9 +227,9 @@ function VoiceCard({
           <p className="original" lang={voice.language}>
             {voice.original}
           </p>
-          {voice.translation && (
+          {line && (
             <p className="translation">
-              <small>{t("translation")}</small> {voice.translation}
+              <small>{t("translation")}</small> {line}
             </p>
           )}
           {voice.audio ? (
