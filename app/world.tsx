@@ -431,17 +431,27 @@ function Controls({ reset, focus }: { reset: number; focus: string | null }) {
     if (!focus) return;
     const at = positions[focus];
     if (!at) return;
+    /* The opening view scales with the viewport so a phone still shows the
+       whole room. The move has to use the same factor, or a phone arrives at
+       the object about twice as close as a desktop does and the canopy fills
+       the screen. */
+    const reach = Math.max(1, (0.94 * size.height) / size.width);
+    const tall = focus.startsWith("neem");
     const from = camera.position.clone();
     const fromTarget = orbit
       ? orbit.target.clone()
       : new THREE.Vector3(0, 1.15, 0);
-    const toTarget = new THREE.Vector3(at[0], Math.min(1.7, at[1] + 1), at[2]);
+    const toTarget = new THREE.Vector3(
+      at[0],
+      at[1] + (tall ? 2.4 : 1),
+      at[2],
+    );
     const away = from.clone().sub(fromTarget);
     if (away.lengthSq() < 0.001) away.set(0.6, 0.5, 1);
     const to = toTarget
       .clone()
-      .add(away.normalize().multiplyScalar(9.5))
-      .setY(4.4);
+      .add(away.normalize().multiplyScalar(9.5 * reach))
+      .setY(4.4 * reach);
     const started = performance.now();
     let frame = 0;
     const step = () => {
@@ -457,7 +467,7 @@ function Controls({ reset, focus }: { reset: number; focus: string | null }) {
     };
     step();
     return () => cancelAnimationFrame(frame);
-  }, [focus, camera, orbit, invalidate]);
+  }, [focus, camera, orbit, invalidate, size.width, size.height]);
   return (
     <OrbitControls
       makeDefault
