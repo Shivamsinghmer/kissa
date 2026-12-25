@@ -45,5 +45,11 @@ test("a memory added here stays in this browser", async ({ page }) => {
     .getByLabel("Describe a detail")
     .fill("यहाँ चारपाई पर दादा जी सोते थे");
   await page.getByRole("button", { name: "Save memory" }).click();
-  await expect(page.getByText("You")).toBeVisible();
+  // The memory becomes a person in the strip, and the card speaks it back.
+  await expect(
+    page.getByRole("button", { name: /^You this browser/ }),
+  ).toBeVisible();
+  await expect(page.locator(".voice-card .original")).toHaveText(
+    "यहाँ चारपाई पर दादा जी सोते थे",
+  );
 });
