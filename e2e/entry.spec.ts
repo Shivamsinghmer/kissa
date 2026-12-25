@@ -490,6 +490,16 @@ test("memories advance silently every five seconds and can be paused", async ({
   await gallery.evaluate((el) =>
     el.scrollIntoView({ block: "center", behavior: "instant" }),
   );
+  // Wait out the chapter reveal. Clicking a moving control can make Chrome
+  // scroll it to the viewport edge, correctly suspending an offscreen gallery.
+  await expect(gallery).not.toHaveAttribute("data-waiting", "");
+  await gallery.evaluate(async (el) => {
+    await Promise.all(el.getAnimations({ subtree: true })
+      .filter((animation) => animation instanceof CSSTransition)
+      .map((animation) => animation.finished.catch(() => undefined)));
+    el.scrollIntoView({ block: "center", behavior: "instant" });
+  });
+  await expect(gallery).toBeInViewport({ ratio: 0.95 });
   await expect(card).toHaveAttribute("aria-live", "off");
   await auto.click();
   await expect(auto).toHaveAttribute("aria-pressed", "false");
@@ -498,6 +508,8 @@ test("memories advance silently every five seconds and can be paused", async ({
   await page.waitForTimeout(5300);
   await expect(current).toHaveAttribute("src", "/story/neem.webp");
   await auto.click();
+  await expect(auto).toHaveAttribute("aria-pressed", "true");
+  await expect(gallery).toBeInViewport({ ratio: 0.95 });
   await expect(card).toHaveAttribute("aria-live", "off");
   const started = Date.now();
   for (const [picture, speaker] of [
