@@ -13,7 +13,7 @@ The author owns the draft. The submission lead owns publication and verification
 
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
-| Initial foundation and courtyard demo | Submission lead | [Draft 1](HACKATHON.md) | Both unsent | Unknown |
+| Public foundation 8bce97e and local scene restoration | Submission lead | [Draft 1](HACKATHON.md) | Both unsent | Unknown |
 
 ## Day 1 · Dec 25
 - [x] B1 scaffold Next, responsive canvas, procedural assets, preview and undo
@@ -22,7 +22,8 @@ The author owns the draft. The submission lead owns publication and verification
 - [ ] B1 collect component and asset libraries with licences
 - [ ] Research lead gather multilingual descriptions and schedule family tests
 - [ ] All review [architecture](REVIEW.md), register individually and confirm Discord team instructions
-- [ ] Submission lead publish public repo, verify today’s commit, submit Started and post 1
+- [x] Publish public repo and verify main on GitHub
+- [ ] Submission lead verify commit credit, submit Started and post 1
 
 ## Day 2 · Dec 26
 - [ ] B1 openings, placement, mobile controls and manual corrections
@@ -42,3 +43,4 @@ The author owns the draft. The submission lead owns publication and verification
 - [ ] 08:00 return visit, 10:00 fixes, noon setup and post 5, 13:00 two-minute video
 - [ ] Submit via Discord instructions by 16:00 IST, then update Shipped separately
 - [ ] Verify approvals and demo access by 20:00 before midnight deadline
+

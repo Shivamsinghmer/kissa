@@ -6,7 +6,7 @@ Build a remembered place together. Day 1 is a single-browser courtyard prototype
 
 Use Node 24 and npm. Run npm ci and npm run dev, then open http://localhost:3000 in a WebGL-capable browser. No credentials needed. Run npm test and npm run build for verification. Enable the reminder in a fresh clone with git config --local core.hooksPath hooks if you have no existing hook manager.
 
-Choose “Ek bada aangan tha”, press the arrow and keep the preview. Add three walls and a neem with two charpais. Drag to orbit, scroll to zoom, undo to revert. The local parser recognizes selected English, Hindi and Hinglish keywords. Reload starts blank.
+Choose “Ek bada aangan tha”, press the arrow and keep the preview. Add three walls and a neem with two charpais. Drag to orbit, scroll to zoom, undo to revert. The local parser recognizes selected English, Hindi and Hinglish keywords. Without Supabase auth configured, approved asset IDs and undo history persist in this browser. Other people using this browser profile can see the layout. Undo all changes to clear it. Pending previews, text and audio are never written to this cache.
 
 ## Optional live development
 
@@ -18,3 +18,4 @@ Copy .env.example to .env.local. Restart after changes. Use fictional inputs.
 ## Team index
 
 [Handoff](HANDOFF.md) · [Tasks](TASKS.md) · [Scoring and X](HACKATHON.md) · [Original plan](PLAN.md) · [Architecture](ARCHITECTURE.md) · [Full flow](FLOW.md) · [Approvals](REVIEW.md) · [Testing](TESTING.md) · [Agent instructions](AGENTS.md)
+

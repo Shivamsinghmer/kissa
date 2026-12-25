@@ -27,3 +27,24 @@ for (const width of [390, 1280])
     await expect(page.getByTitle("वापस लें")).toBeVisible();
     expect(errors).toEqual([]);
   });
+test("reload restores only accepted changes and remembers undo", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Ek bada aangan tha").click();
+  const preview = page.getByRole("button", { name: "Preview" });
+  await preview.click();
+  await page.getByText("Keep changes").click();
+  await page.getByText("Radio").click();
+  await preview.click();
+  await expect(page.getByText("Discard")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Saved in this browser")).toBeVisible();
+  await page.getByText("Radio").click();
+  await preview.click();
+  await page.getByText("Discard").click();
+  await page.getByTitle("Undo").click();
+  await page.reload();
+  await expect(page.getByRole("heading")).toBeVisible();
+  await expect(page.getByTitle("Undo")).toBeDisabled();
+});

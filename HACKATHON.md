@@ -14,6 +14,7 @@ Use a registered email already listed on the leaderboard. Keep team spelling con
 
 ## Draft 1 · unpublished
 
-What did your grandparents’ courtyard look like? We’re building Kissa so families can remember it together. Today our local prototype turns “Ek bada aangan tha” into a 3D courtyard you can preview and undo. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+What did your grandparents’ courtyard look like? We’re building Kissa so families can remember it together. Today our local prototype turns “Ek bada aangan tha” into a 3D courtyard you can preview, undo and reopen in the same browser. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
 
 Attach a short fictional courtyard capture after verifying the build. Next stories for X are two-device editing, multilingual voice, a story attached to a radio and a return visit. Publish only demonstrated results.
+

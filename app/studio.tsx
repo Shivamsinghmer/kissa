@@ -1,7 +1,8 @@
 "use client";
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { schema } from "../lib/scene";
 import { NextIntlClientProvider, useTranslations } from "next-intl";
 import { create } from "zustand";
 import {
@@ -26,6 +27,8 @@ const messages = {
     local: "Local demo",
     preview: "Preview",
     undo: "Undo",
+    saved: "Saved in this browser",
+    failed: "Browser storage unavailable. Changes are temporary.",
   },
   hi: {
     title: "आप किस जगह को याद करना चाहेंगे?",
@@ -36,9 +39,17 @@ const messages = {
     local: "स्थानीय डेमो",
     preview: "झलक",
     undo: "वापस लें",
+    saved: "इस ब्राउज़र में सहेजा गया",
+    failed: "ब्राउज़र में सहेज नहीं पाए। बदलाव अस्थायी हैं।",
   },
 };
 const useHistory = create<{ steps: Scene[] }>(() => ({ steps: [[]] }));
+const storageKey = "kissa:demo:v1";
+const historySchema = schema
+  .array()
+  .min(1)
+  .max(9)
+  .refine((steps) => steps[0].length === 0);
 type Props = { live: boolean; auth: boolean };
 export default function Studio(props: Props) {
   const [lang, set] = useState<"hi" | "en">("en");
@@ -72,8 +83,36 @@ export default function Studio(props: Props) {
     </NextIntlClientProvider>
   );
 }
-function Editor({ live }: Props) {
+function Editor({ live, auth }: Props) {
   const t = useTranslations();
+  const [storage, setStorage] = useState<"loading" | "ready" | "failed">(
+    "loading",
+  );
+  useEffect(() => {
+    if (auth) {
+      setStorage("ready");
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw)
+        useHistory.setState({ steps: historySchema.parse(JSON.parse(raw)) });
+      setStorage("ready");
+    } catch {
+      setStorage("failed");
+    }
+  }, [auth]);
+  function commit(steps: Scene[]) {
+    useHistory.setState({ steps });
+    if (auth) return;
+    try {
+      if (steps.length === 1) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, JSON.stringify(steps));
+      setStorage("ready");
+    } catch {
+      setStorage("failed");
+    }
+  }
   const { steps } = useHistory(),
     scene = steps.at(-1)!;
   const [pending, show] = useState<Scene | null>(null),
@@ -111,6 +150,7 @@ function Editor({ live }: Props) {
       wait(false);
     }
   }
+  if (storage === "loading") return null;
   return (
     <>
       <div className="world">
@@ -124,7 +164,7 @@ function Editor({ live }: Props) {
         <button
           title={t("undo")}
           disabled={steps.length === 1 || !!pending || busy}
-          onClick={() => useHistory.setState({ steps: steps.slice(0, -1) })}
+          onClick={() => commit(steps.slice(0, -1))}
         >
           <Undo2 size={19} />
         </button>
@@ -148,7 +188,7 @@ function Editor({ live }: Props) {
             <button
               className="accent"
               onClick={() => {
-                useHistory.setState({ steps: [...steps, pending] });
+                commit([...steps, pending]);
                 show(null);
                 change("");
               }}
@@ -159,6 +199,14 @@ function Editor({ live }: Props) {
         ) : (
           <>
             <p role="status">{busy ? "…" : msg}</p>
+            {!auth &&
+              !msg &&
+              !busy &&
+              (storage === "failed" || scene.length > 0) && (
+                <div className="save-status" role="status">
+                  {t(storage === "failed" ? "failed" : "saved")}
+                </div>
+              )}
             <nav>
               {[
                 "Ek bada aangan tha",

@@ -20,7 +20,7 @@ flowchart LR
  S -. optional .-> O[Supabase email OTP]
 ```
 
-The route passes typed descriptions and asset IDs to 105B, selected clips to Saaras and translation requests to Translate. Upload returns editable text. Preview requires another explicit action. No audio is written by Kissa. Configured sign-in is independent of local scene state. Reload clears scenes. The owner-only migration is staged separately. No server endpoint currently saves a scene.
+The route passes typed descriptions and asset IDs to 105B, selected clips to Saaras and translation requests to Translate. Upload returns editable text. Preview requires another explicit action. No audio is written by Kissa. Configured sign-in is independent of local scene state. Without auth configuration, validated snapshots restore from browser storage. With auth configured the history remains in memory only to avoid sharing layouts between accounts. The owner-only migration is staged separately. No server endpoint currently saves a scene.
 
 ## Proposed pilot
 
@@ -80,3 +80,4 @@ Next replace string IDs with versioned operations from PLAN §6. Assign UUIDs at
 ## Tradeoffs for review
 
 Fixed slots make the first demo repeatable but cannot express free layouts. Snapshots simplify local undo but cannot reconcile parallel edits. Transactional revisions favor correctness over automatic merging. A stale proposal needs a new preview. Separate transcription and confirmation cost an extra interaction and let speakers correct names before interpretation.
+

@@ -237,3 +237,8 @@ nav button {
     flex-wrap: wrap;
   }
 }
+.save-status {
+  font-size: 13px;
+  margin-bottom: 12px;
+  color: #444833;
+}
