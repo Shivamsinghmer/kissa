@@ -860,3 +860,27 @@
     }
   }
 }
+
+/* Speaking a memory: hold to record, and the words arrive as the clips close. */
+.kissa-studio > .voice-card .listen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kissa-studio > .voice-card .listen button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  touch-action: none;
+  user-select: none;
+}
+.kissa-studio > .voice-card .listen small {
+  margin: 0;
+  background: none;
+  padding: 0;
+  color: #8d7660;
+  font-size: 0.68rem;
+}
+
+.kissa-studio > .voice-card .listen {pointer-events:auto}

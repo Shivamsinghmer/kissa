@@ -79,6 +79,25 @@ try {
   ).toBeVisible();
   await expect(input).toHaveValue("आँगन में एक रेडियो था");
   expect(uploads).toBe(2);
+  // Narration pauses on the highlighted object while the last clip is reviewed.
+  await page.getByTitle("Play the room").click();
+  const card = page.locator(".voice-card");
+  await expect(card.getByText("Nani", { exact: true })).toBeVisible();
+  const mic = card.getByRole("button", { name: "Hold to speak" });
+  await mic.focus();
+  await page.keyboard.down("Space");
+  await expect(card.getByText("Listening…")).toBeVisible();
+  await page.waitForTimeout(1200);
+  await page.keyboard.up("Space");
+  await released();
+  await expect(page.getByTitle("Play the room")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await expect(card.getByText("आँगन में रेडियो था", { exact: true })).toBeVisible();
+  await press("Keep what I said");
+  await expect(card.getByText("You", { exact: true })).toBeVisible();
+  await card.getByRole("button", { name: "Close" }).click();
   await context.grantPermissions([], { origin });
   await press("Record scene command");
   await expect(page.getByText("Voice unavailable. Try typing.")).toBeVisible();
