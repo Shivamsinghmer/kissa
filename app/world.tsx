@@ -1,6 +1,6 @@
 "use client";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { ContactShadows, Grid, OrbitControls } from "@react-three/drei";
+import { ContactShadows, OrbitControls } from "@react-three/drei";
 import { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 import { catalogue } from "../lib/catalogue";
@@ -114,7 +114,24 @@ function useRoomMaterials() {
       noise(ctx, size, 0.1);
     }, 1);
 
-    return { mud, plaster, wood, weave };
+    const ground = canvasTexture((ctx, size) => {
+      const gradient = ctx.createRadialGradient(
+        size / 2,
+        size / 2,
+        size * 0.12,
+        size / 2,
+        size / 2,
+        size * 0.55,
+      );
+      gradient.addColorStop(0, "#f7ecd9");
+      gradient.addColorStop(0.55, "#efe0c9");
+      gradient.addColorStop(1, "#e2cfb2");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      noise(ctx, size, 0.05);
+    }, 1);
+
+    return { mud, plaster, wood, weave, ground };
   }, []);
 }
 
@@ -144,7 +161,7 @@ function Slab({
         roughness={roughness}
         metalness={0.02}
         transparent={Boolean(ghost)}
-        opacity={ghost ? 0.18 : 1}
+        opacity={ghost ? 0.3 : 1}
         depthWrite={!ghost}
       />
     </mesh>
@@ -160,7 +177,7 @@ function Outline({ p, s }: { p: XYZ; s: XYZ }) {
         color="#8d7a63"
         wireframe
         transparent
-        opacity={0.42}
+        opacity={0.55}
         depthWrite={false}
       />
     </mesh>
@@ -233,7 +250,7 @@ function Neem({
 }) {
   const clusters = useMemo(() => {
     const out: { p: XYZ; r: number; shade: string }[] = [];
-    const shades = ["#7f9a4a", "#5c7f45", "#6d8f42", "#4a6d3c", "#8aa855"];
+    const shades = ["#6f8b3f", "#4f7038", "#5f8138", "#3f5f33", "#7c9a48"];
     for (let i = 0; i < 15; i += 1) {
       const angle = (i / 15) * Math.PI * 2;
       const ring = i < 6 ? 0.35 : 1.15;
@@ -363,9 +380,9 @@ function Controls({ reset }: { reset: number }) {
   const { camera, size } = useThree();
   useLayoutEffect(() => {
     camera.position
-      .set(8.4, 7.2, 12.4)
+      .set(10.6, 8.4, 15.2)
       .multiplyScalar(Math.max(1, (0.94 * size.height) / size.width));
-    camera.lookAt(0, 0.8, 0);
+    camera.lookAt(0, 1.15, 0);
   }, [camera, reset, size.width, size.height]);
   return (
     <OrbitControls
@@ -374,7 +391,7 @@ function Controls({ reset }: { reset: number }) {
       minDistance={6}
       maxDistance={48}
       maxPolarAngle={1.46}
-      target={[0, 0.8, 0]}
+      target={[0, 1.15, 0]}
     />
   );
 }
@@ -401,22 +418,22 @@ export default function World({
     <Canvas
       shadows="soft"
       dpr={[1, 1.5]}
-      camera={{ position: [8.4, 7.2, 12.4], fov: 34 }}
+      camera={{ position: [10.6, 8.4, 15.2], fov: 33 }}
       gl={{
         antialias: true,
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.06,
+        toneMappingExposure: 0.98,
       }}
       onPointerMissed={() => onSelect(null)}
     >
       <color attach="background" args={["#f6ece0"]} />
       <fog attach="fog" args={["#f6ece0", 26, 54]} />
-      <hemisphereLight args={["#fff4e2", "#c79a70", 1.15]} />
+      <hemisphereLight args={["#fff1de", "#b98d66", 0.62]} />
       <directionalLight
         castShadow
         position={[6.5, 11, 6]}
-        intensity={2.1}
-        color="#fff1d8"
+        intensity={1.72}
+        color="#fff3e0"
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
@@ -425,19 +442,8 @@ export default function World({
         shadow-camera-top={14}
         shadow-camera-bottom={-14}
       />
-      <directionalLight position={[-7, 5, -6]} intensity={0.45} color="#dfe7ff" />
+      <directionalLight position={[-7, 5, -6]} intensity={0.28} color="#dfe7ff" />
 
-      <Grid
-        args={[40, 40]}
-        position={[0, -0.155, 0]}
-        cellSize={0.5}
-        sectionSize={2}
-        cellColor="#d9c3a4"
-        sectionColor="#cbb08c"
-        fadeDistance={30}
-        fadeStrength={1.4}
-        infiniteGrid={false}
-      />
 
       {items.includes("floor") && (
         <group
@@ -556,7 +562,7 @@ export default function World({
       <Controls reset={reset} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.14, 0]} receiveShadow>
         <planeGeometry args={[60, 60]} />
-        <meshStandardMaterial color="#efe0cc" roughness={0.95} />
+        <meshStandardMaterial map={materials.ground} roughness={0.96} />
       </mesh>
     </Canvas>
   );

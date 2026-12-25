@@ -280,6 +280,15 @@ nav button {
   align-items: center;
   gap: 8px;
 }
+@media (min-width: 900px) {
+  .voice-card {
+    left: 24px;
+    bottom: auto;
+    top: 104px;
+    transform: none;
+    width: 360px;
+  }
+}
 @media (max-width: 720px) {
   .voice-card {
     bottom: 150px;
