@@ -417,6 +417,7 @@ export default function World({
   return (
     <Canvas
       shadows="soft"
+      frameloop="demand"
       dpr={[1, 1.5]}
       camera={{ position: [10.6, 8.4, 15.2], fov: 33 }}
       gl={{
@@ -562,6 +563,7 @@ export default function World({
         blur={2.6}
         far={5}
         resolution={256}
+        frames={1}
         color="#6b4a2f"
       />
 
