@@ -43,6 +43,8 @@ it("rejects invalid dimensions, coordinates, extra fields and invalid opening re
     { ...changes[3], size: [0, 2, 3] },
     { ...changes[4], object: { ...door, wallId: undefined } },
     { ...changes[4], object: { ...door, wallId: door.id } },
+    { ...changes[4], object: { ...door, offset: -0.25 } },
+    { ...changes[4], object: { ...door, offset: 24.25 } },
     { ...changes[0], force: true },
     { type: "DELETE" },
   ])
@@ -50,6 +52,13 @@ it("rejects invalid dimensions, coordinates, extra fields and invalid opening re
 });
 it("checks unique IDs, parent type and opening bounds independently of array order", () => {
   expect(sceneObjectsSchema.parse([door, wall])).toEqual([door, wall]);
+  // Offsets start at one end of a wall, coordinates at the scene centre.
+  const longWall = { ...wall, size: [24, 2, 0.16] };
+  const opening = { ...door, x: 6, offset: 18 };
+  expect(sceneObjectsSchema.parse([opening, longWall])).toEqual([
+    opening,
+    longWall,
+  ]);
   for (const invalid of [
     [wall, wall],
     [door],
