@@ -16,7 +16,7 @@ import {
   type SessionUser,
 } from "../contracts/rooms";
 
-type SupabaseBrowser = Awaited<ReturnType<typeof loadSupabase>>["client"];
+type SupabaseBundle = Awaited<ReturnType<typeof loadSupabase>>;
 
 async function loadSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -30,11 +30,11 @@ async function loadSupabase() {
   return { client: createClient(url, key) };
 }
 
-let cached: SupabaseBrowser | null = null;
+let cached: SupabaseBundle | null = null;
 
-async function supabase(): Promise<SupabaseBrowser> {
+async function supabase() {
   if (!cached) cached = await loadSupabase();
-  return cached;
+  return cached.client;
 }
 
 function unavailable(what: string): never {
