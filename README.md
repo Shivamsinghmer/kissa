@@ -4,6 +4,8 @@
 
 [Watch the Day 1 walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) · [See the Blender models](components/scene/models/README.md) · [Review the working branch](https://github.com/Shivamsinghmer/kissa/pull/11)
 
+On first visit choose **Play the room** to hear the four [generated family voices](public/demo/README.md), or **Add a memory** to attach text for this session. **Use this courtyard** previews the example as a starting layout. A new description starts your own scene. Only confirmed layouts enter the editor history. Open **Voices** on a saved scene to hear its stories.
+
 Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. Start cooking, answer the memory prompt and visit the family album in the sitting room. Choose **Build house** to preview another layout. Replies last for the current walk.
 
 ## Build a two-storey house
@@ -26,6 +28,7 @@ The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). Se
 
 | Product | What to try with a configured key |
 |---|---|
+| Bulbul v3 | Play the generated demo clips, or read an added Hindi or English memory aloud with the [voice route](app/api/voice/route.ts). Browser fallback is labelled. |
 | Saaras v4 | Upload a short fictional speech clip and check the editable transcript. |
 | Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. |
 | Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. |

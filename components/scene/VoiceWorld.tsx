@@ -136,6 +136,7 @@ function Slab({
   s,
   map,
   ghost,
+  dim,
   color = "#ffffff",
   roughness = 0.85,
 }: {
@@ -143,6 +144,7 @@ function Slab({
   s: XYZ;
   map?: THREE.Texture;
   ghost?: boolean;
+  dim?: boolean;
   color?: string;
   roughness?: number;
 }) {
@@ -154,8 +156,8 @@ function Slab({
         map={map}
         roughness={roughness}
         metalness={0.02}
-        transparent={Boolean(ghost)}
-        opacity={ghost ? 0.3 : 1}
+        transparent={Boolean(ghost || dim)}
+        opacity={ghost ? 0.3 : dim ? 0.42 : 1}
         depthWrite={!ghost}
       />
     </mesh>
@@ -163,9 +165,9 @@ function Slab({
 }
 
 /** The pencil outline: what an object looks like before anyone has spoken. */
-function Outline({ p, s }: { p: XYZ; s: XYZ }) {
+function Outline({ p, s, label }: { p: XYZ; s: XYZ; label?: string }) {
   return (
-    <mesh position={p}>
+    <mesh position={p} name={label}>
       <boxGeometry args={s} />
       <meshBasicMaterial
         color="#8d7a63"
@@ -392,6 +394,7 @@ function Controls({ reset }: { reset: number }) {
   return (
     <OrbitControls
       makeDefault
+      enableDamping={false}
       enablePan={false}
       minDistance={6}
       maxDistance={48}
@@ -405,12 +408,16 @@ function Controls({ reset }: { reset: number }) {
 
 export default function VoiceWorld({
   objects,
+  highlight,
+  ghostLabel,
   reset,
   described,
   selected,
   onSelect,
 }: {
   objects: PlacedObject[];
+  highlight?: Set<string> | null;
+  ghostLabel?: string;
   reset: number;
   described: Set<string>;
   selected: string | null;
@@ -477,9 +484,14 @@ export default function VoiceWorld({
             s={catalogue.floor.size}
             map={materials.mud}
             ghost={!describedCount("floor-1")}
+            dim={!!highlight && !highlight.has("floor-1")}
           />
           {!describedCount("floor-1") && (
-            <Outline p={[0, -0.075, 0]} s={catalogue.floor.size} />
+            <Outline
+              label={ghostLabel}
+              p={[0, -0.075, 0]}
+              s={catalogue.floor.size}
+            />
           )}
           {selected === "floor-1" && <Marker size={3.2} />}
         </group>
@@ -497,9 +509,14 @@ export default function VoiceWorld({
             s={catalogue.back.size}
             map={materials.plaster}
             ghost={!describedCount("back-1")}
+            dim={!!highlight && !highlight.has("back-1")}
           />
           {!describedCount("back-1") && (
-            <Outline p={[0, 1, -3]} s={catalogue.back.size} />
+            <Outline
+              label={ghostLabel}
+              p={[0, 1, -3]}
+              s={catalogue.back.size}
+            />
           )}
           {selected === "back-1" && <Marker size={2.2} />}
         </group>
@@ -522,9 +539,14 @@ export default function VoiceWorld({
               s={catalogue[asset].size}
               map={materials.plaster}
               ghost={!describedCount(id)}
+              dim={!!highlight && !highlight.has(id)}
             />
             {!describedCount(id) && (
-              <Outline p={[4 * x, 1, 0]} s={catalogue[asset].size} />
+              <Outline
+                label={ghostLabel}
+                p={[4 * x, 1, 0]}
+                s={catalogue[asset].size}
+              />
             )}
             {selected === id && <Marker size={2.2} />}
           </group>
@@ -598,6 +620,19 @@ export default function VoiceWorld({
             {selected === o.id && <Marker size={0.8} />}
           </group>
         ))}
+      {objects.map((item) => {
+        const id = item.id.replace(/^bed-/, "charpai-");
+        if (!highlight?.has(id)) return null;
+        return (
+          <group key={"hl-" + id} position={[item.x, 0, item.z]}>
+            <Marker
+              size={
+                item.asset === "neem" ? 2.4 : item.asset === "floor" ? 3.2 : 1.5
+              }
+            />
+          </group>
+        );
+      })}
       <ContactShadows
         position={[0, 0.005, 0]}
         opacity={0.42}

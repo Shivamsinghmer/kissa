@@ -60,6 +60,13 @@ it("upgrades the four-prompt history, preserving every undo step", () => {
   expect(loadDemo(cache)).toEqual([[]]);
 });
 
+it("migrates the narrated courtyard and its first edit from v1", () => {
+  const initial = ["floor", "neem", "charpai", "charpai", "radio"];
+  const frames = [initial, [...initial, "back"]];
+  const cache = cacheFor(frames);
+  expect(loadDemo(cache).map(assetNames)).toEqual(frames);
+  expect(loadDemo(cache).map(assetNames)).toEqual(frames);
+});
 it("reads v1 despite quota errors and refuses malformed snapshots", () => {
   const cache = cacheFor(legacy);
   expect(

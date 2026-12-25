@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { demoRoom } from "../voices";
 import { catalogue } from "../catalogue";
 import { placedObjectSchema, type PlacedObject } from "../contracts/scene";
 import { maxObjects, schema, type Scene } from "../scene";
@@ -88,7 +89,11 @@ const legacy = schema
   .array()
   .min(1)
   .max(9)
-  .refine((steps) => steps[0].length === 0);
+  // Older builds started either empty or with the narrated courtyard.
+  .refine(
+    (steps) =>
+      steps[0].length === 0 || steps[0].join(",") === demoRoom.join(","),
+  );
 const snapshot = placedObjectSchema
   .array()
   .max(maxObjects)

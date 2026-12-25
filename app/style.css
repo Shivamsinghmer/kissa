@@ -33,11 +33,35 @@
     padding: 20px 4%;
     z-index: 2;
   }
-  & > .studio-header > select {max-width:min(200px,32vw);text-overflow:ellipsis}
-  & > .studio-header .badge {max-width:28vw;overflow:hidden;text-overflow:ellipsis}
-  & .caption-select {display:inline-flex;align-items:center;gap:8px;color:#7d422b;font-size:13px;margin:8px 6px 0;}
-  & .caption-select select{max-width:160px;border-radius:16px;padding:5px 10px;background:#fffcf4;border:1px solid #92462444;}
-  & > .studio-composer > p[dir] {max-height:18dvh;overflow:auto;overflow-wrap:anywhere}
+  & > .studio-header > select {
+    max-width: min(200px, 32vw);
+    text-overflow: ellipsis;
+  }
+  & > .studio-header .badge {
+    max-width: 28vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .caption-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #7d422b;
+    font-size: 13px;
+    margin: 8px 6px 0;
+  }
+  & .caption-select select {
+    max-width: 160px;
+    border-radius: 16px;
+    padding: 5px 10px;
+    background: #fffcf4;
+    border: 1px solid #92462444;
+  }
+  & > .studio-composer > p[dir] {
+    max-height: 18dvh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
   & > .studio-header > strong {
     font: bold italic 42px Georgia;
     letter-spacing: -2px;
@@ -173,12 +197,36 @@
     & > .studio-header {
       gap: 4px;
     }
-    & > .studio-header > select {max-width:min(200px,32vw);text-overflow:ellipsis}
-  & > .studio-header .badge {max-width:28vw;overflow:hidden;text-overflow:ellipsis}
-  & .caption-select {display:inline-flex;align-items:center;gap:8px;color:#7d422b;font-size:13px;margin:8px 6px 0;}
-  & .caption-select select{max-width:160px;border-radius:16px;padding:5px 10px;background:#fffcf4;border:1px solid #92462444;}
-  & > .studio-composer > p[dir] {max-height:18dvh;overflow:auto;overflow-wrap:anywhere}
-  & > .studio-header > strong {
+    & > .studio-header > select {
+      max-width: min(200px, 32vw);
+      text-overflow: ellipsis;
+    }
+    & > .studio-header .badge {
+      max-width: 28vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    & .caption-select {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #7d422b;
+      font-size: 13px;
+      margin: 8px 6px 0;
+    }
+    & .caption-select select {
+      max-width: 160px;
+      border-radius: 16px;
+      padding: 5px 10px;
+      background: #fffcf4;
+      border: 1px solid #92462444;
+    }
+    & > .studio-composer > p[dir] {
+      max-height: 18dvh;
+      overflow: auto;
+      overflow-wrap: anywhere;
+    }
+    & > .studio-header > strong {
       font-size: 30px;
     }
 
@@ -474,5 +522,341 @@
     bottom: 8px;
     max-height: 28dvh;
     overflow: auto;
+  }
+}
+
+.kissa-studio {
+  /* The room first: who remembers it, and what is still unremembered. */
+  > .studio-tools button.on {
+    background: #b3543a;
+    color: #fff;
+  }
+  .ghost-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 251, 244, 0.92);
+    color: #8d7660;
+    border: 1px dashed rgba(141, 118, 96, 0.6);
+    white-space: nowrap;
+  }
+  .sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    transform: none;
+    max-height: 88dvh;
+    overflow-y: auto;
+    z-index: 8;
+    display: grid;
+    gap: 8px;
+    padding: 18px;
+    background: rgba(255, 251, 244, 0.97);
+    box-shadow: 0 -18px 44px rgba(90, 58, 32, 0.16);
+    border-radius: 22px 22px 0 0;
+  }
+  .sheet form {
+    display: grid;
+    gap: 10px;
+  }
+  .sheet p {
+    margin: 0;
+    font-weight: 600;
+  }
+  .sheet input {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(120, 88, 60, 0.24);
+    font-size: 0.95rem;
+  }
+  .sheet small {
+    color: #8d7660;
+  }
+
+  /* Three bands that never touch: title in the header, people under it, and the
+   primary action directly above the input panel. The scene keeps the middle. */
+  .room-head {
+    display: grid;
+    gap: 0;
+    position: static;
+    transform: none;
+    text-align: left;
+    pointer-events: none;
+  }
+  .room-head h1 {
+    position: static;
+    inset: auto;
+    left: auto;
+    translate: none;
+    width: auto;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .room-head p {
+    margin: 0;
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8d7660;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .people {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    gap: 7px;
+    padding: 0 14px 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .people button {
+    display: grid;
+    gap: 1px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(120, 88, 60, 0.16);
+    background: rgba(255, 251, 244, 0.92);
+    backdrop-filter: blur(8px);
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.76rem;
+    color: #4b392b;
+  }
+  .people button.on {
+    border-color: #b3543a;
+    box-shadow: 0 0 0 2px rgba(179, 84, 58, 0.22);
+  }
+  .people small {
+    color: #8d7660;
+    font-size: 0.66rem;
+  }
+  .people em {
+    font-style: normal;
+    color: #a08a75;
+    font-size: 0.64rem;
+  }
+  @media (max-width: 720px) {
+    > .studio-header {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    > .studio-header strong {
+      font-size: 17px;
+    }
+    > .studio-header select {
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+    .room-head h1 {
+      font-size: 0.86rem;
+    }
+    /* The count line repeats the strip's own counts; the strip says it better. */
+    .room-head p {
+      display: none;
+    }
+    /* One scrolling row, so the strip never wraps into the scene. */
+    .people {
+      gap: 6px;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      padding: 0 10px 6px;
+    }
+    /* The phone gets the compact chip: name and count, no relation line. */
+    .people button {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      flex: 0 0 auto;
+    }
+    .people small {
+      display: none;
+    }
+  }
+
+  button.add-memory {
+    display: block;
+    width: auto;
+    margin: 0 auto 6px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  /* The story chips are one scrolling row, so they cannot push the primary
+   action down into the scene on a narrow screen. */
+  > .studio-composer nav {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  > .studio-composer nav button {
+    flex: 0 0 auto;
+  }
+}
+
+.kissa-studio {
+  & > .studio-header {
+    z-index: 6;
+    padding: 10px 14px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  & > .studio-header > * {
+    flex: 0 0 auto;
+  }
+  & > .studio-header .room-head {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  & > .studio-header > strong {
+    font-size: 22px;
+    letter-spacing: -1px;
+    margin-right: 0;
+  }
+  & > .studio-header select {
+    padding: 7px 9px;
+    max-width: min(170px, 24vw);
+  }
+  & > .studio-header .ss-badge {
+    max-width: 24vw;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  & > .studio-visit,
+  & > .object-picker {
+    top: 136px;
+  }
+  & > .studio-tools {
+    top: 36%;
+    right: 2%;
+  }
+  & > .voice-card {
+    pointer-events: none;
+    top: 200px;
+    bottom: auto;
+    overflow-wrap: anywhere;
+  }
+  & > .voice-card :is(button, a, input) {
+    pointer-events: auto;
+  }
+  & > .sheet .row,
+  & .memory-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    align-items: center;
+  }
+  & > .sheet button,
+  & .memory-actions button {
+    cursor: pointer;
+    background: #fffcf6;
+    color: #773c22;
+    border-radius: 24px;
+    border: 1px solid #50391e21;
+    padding: 9px 14px;
+    margin: 0 0 6px;
+  }
+  & > .sheet .accent,
+  & .memory-actions .accent {
+    background: #ad4527;
+    color: white;
+  }
+  & > .studio-composer {
+    bottom: 2%;
+  }
+  & > .studio-composer > nav {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  & > .studio-composer > nav > * {
+    flex-shrink: 0;
+  }
+  & > .studio-composer > .save-status {
+    margin-bottom: 5px;
+  }
+  @media (max-width: 899px) {
+    & > .voice-card {
+      top: auto;
+      bottom: 5px;
+      pointer-events: auto;
+      max-height: 33dvh;
+    }
+    &:has(> .voice-card) > .studio-composer {
+      visibility: hidden;
+    }
+    & > .studio-header {
+      gap: 5px;
+      padding: 8px;
+    }
+    & > .studio-header strong {
+      font-size: 17px;
+      gap: 3px;
+    }
+    & > .studio-header strong svg {
+      width: 20px;
+    }
+    & > .studio-header select {
+      font-size: 12px;
+      padding: 7px 5px;
+    }
+    & > .studio-header > details > summary {
+      font-size: 11px;
+      padding: 6px;
+    }
+    & > .studio-header:has(details, button) .ss-badge {
+      max-width: 16vw;
+    }
+    & > .object-picker {
+      top: 100px;
+      right: 50%;
+      transform: translateX(50%);
+    }
+    & > .studio-visit {
+      top: 103px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 98vw;
+    }
+    &:has(.object-picker) > .studio-visit {
+      top: 156px;
+    }
+    &:has(.object-move) > .studio-visit {
+      top: 200px;
+    }
+    & > .studio-tools {
+      top: 34%;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    & > .studio-tools > button,
+    & > .studio-tools > .plan-link {
+      padding: 10px;
+      font-size: 11px;
+    }
+    & > .studio-composer > small {
+      display: block;
+      font-size: 11px;
+      margin: 2px;
+      padding: 4px;
+    }
   }
 }

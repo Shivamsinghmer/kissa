@@ -10,18 +10,26 @@
  * room_stories (see lib/server/memories.ts); the ids match the object ids the
  * scene draws.
  */
+import type { Language } from "./languages";
 import type { Scene } from "./scene";
 
 export type VoiceMemory = {
   objectId: string;
   speaker: string;
   relation: string;
-  language: "hi" | "en";
+  language: Language;
   original: string;
   translation: string;
   when: string;
   seconds: number;
+  /** A real audio file for the demo, when one exists. */
+  audio?: string;
+  /** How this voice is produced, so the card can say which it is. */
+  kind: "demo-sarvam" | "browser";
 };
+
+/** The room a first-time visitor lands in: a courtyard that already has voices. */
+export const demoRoom: Scene = ["floor", "neem", "charpai", "charpai", "radio"];
 
 export const demoVoices: VoiceMemory[] = [
   {
@@ -33,6 +41,8 @@ export const demoVoices: VoiceMemory[] = [
     translation: "I planted this neem when your mother was small.",
     when: "March 1998",
     seconds: 7,
+    audio: "/demo/nani-neem.wav",
+    kind: "demo-sarvam",
   },
   {
     objectId: "charpai-1",
@@ -42,6 +52,8 @@ export const demoVoices: VoiceMemory[] = [
     original: "इस चारपाई पर दादा जी दोपहर में सोते थे।",
     translation: "Grandfather slept on this charpai in the afternoons.",
     when: "June 1984",
+    audio: "/demo/papa-charpai.wav",
+    kind: "demo-sarvam",
     seconds: 5,
   },
   {
@@ -52,6 +64,8 @@ export const demoVoices: VoiceMemory[] = [
     original: "शाम को इसी रेडियो पर विविध भारती चलती थी।",
     translation: "In the evenings this radio played Vividh Bharati.",
     when: "1989",
+    audio: "/demo/chacha-radio.wav",
+    kind: "demo-sarvam",
     seconds: 6,
   },
   {
@@ -62,6 +76,8 @@ export const demoVoices: VoiceMemory[] = [
     original: "आँगन में सुबह पानी छिड़का जाता था, धूल बैठ जाती थी।",
     translation: "We sprinkled the courtyard each morning so the dust would settle.",
     when: "every summer",
+    audio: "/demo/ma-aangan.wav",
+    kind: "demo-sarvam",
     seconds: 6,
   },
 ];
@@ -80,6 +96,29 @@ export function objectIds(items: Scene): SceneObject[] {
     seen[asset] = index;
     return { id: asset + "-" + index, asset, index };
   });
+}
+
+export type Person = {
+  name: string;
+  relation: string;
+  language: Language;
+  objectIds: string[];
+};
+
+/** Who remembers what, in the order the room tells it. */
+export function people(voices: VoiceMemory[] = demoVoices): Person[] {
+  const byName = new Map<string, Person>();
+  for (const voice of voices) {
+    const person = byName.get(voice.speaker) ?? {
+      name: voice.speaker,
+      relation: voice.relation,
+      language: voice.language,
+      objectIds: [],
+    };
+    person.objectIds.push(voice.objectId);
+    byName.set(voice.speaker, person);
+  }
+  return [...byName.values()];
 }
 
 export function voiceFor(objectId: string, voices: VoiceMemory[] = demoVoices) {

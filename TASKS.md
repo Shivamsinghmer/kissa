@@ -21,7 +21,7 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
-| Two-storey houses and 22 scheduled Indian languages plus English | Shivam | Draft in HANDOFF.md | Social post and claim pending. Project update reserved for Shivam. | Unverified |
+| Main through #13, two-storey houses and 22 scheduled Indian languages plus English | Shivam | Draft in HANDOFF.md | Social post and claim pending. Project update reserved for Shivam. | Unverified |
 | Public foundation 8bce97e and local scene restoration | Janvi | [Draft 1](HACKATHON.md) | Draft unused. Day 1 project submitted | Unknown |
 | Team onboarding f704cc8 and Node 24 CI action updates | Janvi | [Day 1 alternative](HACKATHON.md#team-update) | Draft unused. Day 1 project submitted | Unknown |
 | Live Sarvam and Supabase checks | Janvi | [Live draft](HACKATHON.md#live-integrations) | Draft unused. Day 1 project submitted | Unknown |
