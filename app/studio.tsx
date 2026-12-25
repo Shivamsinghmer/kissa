@@ -433,7 +433,7 @@ function Editor({ live, auth }: Props) {
         <p>
           {t("remembered")} {roster.length}
         </p>
-      </header>
+      </div>
       <aside>
         <button
           title={t("playRoom")}
