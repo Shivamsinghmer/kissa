@@ -51,7 +51,8 @@ export const demoVoices: VoiceMemory[] = [
     original: "इस चारपाई पर दादा जी दोपहर में सोते थे।",
     translation: "Grandfather slept on this charpai in the afternoons.",
     when: "June 1984",
-    kind: "browser",
+    audio: "/demo/papa-charpai.wav",
+    kind: "demo-sarvam",
     seconds: 5,
   },
   {
@@ -62,7 +63,8 @@ export const demoVoices: VoiceMemory[] = [
     original: "शाम को इसी रेडियो पर विविध भारती चलती थी।",
     translation: "In the evenings this radio played Vividh Bharati.",
     when: "1989",
-    kind: "browser",
+    audio: "/demo/chacha-radio.wav",
+    kind: "demo-sarvam",
     seconds: 6,
   },
   {
@@ -73,7 +75,8 @@ export const demoVoices: VoiceMemory[] = [
     original: "आँगन में सुबह पानी छिड़का जाता था, धूल बैठ जाती थी।",
     translation: "We sprinkled the courtyard each morning so the dust would settle.",
     when: "every summer",
-    kind: "browser",
+    audio: "/demo/ma-aangan.wav",
+    kind: "demo-sarvam",
     seconds: 6,
   },
 ];
