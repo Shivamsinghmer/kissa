@@ -1,6 +1,11 @@
 "use client";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { ContactShadows, OrbitControls } from "@react-three/drei";
+import {
+  ContactShadows,
+  Instance,
+  Instances,
+  OrbitControls,
+} from "@react-three/drei";
 import { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 import { catalogue } from "../lib/catalogue";
@@ -142,6 +147,7 @@ function Slab({
   p,
   s,
   map,
+  bump,
   ghost,
   dim,
   color = "#ffffff",
@@ -150,6 +156,7 @@ function Slab({
   p: XYZ;
   s: XYZ;
   map?: THREE.Texture;
+  bump?: THREE.Texture;
   ghost?: boolean;
   dim?: boolean;
   color?: string;
@@ -161,6 +168,8 @@ function Slab({
       <meshStandardMaterial
         color={color}
         map={map}
+        bumpMap={bump}
+        bumpScale={bump ? 0.035 : 0}
         roughness={roughness}
         metalness={0.02}
         transparent={Boolean(ghost)}
@@ -261,20 +270,32 @@ function Neem({
   onSelect: (id: string) => void;
   id: string;
 }) {
-  const clusters = useMemo(() => {
-    const out: { p: XYZ; r: number; shade: string }[] = [];
-    const shades = ["#6f8b3f", "#4f7038", "#5f8138", "#3f5f33", "#7c9a48"];
-    for (let i = 0; i < 13; i += 1) {
-      const angle = (i / 13) * Math.PI * 2;
-      const ring = i < 4 ? 0.3 : i < 9 ? 1.0 : 1.45;
+  /* A neem's canopy is thousands of small leaflets, not a few faceted balls.
+     Two hundred instanced leaves read as foliage at the demo's distance and
+     still draw in one call, which the software renderer in CI needs. */
+  const leaves = useMemo(() => {
+    const out: { p: XYZ; s: XYZ; r: XYZ }[] = [];
+    for (let i = 0; i < 200; i += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const ring = Math.sqrt(Math.random()) * 1.75;
+      const height = 3.0 + Math.random() * 1.9;
+      const drop = ring / 1.75;
       out.push({
         p: [
-          Math.cos(angle) * ring * (0.7 + Math.random() * 0.5),
-          3.1 + Math.random() * 1.5,
-          Math.sin(angle) * ring * (0.7 + Math.random() * 0.5),
+          Math.cos(angle) * ring * (0.85 + Math.random() * 0.3),
+          height - drop * 0.5,
+          Math.sin(angle) * ring * (0.85 + Math.random() * 0.3),
         ],
-        r: 0.6 + Math.random() * 0.45,
-        shade: shades[i % shades.length],
+        s: [
+          0.9 + Math.random() * 0.5,
+          0.35 + Math.random() * 0.2,
+          0.9 + Math.random() * 0.5,
+        ],
+        r: [
+          Math.random() * Math.PI,
+          Math.random() * Math.PI,
+          Math.random() * Math.PI,
+        ],
       });
     }
     return out;
@@ -308,19 +329,20 @@ function Neem({
           <meshStandardMaterial map={wood} color="#6a412c" roughness={0.9} />
         </mesh>
       ))}
-      {clusters.map((cluster, i) => (
-        <mesh key={i} position={cluster.p} castShadow>
-          <dodecahedronGeometry args={[cluster.r, 1]} />
-          <meshStandardMaterial
-            color={cluster.shade}
-            roughness={0.78}
-            flatShading
-            transparent={Boolean(ghost)}
-            opacity={ghost ? 0.16 : 1}
-            depthWrite={!ghost}
-          />
-        </mesh>
-      ))}
+      <Instances limit={200} range={200} castShadow>
+        <sphereGeometry args={[0.19, 5, 4]} />
+        <meshStandardMaterial
+          color="#54763a"
+          roughness={0.74}
+          flatShading
+          transparent={Boolean(ghost)}
+          opacity={ghost ? 0.16 : 1}
+          depthWrite={!ghost}
+        />
+        {leaves.map((leaf, i) => (
+          <Instance key={i} position={leaf.p} scale={leaf.s} rotation={leaf.r} />
+        ))}
+      </Instances>
       {ghost && (
         <mesh position={[0, 3.4, 0]}>
           <icosahedronGeometry args={[1.5, 1]} />
@@ -522,6 +544,7 @@ export default function World({
             p={[0, -0.075, 0]}
             s={catalogue.floor.size}
             map={materials.mud}
+            bump={materials.mud}
             ghost={!describedCount("floor-1")}
           />
           {!describedCount("floor-1") && (
@@ -542,6 +565,7 @@ export default function World({
             p={[0, 1, -3]}
             s={catalogue.back.size}
             map={materials.plaster}
+            bump={materials.plaster}
             ghost={!describedCount("back-1")}
           />
           {!describedCount("back-1") && (
@@ -567,6 +591,7 @@ export default function World({
               p={[4 * x, 1, 0]}
               s={catalogue[asset].size}
               map={materials.plaster}
+              bump={materials.plaster}
               ghost={!describedCount(id)}
             />
             {!describedCount(id) && (
