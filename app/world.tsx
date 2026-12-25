@@ -251,16 +251,16 @@ function Neem({
   const clusters = useMemo(() => {
     const out: { p: XYZ; r: number; shade: string }[] = [];
     const shades = ["#6f8b3f", "#4f7038", "#5f8138", "#3f5f33", "#7c9a48"];
-    for (let i = 0; i < 15; i += 1) {
-      const angle = (i / 15) * Math.PI * 2;
-      const ring = i < 6 ? 0.35 : 1.15;
+    for (let i = 0; i < 26; i += 1) {
+      const angle = (i / 26) * Math.PI * 2;
+      const ring = i < 8 ? 0.3 : i < 18 ? 1.05 : 1.5;
       out.push({
         p: [
           Math.cos(angle) * ring * (0.7 + Math.random() * 0.5),
           3.1 + Math.random() * 1.5,
           Math.sin(angle) * ring * (0.7 + Math.random() * 0.5),
         ],
-        r: 0.55 + Math.random() * 0.45,
+        r: 0.42 + Math.random() * 0.38,
         shade: shades[i % shades.length],
       });
     }
@@ -445,6 +445,12 @@ export default function World({
       <directionalLight position={[-7, 5, -6]} intensity={0.28} color="#dfe7ff" />
 
 
+      {items.includes("floor") && (
+        <mesh position={[0, -0.11, 0]} receiveShadow>
+          <boxGeometry args={[9.4, 0.06, 7.4]} />
+          <meshStandardMaterial map={materials.mud} color="#c39a6f" roughness={0.95} />
+        </mesh>
+      )}
       {items.includes("floor") && (
         <group
           onClick={(event: ThreeEvent<MouseEvent>) => {
