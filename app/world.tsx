@@ -1,11 +1,6 @@
 "use client";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import {
-  ContactShadows,
-  Grid,
-  OrbitControls,
-  SoftShadows,
-} from "@react-three/drei";
+import { ContactShadows, Grid, OrbitControls } from "@react-three/drei";
 import { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 import { catalogue } from "../lib/catalogue";
@@ -239,9 +234,9 @@ function Neem({
   const clusters = useMemo(() => {
     const out: { p: XYZ; r: number; shade: string }[] = [];
     const shades = ["#7f9a4a", "#5c7f45", "#6d8f42", "#4a6d3c", "#8aa855"];
-    for (let i = 0; i < 22; i += 1) {
-      const angle = (i / 22) * Math.PI * 2;
-      const ring = i < 8 ? 0.35 : 1.15;
+    for (let i = 0; i < 15; i += 1) {
+      const angle = (i / 15) * Math.PI * 2;
+      const ring = i < 6 ? 0.35 : 1.15;
       out.push({
         p: [
           Math.cos(angle) * ring * (0.7 + Math.random() * 0.5),
@@ -405,7 +400,7 @@ export default function World({
   return (
     <Canvas
       shadows="soft"
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       camera={{ position: [8.4, 7.2, 12.4], fov: 34 }}
       gl={{
         antialias: true,
@@ -416,14 +411,13 @@ export default function World({
     >
       <color attach="background" args={["#f6ece0"]} />
       <fog attach="fog" args={["#f6ece0", 26, 54]} />
-      <SoftShadows size={26} samples={12} focus={0.7} />
       <hemisphereLight args={["#fff4e2", "#c79a70", 1.15]} />
       <directionalLight
         castShadow
         position={[6.5, 11, 6]}
         intensity={2.1}
         color="#fff1d8"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.02}
         shadow-camera-left={-14}
@@ -555,7 +549,7 @@ export default function World({
         scale={26}
         blur={2.6}
         far={5}
-        resolution={1024}
+        resolution={512}
         color="#6b4a2f"
       />
 
