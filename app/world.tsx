@@ -446,9 +446,9 @@ export default function World({
 
 
       {items.includes("floor") && (
-        <mesh position={[0, -0.11, 0]} receiveShadow>
-          <boxGeometry args={[9.4, 0.06, 7.4]} />
-          <meshStandardMaterial map={materials.mud} color="#c39a6f" roughness={0.95} />
+        <mesh position={[0, -0.125, 0]} receiveShadow>
+          <boxGeometry args={[8.5, 0.045, 6.5]} />
+          <meshStandardMaterial map={materials.mud} color="#d8bb95" roughness={0.97} />
         </mesh>
       )}
       {items.includes("floor") && (
