@@ -16,6 +16,25 @@ async function saved(page: Page) {
 }
 
 test.use({ hasTouch: true });
+test("a spoken or typed move waits for the right charpai", async ({ page }) => {
+  await page.goto("/");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Neem + two charpais");
+  await click("Preview");
+  await click("Keep changes");
+  const before = await saved(page);
+  await page.getByRole("textbox").fill("Move the charpai right");
+  await click("Preview");
+  await expect(page.getByText("Which charpai?")).toBeVisible();
+  await click("Charpai 2");
+  await expect(page.getByLabel("Position")).toContainText("-1.25");
+  expect(await saved(page)).toEqual(before);
+  await click("Keep changes");
+  const after = (await saved(page)).at(-1);
+  expect(after[1]).toEqual(before.at(-1)[1]);
+  expect(after[2]).toEqual({ ...before.at(-1)[2], x: -1.25 });
+});
 for (const width of [390, 1280]) {
   test("select, preview and undo by identity at " + width, async ({ page }) => {
     test.setTimeout(60000);

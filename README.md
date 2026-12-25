@@ -44,6 +44,14 @@ Open [the studio](http://127.0.0.1:3000). On Windows, use npm.cmd if PowerShell 
 
 Choose “Ek bada aangan tha”, press the arrow and keep the preview. Add three walls and a neem with two charpais. Drag to orbit, scroll to zoom, undo to revert. The local parser recognizes selected English, Hindi and Hinglish keywords. Without Supabase auth configured, approved asset IDs and undo history persist in this browser. Other people using this browser profile can see the layout. Undo all changes to clear it. Pending previews, text and audio are never written to this cache.
 
+## Plan a room
+
+Open [Room plan](http://127.0.0.1:3000/room/demo-home) from the studio. Choose **Try a furnished courtyard → Keep changes**. Select **Back wall → Kitchen entrance** and review the opening in 3D. Choose **Floor plan** to drag a bed or use the arrows to move it by 25 cm. Select **Courtyard** to resize the floor. Each wall supports one centred opening. Select the active opening again to close it.
+
+This practice layout is shared by tabs on the same browser profile and origin. It has its own undo history, separate from the studio and the village walk. Use fictional layouts. Private room links require a signed-in member. Live rooms are read-only while shared editing is being connected.
+
+In the [main studio](http://127.0.0.1:3000), add **Neem + two charpais** and keep the preview. Type “Move the charpai right”, press Preview, and choose **Charpai 2**. With Sarvam enabled, **Record scene command** sends a short clip when you stop or after 24 seconds. Cancel before stopping to avoid sending. Correct the transcript before previewing. A failed clip can be retried without recording again.
+
 ## Verify your changes
 
 Run `npm run verify` with Google Chrome installed and port 3189 free. It runs Vitest, builds the production app and starts a temporary local server for Playwright. Browser tests use fixtures even when .env.local exists. [GitHub Actions](https://github.com/Shivamsinghmer/kissa/actions) runs the same command on pull requests and pushes to main.

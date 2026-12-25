@@ -27,6 +27,8 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 | Four daily guides, shared page map and handoffs | Janvi | Covered by the existing Day 1 announcement | Internal coordination only. No duplicate submission | Unknown |
 | Village, furnished house and 24 models through d0eacc8 | Shivam | [Walkthrough with Blender renders](https://x.com/ShivamSinghMer/status/2136420282776871073) | Social and project receipts confirmed. Review pending. | Pending |
 | Day 1 leaderboard snapshot | Shivam | [Rank card](https://x.com/ShivamSinghMer/status/2136420524511363306) | Separate social receipt confirmed. Review pending. | Pending |
+| Local room plans and scene commands | Shivam | [Unsent draft and tests](team/SHIVAM.md#room-plan-and-scene-commands) | New social and project updates queued. The two submitted links above cover the previous milestone. | Unclaimed |
+| Launch film | Shivam | Draft only · “Remember the neem tree in Dadi’s courtyard? Our Kissa film follows one memory from a spoken description to a walk home.” | Local film and captions. Shivam will handle the next form. [Product evidence](HACKATHON.md#product-evidence-for-shivams-next-update) | Unclaimed |
 
 ## Day 1 · Dec 25
 
@@ -36,7 +38,7 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 - [x] Nandi · configure credentials, run seven live checks, apply rooms schema and verify isolation
 - [ ] Confirm the email callback in the browser. Indus daily spend checked privately, hackathon credit conversion unknown.
 - [x] Shivam · register seven procedural assets with bilingual labels in lib/catalogue.ts
-- [ ] Shivam · review external library licences when supplied
+- [x] Shivam · reviewed the [24 model sources](components/scene/models/README.md). All were generated for Kissa. No third-party model pack was supplied. Review any future imports before use.
 - [x] Add 24 synthetic Hindi, English and Hinglish cases
 - [ ] Anshika collects volunteer phrases and Janvi schedules family tests
 - [ ] All review [architecture](REVIEW.md), register individually and confirm Discord team instructions
@@ -49,12 +51,14 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 - [ ] Check the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) and [wall](https://www.sarvam.ai/year-end-hackathon/wall) after review. Verify the team label, Building, demo credit and both new posts against the baseline. The displayed snapshot still showed Kissa, Started and one approved post at submission time.
 
 ## Day 2 · Dec 26
-- [ ] Shivam · openings, placement, mobile controls and manual corrections
+- [x] Shivam · local openings, placement, mobile controls and manual corrections in [Room plan](http://127.0.0.1:3000/room/demo-home). Browser tests cover two tabs on one origin.
+- [ ] Shivam · connect shared approval and undo after live client support. Verify a second device with the dashboard and invite dialog.
 - [ ] Nandi · membership, single-use invites, revisions, Realtime and persistence
 - [ ] Anshika · dashboard, create and join. Janvi · object panel, two-device evidence and draft the two-device update. Confirm Building eligibility.
 
 ## Day 3 · Dec 27
-- [ ] Shivam · microphone, ambiguity selection and object panels
+- [x] Shivam · scene microphone, editable transcript and charpai clarification. Microphone tests use synthetic input and mocked replies.
+- [ ] Shivam · named placeholders and object panel integration when Janvi’s export lands
 - [ ] Nandi · caption APIs, contextual actions, questions and story persistence
 - [ ] Anshika · language catalogues and conversation tests. Janvi · connect stories and answers, verify evidence and draft the language update
 

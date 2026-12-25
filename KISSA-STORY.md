@@ -136,10 +136,10 @@ Kissa is a private, shared 3D space where families rebuild places they remember 
 
 | When the family… | What Kissa does | Status |
 |---|---|---|
-| Describes the courtyard | Saaras turns an uploaded clip into editable text. Sarvam 105B suggests objects. The app validates and previews them. | Live API checks passed. In-app microphone capture is planned. |
+| Describes the courtyard | Saaras turns a recorded or uploaded clip into editable text. Sarvam 105B suggests objects. The app validates and previews them. | Live API checks passed. Scene microphone controls tested with synthetic audio. |
 | Reads Dadi’s words | Sarvam Translate produces Hindi or English captions. | On-demand translation works. Independent preferences and wider coverage are planned. |
-| Adds familiar objects | The 3D renderer displays a floor, three walls, neem, charpais and radio. | Working at preset positions. Doors, windows, resizing and manual placement are planned. |
-| Changes their mind | People can discard, confirm or undo. | Working locally. Shared review, ambiguous selection and markers are planned. |
+| Adds familiar objects | The 3D renderer displays a floor, three walls, neem, charpais and radio. | The separate local room plan supports openings, floor resizing, dragging and rotation. |
+| Changes their mind | People can discard, confirm or undo. | Working locally. The studio asks which bed to move. Shared review and markers are planned. |
 | Comes back later | The browser can restore accepted layouts and undo history in demo mode. | Local only. Cloud persistence, invitations, remembered guests and simultaneous editing are planned. |
 | Keeps a story or asks a question | An object becomes a place for consented recordings, notes, translated captions and replies. | Planned. Uploading a clip for transcription does not save a story. |
 | Wants spoken guidance | Bulbul could read questions aloud. Transliteration could show Hindi in Roman letters. | Proposed. The family uses its own call app. Kissa does not place calls. |

@@ -1,0 +1,165 @@
+import { z } from "zod";
+import { catalogue } from "../catalogue";
+import {
+  sceneObjectsSchema,
+  type SceneObject,
+  type PlacedObject,
+} from "../contracts/scene";
+import { place, assetNames } from "./demo";
+import { propose, schema, type Scene } from "../scene";
+import type { SceneSnapshot } from "../contracts/rooms";
+
+export type Opening = Extract<SceneObject, { wallId: string }>;
+export type Layout = SceneObject[];
+export type Portal = "door" | "window" | "kitchen";
+export const isOpening = (o: SceneObject): o is Opening => "wallId" in o;
+export const solids = (items: Layout) =>
+  items.filter((o): o is PlacedObject => !isOpening(o));
+export const movable = (o: PlacedObject) =>
+  o.asset !== "floor" && catalogue[o.asset].placement !== "boundary";
+export const snap = (n: number) => Math.round(n * 4) / 4;
+export const dimension = (n: number) =>
+  Math.min(24, Math.max(4, Math.round(n * 2) / 2));
+export const isKitchen = (o: Opening) => o.id.startsWith("kitchen-");
+
+export type Edit =
+  | { type: "add"; assets: Scene }
+  | { type: "resize"; width: number; depth: number }
+  | { type: "opening"; wallId: string; kind: Portal | null }
+  | { type: "move"; id: string; x: number; z: number; rotation: number };
+
+function anchor(o: PlacedObject, w: number, d: number): PlacedObject {
+  switch (o.asset) {
+    case "floor":
+      return { ...o, size: [w, o.size[1], d] };
+    case "back":
+      return { ...o, z: -d / 2, size: [w, 2, 0.16] };
+    case "left":
+    case "right":
+      return {
+        ...o,
+        x: ((o.asset === "left" ? -1 : 1) * w) / 2,
+        size: [0.16, 2, d],
+      };
+    default:
+      return o;
+  }
+}
+
+// The offset is measured from the wall start. A resized wall keeps its opening centred.
+function opening(wall: PlacedObject, kind: Portal): Opening {
+  const back = wall.asset === "back";
+  return {
+    id: kind + "-" + wall.id,
+    wallId: wall.id,
+    asset: kind === "window" ? "window" : "door",
+    x: wall.x,
+    z: wall.z,
+    rotation: back ? 0 : Math.PI / 2,
+    offset: wall.size[back ? 0 : 2] / 2,
+    size: kind === "window" ? [1.5, 0.85, 0.16] : [1.25, 1.8, 0.16],
+  };
+}
+function bounds(o: PlacedObject) {
+  if (o.asset === "neem") return [0.23, 0.23];
+  const c = Math.abs(Math.cos(o.rotation)),
+    s = Math.abs(Math.sin(o.rotation));
+  return [
+    (c * o.size[0] + s * o.size[2]) / 2,
+    (s * o.size[0] + c * o.size[2]) / 2,
+  ];
+}
+export function fits(items: Layout) {
+  const floor = items.find((o) => o.asset === "floor");
+  if (!floor) return items.length === 0;
+  const furniture = solids(items).filter(movable);
+  return furniture.every((o, i) => {
+    const [a, b] = bounds(o);
+    if (
+      Math.abs(o.x) + a > floor.size[0] / 2 - 0.1 ||
+      Math.abs(o.z) + b > floor.size[2] / 2 - 0.1
+    )
+      return false;
+    const hits = (x: number, z: number, w: number, d: number) =>
+      Math.abs(o.x - x) < a + w - 1e-6 && Math.abs(o.z - z) < b + d - 1e-6;
+    if (
+      items.some(
+        (p) =>
+          isOpening(p) &&
+          p.asset === "door" &&
+          (p.rotation === 0
+            ? hits(p.x, p.z, p.size[0] / 2, 0.8)
+            : hits(p.x, p.z, 0.8, p.size[0] / 2)),
+      )
+    )
+      return false;
+    return !furniture.slice(0, i).some((other) => {
+      const [w, d] = bounds(other);
+      return hits(other.x, other.z, w, d);
+    });
+  });
+}
+
+export const layoutSchema = sceneObjectsSchema.refine(
+  (items) => items.length <= 18 && fits(items),
+);
+export const roomHistory = z.object({
+  revision: z.number().int().nonnegative(),
+  steps: layoutSchema.array().min(1).max(32),
+});
+
+export function preview(items: Layout, edit: Edit): Layout | null {
+  let objects = solids(items);
+  const ports = items.filter(isOpening);
+  const floor = objects.find((o) => o.asset === "floor");
+  if (!floor && edit.type !== "add") return null;
+  let w = floor?.size[0] ?? 8,
+    d = floor?.size[2] ?? 6;
+  if (edit.type === "add") {
+    const names = propose(assetNames(objects), ["floor", ...edit.assets]);
+    if (names.length === objects.length) return null;
+    objects = place(names, objects).map((o) =>
+      objects.includes(o) ? o : { ...o, x: snap(o.x), z: snap(o.z) },
+    );
+  } else if (edit.type === "resize") {
+    w = dimension(edit.width);
+    d = dimension(edit.depth);
+  } else if (edit.type === "move") {
+    const target = objects.find((o) => o.id === edit.id);
+    if (!target || !movable(target)) return null;
+    objects = objects.map((o) =>
+      o === target
+        ? {
+            ...o,
+            x: snap(edit.x),
+            z: snap(edit.z),
+            rotation: edit.rotation % (2 * Math.PI),
+          }
+        : o,
+    );
+  } else if (
+    !objects.some(
+      (o) =>
+        o.id === edit.wallId && catalogue[o.asset].placement === "boundary",
+    )
+  )
+    return null;
+  const result: Layout = objects.map((o) => anchor(o, w, d));
+  for (const wall of solids(result)) {
+    if (catalogue[wall.asset].placement !== "boundary") continue;
+    const existing = ports.find((p) => p.wallId === wall.id);
+    const kind =
+      edit.type === "opening" && edit.wallId === wall.id
+        ? edit.kind
+        : existing && (isKitchen(existing) ? "kitchen" : existing.asset);
+    if (kind) result.push(opening(wall, kind));
+  }
+  return layoutSchema.safeParse(result).success ? result : null;
+}
+
+// The current live client synthesises coordinates for legacy asset-name arrays.
+// Place those names as in the original studio, retaining the room's own IDs.
+export function readLegacy(snapshot: SceneSnapshot): Layout {
+  const names = schema.parse(snapshot.objects.map((o) => o.asset));
+  return place(names).map((o, i) => ({ ...o, id: snapshot.objects[i].id }));
+}

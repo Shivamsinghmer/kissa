@@ -1,0 +1,30 @@
+import RoomEditor from "../../../components/studio/room/RoomEditor";
+import { FIXTURE_ROOM_ID } from "../../../lib/contracts/rooms";
+export const dynamic = "force-dynamic";
+export default async function RoomPage({
+  params,
+}: {
+  params: Promise<{ roomId: string }>;
+}) {
+  const { roomId } = await params;
+  const local = roomId === FIXTURE_ROOM_ID;
+  const live =
+    process.env.KISSA_FIXTURE_MODE !== "1" &&
+    !!(
+      process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    );
+  return (
+    <RoomEditor
+      key={roomId}
+      roomId={roomId}
+      mode={
+        local
+          ? "local"
+          : live && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(roomId)
+            ? "live"
+            : "denied"
+      }
+    />
+  );
+}

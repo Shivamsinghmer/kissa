@@ -4,6 +4,12 @@ Run `npm run verify` for the complete suite. Browser tests set KISSA_FIXTURE_MOD
 
 Run npm test, npm run build and npx playwright test (installed Chrome, port 3189, fixture mode). Confirm the canvas loads, proposals can be discarded or accepted and the language switch and undo work. Inspect the miniature at 390 and 1280 pixels. Verify reduced motion with OS settings.
 
+## Room and microphone checks
+
+The [room suite](e2e/room.spec.ts) tests a practice layout on one origin. A second tab verifies stale revisions. A simulated storage error on Keep must leave the revision unchanged and allow retry. Two tabs do not prove two-device collaboration.
+
+After building, run `node e2e/scene-voice.mjs` separately. It starts an isolated loopback server, uses a fake Chrome microphone, intercepts the speech and caption requests and blocks other origins. It checks cancellation, audio track release, retry, transcript correction, translation and denied microphone access. The live callback and a real phone remain separate checks.
+
 ## Live checks still required
 
 1. Configure .env.local and restart on loopback. Verify Sarvam status. Use a fictional short Hindi audio clip under 30 seconds. Check the editable Saaras transcript. Correct names and request an English caption. Compare meaning with a fluent speaker.

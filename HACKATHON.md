@@ -2,6 +2,12 @@
 
 Use **BRX Devs** for the team, **Kissa** for the product and the same Luma account for every update.
 
+### Product evidence for Shivam’s next update
+
+Shivam will fill the form. Check [the memory route](app/api/memory/route.ts) before changing the product list. Saaras v3 transcribes speech, Sarvam 105B interprets scene descriptions and Mayura / Sarvam Translate generates captions. The model request uses the V1 chat completions endpoint documented under [Token Factory](https://docs.sarvam.ai/api/token-factory/chat-completions). This is the platform serving the 105B request. Separate leaderboard credit for the platform is unconfirmed.
+
+Bulbul v3 generated the launch film’s narration. In the application, the existing browser voice and recorded sample are separate from that use of Bulbul. No Prism, Dictate, Document AI, Voice Agents, Content Studio or Cowork integration is evidenced on this branch. Both new video files remain local. Do not submit local file paths or template dashboard numbers as evidence.
+
 Checked the [official points page](https://www.sarvam.ai/year-end-hackathon#points), [update forms](https://www.sarvam.ai/year-end-hackathon#update) and [live leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) on Dec 25, 2026. The leaderboard contributes 10% and judging contributes 90%. Recheck the live rules before each milestone.
 
 ## Current scoring

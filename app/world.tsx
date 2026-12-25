@@ -2,6 +2,8 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls, Shadow, useProgress } from "@react-three/drei";
 import { Artifact } from "../components/scene/Artifact";
+import { RoomWall } from "../components/scene/RoomWall";
+import type { Opening } from "../lib/placement/room";
 import { useLayoutEffect, useRef, type ComponentRef } from "react";
 import type { PlacedObject, SelectionHandler } from "../lib/contracts/scene";
 type XYZ = [number, number, number];
@@ -39,7 +41,15 @@ function Bed() {
   );
 }
 
-function Controls({ reset, focus }: { reset: number; focus?: PlacedObject }) {
+function Controls({
+  reset,
+  focus,
+  scale,
+}: {
+  reset: number;
+  focus?: PlacedObject;
+  scale: number;
+}) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const { camera, size } = useThree();
   useLayoutEffect(() => {
@@ -61,18 +71,20 @@ function Controls({ reset, focus }: { reset: number; focus?: PlacedObject }) {
         .add(orbit.target);
     } else {
       orbit.target.set(0, 0, 0);
-      camera.position.set(9, 9, 13).multiplyScalar(Math.max(1, 0.94 * ratio));
+      camera.position
+        .set(9, 9, 13)
+        .multiplyScalar(scale * Math.max(1, 0.94 * ratio));
     }
     camera.lookAt(orbit.target);
     orbit.update();
-  }, [camera, focus, reset, size.width, size.height]);
+  }, [camera, focus, reset, size.width, size.height, scale]);
   return (
     <OrbitControls
       ref={controls}
       makeDefault
       enablePan={false}
       minDistance={0.65}
-      maxDistance={52}
+      maxDistance={52 * scale}
       maxPolarAngle={1.48}
     />
   );
@@ -173,7 +185,15 @@ export default function World({
   selectedObjectId,
   focusId,
   onSelect,
+  openings = [],
+  hi = false,
+  previewIds = [],
+  scale = 1,
 }: {
+  openings?: Opening[];
+  hi?: boolean;
+  previewIds?: string[];
+  scale?: number;
   items: PlacedObject[];
   focusId: string | null;
   reset: number;
@@ -237,40 +257,50 @@ export default function World({
           sectionColor="#ccb99c"
           fadeDistance={34}
         />
-        {items.map((item) => (
-          <group
-            key={item.id}
-            position={[item.x, 0, item.z]}
-            rotation={[0, item.rotation, 0]}
-            onClick={(event) => {
-              event.stopPropagation();
-              if (!gesture.current.drag && event.delta <= 5)
-                onSelect(item.asset === "floor" ? null : item.id);
-            }}
-          >
-            {!["floor", "back", "left", "right"].includes(item.asset) && (
-              <Shadow
-                raycast={() => {}}
-                position-y={0.004}
-                scale={
-                  item.asset === "neem"
-                    ? [1.5, 1.5, 1]
-                    : [item.size[0] * 1.6, item.size[2] * 1.7, 1]
-                }
-                color="#40210e"
-                opacity={0.31}
-                colorStop={0.27}
-              />
-            )}
-            <Artifact item={item}>
-              <Model item={item} />
-            </Artifact>
-            {item.id === selectedObjectId && !focusId && (
-              <Highlight item={item} />
-            )}
-          </group>
-        ))}
-        <Controls reset={reset} focus={items.find((o) => o.id === focusId)} />
+        {items.map((item) => {
+          const opening = openings.find((o) => o.wallId === item.id);
+          return (
+            <group
+              key={item.id}
+              position={[item.x, 0, item.z]}
+              rotation={[0, item.rotation, 0]}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (!gesture.current.drag && event.delta <= 5)
+                  onSelect(item.asset === "floor" ? null : item.id);
+              }}
+            >
+              {!["floor", "back", "left", "right"].includes(item.asset) && (
+                <Shadow
+                  raycast={() => {}}
+                  position-y={0.004}
+                  scale={
+                    item.asset === "neem"
+                      ? [1.5, 1.5, 1]
+                      : [item.size[0] * 1.6, item.size[2] * 1.7, 1]
+                  }
+                  color="#40210e"
+                  opacity={0.31}
+                  colorStop={0.27}
+                />
+              )}
+              {opening ? (
+                <RoomWall wall={item} opening={opening} hi={hi} />
+              ) : (
+                <Artifact item={item}>
+                  <Model item={item} />
+                </Artifact>
+              )}
+              {(item.id === selectedObjectId || previewIds.includes(item.id)) &&
+                !focusId && <Highlight item={item} />}
+            </group>
+          );
+        })}
+        <Controls
+          reset={reset}
+          scale={scale}
+          focus={items.find((o) => o.id === focusId)}
+        />
       </Canvas>
     </div>
   );

@@ -3,6 +3,7 @@ import { FIXTURE_ROOM_ID } from "../contracts/rooms";
 import { expect, it } from "vitest";
 import {
   appendStep,
+  bedCommand,
   assetNames,
   loadDemo,
   nudge,
@@ -10,6 +11,14 @@ import {
   saveDemo,
 } from "./demo";
 import { fixture, propose } from "../scene";
+
+it("asks which bed before moving and respects negation", () => {
+  expect(bedCommand("move the charpai")).toEqual({});
+  expect(bedCommand("चारपाई दाएँ खिसकाओ")).toEqual({ direction: "right" });
+  expect(bedCommand("shift the bed left")).toEqual({ direction: "left" });
+  expect(bedCommand("don't move the bed")).toBeNull();
+  expect(bedCommand("remove the charpai")).toBeNull();
+});
 
 const prompts = [
   "Ek bada aangan tha",

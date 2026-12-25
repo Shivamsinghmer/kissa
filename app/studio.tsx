@@ -11,10 +11,13 @@ import { useEffect, useState } from "react";
 import { catalogue, describeChanges } from "../lib/catalogue";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import ObjectPicker, { objectLabel } from "../components/studio/ObjectPicker";
+import { Voice } from "../components/studio/walk/Voice";
 import type { PlacedObject, SelectionHandler } from "../lib/contracts/scene";
 import {
   appendStep,
   assetNames,
+  bedCommand,
+  nudge,
   loadDemo,
   place,
   saveDemo,
@@ -96,8 +99,7 @@ const messages = {
     failed: "ब्राउज़र में सहेज नहीं पाए। बदलाव अस्थायी हैं।",
     play: "आवाज़ सुनें",
     translation: "हिंदी में",
-    undescribed:
-      "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
+    undescribed: "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
     voiceNote: "डेमो आवाज़, इसी ब्राउज़र से।",
     close: "बंद करें",
   },
@@ -228,6 +230,8 @@ function Editor({ live, auth }: Props) {
   const [voices, showVoices] = useState(false);
   const [focusId, focus] = useState<string | null>(null);
   const [selectedObjectId, onSelect] = useState<string | null>(null);
+  const [choosing, ask] = useState(false);
+  const [recording, setRecording] = useState(false);
   const [pending, show] = useState<PlacedObject[] | null>(null);
   const scene = steps.at(-1)!;
   const moving = !!pending && pending.length === scene.length;
@@ -236,7 +240,33 @@ function Editor({ live, auth }: Props) {
   const voiceId = selectedObjectId?.replace(/^bed-/, "charpai-") ?? null;
   const voiceView = voices && !focusId && !!scene.length;
   const selected = visible.find((o) => o.id === selectedObjectId);
+  const beds = scene.filter((o) => o.asset === "charpai");
+  function chooseBed(id: string) {
+    ask(false);
+    focus(null);
+    onSelect(id);
+    const direction = bedCommand(text)?.direction;
+    if (!direction) {
+      say(
+        locale === "hi"
+          ? "तीर से दिशा चुनें।"
+          : "Use the arrows to choose a direction.",
+      );
+      return;
+    }
+    const next = nudge(scene, id, direction);
+    if (next) {
+      show(next);
+      say("");
+    } else
+      say(
+        locale === "hi"
+          ? "उस ओर जगह नहीं है।"
+          : "There isn’t room in that direction.",
+      );
+  }
   const select: SelectionHandler = (id) => {
+    if (choosing && id && beds.some((o) => o.id === id)) return chooseBed(id);
     if (!pending) {
       onSelect(id);
       if (id !== selectedObjectId) focus(null);
@@ -271,11 +301,27 @@ function Editor({ live, auth }: Props) {
     [busy, wait] = useState(false),
     [reset, center] = useState(0);
   function change(s: string) {
+    ask(false);
     edit(s);
     say("");
   }
   async function submit(file?: File, translate = false) {
+    if (busy || recording) return;
+    ask(false);
     if (!file && !translate) {
+      if (bedCommand(text)) {
+        if (!beds.length)
+          return say(
+            locale === "hi" ? "पहले चारपाई जोड़ें।" : "Add a charpai first.",
+          );
+        if (beds.length === 1) return chooseBed(beds[0].id);
+        focus(null);
+        showVoices(false);
+        onSelect(null);
+        ask(true);
+        say("");
+        return;
+      }
       const draft = describeHome(text, plan);
       if (
         draft &&
@@ -347,6 +393,7 @@ function Editor({ live, auth }: Props) {
             focusId={focusId}
             selectedObjectId={selectedObjectId}
             onSelect={select}
+            previewIds={choosing ? beds.map((o) => o.id) : []}
           />
         )}
       </div>
@@ -408,6 +455,16 @@ function Editor({ live, auth }: Props) {
         </div>
       )}
       <aside className="studio-tools">
+        {!pending && (
+          <a
+            className="plan-link"
+            href="/room/demo-home"
+            target="_blank"
+            rel="noopener"
+          >
+            {locale === "hi" ? "नक्शा" : "Room plan"} ↗
+          </a>
+        )}
         <button
           title="Reset view"
           onClick={() => {
@@ -419,7 +476,7 @@ function Editor({ live, auth }: Props) {
         </button>
         <button
           title={t("undo")}
-          disabled={steps.length === 1 || !!pending || busy}
+          disabled={steps.length === 1 || !!pending || busy || choosing}
           onClick={() => commit(steps.slice(0, -1))}
         >
           <Undo2 size={19} />
@@ -455,7 +512,15 @@ function Editor({ live, auth }: Props) {
           </div>
         ) : (
           <>
-            <p role="status">{busy ? "…" : msg}</p>
+            <p role="status">
+              {busy
+                ? "…"
+                : recording
+                  ? locale === "hi"
+                    ? "निर्देश सुन रहे हैं…"
+                    : "Voice command in progress…"
+                  : msg}
+            </p>
             {!auth &&
               !msg &&
               !busy &&
@@ -464,62 +529,92 @@ function Editor({ live, auth }: Props) {
                   {t(storage === "failed" ? "failed" : "saved")}
                 </div>
               )}
-            <nav>
-              {[
-                "Ek bada aangan tha",
-                "तीन दीवारें",
-                "Neem + two charpais",
-                "Radio",
-              ].map((s) => (
-                <button disabled={busy} key={s} onClick={() => change(s)}>
-                  {s}
-                </button>
-              ))}
-              <select
-                value=""
-                aria-label={t("addProps")}
-                disabled={busy || scene.length === maxObjects}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (!value) return;
-                  const extra = assets.filter((a) => a === value);
-                  const next = propose(
-                    assetNames(scene),
-                    value === "all" ? [...assets, "charpai"] : extra,
-                  );
-                  if (next.length > scene.length) {
-                    say("");
-                    focus(null);
-                    onSelect(null);
-                    show(place(next, scene));
-                  }
-                }}
+            {choosing ? (
+              <nav
+                aria-label={
+                  locale === "hi" ? "कौन सी चारपाई?" : "Which charpai?"
+                }
               >
-                <option value="" disabled>
-                  ＋ {t("addProps")}
-                </option>
-                <option value="all">{t("furnished")}</option>
-                {(
-                  [
-                    "matka",
-                    "tulsi",
-                    "pump",
-                    "trunk",
-                    "chair",
-                    "lantern",
-                    "tea",
-                  ] as const
-                ).map((asset) => (
-                  <option
-                    key={asset}
-                    disabled={scene.some((o) => o.asset === asset)}
-                    value={asset}
-                  >
-                    {catalogue[asset][locale === "hi" ? "hi" : "en"]}
-                  </option>
+                <strong>
+                  {locale === "hi" ? "कौन सी चारपाई?" : "Which charpai?"}
+                </strong>
+                {beds.map((bed) => (
+                  <button key={bed.id} onClick={() => chooseBed(bed.id)}>
+                    {objectLabel(bed, locale)}
+                  </button>
                 ))}
-              </select>
-            </nav>
+                <button onClick={() => ask(false)}>{t("cancel")}</button>
+              </nav>
+            ) : (
+              <nav>
+                {live && !busy && (
+                  <Voice
+                    hi={locale === "hi"}
+                    command
+                    onText={change}
+                    onActive={setRecording}
+                  />
+                )}
+                {!recording && (
+                  <>
+                    {[
+                      "Ek bada aangan tha",
+                      "तीन दीवारें",
+                      "Neem + two charpais",
+                      "Radio",
+                    ].map((s) => (
+                      <button disabled={busy} key={s} onClick={() => change(s)}>
+                        {s}
+                      </button>
+                    ))}
+                    <select
+                      value=""
+                      aria-label={t("addProps")}
+                      disabled={busy || scene.length === maxObjects}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (!value) return;
+                        const extra = assets.filter((a) => a === value);
+                        const next = propose(
+                          assetNames(scene),
+                          value === "all" ? [...assets, "charpai"] : extra,
+                        );
+                        if (next.length > scene.length) {
+                          say("");
+                          focus(null);
+                          onSelect(null);
+                          show(place(next, scene));
+                        }
+                      }}
+                    >
+                      <option value="" disabled>
+                        ＋ {t("addProps")}
+                      </option>
+                      <option value="all">{t("furnished")}</option>
+                      {(
+                        [
+                          "matka",
+                          "tulsi",
+                          "pump",
+                          "trunk",
+                          "chair",
+                          "lantern",
+                          "tea",
+                        ] as const
+                      ).map((asset) => (
+                        <option
+                          key={asset}
+                          disabled={scene.some((o) => o.asset === asset)}
+                          value={asset}
+                        >
+                          {catalogue[asset][locale === "hi" ? "hi" : "en"]}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
+              </nav>
+            )}
             <form
               className="row"
               onSubmit={(e) => {
@@ -527,7 +622,7 @@ function Editor({ live, auth }: Props) {
                 submit();
               }}
             >
-              {live && (
+              {live && !recording && (
                 <>
                   <label title="Send a clip under 30 seconds to Saaras">
                     <AudioLines />
@@ -555,7 +650,7 @@ function Editor({ live, auth }: Props) {
               )}
               <input
                 aria-label={t("hint")}
-                disabled={busy}
+                disabled={busy || recording}
                 maxLength={500}
                 placeholder={t("hint")}
                 value={text}
@@ -563,7 +658,7 @@ function Editor({ live, auth }: Props) {
               />
               <button
                 className="accent"
-                disabled={!text.trim() || busy}
+                disabled={!text.trim() || busy || recording}
                 aria-label={t("preview")}
               >
                 <ArrowUp />

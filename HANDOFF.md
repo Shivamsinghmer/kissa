@@ -20,6 +20,10 @@ Node 24 on Windows. The baseline includes mocked provider checks, mobile and des
 
 ## Resume here
 
+**Room editing checkpoint · Dec 25.** On `feat/courtyard-models`, open [Room plan](http://127.0.0.1:3000/room/demo-home) and try the [review flow](FLOW.md). Local approvals persist across reloads and update other tabs on this origin. This layout stays separate from the village walk. The studio at `/` now asks which bed to move and offers a scene microphone when Sarvam is enabled. See [Shivam’s notes](team/SHIVAM.md#room-plan-and-scene-commands) for dependencies.
+
+The live room reader needs a Supabase session and room access. [The live client](lib/client/kissa.ts) still rejects proposal, review and undo requests. Keep shared editing disabled until accepted transforms can be read back and undone. Dashboard, InviteDialog and MemoryPanel exports are absent from this branch. Do not copy their unmerged implementations.
+
 1. Check [TASKS.md](TASKS.md) and [HACKATHON.md](HACKATHON.md). The first announcement and all three products were credited. The Dec 25 baseline was 84 points. Sarvam confirmed receipt of the BRX Devs name, project demo and two new post links. Check the leaderboard and wall after review. Do not resubmit either post.
 2. Seven live checks passed on Dec 25. The rooms migration was applied manually in the Kissa SQL editor. Do not rerun it there. The rollback test verified owner access and isolation. Email delivery verified, user callback pending. See TESTING.md for opt-in reproduction. No API quota or membership guard yet. Do not expose a credentialed server publicly.
 3. Verify both charpais on a physical phone. Check the latest work on main and PR #10 before editing shared flows. The public walkthrough used local fixtures. It does not establish live voice quality or shared persistence.

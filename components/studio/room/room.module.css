@@ -1,0 +1,221 @@
+.room {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 345px;
+  grid-template-rows: auto 1fr;
+  background: radial-gradient(ellipse at 40% 42%, #f3dfbd, #faf7ef 72%);
+  color: #493426;
+  font:
+    16px/1.45 Arial,
+    sans-serif;
+}
+.room header,
+.line,
+.toggle {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.room header {
+  grid-column: 1/-1;
+  padding: 14px 4%;
+  gap: 14px;
+}
+.room a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: bold italic 38px Georgia;
+  color: #a7472c;
+  margin-right: auto;
+  letter-spacing: -2px;
+}
+.room button,
+.room select {
+  border: 1px solid #63381430;
+  background: #fffdf7;
+  border-radius: 24px;
+  cursor: pointer;
+  padding: 10px 14px;
+  min-height: 44px;
+  color: #523326;
+  font-size: 14px;
+  font-weight: 600;
+}
+.room button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+.room button:enabled:hover {
+  box-shadow: inset 0 0 0 2px #bb6b3b;
+}
+.room button:disabled,
+.room select:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+.room :focus-visible {
+  outline: 3px solid #9d431f;
+  outline-offset: 2px;
+}
+.room .primary,
+.room button[aria-pressed="true"] {
+  background: #23554a;
+  color: white;
+}
+.room h1,
+.room h2 {
+  font:
+    normal 30px/1.1 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+}
+.room h2 {
+  margin-right: auto;
+}
+.room small,
+.room p,
+.room output {
+  font-size: 14px;
+  color: #735846;
+}
+.room output {
+  font-variant-numeric: tabular-nums;
+}
+.room [role="alert"] {
+  color: #973519;
+}
+.message {
+  grid-column: 1/-1;
+  margin: auto;
+  padding: 30px;
+  text-align: center;
+  max-width: 520px;
+}
+.message button {
+  margin-top: 20px;
+}
+.view {
+  position: relative;
+  min-height: 410px;
+}
+.view > :global(.scene-viewport),
+.view > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.view > svg {
+  touch-action: none;
+  user-select: none;
+  padding: 65px 4% 28px;
+}
+.view:has(.toggle) > :global(.scene-viewport) {
+  top: 52px;
+  height: calc(100% - 52px);
+}
+.view h1 {
+  position: absolute;
+  inset: 19% 8% auto;
+  pointer-events: none;
+  text-align: center;
+  font-size: clamp(30px, 4vw, 64px);
+}
+.toggle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 4px;
+  width: max-content;
+}
+.room aside {
+  align-self: center;
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  margin: 12px 22px 50px 0;
+  border-radius: 28px;
+  border: 1px solid #80533229;
+  background: #fffbf3;
+  box-shadow: 0 16px 56px #75502a15;
+  grid-template-columns: minmax(0, 1fr);
+}
+.room fieldset,
+.review {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.room input {
+  width: 100%;
+  display: block;
+  accent-color: #aa4627;
+  min-height: 32px;
+}
+.line button {
+  padding-inline: 11px;
+}
+.room fieldset .line button,
+.review .line button {
+  flex: 1;
+}
+.review {
+  border-top: 1px solid #e4d5be;
+  padding-top: 14px;
+}
+.review p {
+  font-weight: 600;
+  color: #9d431f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .review,
+  .room fieldset {
+    animation: reveal var(--panel-open-dur) var(--panel-ease);
+  }
+  @keyframes reveal {
+    from {
+      transform: translateY(var(--panel-translate-y));
+      opacity: 0;
+      filter: blur(var(--panel-blur));
+    }
+  }
+}
+@media (max-width: 800px) {
+  .room {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(310px, 1fr) auto;
+  }
+  .room header {
+    padding: 10px 14px;
+    gap: 5px;
+  }
+  .room a {
+    font-size: 31px;
+  }
+  .room aside {
+    margin: 8px auto 16px;
+    width: min(94%, 440px);
+    padding: 15px;
+    gap: 9px;
+  }
+  .room h2 {
+    font-size: 25px;
+  }
+  .room fieldset {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+  .room fieldset :is(.line, output) {
+    grid-column: 1/-1;
+  }
+  .view {
+    min-height: 310px;
+  }
+  .view h1 {
+    top: 25%;
+  }
+  .view > svg {
+    padding: 52px 6px 0;
+  }
+}

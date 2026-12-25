@@ -63,7 +63,14 @@ function Finished({ item, active }: { item: ArtifactItem; active: boolean }) {
       object={model}
       dispose={null}
       rotation-y={side ? Math.PI / 2 : 0}
-      scale-x={side ? 0.75 : 1}
+      scale-x={
+        side
+          ? item.size[2] / 8
+          : name === "wall" || name === "floor"
+            ? item.size[0] / 8
+            : 1
+      }
+      scale-z={name === "floor" ? item.size[2] / 6 : 1}
     />
   );
 }

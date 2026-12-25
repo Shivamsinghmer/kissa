@@ -135,6 +135,21 @@ export const directions = {
 } as const;
 export type Direction = keyof typeof directions;
 
+/** Resolve only the subject and optional direction. The user chooses the ID. */
+export function bedCommand(input: string): { direction?: Direction } | null {
+  if (
+    !/\b(?:move|shift|slide|khiskao|hatao)\b|खिसका|सरका/i.test(input) ||
+    !/\b(?:charpais?|beds?|khaat|khat)\b|चारपाई|खाट/i.test(input) ||
+    /\b(?:remove|delete|not|don't|nahi|without)\b|नहीं|मत\s/i.test(input)
+  )
+    return null;
+  if (/\bleft\b|बाए|बाईं|बाएँ/i.test(input)) return { direction: "left" };
+  if (/\bright\b|दाए|दाईं|दाएँ/i.test(input)) return { direction: "right" };
+  if (/\bback(?:ward)?\b|पीछे/i.test(input)) return { direction: "back" };
+  if (/\bforward\b|आगे/i.test(input)) return { direction: "forward" };
+  return {};
+}
+
 export function nudge(items: PlacedObject[], id: string, direction: Direction) {
   const bed = items.find((o) => o.id === id);
   if (!bed || bed.asset !== "charpai") return null;

@@ -89,8 +89,8 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 
 ## December 26 · Connect a real room
 
-- [ ] Add `/room/[roomId]`. The demo keeps its separate state. In a real room, use Nandi’s `getScene` and `subscribeToRoom`. Show loading, denied, offline and retry states. Reset selection and unsubscribe on room change. Ignore late responses from the previous room.
-- [ ] Use a 24 × 24 m working area with 0.25 m snapping. Clamp floor dimensions, anchor walls to the resized edges and reject intersecting furniture and unsupported openings. Add a doorway, window and labelled kitchen entrance. Keep the old seven assets working without GLB files.
+- [x] Add `/room/[roomId]`. The demo keeps its separate state. In a real room, use Nandi’s `getScene` and `subscribeToRoom`. Show loading, denied, offline and retry states. Reset selection and unsubscribe on room change. Ignore late responses from the previous room. Live member verification remains pending.
+- [x] Use a 24 × 24 m working area with 0.25 m snapping. Clamp floor dimensions, anchor walls to the resized edges and reject intersecting furniture and unsupported openings. Add a doorway, window and labelled kitchen entrance. Keep the old seven assets working without GLB files.
 - [ ] Use a temporary transform while dragging or rotating. Send `proposeScene` with the current revision. Draw pending objects in a visually distinct preview with an accessible text summary. On keep or discard send `reviewProposal`. Only replace the saved snapshot from the server result. For stale changes refetch and re-preview. Use `undoScene` for a shared undo.
 - [ ] Mount Anshika’s `InviteDialog` from the toolbar and her navigation back to `/dashboard`. Test empty → create → join on a second device → accept → reload. If the client is absent, test the same transitions with fake revisions in your test file.
 
@@ -98,8 +98,8 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 
 ## December 27 · Build from conversation
 
-- [ ] Add an explicit microphone control for a scene command, distinct from Janvi’s stored story recorder. Show recording state, stop/cancel, handle denial or a busy phone mic, release tracks and keep typing available. Use short clips within the existing route limits.
-- [ ] Submit the clip for transcription. Let the person fix names before interpretation. Preserve original text beside an optional translated caption. Disable duplicate sends and let the person retry failures.
+- [x] Add an explicit microphone control for a scene command, distinct from Janvi’s stored story recorder. Show recording state, stop/cancel, handle denial or a busy phone mic, release tracks and keep typing available. Use short clips within the existing route limits.
+- [x] Submit the clip for transcription. Let the person fix names before interpretation. Preserve original text beside an optional translated caption. Disable duplicate sends and let the person retry failures.
 - [ ] Resolve “move the charpai” against two beds by highlighting candidates and waiting for a choice. Use the selected ID for the proposal. Put unknown items into a named placeholder only after approval. Avoid treating empty model output as a request to erase anything.
 - [ ] Mount Janvi’s `MemoryPanel` on a deliberate object action. Pass `roomId, objectId, objectLabel, client, onClose, onChanged`. Refresh that object’s marker on write. Return focus on close. Keep orbit gestures out of the panel. Hand `messages/studio/` to Anshika before removing the nested language provider.
 
@@ -145,3 +145,14 @@ On `feat/courtyard-models`, start at **Explore village → Walk to**. Try the co
 - Local verification passed 112 unit tests, the production build and 11 Chrome tests. All 24 GLBs passed the Khronos validator. English and Hindi controls were exercised in fixture mode. Try the controls on a physical phone next. Live voice and shared persistence still need separate verification.
 
 BRX Devs published the [walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) and [rank snapshot](https://x.com/ShivamSinghMer/status/2136420524511363306). Sarvam acknowledged both posts and the project update. See the [shared log](../TASKS.md) before taking any further action. The next check is public approval of the team name and points.
+
+## Room plan and scene commands
+
+On `feat/courtyard-models`, start with [the local room](http://127.0.0.1:3000/room/demo-home). Add a back wall, discard and reload. Repeat and keep it. Select the wall, add a kitchen entrance, then undo. In a furnished layout use **Floor plan** to drag Charpai 2 and **3D** to inspect the change. The [geometry](../lib/placement/room.ts) and [history](../lib/placement/roomStore.ts) belong to this room only. [RoomEditor](../components/studio/room/RoomEditor.tsx) and [useRoom](../components/studio/room/useRoom.ts) keep local and private data separate.
+
+At `/`, keep both beds, then preview “Move the charpai right”. Select bed two. With Sarvam enabled, record the command, stop, correct the transcript and preview. [Voice](../components/studio/walk/Voice.tsx) releases the mic and keeps a failed clip in memory for retry. [The command test](../e2e/scene-voice.mjs) exercises this using a synthetic device.
+
+- The production build, 117 unit tests, 17 Chrome tests and separate simulated microphone check passed locally. The browser tests cover a denied private link, disrupted storage, two tabs, reload, opening undo, rotation and Hindi at 390 px. Physical devices and private room reads still need verification.
+- Live proposal, review and undo are unavailable in the shared client. Ask Nandi for a snapshot with stable IDs, dimensions, openings and committed transforms. Recheck acceptance and undo after a fresh read. Wait for Anshika’s dashboard and invite dialog and Janvi’s object panel before mounting. Named placeholders remain open.
+- X draft, unsent — “Was the charpai closer to the neem tree? Kissa now asks which bed you mean. Move it on the floor plan, check it in 3D and keep the change when it feels right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- Shivam is handling the next project form himself. No new social link or project submission for this milestone.
