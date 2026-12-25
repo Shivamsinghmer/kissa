@@ -152,7 +152,7 @@ BRX Devs published the [walkthrough](https://x.com/ShivamSinghMer/status/2136420
 
 ## Room plan and scene commands
 
-On `feat/courtyard-models`, start with [the local room](http://127.0.0.1:3000/room/demo-home). Add a back wall, discard and reload. Repeat and keep it. Select the wall, add a kitchen entrance, then undo. In a furnished layout use **Floor plan** to drag Charpai 2 and **3D** to inspect the change. The [geometry](../lib/placement/room.ts) and [history](../lib/placement/roomStore.ts) belong to this room only. [RoomEditor](../components/studio/room/RoomEditor.tsx) and [useRoom](../components/studio/room/useRoom.ts) keep local and private data separate.
+On `feat/courtyard-models`, start with [the local room](http://127.0.0.1:3000/room/demo-home). Add a back wall, discard and reload. Repeat and keep it. Select the wall, add a kitchen entrance, select **Keep changes**, then undo. In a furnished layout use **Floor plan** to drag Charpai 2 and **3D** to inspect the change. The [geometry](../lib/placement/room.ts) and [history](../lib/placement/roomStore.ts) belong to this room only. [RoomEditor](../components/studio/room/RoomEditor.tsx) and [useRoom](../components/studio/room/useRoom.ts) keep local and private data separate.
 
 At `/`, keep both beds, then preview “Move the charpai right”. Select bed two. With Sarvam enabled, record the command, stop, correct the transcript and preview. [Voice](../components/studio/walk/Voice.tsx) releases the mic and keeps a failed clip in memory for retry. [The command test](../e2e/scene-voice.mjs) exercises this using a synthetic device.
 

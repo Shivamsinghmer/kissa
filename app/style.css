@@ -1160,3 +1160,28 @@
     rgba(90, 58, 32, 0.15) 100%
   );
 }
+
+/* While play-the-room runs, the card folds to its header so the camera's
+   travel is not hidden behind it. It unfolds on arrival. */
+.kissa-studio > .voice-card.compact {
+  padding: 8px 14px;
+  bottom: 118px;
+}
+.kissa-studio > .voice-card.compact .row {
+  gap: 10px;
+  align-items: baseline;
+}
+.kissa-studio > .voice-card.compact b {
+  flex: 0 0 auto;
+}
+.kissa-studio > .voice-card.compact small {
+  background: none;
+  padding: 0;
+  margin: 0;
+  color: var(--ink-soft);
+}
+@media (max-width: 720px) {
+  .kissa-studio > .voice-card.compact {
+    bottom: 128px;
+  }
+}

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Language } from "../../../lib/languages";
 import { X } from "lucide-react";
 import {
   type Home,
@@ -31,7 +32,14 @@ export function Builder({
   hi: boolean;
   live: boolean;
 }) {
-  const { lang, copy, sample } = useStoryLanguage();
+  const { lang, copy, sample, auto } = useStoryLanguage();
+  const [detected, heard] = useState<Language>();
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+  function discard() {
+    pending.current?.abort();
+    close();
+  }
   const [busy, wait] = useState(false);
   const [text, write] = useState(""),
     [miss, failed] = useState(false);
@@ -49,7 +57,7 @@ export function Builder({
     >
       <div className={ui.row}>
         <strong>{hi ? "घर का नक्शा" : (copy?.planTitle ?? "House plan")}</strong>
-        <button aria-label={hi ? "हटाएँ" : "Discard plan"} onClick={close}>
+        <button aria-label={hi ? "हटाएँ" : "Discard plan"} onClick={discard}>
           <X />
         </button>
       </div>
@@ -57,15 +65,18 @@ export function Builder({
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy) return;
+          const job = new AbortController();
+          pending.current = job;
           wait(true);
           let command;
           try {
-            command = await commandText(text, lang, live);
+            command = await commandText(text, auto && detected ? detected : lang, live, job.signal);
+            if (job.signal.aborted) return;
           } catch {
-            failed(true);
+            if (!job.signal.aborted) failed(true);
             return;
           } finally {
-            wait(false);
+            if (!job.signal.aborted) wait(false);
           }
           const home = describeHome(command, draft, upstairs);
           failed(!home);
@@ -93,11 +104,11 @@ export function Builder({
                 : "Two storeys, kitchen on the left, bedroom upstairs"
           }
           value={text}
-          onChange={(e) => write(e.target.value)}
+          onChange={(e) => { heard(undefined); write(e.target.value); }}
           maxLength={450}
         />
         <div className={ui.row}>
-          {live && !busy && <Voice hi={hi} onText={write} />}
+          {live && !busy && <Voice hi={hi} onText={(value, language) => { heard(language); write(value); }} />}
           <button type="submit" disabled={busy || !text.trim()}>
             {hi ? "नक्शा दिखाएँ" : (copy?.previewHouse ?? "Preview description")}
           </button>
@@ -117,7 +128,7 @@ export function Builder({
       </form>
       <label>
         {hi ? "इलाका" : (copy?.setting ?? "Setting")}
-        <select
+        <select disabled={busy}
           value={draft.setting}
           onChange={(e) =>
             update({ ...draft, setting: e.target.value as Home["setting"] })
@@ -133,7 +144,7 @@ export function Builder({
       </label>
       <label>
         {hi ? "रंग" : (copy?.exterior ?? "Exterior")}
-        <select
+        <select disabled={busy}
           value={draft.finish}
           onChange={(e) =>
             update({ ...draft, finish: e.target.value as Home["finish"] })
@@ -148,7 +159,7 @@ export function Builder({
       </label>
       <label>
         {hi ? "मंज़िलें" : (copy?.storeys ?? "Storeys")}
-        <select
+        <select disabled={busy}
           value={draft.upper ? 2 : 1}
           onChange={(e) => {
             const next = { ...draft };
@@ -168,10 +179,10 @@ export function Builder({
       </label>
       {draft.upper && (
         <div className={ui.row}>
-          <button aria-pressed={!upstairs} onClick={() => setUpstairs(false)}>
+          <button disabled={busy} aria-pressed={!upstairs} onClick={() => setUpstairs(false)}>
             {hi ? "भूतल" : (copy?.ground ?? "Ground floor")}
           </button>
-          <button aria-pressed={upstairs} onClick={() => setUpstairs(true)}>
+          <button disabled={busy} aria-pressed={upstairs} onClick={() => setUpstairs(true)}>
             {hi ? "पहली मंज़िल" : (copy?.upper ?? "Upstairs")}
           </button>
         </div>
@@ -179,7 +190,7 @@ export function Builder({
       {wings.map((side) => (
         <label key={side}>
           {labels[side]}
-          <select
+          <select disabled={busy}
             value={(upstairs && draft.upper ? draft.upper : draft)[side]}
             onChange={(e) =>
               update(
@@ -205,7 +216,7 @@ export function Builder({
         </label>
       ))}
       <div className={ui.row}>
-        <button onClick={close}>
+        <button onClick={discard}>
           {hi ? "हटाएँ" : (copy?.cancel ?? "Discard")}
         </button>
         <button className={ui.green} disabled={busy} onClick={keep}>

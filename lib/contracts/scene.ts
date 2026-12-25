@@ -55,15 +55,18 @@ export const sceneObjectsSchema = z
     objects.forEach((item, index) => {
       if (!("wallId" in item)) return;
       const wall = byId.get(item.wallId);
-      const span =
-        wall?.asset === "back"
-          ? wall.size[0]
-          : wall?.asset === "left" || wall?.asset === "right"
-            ? wall.size[2]
-            : 0;
-      const half = item.size[0] / 2;
+      if (!wall || !["back", "left", "right"].includes(wall.asset)) {
+        ctx.addIssue({ code: "custom", path: [index, "wallId"], message: "Expected a wall" });
+        return;
+      }
+      // Dimensions are local to each object. Project onto the wall axis so
+      // rotated editor openings and axis-aligned imports use the same bounds.
+      const back = wall.asset === "back";
+      const span = wall.size[back ? 0 : 2];
+      const angle = item.rotation - (back ? 0 : Math.PI / 2);
+      const half = (Math.abs(Math.cos(angle)) * item.size[0] +
+        Math.abs(Math.sin(angle)) * item.size[2]) / 2;
       if (
-        !wall ||
         item.offset < half ||
         item.offset + half > span ||
         item.size[1] > wall.size[1]

@@ -1,6 +1,8 @@
 "use server";
 import { names, languageSchema } from "../../../lib/languages";
 import { z } from "zod";
+import { verifyCallerToken } from "../../../lib/server/session";
+import { allowFollowUp } from "../../../lib/server/guideBudget";
 import { interiorAssets } from "../../../lib/placement/interiors";
 import { assets } from "../../../lib/scene";
 
@@ -19,13 +21,16 @@ const request = z.object({
     .min(1)
     .max(4),
 });
-export async function followUp(input: z.infer<typeof request>) {
+export async function followUp(input: z.infer<typeof request>, token: string) {
   const key = process.env.SARVAM_API_KEY;
   if (!key || process.env.KISSA_FIXTURE_MODE === "1") return null;
   const parsed = request.safeParse(input);
   if (!parsed.success) return null;
   const { asset, hi, turns } = parsed.data;
   try {
+    if (typeof token !== "string" || !token || token.length > 8192) return null;
+    const { userId } = await verifyCallerToken(token);
+    if (!allowFollowUp(userId)) return null;
     const response = await fetch("https://api.sarvam.ai/v1/chat/completions", {
       method: "POST",
       signal: AbortSignal.timeout(16000),

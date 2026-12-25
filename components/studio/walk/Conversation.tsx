@@ -4,6 +4,7 @@ import { Send, Volume2, X } from "lucide-react";
 import type { Encounter as PlacedObject } from "../../../lib/placement/walk";
 import { interiors } from "../../../lib/placement/interiors";
 import { followUp } from "./guide";
+import { accessToken } from "../../../lib/client/kissa";
 import { Voice } from "./Voice";
 import ui from "./walk.module.css";
 
@@ -141,20 +142,21 @@ export function Conversation({
   const prompts = furniture?.questions ?? questions[item.asset]!;
   const latest = turns.at(-1);
   const { lang, target, copy, sample } = useStoryLanguage();
-  const [prompt, setPrompt] = useState<string>();
+  const [prompt, setPrompt] = useState<{ key: string; text: string }>();
+  const promptKey = lang + ":" + item.asset;
   const [caption, setCaption] = useState("");
   const question =
-    latest?.next ?? prompt ?? (copy ? sample[3] : prompts[0][hi ? 1 : 0]);
+    latest?.next ?? (live && prompt?.key === promptKey ? prompt.text : undefined) ?? (copy ? sample[3] : prompts[0][hi ? 1 : 0]);
   useEffect(() => {
     if (!live || !copy || latest) return;
     const ctrl = new AbortController();
     translate(prompts[0][0], "en", lang, true, ctrl.signal)
       .then((value) => {
-        if (!ctrl.signal.aborted) setPrompt(value);
+        if (!ctrl.signal.aborted) setPrompt({ key: promptKey, text: value });
       })
       .catch(() => {});
     return () => ctrl.abort();
-  }, [lang, live, copy, latest, item.asset]);
+  }, [lang, live, copy, latest, promptKey]);
   useEffect(() => {
     setCaption("");
     if (!live || lang === target) return;
@@ -201,11 +203,13 @@ export function Conversation({
     if (!reply || busy) return;
     wait(true);
     fail(false);
+    const token = live ? await accessToken().catch(() => null) : null;
+    if (!alive.current) return;
     const translated =
-      live && target !== lang
+      token && target !== lang
         ? translate(reply, lang, target, true).catch(() => undefined)
         : undefined;
-    const response = live
+    const response = token
       ? await followUp({
           asset: item.asset,
           language: lang,
@@ -216,12 +220,12 @@ export function Conversation({
               .map(({ question, reply }) => ({ question, reply })),
             { question, reply },
           ],
-        }).catch(() => null)
+        }, token).catch(() => null)
       : null;
     const replyCaption = await translated;
     if (!alive.current) return;
     wait(false);
-    if (live && !response) {
+    if (token && !response) {
       fail(true);
       return;
     }

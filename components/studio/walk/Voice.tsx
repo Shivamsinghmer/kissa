@@ -77,9 +77,15 @@ export function Voice({
       if (!job.signal.aborted) onActive?.(false);
     }
   }
+  function stop(recorder: MediaRecorder) {
+    if (recorder.state !== "recording") return;
+    clearTimeout(timer.current);
+    set("sending");
+    recorder.stop();
+  }
   async function start() {
-    if (current.current?.state === "recording") {
-      current.current.stop();
+    if (current.current) {
+      stop(current.current);
       return;
     }
     const job = new AbortController();
@@ -107,16 +113,18 @@ export function Voice({
       };
       recorder.onstop = () => {
         recorder.stream.getTracks().forEach((t) => t.stop());
-        if (job.signal.aborted) return;
+        if (job.signal.aborted || current.current !== recorder) return;
+        current.current = null;
         clearTimeout(timer.current);
         void transcribe(new Blob(chunks, { type: recorder.mimeType }), job);
       };
       recorder.start();
       set("recording");
       timer.current = window.setTimeout(() => {
-        if (recorder.state === "recording") recorder.stop();
+        stop(recorder);
       }, 24000);
     } catch {
+      if (session.current === job) current.current = null;
       stream?.getTracks().forEach((t) => t.stop());
       if (!job.signal.aborted) {
         set("error");

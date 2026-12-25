@@ -145,7 +145,7 @@ export function bedCommand(input: string): { direction?: Direction } | null {
   if (
     !/\b(?:move|shift|slide|khiskao|hatao)\b|खिसका|सरका/i.test(input) ||
     !/\b(?:charpais?|beds?|khaat|khat)\b|चारपाई|खाट/i.test(input) ||
-    /\b(?:remove|delete|not|don't|nahi|without)\b|नहीं|मत\s/i.test(input)
+    /\b(?:remove|delete|not|don't|nahi|without)\b|नहीं|(?:^|[\s\p{P}])मत(?=$|[\s\p{P}])/iu.test(input)
   )
     return null;
   if (/\bleft\b|बाए|बाईं|बाएँ/i.test(input)) return { direction: "left" };
@@ -169,12 +169,13 @@ export function nudge(items: PlacedObject[], id: string, direction: Direction) {
   const overlaps = (cx: number, cz: number, w: number, d: number) =>
     Math.abs(x - cx) < halfX + w / 2 && Math.abs(z - cz) < halfZ + d / 2;
   if (
-    overlaps(...origins.neem, 0.46, 0.46) ||
-    items.some((o) => isProp(o) && overlaps(o.x, o.z, o.size[0], o.size[2]))
+    items.some((o) =>
+      o.asset === "neem"
+        ? overlaps(o.x, o.z, 0.46, 0.46)
+        : o.id !== id && (isProp(o) || o.asset === "charpai") &&
+          overlaps(o.x, o.z, o.size[0], o.size[2]),
+    )
   )
-    return null;
-  const other = items.find((o) => o.asset === "charpai" && o.id !== id);
-  if (overlaps(other?.x ?? -1.5, other?.z ?? 1.75, bed.size[0], bed.size[2]))
     return null;
   return items.map((item) => (item === bed ? { ...item, x, z } : item));
 }

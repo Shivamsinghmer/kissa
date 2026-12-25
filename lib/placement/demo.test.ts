@@ -17,6 +17,8 @@ it("asks which bed before moving and respects negation", () => {
   expect(bedCommand("चारपाई दाएँ खिसकाओ")).toEqual({ direction: "right" });
   expect(bedCommand("shift the bed left")).toEqual({ direction: "left" });
   expect(bedCommand("don't move the bed")).toBeNull();
+  expect(bedCommand("चारपाई दाएँ खिसकाना मत")).toBeNull();
+  expect(bedCommand("चारपाई दाएँ खिसकाना मत।")).toBeNull();
   expect(bedCommand("remove the charpai")).toBeNull();
 });
 
@@ -145,4 +147,12 @@ it("restores a furnished courtyard including two independently selectable beds",
   saveDemo(cache, [[], next]);
   expect(loadDemo(cache).at(-1)).toEqual(next);
   expect(propose(scene, fixture("Radio and two beds"))).toEqual(scene);
+});
+
+it("blocks movement only for present obstacles, including a tree", () => {
+  const [bed, tree] = place(["charpai", "neem"]);
+  expect(nudge([{ ...bed, z: 0.75 }], bed.id, "forward")?.[0].z).toBe(1);
+  const back = { ...bed, z: -1 };
+  expect(nudge([back], bed.id, "back")).toBeTruthy();
+  expect(nudge([back, tree], bed.id, "back")).toBeNull();
 });

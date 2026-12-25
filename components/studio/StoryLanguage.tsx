@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { languages, names, type Language } from "../../lib/languages";
 import samples from "../../lib/samples.json";
 import walk from "../../messages/studio/walk.json";
@@ -11,10 +11,10 @@ export const StoryLanguage = createContext<{
 }>({ lang: "en", target: "hi", auto: true });
 export function useStoryLanguage() {
   const prefs = useContext(StoryLanguage);
-  const copy =
+  const copy = useMemo(() =>
     prefs.lang === "en" || prefs.lang === "hi"
       ? undefined
-      : { ...strings[prefs.lang], ...walk[prefs.lang] };
+      : { ...strings[prefs.lang], ...walk[prefs.lang] }, [prefs.lang]);
   return { ...prefs, copy, sample: samples[prefs.lang] };
 }
 export function Options() {
@@ -51,11 +51,11 @@ export async function translate(
   if (!res.ok) throw Error("Translation unavailable. Please retry.");
   return (await res.json()).caption;
 }
-export async function commandText(text: string, lang: Language, live: boolean) {
+export async function commandText(text: string, lang: Language, live: boolean, signal?: AbortSignal) {
   // Resolve the built-in examples deterministically, even when online.
   const sample = samples[lang].indexOf(text.trim());
   if (sample >= 0) return samples.en[sample];
   if (lang === "en" || lang === "hi" || /^[\x00-\x7f]+$/.test(text))
     return text;
-  return translate(text, lang, "en", live);
+  return translate(text, lang, "en", live, signal);
 }
