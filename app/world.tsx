@@ -1,141 +1,577 @@
 "use client";
-import { Canvas, useThree } from "@react-three/fiber";
-import { Grid, OrbitControls } from "@react-three/drei";
+import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
+import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { useLayoutEffect, useMemo } from "react";
+import * as THREE from "three";
 import { catalogue } from "../lib/catalogue";
 import type { Scene } from "../lib/scene";
+
 type XYZ = [number, number, number];
-function Box({ p, s, c }: { p: XYZ; s: XYZ; c: string }) {
+
+/* ---------------------------------------------------------------- textures */
+/* Everything is drawn here, in code: no image files, nothing fetched, so the
+   room looks the same offline and in a screenshot. */
+
+function canvasTexture(
+  draw: (ctx: CanvasRenderingContext2D, size: number) => void,
+  repeat: number,
+) {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) draw(ctx, size);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeat, repeat);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+function noise(ctx: CanvasRenderingContext2D, size: number, alpha: number) {
+  for (let i = 0; i < size * 26; i += 1) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const shade = Math.random() > 0.5 ? 255 : 0;
+    ctx.fillStyle = `rgba(${shade},${shade},${shade},${alpha * Math.random()})`;
+    ctx.fillRect(x, y, 1.6, 1.6);
+  }
+}
+
+function useRoomMaterials() {
+  return useMemo(() => {
+    const mud = canvasTexture((ctx, size) => {
+      ctx.fillStyle = "#c9a273";
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 90; i += 1) {
+        ctx.strokeStyle = `rgba(150,112,74,${0.05 + Math.random() * 0.1})`;
+        ctx.lineWidth = 1 + Math.random() * 2;
+        ctx.beginPath();
+        ctx.arc(
+          Math.random() * size,
+          Math.random() * size,
+          12 + Math.random() * 46,
+          0,
+          Math.PI * (0.4 + Math.random()),
+        );
+        ctx.stroke();
+      }
+      noise(ctx, size, 0.16);
+    }, 6);
+
+    const plaster = canvasTexture((ctx, size) => {
+      ctx.fillStyle = "#e8c9a4";
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 140; i += 1) {
+        ctx.strokeStyle = `rgba(180,140,104,${0.04 + Math.random() * 0.08})`;
+        ctx.lineWidth = 1 + Math.random() * 3;
+        const x = Math.random() * size;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.bezierCurveTo(
+          x + 8,
+          size * 0.3,
+          x - 6,
+          size * 0.7,
+          x + 3,
+          size,
+        );
+        ctx.stroke();
+      }
+      noise(ctx, size, 0.1);
+    }, 3);
+
+    const wood = canvasTexture((ctx, size) => {
+      ctx.fillStyle = "#8d5334";
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 70; i += 1) {
+        ctx.strokeStyle = `rgba(64,36,22,${0.08 + Math.random() * 0.16})`;
+        ctx.lineWidth = 1 + Math.random() * 2.4;
+        const y = Math.random() * size;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(size * 0.3, y + 6, size * 0.6, y - 6, size, y + 2);
+        ctx.stroke();
+      }
+      noise(ctx, size, 0.08);
+    }, 2);
+
+    const weave = canvasTexture((ctx, size) => {
+      const stripe = size / 14;
+      for (let i = 0; i < 14; i += 1) {
+        ctx.fillStyle = i % 4 === 0 ? "#5d8f7f" : "#e6cf9c";
+        ctx.fillRect(i * stripe, 0, stripe, size);
+      }
+      ctx.globalAlpha = 0.35;
+      for (let y = 0; y < size; y += 6) {
+        ctx.fillStyle = y % 12 ? "#7a5a3a" : "#f0e2c4";
+        ctx.fillRect(0, y, size, 2.4);
+      }
+      ctx.globalAlpha = 1;
+      noise(ctx, size, 0.1);
+    }, 1);
+
+    const ground = canvasTexture((ctx, size) => {
+      const gradient = ctx.createRadialGradient(
+        size / 2,
+        size / 2,
+        size * 0.12,
+        size / 2,
+        size / 2,
+        size * 0.55,
+      );
+      gradient.addColorStop(0, "#f7ecd9");
+      gradient.addColorStop(0.55, "#efe0c9");
+      gradient.addColorStop(1, "#e2cfb2");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      noise(ctx, size, 0.05);
+    }, 1);
+
+    return { mud, plaster, wood, weave, ground };
+  }, []);
+}
+
+/* ------------------------------------------------------------------ pieces */
+
+function Slab({
+  p,
+  s,
+  map,
+  ghost,
+  color = "#ffffff",
+  roughness = 0.85,
+}: {
+  p: XYZ;
+  s: XYZ;
+  map?: THREE.Texture;
+  ghost?: boolean;
+  color?: string;
+  roughness?: number;
+}) {
   return (
-    <mesh position={p} receiveShadow castShadow>
+    <mesh position={p} castShadow receiveShadow>
       <boxGeometry args={s} />
-      <meshStandardMaterial color={c} />
+      <meshStandardMaterial
+        color={color}
+        map={map}
+        roughness={roughness}
+        metalness={0.02}
+        transparent={Boolean(ghost)}
+        opacity={ghost ? 0.3 : 1}
+        depthWrite={!ghost}
+      />
     </mesh>
   );
 }
-function Bed({ z }: { z: number }) {
+
+/** The pencil outline: what an object looks like before anyone has spoken. */
+function Outline({ p, s }: { p: XYZ; s: XYZ }) {
   return (
-    <group position={[-1.5, 0, z]}>
-      <Box p={[0, 0.46, 0]} s={[2, 0.12, 0.94]} c="#aa623b" />
-      {Array.from({ length: 18 }, (_, i) => (
-        <Box
-          key={i}
-          p={[(i - 8.5) * 0.1, 0.53, 0]}
-          s={[0.085, 0.025, 0.86]}
-          c={i % 4 ? "#efd79a" : "#578879"}
-        />
+    <mesh position={p}>
+      <boxGeometry args={s} />
+      <meshBasicMaterial
+        color="#8d7a63"
+        wireframe
+        transparent
+        opacity={0.55}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+function Bed({
+  z,
+  ghost,
+  weave,
+  wood,
+  selected,
+  onSelect,
+  id,
+}: {
+  z: number;
+  ghost: boolean;
+  weave: THREE.Texture;
+  wood: THREE.Texture;
+  selected: boolean;
+  onSelect: (id: string) => void;
+  id: string;
+}) {
+  const legs: XYZ[] = [
+    [-0.94, 0.28, -0.4],
+    [-0.94, 0.28, 0.4],
+    [0.94, 0.28, -0.4],
+    [0.94, 0.28, 0.4],
+  ];
+  return (
+    <group
+      position={[-1.5, 0, z]}
+      onClick={(event: ThreeEvent<MouseEvent>) => {
+        event.stopPropagation();
+        onSelect(id);
+      }}
+    >
+      <Slab p={[0, 0.5, 0]} s={[2.06, 0.1, 0.98]} map={weave} ghost={ghost} />
+      {legs.map((p, i) => (
+        <Slab key={i} p={p} s={[0.1, 0.56, 0.1]} map={wood} ghost={ghost} />
       ))}
-      {[-0.94, 0.94].flatMap((x) =>
-        [-0.4, 0.4].map((d) => (
-          <Box
-            key={x + ":" + d}
-            p={[x, 0.28, d]}
-            s={[0.12, 0.56, 0.12]}
-            c="#74432f"
-          />
-        )),
-      )}
+      <Slab p={[0, 0.44, 0]} s={[2.14, 0.07, 1.06]} map={wood} ghost={ghost} />
+      {ghost && <Outline p={[0, 0.5, 0]} s={[2.06, 0.1, 0.98]} />}
+      {selected && <Marker size={1.5} />}
     </group>
   );
 }
-import { useLayoutEffect } from "react";
+
+function Marker({ size = 1 }: { size?: number }) {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+      <ringGeometry args={[size * 0.62, size * 0.7, 48]} />
+      <meshBasicMaterial color="#b3543a" transparent opacity={0.75} />
+    </mesh>
+  );
+}
+
+function Neem({
+  ghost,
+  wood,
+  selected,
+  onSelect,
+  id,
+}: {
+  ghost: boolean;
+  wood: THREE.Texture;
+  selected: boolean;
+  onSelect: (id: string) => void;
+  id: string;
+}) {
+  const clusters = useMemo(() => {
+    const out: { p: XYZ; r: number; shade: string }[] = [];
+    const shades = ["#6f8b3f", "#4f7038", "#5f8138", "#3f5f33", "#7c9a48"];
+    for (let i = 0; i < 13; i += 1) {
+      const angle = (i / 13) * Math.PI * 2;
+      const ring = i < 4 ? 0.3 : i < 9 ? 1.0 : 1.45;
+      out.push({
+        p: [
+          Math.cos(angle) * ring * (0.7 + Math.random() * 0.5),
+          3.1 + Math.random() * 1.5,
+          Math.sin(angle) * ring * (0.7 + Math.random() * 0.5),
+        ],
+        r: 0.6 + Math.random() * 0.45,
+        shade: shades[i % shades.length],
+      });
+    }
+    return out;
+  }, []);
+  return (
+    <group
+      position={[-2.5, 0, -1.7]}
+      onClick={(event: ThreeEvent<MouseEvent>) => {
+        event.stopPropagation();
+        onSelect(id);
+      }}
+    >
+      <mesh castShadow position={[0, 1.55, 0]}>
+        <cylinderGeometry args={[0.13, 0.26, 3.1, 12]} />
+        <meshStandardMaterial
+          map={wood}
+          color="#6f4530"
+          roughness={0.92}
+          transparent={Boolean(ghost)}
+          opacity={ghost ? 0.18 : 1}
+        />
+      </mesh>
+      {[0.9, 2.1, -0.7].map((angle, i) => (
+        <mesh
+          key={i}
+          castShadow
+          position={[Math.cos(angle) * 0.35, 2.7 + i * 0.18, Math.sin(angle) * 0.35]}
+          rotation={[0, angle, Math.PI / 4]}
+        >
+          <cylinderGeometry args={[0.05, 0.09, 1.1, 6]} />
+          <meshStandardMaterial map={wood} color="#6a412c" roughness={0.9} />
+        </mesh>
+      ))}
+      {clusters.map((cluster, i) => (
+        <mesh key={i} position={cluster.p} castShadow>
+          <dodecahedronGeometry args={[cluster.r, 1]} />
+          <meshStandardMaterial
+            color={cluster.shade}
+            roughness={0.78}
+            flatShading
+            transparent={Boolean(ghost)}
+            opacity={ghost ? 0.16 : 1}
+            depthWrite={!ghost}
+          />
+        </mesh>
+      ))}
+      {ghost && (
+        <mesh position={[0, 3.4, 0]}>
+          <icosahedronGeometry args={[1.5, 1]} />
+          <meshBasicMaterial color="#8d7a63" wireframe transparent opacity={0.35} />
+        </mesh>
+      )}
+      {selected && <Marker size={2.4} />}
+    </group>
+  );
+}
+
+function Radio({
+  ghost,
+  wood,
+  selected,
+  onSelect,
+  id,
+}: {
+  ghost: boolean;
+  wood: THREE.Texture;
+  selected: boolean;
+  onSelect: (id: string) => void;
+  id: string;
+}) {
+  return (
+    <group
+      position={[2, 0, 1]}
+      onClick={(event: ThreeEvent<MouseEvent>) => {
+        event.stopPropagation();
+        onSelect(id);
+      }}
+    >
+      <Slab p={[0, 0.3, 0]} s={[0.82, 0.52, 0.32]} map={wood} ghost={ghost} />
+      <Slab
+        p={[-0.14, 0.3, 0.17]}
+        s={[0.42, 0.34, 0.02]}
+        color="#e7c98f"
+        ghost={ghost}
+        roughness={0.6}
+      />
+      <mesh position={[0.25, 0.4, 0.17]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.07, 0.07, 0.04, 20]} />
+        <meshStandardMaterial
+          color="#2b241b"
+          roughness={0.5}
+          metalness={0.35}
+          transparent={Boolean(ghost)}
+          opacity={ghost ? 0.18 : 1}
+        />
+      </mesh>
+      <mesh position={[0.25, 0.2, 0.17]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.05, 0.05, 0.04, 16]} />
+        <meshStandardMaterial
+          color="#c9a06a"
+          roughness={0.45}
+          metalness={0.4}
+          transparent={Boolean(ghost)}
+          opacity={ghost ? 0.18 : 1}
+        />
+      </mesh>
+      {ghost && <Outline p={[0, 0.3, 0]} s={[0.82, 0.52, 0.32]} />}
+      {selected && <Marker size={0.8} />}
+    </group>
+  );
+}
+
+/* ------------------------------------------------------------------ camera */
+
 function Controls({ reset }: { reset: number }) {
   const { camera, size } = useThree();
   useLayoutEffect(() => {
     camera.position
-      .set(9, 9, 13)
+      .set(10.6, 8.4, 15.2)
       .multiplyScalar(Math.max(1, (0.94 * size.height) / size.width));
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(0, 1.15, 0);
   }, [camera, reset, size.width, size.height]);
   return (
     <OrbitControls
       makeDefault
       enablePan={false}
       minDistance={6}
-      maxDistance={52}
-      maxPolarAngle={1.48}
+      maxDistance={48}
+      maxPolarAngle={1.46}
+      target={[0, 1.15, 0]}
     />
   );
 }
+
+/* ------------------------------------------------------------------- world */
+
 export default function World({
   items,
   reset,
+  described,
+  selected,
+  onSelect,
 }: {
   items: Scene;
   reset: number;
+  described: Set<string>;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
 }) {
+  const materials = useRoomMaterials();
+  const describedCount = (id: string) => described.has(id);
+
   return (
-    <Canvas shadows camera={{ position: [9, 9, 13], fov: 36 }} dpr={[1, 1.6]}>
-      <hemisphereLight intensity={1.65} groundColor="#f3c9a1" />
+    <Canvas
+      shadows="soft"
+      frameloop="demand"
+      dpr={[1, 1.5]}
+      camera={{ position: [10.6, 8.4, 15.2], fov: 33 }}
+      gl={{
+        antialias: true,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 0.98,
+      }}
+      onPointerMissed={() => onSelect(null)}
+    >
+      <color attach="background" args={["#f6ece0"]} />
+      <fog attach="fog" args={["#f6ece0", 26, 54]} />
+      <hemisphereLight args={["#fff1de", "#b98d66", 0.62]} />
       <directionalLight
         castShadow
-        position={[3, 9, 5]}
-        intensity={2.3}
+        position={[6.5, 11, 6]}
+        intensity={1.72}
+        color="#fff3e0"
         shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-top={14}
+        shadow-camera-bottom={-14}
       />
-      <Grid
-        args={[24, 24]}
-        position={[0, -0.16, 0]}
-        cellSize={0.5}
-        sectionSize={2}
-        cellColor="#d7c6ad"
-        sectionColor="#ccb99c"
-        fadeDistance={34}
-      />
+      <directionalLight position={[-7, 5, -6]} intensity={0.28} color="#dfe7ff" />
+
+
       {items.includes("floor") && (
-        <Box p={[0, -0.075, 0]} s={catalogue.floor.size} c="#dfaa7a" />
+        <mesh position={[0, -0.125, 0]} receiveShadow>
+          <boxGeometry args={[8.5, 0.045, 6.5]} />
+          <meshStandardMaterial map={materials.mud} color="#d8bb95" roughness={0.97} />
+        </mesh>
       )}
+      {items.includes("floor") && (
+        <group
+          onClick={(event: ThreeEvent<MouseEvent>) => {
+            event.stopPropagation();
+            onSelect("floor-1");
+          }}
+        >
+          <Slab
+            p={[0, -0.075, 0]}
+            s={catalogue.floor.size}
+            map={materials.mud}
+            ghost={!describedCount("floor-1")}
+          />
+          {!describedCount("floor-1") && (
+            <Outline p={[0, -0.075, 0]} s={catalogue.floor.size} />
+          )}
+          {selected === "floor-1" && <Marker size={3.2} />}
+        </group>
+      )}
+
       {items.includes("back") && (
-        <Box p={[0, 1, -3]} s={catalogue.back.size} c="#edbd90" />
+        <group
+          onClick={(event: ThreeEvent<MouseEvent>) => {
+            event.stopPropagation();
+            onSelect("back-1");
+          }}
+        >
+          <Slab
+            p={[0, 1, -3]}
+            s={catalogue.back.size}
+            map={materials.plaster}
+            ghost={!describedCount("back-1")}
+          />
+          {!describedCount("back-1") && (
+            <Outline p={[0, 1, -3]} s={catalogue.back.size} />
+          )}
+          {selected === "back-1" && <Marker size={2.2} />}
+        </group>
       )}
-      {[-1, 1].map(
-        (x) =>
-          items.includes(x < 0 ? "left" : "right") && (
-            <Box
-              key={x}
+
+      {([-1, 1] as const).map((x) => {
+        const asset = x < 0 ? "left" : "right";
+        const id = asset + "-1";
+        if (!items.includes(asset)) return null;
+        return (
+          <group
+            key={id}
+            onClick={(event: ThreeEvent<MouseEvent>) => {
+              event.stopPropagation();
+              onSelect(id);
+            }}
+          >
+            <Slab
               p={[4 * x, 1, 0]}
-              s={catalogue[x < 0 ? "left" : "right"].size}
-              c="#e5ac7b"
+              s={catalogue[asset].size}
+              map={materials.plaster}
+              ghost={!describedCount(id)}
             />
-          ),
-      )}
+            {!describedCount(id) && (
+              <Outline p={[4 * x, 1, 0]} s={catalogue[asset].size} />
+            )}
+            {selected === id && <Marker size={2.2} />}
+          </group>
+        );
+      })}
+
       {items.includes("neem") && (
-        <group position={[-2.5, 0, -1.7]}>
-          <mesh castShadow position={[0, 1.5, 0]}>
-            <cylinderGeometry args={[0.12, 0.23, 3, 8]} />
-            <meshStandardMaterial color="#774734" />
-          </mesh>
-          {[
-            [0, 3.8, 0],
-            [-0.85, 3, 0],
-            [0.8, 3, 0.3],
-            [0, 3, 1],
-            [0, 3, -0.8],
-          ].map(([x, y, z], i) => (
-            <mesh key={i} position={[x, y, z]} castShadow>
-              <dodecahedronGeometry args={[1.15, 1]} />
-              <meshStandardMaterial
-                flatShading
-                color={
-                  ["#93aa55", "#568052", "#739449", "#64844a", "#426843"][i]
-                }
-              />
-            </mesh>
-          ))}
-        </group>
+        <Neem
+          id="neem-1"
+          ghost={!describedCount("neem-1")}
+          wood={materials.wood}
+          selected={selected === "neem-1"}
+          onSelect={onSelect}
+        />
       )}
+
       {items
-        .filter((a) => a === "charpai")
-        .map((_, i) => (
-          <Bed key={i} z={i * 1.75} />
-        ))}
+        .filter((asset) => asset === "charpai")
+        .map((_, i) => {
+          const id = "charpai-" + (i + 1);
+          return (
+            <Bed
+              key={id}
+              id={id}
+              z={i * 1.75}
+              ghost={!describedCount(id)}
+              weave={materials.weave}
+              wood={materials.wood}
+              selected={selected === id}
+              onSelect={onSelect}
+            />
+          );
+        })}
+
       {items.includes("radio") && (
-        <group position={[2, 0.25, 1]}>
-          <Box p={[0, 0, 0]} s={[0.8, 0.5, 0.3]} c="#81472a" />
-          <Box p={[-0.13, 0, 0.16]} s={[0.44, 0.36, 0.03]} c="#e5c083" />
-          <Box p={[0.24, 0.1, 0.16]} s={[0.17, 0.1, 0.03]} c="#30281d" />
-        </group>
+        <Radio
+          id="radio-1"
+          ghost={!describedCount("radio-1")}
+          wood={materials.wood}
+          selected={selected === "radio-1"}
+          onSelect={onSelect}
+        />
       )}
+
+      <ContactShadows
+        position={[0, 0.005, 0]}
+        opacity={0.42}
+        scale={26}
+        blur={2.6}
+        far={5}
+        resolution={256}
+        frames={1}
+        color="#6b4a2f"
+      />
+
       <Controls reset={reset} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.14, 0]} receiveShadow>
+        <planeGeometry args={[40, 40]} />
+        <meshStandardMaterial map={materials.ground} roughness={0.96} />
+      </mesh>
     </Canvas>
   );
 }

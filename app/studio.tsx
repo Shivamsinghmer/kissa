@@ -14,6 +14,7 @@ import {
   AudioLines,
 } from "lucide-react";
 import { Scene, propose, schema } from "../lib/scene";
+import { describedIds, voiceFor } from "../lib/voices";
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
@@ -29,6 +30,12 @@ const messages = {
     undo: "Undo",
     saved: "Saved in this browser",
     failed: "Browser storage unavailable. Changes are temporary.",
+    play: "Play voice",
+    translation: "In English",
+    undescribed:
+      "Nobody has described this yet. Speak about it and it fills in.",
+    voiceNote: "Fixture voice, spoken by this browser.",
+    close: "Close",
   },
   hi: {
     title: "आप किस जगह को याद करना चाहेंगे?",
@@ -41,6 +48,11 @@ const messages = {
     undo: "वापस लें",
     saved: "इस ब्राउज़र में सहेजा गया",
     failed: "ब्राउज़र में सहेज नहीं पाए। बदलाव अस्थायी हैं।",
+    play: "आवाज़ सुनें",
+    translation: "हिंदी में",
+    undescribed: "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
+    voiceNote: "डेमो आवाज़, इसी ब्राउज़र से।",
+    close: "बंद करें",
   },
 };
 const useHistory = create<{ steps: Scene[] }>(() => ({ steps: [[]] }));
@@ -83,6 +95,60 @@ export default function Studio(props: Props) {
     </NextIntlClientProvider>
   );
 }
+function VoiceCard({
+  id,
+  t,
+  close,
+}: {
+  id: string;
+  t: (key: string) => string;
+  close: () => void;
+}) {
+  const voice = voiceFor(id);
+  const speak = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(voice ? voice.original : id);
+    utterance.lang = voice?.language === "hi" ? "hi-IN" : "en-IN";
+    utterance.rate = 0.92;
+    window.speechSynthesis.speak(utterance);
+  };
+  return (
+    <section className="voice-card" aria-live="polite">
+      {voice ? (
+        <>
+          <div className="row">
+            <b>{voice.speaker}</b>
+            <small>
+              {voice.relation} · {voice.when}
+            </small>
+            <button className="accent" onClick={speak}>
+              {t("play")}
+            </button>
+            <button onClick={close} aria-label={t("close")}>
+              ×
+            </button>
+          </div>
+          <p className="original" lang={voice.language}>
+            {voice.original}
+          </p>
+          <p className="translation">
+            <small>{t("translation")}</small> {voice.translation}
+          </p>
+          <small>{t("voiceNote")}</small>
+        </>
+      ) : (
+        <div className="row">
+          <p>{t("undescribed")}</p>
+          <button onClick={close} aria-label={t("close")}>
+            ×
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Editor({ live, auth }: Props) {
   const t = useTranslations();
   const locale = useLocale();
@@ -116,7 +182,8 @@ function Editor({ live, auth }: Props) {
   }
   const { steps } = useHistory(),
     scene = steps.at(-1)!;
-  const [pending, show] = useState<Scene | null>(null),
+  const [selected, pick] = useState<string | null>(null),
+    [pending, show] = useState<Scene | null>(null),
     [text, edit] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
@@ -155,8 +222,15 @@ function Editor({ live, auth }: Props) {
   return (
     <>
       <div className="world">
-        <World items={pending ?? scene} reset={reset} />
+        <World
+          items={pending ?? scene}
+          reset={reset}
+          described={describedIds(pending ?? scene)}
+          selected={selected}
+          onSelect={pick}
+        />
       </div>
+      {selected && <VoiceCard id={selected} t={t} close={() => pick(null)} />}
       {!scene.length && !pending && <h1 key={t("title")}>{t("title")}</h1>}
       <aside>
         <button title="Reset view" onClick={() => center(reset + 1)}>
