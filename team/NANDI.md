@@ -105,3 +105,27 @@ Dependency needed from whom:
 Next safe change:
 X draft or existing post covering this work, project update needed:
 ```
+
+## Day 2 note · object IDs, events and the switch
+
+`rooms.scene` is still the array of asset names `app/world.tsx` renders, and nothing in this branch changes it. Accepted proposals also record their changes in `room_events`, and with `KISSA_SCENE_EVENTS=1` they additionally write `room_scene_objects` (one row per object ID, metres on X/Z, radians around Y). The switch is off by default, so today's renderer keeps reading the array and nothing regresses.
+
+When to flip it: once Shivam's scene contract returns objects with stable IDs, the renderer should read `room_scene_objects` for the confirmed state and treat `rooms.scene` as a derived cache. Then the array is a projection of the object table, the flag becomes the only path, and `rooms.scene` can be dropped in a later migration. Until then the array can be one decision behind the object table, which is why the flag defaults off.
+
+Realtime is also behind a flag (`NEXT_PUBLIC_KISSA_REALTIME=1`). The channel only listens to `room_events`, the one table published to `supabase_realtime`; member-only RLS applies to it, so a non-member receives nothing. A revision gap still needs a fresh snapshot, and none of this is verified against a live project yet.
+
+## Day 3 note · stories, questions and captions (schema unapplied)
+
+Stories, questions, answers and cached captions are written: `supabase/migrations/202612251600_memories.sql`, the memories and caption routes, the per-object actions route, and the live client methods behind them. The original text is stored once and each caption is a separate row keyed by story, version and language, so a translation never replaces what a relative actually said.
+
+**The schema is not applied to any database.** Nobody should treat stories or questions as live. Whoever owns the Kissa Supabase project needs to run, in order: `202612250001_rooms.sql`, `202612251200_membership.sql`, `202612251400_scene_objects_realtime.sql`, then `202612251600_memories.sql`, and re-run `supabase/tests/rooms.sql` afterwards. Until then the routes exist and refuse, and the fixture client is the only working path for Janvi's panel.
+
+Two decisions worth knowing. Deleting a memory is the contributor's own act; a host cannot delete a relative's words. And while `room_scene_objects` is empty the server cannot check an object ID, so the actions route reports `checkedAgainst: "legacy_scene"` instead of claiming the ID was verified.
+
+## Day 4 note · private audio, written and switched off
+
+Consent, a private bucket and short-lived playback links are written and off. `supabase/migrations/202612251800_private_audio.sql` creates the private `kissa-audio` bucket, `room_audio_consents` and `room_audio_objects`, plus storage policies that only let a member touch `rooms/<room id>/…` and only let a contributor upload after recording consent. Revoking consent marks that contributor's recordings deleted, so a signed link cannot be minted for withdrawn audio. Playback is a signed URL that expires in 60 seconds; nothing public is ever created, and no service key is used anywhere.
+
+Everything sits behind `KISSA_AUDIO=1`. Without it the audio routes answer "unavailable", so a deployment that has not applied the migration refuses instead of pretending to save a voice. Cleanup for recordings uploaded and never attached to a story is a host-only route, `POST /api/rooms/[roomId]/audio/cleanup`, and it removes the blob before marking the row gone.
+
+**Team item for whoever owns the Kissa Supabase project:** apply `202612251600_memories.sql` and then `202612251800_private_audio.sql`, check that the `kissa-audio` bucket exists and is private, and only then set `KISSA_AUDIO=1`. Until that happens no recording can be stored, and the fixture client remains the only working path.
