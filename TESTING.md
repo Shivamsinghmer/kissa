@@ -23,7 +23,7 @@ Date / anonymous session ID / language / device / task / outcome / time / observ
 
 ## Ten-language caption check
 
-On 25 December, all 18 live checks passed with a synthetic recording and fictional text. Run `npm run test:live` using the setup below. The [integration suite](integration/live.test.ts) sends “Grandmother kept a radio beside the window.” through the studio’s memory route for each target. The route calls Sarvam Translate. Each assertion checks for the expected writing system in the returned caption.
+On 25 December, all 19 live checks passed with a synthetic recording and fictional text. Run `npm run test:live` using the setup below. The [integration suite](integration/live.test.ts) sends “Grandmother kept a radio beside the window.” through the studio’s memory route for each target. The route calls Sarvam Translate. Each assertion checks for the expected writing system in the returned caption.
 
 | Language | App code | Expected script |
 | --- | --- | --- |
@@ -38,11 +38,11 @@ On 25 December, all 18 live checks passed with a synthetic recording and fiction
 | Telugu | te | Telugu |
 | Urdu | ur | Arabic |
 
-The suite also checks Tamil to Urdu directly. Script checks cannot establish translation quality, dialect coverage or speech availability. Ask fluent speakers to verify the meaning and kinship terms. The hosted sample flow uses bundled examples. Free-form captions require a configured server.
+The suite also checks Tamil to Urdu directly. For scene descriptions, it checks Hindi and Hinglish extraction via Token Factory and confirms that “There was no radio in the room.” returns clarification without an addition via Prism. Script checks cannot establish translation quality, dialect coverage or speech availability. Ask fluent speakers to verify the meaning and kinship terms. The hosted sample flow uses bundled examples. Free-form captions require a configured server.
 
 ## Day 1 live checks · Dec 25
 
-Use Node 24 and an ignored .env.local with all three variables. Disable fixture mode. In Windows PowerShell run ./scripts/synthetic-clip.ps1 once to generate private/courtyard.wav. On other systems supply a synthetic English WAV saying “There was a large courtyard with a tree and a radio.” Keep the clip under 30 seconds. The opt-in npm run test:live command uploads that clip and makes fifteen additional Sarvam requests. Only use the synthetic clip. CI never runs this suite.
+Use Node 24 and an ignored .env.local with all three variables. Disable fixture mode. In Windows PowerShell run ./scripts/synthetic-clip.ps1 once to generate private/courtyard.wav. On other systems supply a synthetic English WAV saying “There was a large courtyard with a tree and a radio.” Keep the clip under 30 seconds. The opt-in npm run test:live command uploads that clip and makes sixteen additional Sarvam requests. Only use the synthetic clip. CI never runs this suite.
 
 - Seven live checks passed. 105B interpreted Hindi and Hinglish. Translate produced both directions. Saaras recognized a synthetic English clip. Supabase Auth accepted the publishable key with email enabled. The anonymous REST role received 42501 on rooms.
 - The public schema was initially missing. Applied 202612250001_rooms.sql in a transaction in the Kissa dashboard. Executed supabase/tests/rooms.sql with a rollback. A simulated authenticated owner inserted and read the test room. An unrelated user saw no rooms. No test room persisted.

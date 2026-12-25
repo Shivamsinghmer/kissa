@@ -852,6 +852,10 @@ function Editor({
       const body = await res.json();
       if (!res.ok) return say(body.error);
       if (file) return change(body.text, body.language);
+      if (body.clarification === "absence")
+        return say(lang === "hi"
+          ? "कुछ नहीं जोड़ा गया। जो वहाँ था, उसका वर्णन करें।"
+          : "Nothing added. Describe just the things that were there.");
       const next = propose(assetNames(scene), body.actions);
       if (next.length === scene.length) return say(t("empty"));
       focus(null);

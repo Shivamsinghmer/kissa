@@ -14,6 +14,10 @@ In the studio, type **Two-storey house, kitchen on the left, upstairs bedroom at
 
 Use **Go upstairs** or tap the outside stairs. The camera walks to the steps and climbs to the gallery. **Walk to** and **Map** follow the current floor. Try the upstairs quilt, nightstand and wardrobe. **Go downstairs** returns to the lane. The house supports two levels. Its layout and undo history stay in this browser. Replies last for the current walk.
 
+## When the speaker says something was missing
+
+In the connected studio, try **There was no radio in the room.** When the description contains a possible negation, [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks whether the speaker is denying an object was present. A likely denial leaves the scene untouched and asks the speaker to describe what was there. Otherwise, [Token Factory](https://docs.sarvam.ai/api/token-factory) runs Sarvam 105B to extract a proposed set of objects. You still decide whether to keep the preview. The key-free version uses the local parser. See [the route](app/api/memory/route.ts) and [live checks](integration/live.test.ts).
+
 ## Tell a story in your language
 
 **Try a memory across languages.** Start in Tamil, choose Urdu for captions and tap the first sample about a courtyard. Translate it. The Tamil text stays in the editor while the caption appears in Urdu. Try the third sample to preview an upstairs bedroom. These examples work without an API key.

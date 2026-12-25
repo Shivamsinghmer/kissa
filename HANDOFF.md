@@ -2,6 +2,10 @@
 
 **BRX Devs** builds **Kissa** for Call Family More. See the [walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) and [Day 1 scorecard](https://x.com/ShivamSinghMer/status/2136420524511363306). The interactive house is on [PR #11](https://github.com/Shivamsinghmer/kissa/pull/11), branch `feat/courtyard-models`. The branch integrates main through #19. Nandi’s materials, soft shadows, moving camera and compact speaker card live in the narrated courtyard. The editable scene keeps its own placement controls. The voice camera tracks the actual object position during playback. Holding the card microphone pauses narration. Review the transcript before keeping a story. The studio uses the new shared palette, type scale and spacing, scoped so other pages keep their layouts. Run `node e2e/scene-voice.mjs` after the build for the simulated microphone check. The existing Day 1 queue groups these integration changes with the language milestone.
 
+## Caption and correction evidence
+
+See [TESTING.md](TESTING.md#ten-language-caption-check) for the ten-script caption matrix. All 19 live tests passed with fictional input. The memory API uses Prism to check for an absent object and Token Factory for extraction. The hosted demo runs key-free and cannot call those APIs. The next review should cover mixed positive and negative descriptions with native speakers. The [language update](https://x.com/ShivamSinghMer/status/2136515525794800029) has a social receipt. The project claim and editorial review are pending.
+
 ## Integration checks for #11 and #20
 
 The edit renderer stays in `app/world.tsx`. Review the narrated scene in `components/scene/VoiceWorld.tsx`, including radio placement after moving a bed, camera travel on narrow screens and the compact speaker card. The local room requires Web Locks for approval and undo. Discard still works without a lock. New furniture tries its usual position before searching the current floor grid.

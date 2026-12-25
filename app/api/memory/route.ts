@@ -81,7 +81,24 @@ export async function POST(req: Request) {
       return Response.json({ caption });
     }
     if (!key) return Response.json({ actions: fixture(text) });
-    const result = await call("v1/chat/completions", {
+    // Describing an absent object should never cause it to appear in the
+    // preview. Only ask Prism about possible corrections, never audio or captions.
+    if (/\b(no|not|never|without|remove|delete|nahi+n?|mat)\b|n['’]t\b|नहीं|नही|हटाओ|(?:^|\s)मत(?:\s|$|[।,.!?])/iu.test(text)) {
+      const decision = await call("v2/systemone", {
+        model: "sarvam-prism",
+        state: text,
+        questions: {
+          absent: {
+            type: "noul",
+            instructions: "Is the speaker denying an object was present or asking not to add it?",
+          },
+        },
+      });
+      const absent = z.number().min(0).max(1).parse(decision?.answers?.absent?.noul);
+      if (absent >= 0.5)
+        return Response.json({ actions: [], clarification: "absence" });
+    }
+    const result = await call("v2/chat/completions", {
       model: "sarvam-105b",
       temperature: 0,
       response_format: { type: "json_object" },

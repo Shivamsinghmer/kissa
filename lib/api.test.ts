@@ -8,12 +8,12 @@ for (const [endpoint, payload, expected] of [
   ["speech-to-text", { transcript: "आँगन" }, { text: "आँगन" }],
   ["translate", { translated_text: "Courtyard" }, { caption: "Courtyard" }],
   [
-    "v1/chat/completions",
+    "v2/chat/completions",
     { choices: [{ message: { content: '{"actions":["floor"]}' } }] },
     { actions: ["floor"] },
   ],
   [
-    "v1/chat/completions",
+    "v2/chat/completions",
     { choices: [{ message: { content: '{"actions":["DELETE"]}' } }] },
     null,
   ],
@@ -54,4 +54,22 @@ it("keeps fixture requests offline even with provider credentials", async () => 
   );
   expect(await response.json()).toEqual({ actions: ["floor"] });
   expect(mock).not.toHaveBeenCalled();
+});
+
+it.each([0.94, 0.08, null])("checks possible negation before extracting scene objects (%s)", async (probability) => {
+  vi.stubEnv("SARVAM_API_KEY", "test-only");
+  vi.stubEnv("KISSA_FIXTURE_MODE", "0");
+  const mock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ answers: { absent: { noul: probability } } }))
+    .mockResolvedValueOnce(Response.json({ choices: [{ message: { content: '{"actions":["radio"]}' } }] }));
+  vi.stubGlobal("fetch", mock);
+  const body = new FormData();
+  body.set("text", probability === 0.08 ? "Not only a radio" : "There was no radio.");
+  const response = await POST(new Request("http://localhost/api/memory", { method: "POST", body }));
+  expect(mock.mock.calls[0][0]).toBe("https://api.sarvam.ai/v2/systemone");
+  expect(JSON.parse(mock.mock.calls[0][1].body).model).toBe("sarvam-prism");
+  expect(mock).toHaveBeenCalledTimes(probability === 0.08 ? 2 : 1);
+  if (probability === null) expect(response.status).toBe(502);
+  else if (probability === 0.08) expect(await response.json()).toEqual({ actions: ["radio"] });
+  else expect(await response.json()).toEqual({ actions: [], clarification: "absence" });
 });
