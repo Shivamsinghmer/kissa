@@ -1146,3 +1146,17 @@
     }
   }
 }
+
+/* A soft vignette over the room, so the middle of the scene holds the eye
+   without a post-processing pass or another dependency. */
+.kissa-studio > .world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    transparent 58%,
+    rgba(90, 58, 32, 0.15) 100%
+  );
+}
