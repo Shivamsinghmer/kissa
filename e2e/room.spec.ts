@@ -41,7 +41,7 @@ test("a private room never falls through to the local editor", async ({
 test("discard, accept, reload one wall, then undo an opening", async ({
   page,
 }) => {
-  test.setTimeout(process.env.CI ? 150000 : 75000);
+  test.setTimeout(75000);
   await page.goto(path);
   const add = page.getByLabel("Add to room");
   await add.selectOption("back");
@@ -50,6 +50,8 @@ test("discard, accept, reload one wall, then undo an opening", async ({
   await expect(page.getByLabel("Select object")).toHaveCount(0);
   await add.selectOption("back");
   await button(page, "Keep changes").click();
+  // Saving waits for the cross-tab lock. A click alone doesn't confirm a write.
+  await expect(page.getByText("Revision 1", { exact: true })).toBeVisible();
   await page.reload();
   await pick(page, "back-1");
   await expect(
@@ -57,6 +59,8 @@ test("discard, accept, reload one wall, then undo an opening", async ({
   ).toHaveCount(1);
   await button(page, "Kitchen entrance").click();
   await button(page, "Keep changes").click();
+  // Saving waits for the cross-tab lock. A click alone doesn't confirm a write.
+  await expect(page.getByText("Revision 2", { exact: true })).toBeVisible();
   await page.reload();
   await pick(page, "back-1");
   await expect(button(page, "Kitchen entrance")).toHaveAttribute(
