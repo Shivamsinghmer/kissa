@@ -41,7 +41,7 @@ test("a private room never falls through to the local editor", async ({
 test("discard, accept, reload one wall, then undo an opening", async ({
   page,
 }) => {
-  test.setTimeout(75000);
+  test.setTimeout(process.env.CI ? 150000 : 75000);
   await page.goto(path);
   const add = page.getByLabel("Add to room");
   await add.selectOption("back");

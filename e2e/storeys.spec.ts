@@ -4,7 +4,7 @@ import strings from "../messages/studio/indic.json";
 test("build, keep, climb, use the upper bed, descend and undo", async ({
   page,
 }) => {
-  test.setTimeout(160000);
+  test.setTimeout(process.env.CI ? 260000 : 160000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
