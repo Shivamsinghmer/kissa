@@ -417,3 +417,19 @@ aside button.on {
     top: 66px;
   }
 }
+.ghost-count {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 250px;
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8d7660;
+  border: 1px dashed rgba(141, 118, 96, 0.55);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: rgba(255, 251, 244, 0.9);
+  z-index: 5;
+}

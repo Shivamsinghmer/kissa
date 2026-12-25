@@ -1,6 +1,6 @@
 "use client";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { ContactShadows, Html, OrbitControls } from "@react-three/drei";
+import { ContactShadows, OrbitControls } from "@react-three/drei";
 import { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 import { catalogue } from "../lib/catalogue";
@@ -193,11 +193,6 @@ function Outline({
           depthWrite={false}
         />
       </mesh>
-      {label && (
-        <Html center position={[p[0], p[1] + s[1] / 2 + 0.35, p[2]]}>
-          <span className="ghost-tag">{label}</span>
-        </Html>
-      )}
     </group>
   );
 }

@@ -405,6 +405,12 @@ function Editor({ live, auth }: Props) {
         <VoiceCard id={selected} t={t} close={() => pick(null)} voices={voices} />
       )}
 
+      <p className="ghost-count">
+        {objectIds(pending ?? scene).filter(
+          (object) => !describedIds(pending ?? scene, voices).has(object.id),
+        ).length}{" "}
+        {t("notYet")}
+      </p>
       <nav className="people" aria-label={t("peopleTitle")}>
         {roster.map((entry) => (
           <button
