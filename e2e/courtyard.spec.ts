@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 for (const width of [390, 1280])
   test("courtyard " + width, async ({ page }) => {
+    // Hosted Chrome redraws the WebGL scene on CPU after each accepted edit.
+    if (process.env.CI) test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 820 });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
