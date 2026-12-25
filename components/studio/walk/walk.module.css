@@ -337,3 +337,29 @@
     font-size: 12px;
   }
 }
+.walk .action {
+  position: absolute;
+  z-index: 2;
+  top: 22px;
+  right: 24px;
+  background: #fff0c9;
+  border-color: #f4bd61;
+  color: #693719;
+}
+@media (max-width: 800px) {
+  .walk .action {
+    top: 65px;
+    right: 12px;
+  }
+}
+@media (max-height: 520px) {
+  .walk .action {
+    top: 66px;
+    left: 18px;
+    right: auto;
+    transform: none;
+  }
+  .walk .dialog {
+    max-height: 48dvh;
+  }
+}

@@ -4,6 +4,11 @@ import { useFrame } from "@react-three/fiber";
 import { MathUtils, Mesh } from "three";
 import type { PlacedObject } from "../../lib/contracts/scene";
 
+import type { Furniture } from "../../lib/placement/interiors";
+import { mechanism } from "./RoomAction";
+
+type ArtifactItem = PlacedObject | Furniture;
+
 // A failed asset should only affect its own object.
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }> {
   state = { failed: false };
@@ -15,7 +20,7 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }> {
   }
 }
 
-function Finished({ item, active }: { item: PlacedObject; active: boolean }) {
+function Finished({ item, active }: { item: ArtifactItem; active: boolean }) {
   const side = item.asset === "left" || item.asset === "right";
   const name = side || item.asset === "back" ? "wall" : item.asset;
   const { scene } = useGLTF("/models/" + name + ".glb", false, false);
@@ -30,11 +35,13 @@ function Finished({ item, active }: { item: PlacedObject; active: boolean }) {
     });
     return copy;
   }, [scene]);
+  const animate = useMemo(() => mechanism(model), [model]);
   const hinge = useMemo(
     () => model.getObjectByName("Lid") ?? model.getObjectByName("Lever"),
     [model],
   );
   useFrame(({ clock }, dt) => {
+    animate(active, dt);
     if (!hinge) return;
     if (hinge.name === "Lid")
       hinge.rotation.x = MathUtils.damp(
@@ -67,7 +74,7 @@ export function Artifact({
   active = false,
 }: {
   active?: boolean;
-  item: PlacedObject;
+  item: ArtifactItem;
   children: ReactNode;
 }) {
   return (

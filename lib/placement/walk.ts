@@ -1,7 +1,9 @@
+import type { Furniture } from "./interiors";
 import type { PlacedObject } from "../contracts/scene";
 
 export type Encounter =
   | PlacedObject
+  | Furniture
   | (Omit<PlacedObject, "asset"> & {
       asset: "chai" | "flowers";
       name: [string, string];
@@ -31,17 +33,10 @@ export const distance = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
 export function landmark(o: Encounter) {
   return !["floor", "left", "right", "back"].includes(o.asset);
 }
-import {
-  type Home,
-  type Block,
-  inDistrict,
-  houseWalls,
-  roomFurniture,
-} from "./home";
+import { type Home, type Block, inDistrict, houseWalls } from "./home";
 export function district(home: Home) {
   const blocks: Block[] = [
     ...houseWalls(home),
-    ...roomFurniture(home),
     [0, 12.7, 60, 0.6],
     ...Array.from(
       { length: 8 },
@@ -102,12 +97,21 @@ export function pathTo(
   for (let i = 0; i < queue.length; i++) {
     const p = queue[i];
     const range = object
-      ? Math.max(1.1, Math.min(2.1, object.size[1] * 1.27))
+      ? Math.max(
+          1.1,
+          Math.min(
+            2.1,
+            Math.max(
+              object.size[1] * 1.27,
+              "interior" in object ? object.size[0] * 0.91 : 0,
+            ),
+          ),
+        )
       : 0;
     const cost = object
       ? Math.abs(distance(p, goal) - range) +
         0.58 * Math.abs(p.x - goal.x) +
-        Math.max(0, ("name" in object ? -1 : 1) * (goal.z - p.z)) * 2
+        Math.max(0, (object.rotation === Math.PI ? -1 : 1) * (goal.z - p.z)) * 2
       : distance(p, goal);
     if (cost < score) {
       best = i;

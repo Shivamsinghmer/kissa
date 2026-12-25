@@ -1,3 +1,4 @@
+import { interiors, type InteriorAsset, type Furniture } from "./interiors";
 import { z } from "zod";
 import { place } from "./demo";
 import { assets } from "../scene";
@@ -64,26 +65,85 @@ export function describeHome(text: string, home: Home): Home | null {
   }
   return matched || home.finish !== next.finish ? next : null;
 }
+type Layout = [InteriorAsset | "radio" | "matka", number, number, boolean?][];
+// A side wing has a doorway halfway along one long wall. The wide back
+// room opens to the south. Keep its approach clear for both directions.
+const layouts: Record<Exclude<Room, "none">, { side: Layout; back: Layout }> = {
+  kitchen: {
+    side: [
+      ["matka", 1.27, 2.27, true],
+      ["stove", -0.88, -2.3],
+      ["sink", 0.44, -2.3],
+      ["fridge", 1.51, -2.32],
+      ["pantry", -0.91, 2.5, true],
+    ],
+    back: [
+      ["matka", 3.28, -1.24],
+      ["stove", -1.12, -1.26],
+      ["sink", 0.2, -1.26],
+      ["fridge", -2.54, -1.35],
+      ["pantry", 1.99, -1.52],
+    ],
+  },
+  bedroom: {
+    side: [
+      ["bed", -0.22, -1.49],
+      ["nightstand", 1.14, -2.39],
+      ["wardrobe", -1.04, 2.36, true],
+      ["vanity", 0.91, 2.42, true],
+    ],
+    back: [
+      ["bed", -2.06, -0.62],
+      ["nightstand", -0.68, -1.34],
+      ["wardrobe", 2.75, -1.36],
+      ["vanity", 1.06, -1.39],
+    ],
+  },
+  living: {
+    side: [
+      ["radio", 1.21, 2.45, true],
+      ["sofa", -0.59, -2.2],
+      ["television", -0.58, 2.34, true],
+      ["album", -0.8, -0.94],
+      ["bookcase", 1.25, -2.48],
+    ],
+    back: [
+      ["radio", 3.13, -1.31],
+      ["sofa", -1.4, -1.2],
+      ["television", 1.69, -1.37],
+      ["album", -2.04, 0.19],
+      ["bookcase", -3.29, -1.53],
+    ],
+  },
+};
 export function furnished(home: Home, scene: PlacedObject[]) {
-  const items = scene.length ? scene.slice() : place([...assets, "charpai"]);
+  const items: (PlacedObject | Furniture)[] = scene.length
+    ? scene.slice()
+    : place([...assets, "charpai"]);
   if (!items.some((o) => o.asset === "floor")) items.push(...place(["floor"]));
   for (const side of wings) {
     const room = home[side];
     if (room === "none") continue;
     const [x, z] = centers[side];
-    const asset =
-      room === "kitchen" ? "matka" : room === "bedroom" ? "charpai" : "radio";
-    const item = place([asset])[0];
-    items.push({
-      ...item,
-      id:
-        side +
-        "-" +
-        room +
-        "-" +
-        (side === "left" ? 3 : side === "right" ? 4 : 5),
-      x: x + (side === "back" ? -1.75 : 0),
-      z: z - (room === "bedroom" ? 1.04 : 0.83),
+    const layout = layouts[room][side === "back" ? "back" : "side"];
+    layout.forEach(([asset, dx, dz, reverse], i) => {
+      // Preserve the original wing IDs for the first landmark in each room.
+      const suffix = i ? asset : side === "left" ? 3 : side === "right" ? 4 : 5;
+      const transform = {
+        id: `${side}-${room}-${suffix}`,
+        x: x + dx,
+        z: z + dz,
+        rotation: reverse ? Math.PI : 0,
+      };
+      if (asset === "matka" || asset === "radio")
+        items.push({ ...place([asset])[0], ...transform });
+      else
+        items.push({
+          ...transform,
+          interior: true,
+          asset,
+          size: interiors[asset].size,
+        });
     });
   }
   return items;
@@ -116,20 +176,6 @@ export function houseWalls(home: Home) {
       [0, -7, 8, 0.18],
     );
   return walls;
-}
-export function roomFurniture(home: Home) {
-  const blocks: Block[] = [];
-  for (const side of wings) {
-    const [x, z] = centers[side];
-    const room = home[side];
-    if (room === "kitchen")
-      blocks.push([x, z - (side === "back" ? 1.54 : 2.52), 3.4, 0.72]);
-    if (room === "living")
-      blocks.push([x, z - (side === "back" ? 1.42 : 2.32), 2.45, 0.93]);
-    if (room === "bedroom")
-      blocks.push([x + 1.36, z - (side === "back" ? 1.41 : 2.39), 0.88, 0.59]);
-  }
-  return blocks;
 }
 export function inDistrict(x: number, z: number, home: Home) {
   // A loop around the family compound with a lane of shops across the road.

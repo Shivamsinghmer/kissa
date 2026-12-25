@@ -1,10 +1,11 @@
 "use server";
 import { z } from "zod";
+import { interiorAssets } from "../../../lib/placement/interiors";
 import { assets } from "../../../lib/scene";
 
 // Only the current object's recent turns are sent, on an explicit reply.
 const request = z.object({
-  asset: z.enum([...assets, "chai", "flowers"]),
+  asset: z.enum([...assets, ...interiorAssets, "chai", "flowers"]),
   hi: z.boolean(),
   turns: z
     .array(

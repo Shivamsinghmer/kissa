@@ -135,3 +135,15 @@ Dependency needed from whom:
 Next safe change:
 X draft or existing post covering this work, project update needed:
 ```
+
+## House furniture handoff
+
+On `feat/courtyard-models`, start at **Explore village → Walk to**. Try the cooker in the kitchen, the lamp in the bedroom and the family album in the sitting room. Change a wing in **Build house**, keep it and reopen the walk. See the [Blender guide and preview](../components/scene/models/README.md) for the 12 new models and their controls.
+
+- `lib/placement/interiors.ts` holds sizes, questions and action labels. `home.ts` and `walk.ts` place the two room shapes and find clear approaches. Room furniture stays separate from the courtyard data sent to shared rooms.
+- `components/scene/RoomAction.tsx` and `Artifact.tsx` animate named model parts. `components/studio/walk` handles action state, prompts and follow-ups. Preserve Blender pivot names when changing a mesh.
+- Local verification passed 112 unit tests, the production build and 11 Chrome tests. All 24 GLBs passed the Khronos validator. English and Hindi controls were exercised in fixture mode. Try the controls on a physical phone next. Live voice and shared persistence still need separate verification.
+
+X draft — “What did you hear first at Dadi’s house? A pressure cooker whistle, or the TV in the next room? We’ve built 12 interactive objects for Kissa’s kitchen, bedroom and sitting room. Each one asks a different question about home.”
+
+The draft is unsent. After publication is approved, use the public commit and room render for the Sarvam project update, submit the X URL for the social claim and check both point totals.

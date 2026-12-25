@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useMemo, type RefObject } from "react";
-import { MathUtils } from "three";
+import { MathUtils, PerspectiveCamera } from "three";
 import type { Encounter as PlacedObject } from "../../lib/placement/walk";
 import type { Home } from "../../lib/placement/home";
 import {
@@ -11,7 +11,7 @@ import {
   type Spot,
 } from "../../lib/placement/walk";
 
-export type Journey = { to: Spot; object?: PlacedObject };
+export type Journey = { to: Spot; object?: PlacedObject; room?: boolean };
 export type Controls = { keys: Set<string>; drag: boolean };
 export function WalkCamera({
   items,
@@ -86,6 +86,20 @@ export function WalkCamera({
     const m = motor.current,
       dt = Math.min(delta, 0.1),
       pos = m.pos;
+    if (camera instanceof PerspectiveCamera) {
+      // Widen the lens for close furniture on portrait displays only.
+      const inspecting = active && "interior" in active && !overhead;
+      const goal = inspecting
+        ? MathUtils.clamp(68 + (1 - camera.aspect) * 42, 68, 94)
+        : 68;
+      if (camera.fov !== goal) {
+        camera.fov =
+          overhead || Math.abs(goal - camera.fov) < 0.03
+            ? goal
+            : MathUtils.damp(camera.fov, goal, 8, dt);
+        camera.updateProjectionMatrix();
+      }
+    }
     if (overhead) {
       camera.position.set(
         0,
@@ -114,7 +128,13 @@ export function WalkCamera({
         remaining -= length;
         moved = true;
       }
-      if (!m.path.length) arrive(journey.object);
+      if (!m.path.length) {
+        if (journey.room) {
+          m.yaw = 0;
+          m.pitch = -0.19;
+        }
+        arrive(journey.object);
+      }
     } else if (!active) {
       const forward = held("w") - held("s"),
         right = held("d") - held("a");
@@ -160,10 +180,19 @@ export function WalkCamera({
       m.pitch = MathUtils.damp(
         m.pitch,
         Math.atan2(
-          ("name" in target ? 1.28 : Math.min(2.3, target.size[1] * 0.44)) -
-            m.height,
+          ("name" in target
+            ? 1.28
+            : Math.min(
+                2.3,
+                target.size[1] *
+                  (target.asset === "stove" || target.asset === "sink"
+                    ? 0.78
+                    : "interior" in target
+                      ? 0.57
+                      : 0.44),
+              )) - m.height,
           distance(pos, target),
-        ) - 0.12,
+        ) - ("interior" in target ? 0.165 : 0.12),
         7,
         dt,
       );

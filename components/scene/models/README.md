@@ -1,10 +1,36 @@
-# Kissa courtyard models
+# Kissa house and courtyard models
+
+## Walk inside the house
+
+Choose **Explore village** or **Explore city** and use **Walk to** to pick a room or an individual object. Tap an object in the scene or face it and press **E**. Use the action button to try it, then answer a memory prompt in English or Hindi. **Escape** closes the conversation. The TV and lamp stay on until switched off or you leave the walk. Other actions reset when their conversation closes. Replies last for the walk.
+
+![Blender study of the kitchen, bedroom and sitting room](interiors.webp)
+
+| Room         | Interactive objects                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Kitchen      | Cook roti and watch the pressure cooker steam. Run the tap, pull out the spice cupboard drawer and open the fridge. |
+| Bedroom      | Fold the quilt, open both wardrobe doors, light the bedside lamp and find bangles in the dressing table drawer.     |
+| Sitting room | Lift the sofa cushion, open the family album, turn on the television and pull a book from the shelf.                |
+
+In **Build house**, change any wing, preview it and keep or discard the layout. Each room is furnished automatically. The [room layouts](../../../lib/placement/home.ts) give each wing its own object IDs, footprints and orientation. The [interior catalogue](../../../lib/placement/interiors.ts) defines names, controls and memory questions for these 12 pieces. They are local to the walk and do not alter the shared courtyard object contract.
+
+### Rebuild the interior collection
+
+Run Blender 5.3 in a separate background process from the project root. Use a fresh file path outside the repository for the native scene. Omit the final `--` and path to build only the GLBs.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python components/scene/models/interiors.py -- ../Kissa-rooms.blend
+```
+
+[interiors.py](interiors.py) uses [profiles.py](profiles.py) to build 12 individual GLBs with vertex colours and distinct moving parts. Keep the part names and pivots in sync with [RoomAction.tsx](../RoomAction.tsx). The optional Blender file has three display rooms, a camera and lighting. Press F12 to render. Rebuilding overwrites the exported models, so keep any manual edits in separate files.
+
+## Furnish the courtyard
 
 Open the studio and choose **Add objects → Furnished courtyard → Keep changes**. Select an object, then use **View up close** and orbit to inspect the details. Press the same control again or reset the camera to return. Try “मटका, तुलसी, हैंडपंप, संदूक” in the offline demo.
 
 ## Source and use
 
-Kissa's twelve original GLBs are in [public/models](../../../public/models). These files use metres, Y up and ground-level pivots. The floor surface sits at Y = 0. Each file contains its geometry, materials and textures. No third-party model, texture pack, remote decoder or Blender installation is required. The tuning scale uses system-rendered text baked into the image. The leaves use double-sided cutout cards. Repeated pieces share geometry and textures in the studio.
+The 12 courtyard GLBs and 12 house GLBs are in [public/models](../../../public/models). These files use metres, Y up and ground-level pivots. The floor surface sits at Y = 0. Each file contains its geometry, materials and textures. No third-party model, texture pack, remote decoder or Blender installation is required. The tuning scale uses system-rendered text baked into the image. The leaves use double-sided cutout cards. Repeated pieces share geometry and textures in the studio.
 
 | GLB     | Details                                                                                             |
 | ------- | --------------------------------------------------------------------------------------------------- |
@@ -21,7 +47,7 @@ Kissa's twelve original GLBs are in [public/models](../../../public/models). The
 | floor   | Sandstone tiles on a raised courtyard base                                                          |
 | wall    | Limewash with terracotta skirting and coping. Rotate and shorten the same mesh for both side walls. |
 
-## Editing the Blender models
+### Editing the three Blender courtyard models
 
 ![Blender render of the cane chair, chai set and lantern](heirlooms.webp)
 
@@ -35,7 +61,7 @@ blender --background --factory-startup --python-exit-code 1 --python components/
 
 To try them together, enter “कुर्सी, लालटेन, चाय” in the local demo, keep the preview, then explore the village and approach an object to read its questions.
 
-## Editing the other nine models
+### Editing the other nine courtyard models
 
 Run `node components/scene/models/build.mjs` from the project root after `npm ci` on Node 24. The build uses Three.js and the Sharp package installed with Next. It overwrites the nine generated files. Edit the source recipes or keep hand-edited GLBs under separate filenames to avoid losing changes. For manual edits, import a GLB into Blender using **File → Import → glTF 2.0**, keep the origin and scale, and export a binary glTF.
 
@@ -45,4 +71,4 @@ Run `node components/scene/models/build.mjs` from the project root after `npm ci
 - [Artifact](../Artifact.tsx) loads assets locally. Simpler fallback shapes remain available while loading or if a file fails.
 - [Catalogue](../../../lib/catalogue.ts) stores nominal dimensions. [Demo placement](../../../lib/placement/demo.ts) stores starting positions. The canopy can overhang furniture. The demo keeps movement controls on the beds.
 
-Run `npm run verify` after rebuilding. Set `KISSA_CAPTURE_MODELS=1` during verification for Chrome screenshots under `test-results`. Check all twelve files with the Khronos glTF Validator if changing the binary writer. No database changes are required for the offline demo.
+Run `npm run verify` after rebuilding. Set `KISSA_CAPTURE_MODELS=1` during verification for Chrome screenshots under `test-results`. Check all 24 files with the Khronos glTF Validator if changing the binary writer. No database changes are required for the offline demo.

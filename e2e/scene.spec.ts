@@ -333,3 +333,41 @@ test("voice view resolves the correct charpai after switching views", async ({
   await page.getByRole("button", { name: "Voices" }).click();
   await expect(picker).toHaveValue("bed-2");
 });
+
+test("use furniture in each wing and keep the TV on during the walk", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  const failed: string[] = [];
+  const models = new Set<string>();
+  page.on("pageerror", (error) => failed.push(error.message));
+  page.on("response", (res) => {
+    if (!res.url().endsWith(".glb")) return;
+    if (!res.ok()) failed.push(res.url());
+    else models.add(res.url());
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore village" }).click();
+  const menu = page.getByRole("combobox", { name: "Walk to" });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  // The courtyard wall GLB is loaded by the editor. Walk uses the 11 other
+  // courtyard files and the 12 interior files.
+  await expect
+    .poll(() => models.size, { timeout: 40000 })
+    .toBeGreaterThanOrEqual(23);
+  for (const [id, start, end] of [
+    ["back-living-television", "Switch on TV", "Switch off TV"],
+    ["left-kitchen-fridge", "Open fridge", "Close fridge"],
+    ["right-bedroom-wardrobe", "Open wardrobe", "Close wardrobe"],
+    ["back-living-television", "Switch off TV", "Switch on TV"],
+  ]) {
+    await menu.selectOption(id);
+    await expect(button(start)).toBeVisible({ timeout: 40000 });
+    await button(start).click();
+    await expect(button(end)).toBeVisible();
+    await expect(page.getByLabel("Your reply")).toBeVisible();
+    await button("Close conversation").click();
+  }
+  expect(failed).toEqual([]);
+});

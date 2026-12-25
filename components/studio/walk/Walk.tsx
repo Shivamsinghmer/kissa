@@ -11,6 +11,8 @@ import {
   Footprints,
   Undo2,
 } from "lucide-react";
+import { interiors } from "../../../lib/placement/interiors";
+import { RoomAction } from "../../scene/RoomAction";
 import { Artifact } from "../../scene/Artifact";
 import { WalkCamera, type Journey } from "../../scene/WalkCamera";
 import { District } from "../../scene/District";
@@ -87,13 +89,17 @@ export default function Walk({
   const [seen, visit] = useState<string[]>([]);
   const [start, reset] = useState(0);
   const [lightweight, simplify] = useState(false);
+  const [switched, setSwitched] = useState<Record<string, boolean>>({});
   function label(o: Encounter) {
     if ("name" in o) return o.name[hi ? 1 : 0];
     const wing = wings.find(
       (side) =>
         o.id.startsWith(side + "-") && o.id.includes("-" + home[side] + "-"),
     );
-    const title = objectLabel(o, hi ? "hi" : "en");
+    const title =
+      "interior" in o
+        ? interiors[o.asset].label[hi ? 1 : 0]
+        : objectLabel(o, hi ? "hi" : "en");
     if (!wing) return title;
     const side = hi
       ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }[wing]
@@ -107,14 +113,22 @@ export default function Walk({
     );
   }
   function stop() {
+    if (
+      active &&
+      "interior" in active &&
+      active.asset !== "nightstand" &&
+      active.asset !== "television"
+    ) {
+      setSwitched((values) => ({ ...values, [active.id]: false }));
+    }
     keys.current.keys.clear();
     go(null);
     open(undefined);
   }
-  function walk(to: Spot, object?: Encounter) {
+  function walk(to: Spot, object?: Encounter, room = false) {
     stop();
     showMap(false);
-    go({ to, object });
+    go({ to, object, room });
   }
   function arrive(o?: Encounter) {
     go(null);
@@ -184,14 +198,17 @@ export default function Walk({
     [hi ? "बाज़ार" : "Market lane"]: { x: 0, z: 10.81 },
     [hi ? "पिछली गली" : "Back lane"]: { x: 0, z: -9.72 },
   };
+  const roomStops = new Set<string>();
   wings.forEach((side) => {
     const [x, z] = centers[side];
-    if (home[side] !== "none")
-      destinations[
+    if (home[side] !== "none") {
+      const key =
         rooms[home[side]][hi ? 1 : 0] +
-          " · " +
-          (hi ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }[side] : side)
-      ] = { x, z: z + 0.47 };
+        " · " +
+        (hi ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }[side] : side);
+      roomStops.add(key);
+      destinations[key] = { x, z: z + 0.47 };
+    }
   });
   const visits = props.filter((o) => seen.includes(o.id)).length;
   return (
@@ -238,7 +255,8 @@ export default function Walk({
           {items
             .filter((o) => o.asset === "floor" || landmark(o))
             .map((o) => {
-              const acting = o.id === active?.id;
+              const acting =
+                "interior" in o ? !!switched[o.id] : o.id === active?.id;
               return (
                 <group
                   key={o.id}
@@ -257,9 +275,17 @@ export default function Walk({
                     />
                   ) : (
                     <Artifact item={o} active={acting}>
-                      <Model item={o} />
+                      {"interior" in o ? (
+                        <mesh position-y={o.size[1] / 2}>
+                          <boxGeometry args={o.size} />
+                          <meshStandardMaterial color="#996643" />
+                        </mesh>
+                      ) : (
+                        <Model item={o} />
+                      )}
                     </Artifact>
                   )}
+                  {acting && "interior" in o && <RoomAction asset={o.asset} />}
                   {acting && o.asset === "pump" && (
                     <mesh position={[-0.35, 0.592, 0]}>
                       <cylinderGeometry args={[0.022, 0.03, 0.46]} />
@@ -405,6 +431,13 @@ export default function Walk({
         <Conversation
           key={active.id}
           item={active}
+          switched={!!switched[active.id]}
+          toggle={() =>
+            setSwitched((values) => ({
+              ...values,
+              [active.id]: !values[active.id],
+            }))
+          }
           hi={hi}
           name={label(active)}
           live={live}
@@ -437,7 +470,8 @@ export default function Walk({
                 event.target.blur();
                 const o = props.find((p) => p.id === key);
                 if (o) walk(o, o);
-                else if (destinations[key]) walk(destinations[key]);
+                else if (destinations[key])
+                  walk(destinations[key], undefined, roomStops.has(key));
               }}
             >
               <option disabled value="">

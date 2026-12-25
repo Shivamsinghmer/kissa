@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Send, Volume2, X } from "lucide-react";
 import type { Encounter as PlacedObject } from "../../../lib/placement/walk";
+import { interiors } from "../../../lib/placement/interiors";
 import { followUp } from "./guide";
 import { Voice } from "./Voice";
 import ui from "./walk.module.css";
@@ -105,6 +106,8 @@ export type Turn = { question: string; reply: string; next: string };
 export function Conversation({
   hi,
   item,
+  switched,
+  toggle,
   name,
   live,
   turns,
@@ -113,6 +116,8 @@ export function Conversation({
 }: {
   hi: boolean;
   item: PlacedObject;
+  switched: boolean;
+  toggle: () => void;
   name: string;
   live: boolean;
   turns: Turn[];
@@ -132,7 +137,8 @@ export function Conversation({
       window.speechSynthesis?.cancel();
     };
   }, []);
-  const prompts = questions[item.asset]!;
+  const furniture = "interior" in item ? interiors[item.asset] : null;
+  const prompts = furniture?.questions ?? questions[item.asset]!;
   const latest = turns.at(-1);
   const question = latest?.next ?? prompts[0][hi ? 1 : 0];
   function listen() {
@@ -199,82 +205,94 @@ export function Conversation({
     write("");
   }
   return (
-    <section className={ui.dialog} aria-label={name}>
-      <div className={ui.row}>
-        <strong>
-          {name} · {hi ? "किस्सा" : "Kissa"}
-        </strong>
+    <>
+      {furniture && (
         <button
-          onClick={listen}
-          aria-label={hi ? "सुनें" : "Read aloud"}
-          aria-pressed={speaking}
+          className={ui.action}
+          aria-pressed={switched}
+          type="button"
+          onClick={toggle}
         >
-          <Volume2 />
+          {(switched ? furniture.stop : furniture.start)[hi ? 1 : 0]}
         </button>
-        <button
-          onClick={close}
-          aria-label={hi ? "बंद करें" : "Close conversation"}
-        >
-          <X />
-        </button>
-      </div>
-      {latest && (
-        <details>
-          <summary>
-            {hi ? "आपकी बातें" : "Your replies"} ({turns.length}) ·{" "}
-            {latest.reply.slice(0, 52)}
-          </summary>
-          {turns.map((turn, i) => (
-            <p key={i}>
-              {turn.question}
-              <br />
-              <b>{turn.reply}</b>
-            </p>
-          ))}
-        </details>
       )}
-      <p aria-live="polite">{question}</p>
-      <form
-        className={ui.row}
-        onSubmit={(e) => {
-          e.preventDefault();
-          send();
-        }}
-      >
-        <input
-          value={text}
-          disabled={busy}
-          maxLength={500}
-          onChange={(e) => write(e.target.value)}
-          aria-label={hi ? "आपका जवाब" : "Your reply"}
-          placeholder={hi ? "जवाब लिखें…" : "Tell Kissa…"}
-        />
-        {live && !busy && <Voice hi={hi} onText={write} />}
-        <button
-          className={ui.green}
-          disabled={busy || !text.trim()}
-          aria-label={hi ? "भेजें" : "Send reply"}
+      <section className={ui.dialog} aria-label={name}>
+        <div className={ui.row}>
+          <strong>
+            {name} · {hi ? "किस्सा" : "Kissa"}
+          </strong>
+          <button
+            onClick={listen}
+            aria-label={hi ? "सुनें" : "Read aloud"}
+            aria-pressed={speaking}
+          >
+            <Volume2 />
+          </button>
+          <button
+            onClick={close}
+            aria-label={hi ? "बंद करें" : "Close conversation"}
+          >
+            <X />
+          </button>
+        </div>
+        {latest && (
+          <details>
+            <summary>
+              {hi ? "आपकी बातें" : "Your replies"} ({turns.length}) ·{" "}
+              {latest.reply.slice(0, 52)}
+            </summary>
+            {turns.map((turn, i) => (
+              <p key={i}>
+                {turn.question}
+                <br />
+                <b>{turn.reply}</b>
+              </p>
+            ))}
+          </details>
+        )}
+        <p aria-live="polite">{question}</p>
+        <form
+          className={ui.row}
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
         >
-          {busy ? "…" : <Send />}
-        </button>
-      </form>
-      <small>
-        {failed
-          ? hi
-            ? "जवाब नहीं आया। फिर कोशिश करें।"
-            : "No response. Try again."
-          : mute
+          <input
+            value={text}
+            disabled={busy}
+            maxLength={500}
+            onChange={(e) => write(e.target.value)}
+            aria-label={hi ? "आपका जवाब" : "Your reply"}
+            placeholder={hi ? "जवाब लिखें…" : "Tell Kissa…"}
+          />
+          {live && !busy && <Voice hi={hi} onText={write} />}
+          <button
+            className={ui.green}
+            disabled={busy || !text.trim()}
+            aria-label={hi ? "भेजें" : "Send reply"}
+          >
+            {busy ? "…" : <Send />}
+          </button>
+        </form>
+        <small>
+          {failed
             ? hi
-              ? "इस भाषा की आवाज़ उपलब्ध नहीं है।"
-              : "No local voice for this language."
-            : live
+              ? "जवाब नहीं आया। फिर कोशिश करें।"
+              : "No response. Try again."
+            : mute
               ? hi
-                ? "आवाज़ और बातचीत Sarvam को भेजी जाती हैं।"
-                : "Recording sends audio to Sarvam. Sending shares this conversation with Sarvam."
-              : hi
-                ? "डेमो के सवाल · बातें केवल इस सैर तक।"
-                : "Guided demo · replies last only for this walk."}
-      </small>
-    </section>
+                ? "इस भाषा की आवाज़ उपलब्ध नहीं है।"
+                : "No local voice for this language."
+              : live
+                ? hi
+                  ? "आवाज़ और बातचीत Sarvam को भेजी जाती हैं।"
+                  : "Recording sends audio to Sarvam. Sending shares this conversation with Sarvam."
+                : hi
+                  ? "डेमो के सवाल · बातें केवल इस सैर तक।"
+                  : "Guided demo · replies last only for this walk."}
+        </small>
+      </section>
+    </>
   );
 }
