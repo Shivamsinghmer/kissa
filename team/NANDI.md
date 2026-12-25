@@ -105,3 +105,11 @@ Dependency needed from whom:
 Next safe change:
 X draft or existing post covering this work, project update needed:
 ```
+
+## Day 2 note · object IDs, events and the switch
+
+`rooms.scene` is still the array of asset names `app/world.tsx` renders, and nothing in this branch changes it. Accepted proposals also record their changes in `room_events`, and with `KISSA_SCENE_EVENTS=1` they additionally write `room_scene_objects` (one row per object ID, metres on X/Z, radians around Y). The switch is off by default, so today's renderer keeps reading the array and nothing regresses.
+
+When to flip it: once Shivam's scene contract returns objects with stable IDs, the renderer should read `room_scene_objects` for the confirmed state and treat `rooms.scene` as a derived cache. Then the array is a projection of the object table, the flag becomes the only path, and `rooms.scene` can be dropped in a later migration. Until then the array can be one decision behind the object table, which is why the flag defaults off.
+
+Realtime is also behind a flag (`NEXT_PUBLIC_KISSA_REALTIME=1`). The channel only listens to `room_events`, the one table published to `supabase_realtime`; member-only RLS applies to it, so a non-member receives nothing. A revision gap still needs a fresh snapshot, and none of this is verified against a live project yet.
