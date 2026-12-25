@@ -9,6 +9,6 @@ export default defineConfig({
   webServer: {
     command: "npm run start -- -p 3189",
     url: "http://127.0.0.1:3189",
-    env: { SARVAM_API_KEY: "" },
+    env: { KISSA_FIXTURE_MODE: "1", SARVAM_API_KEY: "" },
   },
 });

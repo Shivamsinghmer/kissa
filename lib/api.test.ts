@@ -20,6 +20,7 @@ for (const [endpoint, payload, expected] of [
 ] as const)
   it("handles " + endpoint + " " + JSON.stringify(expected), async () => {
     vi.stubEnv("SARVAM_API_KEY", "fixture-only");
+    vi.stubEnv("KISSA_FIXTURE_MODE", "0");
     const mock = vi.fn(async () => Response.json(payload));
     vi.stubGlobal("fetch", mock);
     const body = new FormData();
@@ -40,3 +41,17 @@ for (const [endpoint, payload, expected] of [
     if (expected) expect(await response.json()).toEqual(expected);
     else expect(response.status).toBe(502);
   });
+
+it("keeps fixture requests offline even with provider credentials", async () => {
+  vi.stubEnv("KISSA_FIXTURE_MODE", "1");
+  vi.stubEnv("SARVAM_API_KEY", "unused");
+  const mock = vi.fn();
+  vi.stubGlobal("fetch", mock);
+  const body = new FormData();
+  body.set("text", "आँगन");
+  const response = await POST(
+    new Request("http://localhost/api/memory", { method: "POST", body }),
+  );
+  expect(await response.json()).toEqual({ actions: ["floor"] });
+  expect(mock).not.toHaveBeenCalled();
+});

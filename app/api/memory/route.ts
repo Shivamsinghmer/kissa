@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { schema, fixture, assets } from "../../../lib/scene";
 export async function POST(req: Request) {
-  const key = process.env.SARVAM_API_KEY;
+  const key =
+    process.env.KISSA_FIXTURE_MODE === "1"
+      ? undefined
+      : process.env.SARVAM_API_KEY;
   const fail = (error: string, status = 400) =>
     Response.json({ error }, { status });
   if (Number(req.headers.get("content-length")) > 4000000)

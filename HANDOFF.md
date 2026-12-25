@@ -2,11 +2,15 @@
 
 Public main branch at https://github.com/Shivamsinghmer/kissa. Start with README.md. The original PLAN.md is the proposed sprint, not a completion report. Review ARCHITECTURE.md, FLOW.md, DESIGN.md and REVIEW.md. Every signoff is pending.
 
+## Team onboarding
+
+Start without keys. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the four suggested workstreams, file ownership and pull requests. No teammate has been assigned by this update. Run npm run verify before review. The browser suite forces fixture mode. It does not verify live API access.
+
 ## Working baseline
 
 app/studio.tsx orchestrates EN/HI prompts, samples and local history. app/world.tsx draws the miniature. lib/scene.ts owns allowed IDs and fixture parsing. app/api/memory/route.ts handles conditional provider requests. app/login.tsx and supabase/migrations are optional development scaffolding. Stageshow supplies the badge and framing guidance. Transitions.dev informs the reduced-motion-aware review panel.
 
-Node 24 on Windows. Production build and tsc passed, nine Vitest checks including mocked providers and Chrome Playwright flows passed at 390 and 1280. Next ignored a parent lockfile outside this repo. Tests do not certify visual quality, real devices, live credits or language accuracy.
+Node 24 on Windows. The baseline includes mocked provider checks, mobile and desktop Chrome flows, and reload and undo coverage. Tests do not certify visual quality, real devices, live credits or language accuracy.
 
 ## Resume here
 

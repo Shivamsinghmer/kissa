@@ -5,6 +5,8 @@ for (const width of [390, 1280])
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/");
+    await expect(page.getByText("Local demo")).toBeVisible();
+    await expect(page.getByText("Host sign in")).toHaveCount(0);
     await expect(page.locator("canvas")).toBeVisible();
     await page.getByText("Ek bada aangan tha").click();
     const preview = page.getByRole("button", { name: "Preview" });

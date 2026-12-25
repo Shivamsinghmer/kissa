@@ -2,11 +2,28 @@
 
 Build a remembered place together. Day 1 is a single-browser courtyard prototype for Sarvam’s Call Family More track.
 
-## Local setup
+## Join the build
 
-Use Node 24 and npm. Run npm ci and npm run dev, then open http://localhost:3000 in a WebGL-capable browser. No credentials needed. Run npm test and npm run build for verification. Enable the reminder in a fresh clone with git config --local core.hooksPath hooks if you have no existing hook manager.
+Read the [current handoff](HANDOFF.md), then [pick a first task and branch](CONTRIBUTING.md). Review the [architecture](ARCHITECTURE.md) and [full flow](FLOW.md) together. Record decisions in [REVIEW.md](REVIEW.md).
+
+## Run the demo without keys
+
+Install Node 24 with npm and Git. Use a WebGL-capable browser.
+
+```sh
+git clone https://github.com/Shivamsinghmer/kissa.git
+cd kissa
+npm ci
+npm run dev
+```
+
+Open [the studio](http://127.0.0.1:3000). On Windows, use npm.cmd if PowerShell blocks npm.ps1. For a clean demo on a configured machine, add KISSA_FIXTURE_MODE=1 to .env.local and restart. Remove that setting to resume live development.
 
 Choose “Ek bada aangan tha”, press the arrow and keep the preview. Add three walls and a neem with two charpais. Drag to orbit, scroll to zoom, undo to revert. The local parser recognizes selected English, Hindi and Hinglish keywords. Without Supabase auth configured, approved asset IDs and undo history persist in this browser. Other people using this browser profile can see the layout. Undo all changes to clear it. Pending previews, text and audio are never written to this cache.
+
+## Verify your changes
+
+Run `npm run verify` with Google Chrome installed and port 3189 free. It runs Vitest, builds the production app and starts a temporary local server for Playwright. Browser tests use fixtures even when .env.local exists. [GitHub Actions](https://github.com/Shivamsinghmer/kissa/actions) runs the same command on pull requests and pushes to main.
 
 ## Optional live development
 

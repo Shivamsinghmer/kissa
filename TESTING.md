@@ -1,5 +1,7 @@
 # Verification
 
+Run `npm run verify` for the complete suite. Browser tests set KISSA_FIXTURE_MODE=1 on the server, including when public Supabase configuration was present at build time. The CI workflow needs no repository secrets. For a live check, use the normal development server with the fixture override removed.
+
 Run npm test, npm run build and npx playwright test (installed Chrome, port 3189, fixture mode). Confirm the canvas loads, proposals can be discarded or accepted and the language switch and undo work. Inspect the miniature at 390 and 1280 pixels. Verify reduced motion with OS settings.
 
 ## Live checks still required

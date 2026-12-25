@@ -1,5 +1,9 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+## Start here
+
+Choose a [workstream](CONTRIBUTING.md) and claim it in [Issues](https://github.com/Shivamsinghmer/kissa/issues). Keep personal details out of public issues. All assignments are open until claimed.
+
 ## Every commit or important change
 
 The author owns the draft. The submission lead owns publication and verification. Check this list after each commit and at 1 PM and 8 PM IST. Run npm run outreach -- LAST_REVIEWED_SHA to catch missed commits. For work without a commit add a row immediately.
@@ -14,6 +18,7 @@ The author owns the draft. The submission lead owns publication and verification
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
 | Public foundation 8bce97e and local scene restoration | Submission lead | [Draft 1](HACKATHON.md) | Both unsent | Unknown |
+| Team onboarding and fixture-only verification | Submission lead | [Day 1 alternative](HACKATHON.md#team-update) | Both unsent | Unknown |
 
 ## Day 1 · Dec 25
 - [x] B1 scaffold Next, responsive canvas, procedural assets, preview and undo

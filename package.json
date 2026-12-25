@@ -1,8 +1,10 @@
 {
   "name": "kissa",
   "version": "1.0.0",
-  "description": "",
+  "description": "Rebuild remembered places together through multilingual conversation.",
   "scripts": {
+    "verify": "npm test && npm run build && npm run test:e2e",
+    "test:e2e": "playwright test",
     "test": "vitest run lib",
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",

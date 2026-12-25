@@ -18,3 +18,9 @@ What did your grandparents’ courtyard look like? We’re building Kissa so fam
 
 Attach a short fictional courtyard capture after verifying the build. Next stories for X are two-device editing, multilingual voice, a story attached to a radio and a return visit. Publish only demonstrated results.
 
+
+## Team update
+
+Alternative Day 1 draft, unpublished. Choose one Day 1 post and submit its URL once.
+
+Kissa is public! Our 3D courtyard demo now remembers approved edits in the same browser. Teammates can build and test without API keys. https://github.com/Shivamsinghmer/kissa @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
