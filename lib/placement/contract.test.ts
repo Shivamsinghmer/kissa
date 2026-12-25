@@ -67,3 +67,16 @@ it("checks unique IDs, parent type and opening bounds independently of array ord
   ])
     expect(sceneObjectsSchema.safeParse(invalid).success).toBe(false);
 });
+
+it("rejects non-wall parents and checks projected opening widths on side walls", () => {
+  const invalid = { ...door, offset: 0, size: [Number.MIN_VALUE, 1, 0.1] };
+  expect(sceneObjectsSchema.safeParse([{ ...wall, asset: "floor" }, invalid]).success).toBe(false);
+  const side = { ...wall, asset: "left", size: [0.16, 2, 6] };
+  for (const opening of [
+    { ...door, size: [0.16, 2, 1] },
+    { ...door, rotation: Math.PI / 2 },
+  ]) {
+    expect(sceneObjectsSchema.safeParse([side, { ...opening, offset: 0.2 }]).success).toBe(false);
+    expect(sceneObjectsSchema.safeParse([side, { ...opening, offset: 0.5 }]).success).toBe(true);
+  }
+});

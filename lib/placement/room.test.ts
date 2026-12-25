@@ -97,3 +97,13 @@ describe("room plans", () => {
     expect(store.undoScene(1)).toEqual({ ...empty, revision: 2 });
   });
 });
+
+it("places furniture within a resized floor without moving existing pieces", () => {
+  const floor = preview([], { type: "add", assets: ["floor"] })!;
+  const small = preview(floor, { type: "resize", width: 4, depth: 4 })!;
+  const next = preview(small, { type: "add", assets: ["charpai"] })!;
+  expect(next.find(o => o.id === "bed-1")).toBeDefined();
+  const more = preview(next, { type: "add", assets: ["radio"] })!;
+  expect(more.find(o => o.id === "bed-1")).toEqual(next.find(o => o.id === "bed-1"));
+  expect(small).toHaveLength(1);
+});

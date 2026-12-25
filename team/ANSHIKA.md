@@ -4,7 +4,9 @@
 
 ## Entry flow handoff · feat/anshika-studio-ui
 
-This checkout starts from PR #11 at `30bdf42`. Target `feat/courtyard-models` while that PR is open, or `main` after it lands. Keep these changes separate from Shivam’s branch.
+PR #20 integrates [#11 at 5a3ab58](https://github.com/Shivamsinghmer/kissa/commit/5a3ab58a56394d19e76e47b458d4e6b37df4a539) including Nandi’s work through #19. The compact narration card keeps the microphone available. Both caption controls use the detected source, and read-aloud keeps the preferred prompt language. Saving and undo use the room-specific Web Lock. Discard still works without a lock.
+
+The base passed 126 unit tests, 24 browser tests, the simulated microphone check and eight live integration tests. The merged UI passed the build and 129 unit tests. Check the final browser run under [PR #20 checks](https://github.com/Shivamsinghmer/kissa/pull/20/checks) and the [shared integration notes](../HANDOFF.md#integration-checks-for-11-and-20) for follow-up limits and the unsent outreach draft.
 
 ### How to review
 

@@ -326,6 +326,10 @@ main.kissa-studio:has(> .studio-header) {
     padding: 18px;
     max-height: calc(100dvh - 235px);
   }
+  & > .voice-card.compact {
+    height: fit-content;
+    padding: 8px 14px;
+  }
   & > .voice-card .row b {
     font: 510 23px/1.18 var(--font-display);
   }

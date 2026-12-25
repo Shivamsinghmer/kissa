@@ -64,7 +64,7 @@ const ERROR_CODES: readonly ErrorCode[] = [
   "invalid",
 ];
 
-async function accessToken() {
+export async function accessToken() {
   const client = await supabase();
   const { data } = await client.auth.getSession();
   const token = data.session?.access_token;

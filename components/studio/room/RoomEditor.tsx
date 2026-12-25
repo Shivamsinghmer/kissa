@@ -149,9 +149,14 @@ export default function RoomEditor({
           ? store.undoScene(room.revision)
           : store.reviewProposal(draft!, action);
       };
-      const next = navigator.locks
-        ? await navigator.locks.request(layoutKey(roomId), apply)
-        : apply();
+      // A discard only reads. Never commit a revision without a cross-tab lock.
+      if (action !== "discard" && !navigator.locks) {
+        warn("save");
+        return;
+      }
+      const next = action === "discard"
+        ? apply()
+        : await navigator.locks.request(layoutKey(roomId), apply);
       setRoom(next);
       if (action === "accept" && edit?.type === "add")
         select(changed[0]?.id ?? null);

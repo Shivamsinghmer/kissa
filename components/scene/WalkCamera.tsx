@@ -63,6 +63,7 @@ export function WalkCamera({
   });
   useEffect(() => {
     const m = motor.current;
+    if (m.flight && journey?.stairs) return;
     if (m.flight) {
       m.pos = { ...(upstairs ? landing : foot) };
       m.flight = false;

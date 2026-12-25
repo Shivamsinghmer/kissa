@@ -286,7 +286,9 @@ function VoiceCard({
   scene,
   remember,
   pause,
+  compact,
 }: {
+  compact: boolean;
   scene: ReturnType<typeof assetNames>;
   pause: () => void;
   remember: (id: string, text: string, language?: Language) => void;
@@ -503,8 +505,13 @@ function VoiceCard({
 
   const caption = line || voice?.translation;
   return (
-    <section className="voice-card" aria-live="polite">
-      {voice ? (
+    <section className={compact ? "voice-card compact" : "voice-card"} aria-live="polite">
+      {compact && voice ? (
+        <div className="row">
+          <b>{voice.speaker}</b>
+          <small>{voice.relation} · {voice.when}</small>
+        </div>
+      ) : voice ? (
         <>
           <div className="row">
             <b>{voice.speaker}</b>
@@ -817,19 +824,18 @@ function Editor({
     edit(s);
     say("");
   }
+  const source = auto
+    ? (detected ?? (lang === "en" && /[\u0900-\u097f]/.test(text) ? "hi" : lang))
+    : lang;
+  const captionTarget = auto && autoCaption && source === "hi" ? "en" : target;
   async function submit(file?: File, translate = false) {
     if (busy || recording) return;
     ask(false);
-    const source = auto
-      ? (detected ??
-        (lang === "en" && /[\u0900-\u097f]/.test(text) ? "hi" : lang))
-      : lang;
     let command = text;
     if (translate) {
       wait(true);
       try {
-        const to = auto && autoCaption && source === "hi" ? "en" : target;
-        say(await captionText(text, source, to, live));
+        say(await captionText(text, source, captionTarget, live));
       } catch (e) {
         say(e instanceof Error ? e.message : "Try again.");
       } finally {
@@ -983,6 +989,7 @@ function Editor({
           key={[voiceId, extra.length, target].join(":")}
           scene={assetNames(visible)}
           remember={remember}
+          compact={playing !== null}
           pause={() => setPlaying(null)}
           id={voiceId}
           live={live}
@@ -1348,13 +1355,7 @@ function Editor({
                 {copy?.caption ?? (lang === "hi" ? "अनुवाद" : "Captions")}
                 <select
                   aria-label="Read captions in"
-                  value={
-                    auto &&
-                    autoCaption &&
-                    (/[\u0900-\u097f]/.test(text) || detected === "hi")
-                      ? "en"
-                      : target
-                  }
+                  value={captionTarget}
                   disabled={busy}
                   onChange={(e) =>
                     onCaption(languageSchema.parse(e.target.value))

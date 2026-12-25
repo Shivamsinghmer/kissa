@@ -118,9 +118,32 @@ export function preview(items: Layout, edit: Edit): Layout | null {
   if (edit.type === "add") {
     const names = propose(assetNames(objects), ["floor", ...edit.assets]);
     if (names.length === objects.length) return null;
-    objects = place(names, objects).map((o) =>
-      objects.includes(o) ? o : { ...o, x: snap(o.x), z: snap(o.z) },
-    );
+    // Keep existing pieces in place. Search the resized floor only when
+    // a new item's default spot is unavailable.
+    const placed = [...objects];
+    for (const item of place(names, objects)) {
+      if (objects.includes(item)) continue;
+      const candidate = anchor({ ...item, x: snap(item.x), z: snap(item.z) }, w, d);
+      if (movable(candidate)) {
+        const layout = [...placed, ...ports, candidate];
+        if (!fits(layout)) {
+          let found = false;
+          for (let z = -d / 2; z <= d / 2 && !found; z += 0.25) {
+            for (let x = -w / 2; x <= w / 2; x += 0.25) {
+              candidate.x = x;
+              candidate.z = z;
+              if (fits(layout)) {
+                found = true;
+                break;
+              }
+            }
+          }
+          if (!found) return null;
+        }
+      }
+      placed.push(candidate);
+    }
+    objects = placed;
   } else if (edit.type === "resize") {
     w = dimension(edit.width);
     d = dimension(edit.depth);

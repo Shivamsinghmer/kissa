@@ -137,3 +137,14 @@ test("phone plan supports dragging, rotation and Hindi review", async ({
   await expect(page.getByText("संस्करण 3")).toBeVisible();
   await page.screenshot({ path: "test-results/room-view.png" });
 });
+
+test("a browser without Web Locks can discard but cannot overwrite a room", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "locks", { value: undefined }));
+  await page.goto(path);
+  await page.getByLabel("Add to room").selectOption("left");
+  await button(page, "Keep changes").click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Couldn’t save");
+  await button(page, "Discard").click();
+  await expect(button(page, "Keep changes")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("kissa:floor-plan:v1"))).toBeNull();
+});
