@@ -35,6 +35,7 @@ The author owns the draft. The submission lead owns publication and verification
 - [ ] All review [architecture](REVIEW.md), register individually and confirm Discord team instructions
 - [x] Publish public repo and verify main on GitHub
 - [x] Project update received by Sarvam at approximately 2026-12-25 12:07 IST with public GitHub repo, Sarvam 105B, Saaras and Mayura / Sarvam Translate. Review pending.
+- [x] Refreshed project update after 6189e30 with Discord username and the three tested integrations. Receipt confirmed. No duplicate social submission.
 - [ ] Verify Started stage, three products, commit day and post 1 approval on the leaderboard.
 
 ## Day 2 · Dec 26

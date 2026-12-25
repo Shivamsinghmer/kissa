@@ -14,6 +14,8 @@ The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). Se
 
 [Announcement on X](https://x.com/ShivamSinghMer/status/2136349460162871370) · [Concept poster](social/kissa-announcement.png) · [Proposed next integrations](ARCHITECTURE.md#proposed-sarvam-extensions)
 
+**New to Kissa?** [Read the four-minute family story](KISSA-STORY.md) to see how the whole experience fits together.
+
 ## Join the build
 
 Read the [current handoff](HANDOFF.md), then [pick a first task and branch](CONTRIBUTING.md). Review the [architecture](ARCHITECTURE.md) and [full flow](FLOW.md) together. Record decisions in [REVIEW.md](REVIEW.md).

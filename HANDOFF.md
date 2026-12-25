@@ -21,3 +21,4 @@ Node 24 on Windows. The baseline includes mocked provider checks, mobile and des
 
 Team checks passed on a fresh Windows clone and GitHub Linux runner (10 unit tests, 3 browser tests, production build). Pinned checkout and setup-node to v6 commits to address the initial runner warning.
 The README links to Day 1 product evidence and the concept poster. Proposed extensions are recorded in ARCHITECTURE.md for review. The announcement already covers this documentation update.
+Share KISSA-STORY.md with new teammates for a spoken product walkthrough and feature status. Project update refreshed with Discord handle, awaiting approval. The story is internal onboarding material covered by the existing announcement.
