@@ -1,9 +1,10 @@
 "use client";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
-import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { ContactShadows, Html, OrbitControls } from "@react-three/drei";
 import { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 import { catalogue } from "../lib/catalogue";
+import { positions } from "../lib/voices";
 import type { Scene } from "../lib/scene";
 
 type XYZ = [number, number, number];
@@ -142,6 +143,7 @@ function Slab({
   s,
   map,
   ghost,
+  dim,
   color = "#ffffff",
   roughness = 0.85,
 }: {
@@ -149,6 +151,7 @@ function Slab({
   s: XYZ;
   map?: THREE.Texture;
   ghost?: boolean;
+  dim?: boolean;
   color?: string;
   roughness?: number;
 }) {
@@ -161,7 +164,7 @@ function Slab({
         roughness={roughness}
         metalness={0.02}
         transparent={Boolean(ghost)}
-        opacity={ghost ? 0.3 : 1}
+        opacity={ghost ? 0.3 : dim ? 0.42 : 1}
         depthWrite={!ghost}
       />
     </mesh>
@@ -169,18 +172,33 @@ function Slab({
 }
 
 /** The pencil outline: what an object looks like before anyone has spoken. */
-function Outline({ p, s }: { p: XYZ; s: XYZ }) {
+function Outline({
+  p,
+  s,
+  label,
+}: {
+  p: XYZ;
+  s: XYZ;
+  label?: string;
+}) {
   return (
-    <mesh position={p}>
-      <boxGeometry args={s} />
-      <meshBasicMaterial
-        color="#8d7a63"
-        wireframe
-        transparent
-        opacity={0.55}
-        depthWrite={false}
-      />
-    </mesh>
+    <group>
+      <mesh position={p}>
+        <boxGeometry args={s} />
+        <meshBasicMaterial
+          color="#8d7a63"
+          wireframe
+          transparent
+          opacity={0.55}
+          depthWrite={false}
+        />
+      </mesh>
+      {label && (
+        <Html center position={[p[0], p[1] + s[1] / 2 + 0.35, p[2]]}>
+          <span className="ghost-tag">{label}</span>
+        </Html>
+      )}
+    </group>
   );
 }
 
@@ -404,12 +422,16 @@ export default function World({
   described,
   selected,
   onSelect,
+  highlight,
+  ghostLabel,
 }: {
   items: Scene;
   reset: number;
   described: Set<string>;
   selected: string | null;
   onSelect: (id: string | null) => void;
+  highlight?: Set<string> | null;
+  ghostLabel?: string;
 }) {
   const materials = useRoomMaterials();
   const describedCount = (id: string) => described.has(id);
@@ -466,7 +488,7 @@ export default function World({
             ghost={!describedCount("floor-1")}
           />
           {!describedCount("floor-1") && (
-            <Outline p={[0, -0.075, 0]} s={catalogue.floor.size} />
+            <Outline p={[0, -0.075, 0]} s={catalogue.floor.size} label={ghostLabel} />
           )}
           {selected === "floor-1" && <Marker size={3.2} />}
         </group>
@@ -486,7 +508,7 @@ export default function World({
             ghost={!describedCount("back-1")}
           />
           {!describedCount("back-1") && (
-            <Outline p={[0, 1, -3]} s={catalogue.back.size} />
+            <Outline p={[0, 1, -3]} s={catalogue.back.size} label={ghostLabel} />
           )}
           {selected === "back-1" && <Marker size={2.2} />}
         </group>
@@ -511,7 +533,7 @@ export default function World({
               ghost={!describedCount(id)}
             />
             {!describedCount(id) && (
-              <Outline p={[4 * x, 1, 0]} s={catalogue[asset].size} />
+              <Outline p={[4 * x, 1, 0]} s={catalogue[asset].size} label={ghostLabel} />
             )}
             {selected === id && <Marker size={2.2} />}
           </group>
@@ -555,6 +577,18 @@ export default function World({
           onSelect={onSelect}
         />
       )}
+
+      {highlight &&
+        [...highlight].map((id) => {
+          const at = positions[id];
+          if (!at) return null;
+          const size = id.startsWith("neem") ? 2.4 : id.startsWith("floor") ? 3.2 : 1.5;
+          return (
+            <group key={"hl-" + id} position={at}>
+              <Marker size={size} />
+            </group>
+          );
+        })}
 
       <ContactShadows
         position={[0, 0.005, 0]}

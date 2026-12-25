@@ -7,6 +7,7 @@ import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { create } from "zustand";
 import {
   Sun,
+  Play,
   RotateCcw,
   Undo2,
   ArrowUp,
@@ -14,7 +15,15 @@ import {
   AudioLines,
 } from "lucide-react";
 import { Scene, propose, schema } from "../lib/scene";
-import { describedIds, voiceFor } from "../lib/voices";
+import {
+  demoRoom,
+  demoVoices,
+  describedIds,
+  objectIds,
+  people,
+  voiceFor,
+  type VoiceMemory,
+} from "../lib/voices";
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
@@ -36,6 +45,18 @@ const messages = {
       "Nobody has described this yet. Speak about it and it fills in.",
     voiceNote: "Fixture voice, spoken by this browser.",
     close: "Close",
+    room: "Our aangan",
+    remembered: "remembered by",
+    of: "of",
+    addMemory: "Add a memory",
+    describe: "Describe a detail",
+    playRoom: "Play the room",
+    stop: "Stop",
+    notYet: "not yet remembered",
+    peopleTitle: "Who remembers this room",
+    save: "Save memory",
+    saved: "Saved in this browser only. A live room keeps it privately.",
+    speaking: "Playing",
   },
   hi: {
     title: "आप किस जगह को याद करना चाहेंगे?",
@@ -53,9 +74,21 @@ const messages = {
     undescribed: "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
     voiceNote: "डेमो आवाज़, इसी ब्राउज़र से।",
     close: "बंद करें",
+    room: "हमारा आँगन",
+    remembered: "याद रखा है",
+    of: "में से",
+    addMemory: "याद जोड़ें",
+    describe: "कोई ब्यौरा लिखें",
+    playRoom: "पूरा कमरा सुनें",
+    stop: "रोकें",
+    notYet: "अभी याद नहीं",
+    peopleTitle: "यह कमरा किसे याद है",
+    save: "याद रखें",
+    saved: "सिर्फ़ इस ब्राउज़र में सहेजा गया। असली कमरे में यह निजी तौर पर रहेगा।",
+    speaking: "चल रहा है",
   },
 };
-const useHistory = create<{ steps: Scene[] }>(() => ({ steps: [[]] }));
+const useHistory = create<{ steps: Scene[] }>(() => ({ steps: [demoRoom] }));
 const storageKey = "kissa:demo:v1";
 const historySchema = schema
   .array()
@@ -99,12 +132,14 @@ function VoiceCard({
   id,
   t,
   close,
+  voices,
 }: {
   id: string;
   t: (key: string) => string;
   close: () => void;
+  voices: VoiceMemory[];
 }) {
-  const voice = voiceFor(id);
+  const voice = voiceFor(id, voices);
   const speak = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -132,9 +167,11 @@ function VoiceCard({
           <p className="original" lang={voice.language}>
             {voice.original}
           </p>
-          <p className="translation">
-            <small>{t("translation")}</small> {voice.translation}
-          </p>
+          {voice.translation && (
+            <p className="translation">
+              <small>{t("translation")}</small> {voice.translation}
+            </p>
+          )}
           <small>{t("voiceNote")}</small>
         </>
       ) : (
@@ -182,12 +219,70 @@ function Editor({ live, auth }: Props) {
   }
   const { steps } = useHistory(),
     scene = steps.at(-1)!;
-  const [selected, pick] = useState<string | null>(null),
+  const voices = [...demoVoices, ...extra];
+  const roster = people(voices);
+  const highlighted = person
+    ? new Set(roster.find((entry) => entry.name === person)?.objectIds ?? [])
+    : null;
+
+  useEffect(() => {
+    if (playing === null) return;
+    const voice = voices[playing];
+    if (!voice) {
+      setPlaying(null);
+      return;
+    }
+    pick(voice.objectId);
+    const audio = voice.audio ? new Audio(voice.audio) : null;
+    if (audio) void audio.play().catch(() => {});
+    const timer = setTimeout(
+      () => setPlaying((n) => (n === null ? null : n + 1)),
+      6500,
+    );
+    return () => {
+      clearTimeout(timer);
+      audio?.pause();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing]);
+  const [extra, keep] = useState<VoiceMemory[]>([]),
+    [sheet, openSheet] = useState(false),
+    [draft, write] = useState(""),
+    [person, pickPerson] = useState<string | null>(null),
+    [playing, setPlaying] = useState<number | null>(null),
+    [selected, pick] = useState<string | null>(null),
     [pending, show] = useState<Scene | null>(null),
     [text, edit] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
     [reset, center] = useState(0);
+  function saveMemory() {
+    const text = draft.trim();
+    if (!text) return;
+    const shown = pending ?? scene;
+    const known = describedIds(shown, voices);
+    const target =
+      selected ?? objectIds(shown).find((object) => !known.has(object.id))?.id;
+    if (!target) return;
+    keep([
+      ...extra,
+      {
+        objectId: target,
+        speaker: "You",
+        relation: "this browser",
+        language: locale === "hi" ? "hi" : "en",
+        original: text,
+        translation: "",
+        when: new Date().toISOString().slice(0, 10),
+        seconds: 0,
+        kind: "browser",
+      },
+    ]);
+    write("");
+    openSheet(false);
+    pick(target);
+  }
+
   function change(s: string) {
     edit(s);
     say("");
@@ -225,14 +320,49 @@ function Editor({ live, auth }: Props) {
         <World
           items={pending ?? scene}
           reset={reset}
-          described={describedIds(pending ?? scene)}
+          described={describedIds(pending ?? scene, voices)}
           selected={selected}
           onSelect={pick}
+          highlight={highlighted}
+          ghostLabel={t("notYet")}
         />
       </div>
-      {selected && <VoiceCard id={selected} t={t} close={() => pick(null)} />}
-      {!scene.length && !pending && <h1 key={t("title")}>{t("title")}</h1>}
+      {selected && (
+        <VoiceCard id={selected} t={t} close={() => pick(null)} voices={voices} />
+      )}
+
+      <nav className="people" aria-label={t("peopleTitle")}>
+        {roster.map((entry) => (
+          <button
+            key={entry.name}
+            className={person === entry.name ? "on" : ""}
+            aria-pressed={person === entry.name}
+            onClick={() => pickPerson(person === entry.name ? null : entry.name)}
+          >
+            <b>{entry.name}</b>
+            <small>{entry.relation}</small>
+            <em>
+              {entry.language === "hi" ? "हिन्दी" : "English"} ·{" "}
+              {entry.objectIds.length}
+            </em>
+          </button>
+        ))}
+      </nav>
+      <header className="room-head">
+        <h1>{t("room")}</h1>
+        <p>
+          {t("remembered")} {roster.length}
+        </p>
+      </header>
       <aside>
+        <button
+          title={t("playRoom")}
+          aria-pressed={playing !== null}
+          className={playing !== null ? "on" : ""}
+          onClick={() => setPlaying(playing === null ? 0 : null)}
+        >
+          <Play size={19} />
+        </button>
         <button title="Reset view" onClick={() => center(reset + 1)}>
           <RotateCcw size={19} />
         </button>
@@ -264,6 +394,9 @@ function Editor({ live, auth }: Props) {
           </div>
         ) : (
           <>
+            <button className="accent big" onClick={() => openSheet(true)}>
+              {t("addMemory")}
+            </button>
             <p role="status">{busy ? "…" : msg}</p>
             {!auth &&
               !msg &&
@@ -343,6 +476,36 @@ function Editor({ live, auth }: Props) {
           </>
         )}
       </section>
+      {sheet && (
+        <section className="sheet" role="dialog" aria-label={t("addMemory")}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveMemory();
+            }}
+          >
+            <p>
+              {t("memoryFor")} · {selected ?? t("notYet")}
+            </p>
+            <input
+              autoFocus
+              aria-label={t("describe")}
+              value={draft}
+              onChange={(event) => write(event.target.value)}
+              placeholder={t("describe")}
+            />
+            <div className="row">
+              <button type="button" onClick={() => openSheet(false)}>
+                {t("close")}
+              </button>
+              <button className="accent" disabled={!draft.trim()}>
+                {t("save")}
+              </button>
+            </div>
+          </form>
+          <small>{t("saved")}</small>
+        </section>
+      )}
     </>
   );
 }
