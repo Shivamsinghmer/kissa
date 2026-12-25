@@ -18,7 +18,7 @@ The author owns the draft. The submission lead owns publication and verification
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
 | Public foundation 8bce97e and local scene restoration | Submission lead | [Draft 1](HACKATHON.md) | Both unsent | Unknown |
-| Team onboarding and fixture-only verification | Submission lead | [Day 1 alternative](HACKATHON.md#team-update) | Both unsent | Unknown |
+| Team onboarding f704cc8 and Node 24 CI action updates | Submission lead | [Day 1 alternative](HACKATHON.md#team-update) | Both unsent | Unknown |
 
 ## Day 1 · Dec 25
 - [x] B1 scaffold Next, responsive canvas, procedural assets, preview and undo

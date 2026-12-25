@@ -19,3 +19,4 @@ Node 24 on Windows. The baseline includes mocked provider checks, mobile and des
 3. Review the diagrams together. Build membership and transactional approvals next. Replace fixed placements and array snapshots with object IDs and events. Approved demo layouts and undo history now survive reload in this browser when Supabase auth is unconfigured. No shared rooms, stored stories, integrated microphone or 23-language catalogue yet.
 4. Follow AGENTS.md after each change. Keep personal contacts and tokens outside Git.
 
+Team checks passed on a fresh Windows clone and GitHub Linux runner (10 unit tests, 3 browser tests, production build). Pinned checkout and setup-node to v6 commits to address the initial runner warning.
