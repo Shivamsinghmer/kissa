@@ -101,14 +101,20 @@ export function WalkCamera({
     const held = (key: string) => Number(controls.current.keys.has(key));
     let moved = false;
     if (journey) {
-      const next = m.path[0];
-      if (next) {
-        const step = Math.min(1, (dt * 2.7) / distance(pos, next));
+      // Follow every segment, even when a slow frame spans multiple grid cells.
+      // Cap catch-up after returning from a background tab.
+      let remaining = Math.min(delta, 0.35) * 2.7;
+      while (m.path.length && remaining > 0) {
+        const next = m.path[0];
+        const length = distance(pos, next);
+        const step = length <= remaining ? 1 : remaining / length;
         pos.x += (next.x - pos.x) * step;
         pos.z += (next.z - pos.z) * step;
         if (step === 1) m.path.shift();
+        remaining -= length;
         moved = true;
-      } else arrive(journey.object);
+      }
+      if (!m.path.length) arrive(journey.object);
     } else if (!active) {
       const forward = held("w") - held("s"),
         right = held("d") - held("a");

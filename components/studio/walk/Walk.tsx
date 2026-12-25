@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import {
   ArrowLeft,
   ArrowRight,
@@ -34,6 +34,18 @@ import { objectLabel } from "../ObjectPicker";
 import { Builder } from "./Builder";
 import { Conversation, type Turn } from "./Conversation";
 import ui from "./walk.module.css";
+
+// Keep the controls at native resolution. Reduce only the 3D work on
+// devices that consistently take over 125 ms per frame once loaded.
+function CheckFrameRate({ simplify }: { simplify: () => void }) {
+  const slow = useRef(0);
+  useFrame(({ clock }, delta) => {
+    if (clock.elapsedTime < 2 || document.hidden) return;
+    slow.current = delta > 0.125 ? slow.current + 1 : 0;
+    if (slow.current === 6) simplify();
+  });
+  return null;
+}
 
 export default function Walk({
   scene,
@@ -74,6 +86,7 @@ export default function Walk({
   const keys = useRef({ keys: new Set<string>(), drag: false });
   const [seen, visit] = useState<string[]>([]);
   const [start, reset] = useState(0);
+  const [lightweight, simplify] = useState(false);
   function label(o: Encounter) {
     if ("name" in o) return o.name[hi ? 1 : 0];
     const wing = wings.find(
@@ -185,10 +198,11 @@ export default function Walk({
     <div className={ui.walk + " walk-active"}>
       <div className={ui.surface} data-map={overhead} data-edit={!!draft}>
         <Canvas
-          shadows
+          shadows={!lightweight}
           camera={{ fov: 68, near: 0.045, far: 115, position: [0, 1.5, 9.65] }}
-          dpr={[1, 1.5]}
+          dpr={lightweight ? 0.75 : [1, 1.5]}
         >
+          {!lightweight && <CheckFrameRate simplify={() => simplify(true)} />}
           <color attach="background" args={["#b8dfed"]} />
           {!overhead && <fog attach="fog" args={["#f9dfbf", 11, 54]} />}
           <hemisphereLight
@@ -197,7 +211,7 @@ export default function Walk({
             groundColor="#eec097"
           />
           <directionalLight
-            castShadow
+            castShadow={!lightweight}
             position={[-9, 16, 7]}
             color="#ffebc4"
             intensity={2.72}
@@ -255,6 +269,14 @@ export default function Walk({
                         opacity={0.72}
                       />
                     </mesh>
+                  )}
+                  {acting && o.asset === "lantern" && (
+                    <pointLight
+                      color="#ffa53c"
+                      intensity={0.7}
+                      distance={1.65}
+                      position={[0, 0.21, 0]}
+                    />
                   )}
                   {acting && o.asset === "radio" && (
                     <>

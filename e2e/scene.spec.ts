@@ -153,7 +153,7 @@ test("inspect the furnished courtyard and reopen saved props", async ({
   await menu.selectOption("all");
   await page.getByText("Keep changes").click();
   const waitForModels = async () => {
-    await expect.poll(() => loaded.size, { timeout: 20000 }).toBe(9);
+    await expect.poll(() => loaded.size, { timeout: 20000 }).toBe(12);
     await expect(page.locator(".scene-viewport")).toHaveAttribute(
       "aria-busy",
       "false",
@@ -183,6 +183,9 @@ test("inspect the furnished courtyard and reopen saved props", async ({
     "tulsi",
     "pump",
     "trunk",
+    "chair",
+    "lantern",
+    "tea",
     "neem",
   ]) {
     await picker.selectOption(name === "charpai" ? "bed-1" : name + "-1");
@@ -197,7 +200,7 @@ test("inspect the furnished courtyard and reopen saved props", async ({
   await page.setViewportSize({ width: 390, height: 820 });
   loaded.clear();
   await page.reload();
-  await expect(picker.locator("option")).toHaveCount(13);
+  await expect(picker.locator("option")).toHaveCount(16);
   await expect(page.locator("canvas")).toBeVisible();
   await waitForModels();
   await capture("mobile");
@@ -206,7 +209,9 @@ test("inspect the furnished courtyard and reopen saved props", async ({
 test("walk from the village, tell a story, preview and keep a city house", async ({
   page,
 }) => {
-  test.setTimeout(120000);
+  // This full journey includes two WebGL mounts on the CPU-only CI runner.
+  // Keep the individual walk and dialog deadlines independent of this budget.
+  test.setTimeout(process.env.CI ? 240000 : 120000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {

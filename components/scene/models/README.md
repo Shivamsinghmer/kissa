@@ -4,7 +4,7 @@ Open the studio and choose **Add objects → Furnished courtyard → Keep change
 
 ## Source and use
 
-Kissa's nine original GLBs are in [public/models](../../../public/models). These files use metres, Y up and ground-level pivots. The floor surface sits at Y = 0. Each file contains its geometry, materials and textures. No third-party model, texture pack, remote decoder or Blender installation is required. The tuning scale uses system-rendered text baked into the image. The leaves use double-sided cutout cards. Repeated pieces share geometry and textures in the studio.
+Kissa's twelve original GLBs are in [public/models](../../../public/models). These files use metres, Y up and ground-level pivots. The floor surface sits at Y = 0. Each file contains its geometry, materials and textures. No third-party model, texture pack, remote decoder or Blender installation is required. The tuning scale uses system-rendered text baked into the image. The leaves use double-sided cutout cards. Repeated pieces share geometry and textures in the studio.
 
 | GLB     | Details                                                                                             |
 | ------- | --------------------------------------------------------------------------------------------------- |
@@ -15,10 +15,27 @@ Kissa's nine original GLBs are in [public/models](../../../public/models). These
 | matka   | Earthen water pot on a low wooden stand with brass lid and lota                                     |
 | pump    | Hand pump with handle, spout, concrete pad and zinc bucket                                          |
 | trunk   | Indigo chest with metal straps, handles, rivets and lock                                            |
+| chair   | Fan back, woven cane seat, wrapped joints and turned wooden legs                                    |
+| lantern | Emerald enamel, glass chimney, wire cage and a glowing wick. Interacting adds warm light.           |
+| tea     | Brass kettle with a curved spout, two indigo-striped cups of chai and a copper tray                 |
 | floor   | Sandstone tiles on a raised courtyard base                                                          |
 | wall    | Limewash with terracotta skirting and coping. Rotate and shorten the same mesh for both side walls. |
 
-## Editing
+## Editing the Blender models
+
+![Blender render of the cane chair, chai set and lantern](heirlooms.webp)
+
+In a separate background process, run the following from the project root with Blender 5.3 on your PATH. The final path is an example. Choose a new filename to preserve previous edits.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python components/scene/models/heirlooms.py -- ./Kissa-heirlooms.blend
+```
+
+[heirlooms.py](heirlooms.py) rebuilds `chair.glb`, `lantern.glb` and `tea.glb`. Omit the final `--` and filename for GLBs only. The optional Blender file adds a studio floor, lights and a camera after the exports. Press F12 to render. Each prop has a named parent with meshes grouped by material. Change the script to make geometry changes reproducible. Save manual edits separately because rebuilding overwrites the GLBs.
+
+To try them together, enter “कुर्सी, लालटेन, चाय” in the local demo, keep the preview, then explore the village and approach an object to read its questions.
+
+## Editing the other nine models
 
 Run `node components/scene/models/build.mjs` from the project root after `npm ci` on Node 24. The build uses Three.js and the Sharp package installed with Next. It overwrites the nine generated files. Edit the source recipes or keep hand-edited GLBs under separate filenames to avoid losing changes. For manual edits, import a GLB into Blender using **File → Import → glTF 2.0**, keep the origin and scale, and export a binary glTF.
 
@@ -28,4 +45,4 @@ Run `node components/scene/models/build.mjs` from the project root after `npm ci
 - [Artifact](../Artifact.tsx) loads assets locally. Simpler fallback shapes remain available while loading or if a file fails.
 - [Catalogue](../../../lib/catalogue.ts) stores nominal dimensions. [Demo placement](../../../lib/placement/demo.ts) stores starting positions. The canopy can overhang furniture. The demo keeps movement controls on the beds.
 
-Run `npm run verify` after rebuilding. Set `KISSA_CAPTURE_MODELS=1` during verification for Chrome screenshots under `test-results`. Confirm the nine files with the Khronos glTF Validator if changing the binary writer. No database changes are required for the offline demo.
+Run `npm run verify` after rebuilding. Set `KISSA_CAPTURE_MODELS=1` during verification for Chrome screenshots under `test-results`. Check all twelve files with the Khronos glTF Validator if changing the binary writer. No database changes are required for the offline demo.

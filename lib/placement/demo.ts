@@ -15,6 +15,9 @@ const origins: Record<Scene[number], [number, number]> = {
   tulsi: [-1.08, -2.13],
   pump: [2.15, -2.18],
   trunk: [0.35, -2.33],
+  chair: [2.65, -0.59],
+  lantern: [-3.25, 1.1],
+  tea: [0.85, 1.57],
 };
 
 // The fixture parser only adds assets, with at most two beds. Their ordinal
@@ -63,7 +66,16 @@ export function place(
   return next;
 }
 const isProp = (item: PlacedObject) =>
-  ["radio", "pump", "trunk", "tulsi", "matka"].includes(item.asset);
+  [
+    "radio",
+    "pump",
+    "trunk",
+    "tulsi",
+    "matka",
+    "chair",
+    "lantern",
+    "tea",
+  ].includes(item.asset);
 
 export const assetNames = (items: PlacedObject[]) =>
   items.map((item) => item.asset);

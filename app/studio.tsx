@@ -499,7 +499,17 @@ function Editor({ live, auth }: Props) {
                   ＋ {t("addProps")}
                 </option>
                 <option value="all">{t("furnished")}</option>
-                {(["matka", "tulsi", "pump", "trunk"] as const).map((asset) => (
+                {(
+                  [
+                    "matka",
+                    "tulsi",
+                    "pump",
+                    "trunk",
+                    "chair",
+                    "lantern",
+                    "tea",
+                  ] as const
+                ).map((asset) => (
                   <option
                     key={asset}
                     disabled={scene.some((o) => o.asset === asset)}

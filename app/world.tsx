@@ -122,6 +122,9 @@ export function Model({ item }: { item: PlacedObject }) {
       );
     case "tulsi":
     case "matka":
+    case "chair":
+    case "tea":
+    case "lantern":
     case "trunk":
     case "pump":
       return (

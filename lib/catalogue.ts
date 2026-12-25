@@ -78,6 +78,27 @@ export const catalogue: Record<Scene[number], Entry> = {
     hi: "संदूक",
     placement: "ground",
   },
+  chair: {
+    category: "furniture",
+    size: [0.67, 1, 0.77],
+    en: "Cane chair",
+    hi: "बेंत की कुर्सी",
+    placement: "ground",
+  },
+  lantern: {
+    category: "household",
+    size: [0.27, 0.58, 0.22],
+    en: "Lantern",
+    hi: "लालटेन",
+    placement: "ground",
+  },
+  tea: {
+    category: "household",
+    size: [0.64, 0.37, 0.64],
+    en: "Brass tea set",
+    hi: "चाय का सेट",
+    placement: "ground",
+  },
   radio: {
     category: "household",
     size: [0.8, 0.5, 0.33],

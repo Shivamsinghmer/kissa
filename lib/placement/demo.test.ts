@@ -108,9 +108,16 @@ it("places new props around previously moved beds without mutating history", () 
 });
 it("restores a furnished courtyard including two independently selectable beds", () => {
   const scene = fixture(
-    "courtyard, three walls, neem, two charpais, radio, matka, tulsi, hand pump, storage chest",
+    "courtyard, three walls, neem, two charpais, radio, matka, tulsi, hand pump, storage chest, cane chair, lantern, brass tea set",
   );
-  expect(scene).toHaveLength(12);
+  expect(scene).toHaveLength(15);
+  expect(fixture("बेंत की कुर्सी, लालटेन, चाय का सेट")).toEqual([
+    "chair",
+    "lantern",
+    "tea",
+  ]);
+  expect(fixture("chair")).toEqual(["chair"]);
+  expect(fixture("chai")).toEqual(["tea"]);
   expect(fixture("मटका, तुलसी, हैंडपंप, संदूक")).toEqual([
     "matka",
     "tulsi",

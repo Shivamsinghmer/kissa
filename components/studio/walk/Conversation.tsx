@@ -68,6 +68,24 @@ const questions: Partial<Record<PlacedObject["asset"], Pair[]>> = {
     ],
     ["Who filled the matka in the morning?", "सुबह मटका कौन भरता था?"],
   ],
+  chair: [
+    ["Whose favourite chair was this?", "यह किसकी पसंदीदा कुर्सी थी?"],
+    ["What could they see from here?", "उन्हें यहाँ से क्या दिखता था?"],
+  ],
+  lantern: [
+    [
+      "When the power went out, who lit the lantern?",
+      "बिजली जाती थी तो लालटेन कौन जलाता था?",
+    ],
+    [
+      "What stories did you hear by its light?",
+      "इसकी रोशनी में आपने कौन सी कहानियाँ सुनीं?",
+    ],
+  ],
+  tea: [
+    ["Who made the evening chai?", "शाम की चाय कौन बनाता था?"],
+    ["What did you talk about over tea?", "चाय पर आप लोग क्या बातें करते थे?"],
+  ],
   trunk: [
     [
       "The lid opens. What did your family keep inside?",

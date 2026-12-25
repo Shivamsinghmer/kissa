@@ -11,6 +11,9 @@ export const assets = [
   "tulsi",
   "pump",
   "trunk",
+  "chair",
+  "lantern",
+  "tea",
 ] as const;
 export const maxObjects = assets.length + 1; // one additional charpai
 export const schema = z.array(z.enum(assets)).max(maxObjects);
@@ -53,5 +56,8 @@ export function fixture(input: string) {
   if (/hand[ -]?pump|हैंडपंप|हैंड पंप|नलका/.test(s)) result.push("pump");
   if (/\btrunk\b|storage chest|sandook|sanduk|संदूक|बक्सा/.test(s))
     result.push("trunk");
+  if (/\b(chair|kursi)\b|कुर्सी/.test(s)) result.push("chair");
+  if (/\b(lantern|la+lte+n)\b|लालटेन/.test(s)) result.push("lantern");
+  if (/\b(tea|chai|kettle)\b|चाय|केतली/.test(s)) result.push("tea");
   return result;
 }
