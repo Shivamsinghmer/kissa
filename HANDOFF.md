@@ -4,7 +4,9 @@ Public main branch at https://github.com/Shivamsinghmer/kissa. Start with README
 
 ## Team onboarding
 
-Start without keys. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the four suggested workstreams, file ownership and pull requests. No teammate has been assigned by this update. Run npm run verify before review. The browser suite forces fixture mode. It does not verify live API access.
+[Shivam](team/SHIVAM.md) · [Nandi](team/NANDI.md) · [Anshika](team/ANSHIKA.md) · [Janvi](team/JANVI.md)
+
+Each guide includes a copyable agent prompt, file list, five daily checklists and a handoff block. Use [CONTRIBUTING.md](CONTRIBUTING.md) for proposed interfaces and integration order. Only the current demo exists at the time of this split. Keep the original studio tests passing when moving it to /demo. Use npm run verify for offline checks.
 
 ## Working baseline
 

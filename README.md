@@ -18,7 +18,11 @@ The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). Se
 
 ## Join the build
 
-Read the [current handoff](HANDOFF.md), then [pick a first task and branch](CONTRIBUTING.md). Review the [architecture](ARCHITECTURE.md) and [full flow](FLOW.md) together. Record decisions in [REVIEW.md](REVIEW.md).
+**Open your five-day guide and copy its first block into your coding agent.**
+
+[Shivam](team/SHIVAM.md) · [Nandi](team/NANDI.md) · [Anshika](team/ANSHIKA.md) · [Janvi](team/JANVI.md)
+
+Read the [current handoff](HANDOFF.md), then [check the shared page map, file boundaries and merge order](CONTRIBUTING.md). Review the [architecture](ARCHITECTURE.md) and [full flow](FLOW.md) together. Record decisions in [REVIEW.md](REVIEW.md).
 
 ## Run the demo without keys
 

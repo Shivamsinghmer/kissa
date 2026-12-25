@@ -2,11 +2,13 @@
 
 ## Start here
 
-Choose a [workstream](CONTRIBUTING.md) and claim it in [Issues](https://github.com/Shivamsinghmer/kissa/issues). Keep personal details out of public issues. All assignments are open until claimed.
+[Shivam](team/SHIVAM.md) · [Nandi](team/NANDI.md) · [Anshika](team/ANSHIKA.md) · [Janvi](team/JANVI.md)
+
+Use your own checklist and [the shared contracts](CONTRIBUTING.md). Record progress in your PR. Shivam maintains this summary. Keep personal details out of public issues.
 
 ## Every commit or important change
 
-The author owns the draft. The submission lead owns publication and verification. Check this list after each commit and at 1 PM and 8 PM IST. Run npm run outreach -- LAST_REVIEWED_SHA to catch missed commits. For work without a commit add a row immediately.
+The author owns the draft. Janvi gathers evidence and Shivam coordinates authorized publication. Check this list after each commit and at 1 PM and 8 PM IST. Run npm run outreach -- LAST_REVIEWED_SHA to catch missed commits. For work without a commit, send Shivam a summary for this queue.
 
 - [ ] Add commit or milestone, test evidence, X draft and owner to the queue below. Group related fixes in one honest progress update and record which post covers them.
 - [ ] Check for private data, secrets and unlicensed media. Push the meaningful change to the public repository using the authorized team account.
@@ -17,21 +19,22 @@ The author owns the draft. The submission lead owns publication and verification
 
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
-| Public foundation 8bce97e and local scene restoration | Submission lead | [Draft 1](HACKATHON.md) | Draft unused. Day 1 project submitted | Unknown |
-| Team onboarding f704cc8 and Node 24 CI action updates | Submission lead | [Day 1 alternative](HACKATHON.md#team-update) | Draft unused. Day 1 project submitted | Unknown |
-| Live Sarvam and Supabase checks | Submission lead | [Live draft](HACKATHON.md#live-integrations) | Draft unused. Day 1 project submitted | Unknown |
+| Public foundation 8bce97e and local scene restoration | Janvi | [Draft 1](HACKATHON.md) | Draft unused. Day 1 project submitted | Unknown |
+| Team onboarding f704cc8 and Node 24 CI action updates | Janvi | [Day 1 alternative](HACKATHON.md#team-update) | Draft unused. Day 1 project submitted | Unknown |
+| Live Sarvam and Supabase checks | Janvi | [Live draft](HACKATHON.md#live-integrations) | Draft unused. Day 1 project submitted | Unknown |
+| Four daily guides, shared page map and handoffs | Janvi | Covered by the existing Day 1 announcement | Internal coordination only. No duplicate submission | Unknown |
 
 ## Day 1 · Dec 25
 
 - [x] [Announcement with poster](https://x.com/ShivamSinghMer/status/2136349460162871370) published. Sarvam wall confirmed receipt at approximately 2026-12-25 12:04 IST. Await approval for 4 possible points. Do not resubmit this URL. The drafts above remain unused.
-- [x] B1 scaffold Next, responsive canvas, procedural assets, preview and undo
-- [x] B2 add validated server adapters, optional OTP UI, migration and two initial UI languages
-- [x] B2 configure credentials, run seven live checks, apply rooms schema and verify isolation
+- [x] Shivam · scaffold Next, responsive canvas, procedural assets, preview and undo
+- [x] Nandi · add validated server adapters, optional OTP UI, migration and two initial UI languages
+- [x] Nandi · configure credentials, run seven live checks, apply rooms schema and verify isolation
 - [ ] Confirm the email callback in the browser. Indus daily spend checked privately, hackathon credit conversion unknown.
-- [x] B1 register seven procedural assets with bilingual labels in lib/catalogue.ts
-- [ ] B1 review external library licences when supplied
+- [x] Shivam · register seven procedural assets with bilingual labels in lib/catalogue.ts
+- [ ] Shivam · review external library licences when supplied
 - [x] Add 24 synthetic Hindi, English and Hinglish cases
-- [ ] Research lead collect volunteer phrases and schedule family tests
+- [ ] Anshika collects volunteer phrases and Janvi schedules family tests
 - [ ] All review [architecture](REVIEW.md), register individually and confirm Discord team instructions
 - [x] Publish public repo and verify main on GitHub
 - [x] Project update received by Sarvam at approximately 2026-12-25 12:07 IST with public GitHub repo, Sarvam 105B, Saaras and Mayura / Sarvam Translate. Review pending.
@@ -39,17 +42,17 @@ The author owns the draft. The submission lead owns publication and verification
 - [ ] Verify Started stage, three products, commit day and post 1 approval on the leaderboard.
 
 ## Day 2 · Dec 26
-- [ ] B1 openings, placement, mobile controls and manual corrections
-- [ ] B2 membership, single-use invites, revisions, Realtime and persistence
-- [ ] QA verify two devices and reload. Submit Building with proof and post 2
+- [ ] Shivam · openings, placement, mobile controls and manual corrections
+- [ ] Nandi · membership, single-use invites, revisions, Realtime and persistence
+- [ ] Anshika · dashboard, create and join. Janvi · object panel, two-device evidence and draft post 2. Confirm Building eligibility.
 
 ## Day 3 · Dec 27
-- [ ] B1 microphone, ambiguity selection and object panels
-- [ ] B2 captions, 23 catalogues, contextual actions, questions and stories
-- [ ] Research run conversational tests. QA verify three products and submit post 3
+- [ ] Shivam · microphone, ambiguity selection and object panels
+- [ ] Nandi · caption APIs, contextual actions, questions and story persistence
+- [ ] Anshika · language catalogues and conversation tests. Janvi · connect stories and answers, verify evidence and draft post 3
 
 ## Day 4 · Dec 28
-- [ ] Builders protect P0, add recording consent, private storage and Bulbul if ready
+- [ ] Shivam and Anshika · mobile and accessibility checks. Nandi and Janvi · consent and private audio after text works. Bulbul if ready.
 - [ ] Independent family test, feedback form, post 4, deploy and freeze features
 
 ## Day 5 · Dec 29

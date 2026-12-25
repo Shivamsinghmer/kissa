@@ -1,6 +1,8 @@
 ## What changed for the family?
 
-Closes #
+Related issue or checklist item
+
+Files touched and next person to coordinate with
 
 ## How to verify
 
@@ -10,4 +12,4 @@ Include commands, results and any untested paths. Use fictional examples for scr
 - [ ] Checked mobile and language changes where relevant
 - [ ] Documented schema, environment and handoff changes
 - [ ] Checked staged files for keys, recordings and personal data
-- [ ] Added a TASKS.md outreach entry or linked the draft covering this change
+- [ ] Included an outreach note or linked an existing post for the shared tracker

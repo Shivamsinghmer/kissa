@@ -476,14 +476,9 @@ Use server-side transactions for scene changes, permanent object IDs and revisio
 
 ## 7. Team distribution
 
-| Member | Role | Primary responsibilities |
-|---|---|---|
-| Builder 1 | Frontend and spatial engineering | UI integration, 3D environment, placement, mobile experience, assets |
-| Builder 2 | Backend and AI engineering | Sarvam integrations, database, authentication, realtime, localization infrastructure |
-| Member 3 | Product and language research | Family testing, translations, cultural terminology, asset sourcing, conversation design |
-| Member 4 | Hackathon and quality management | Leaderboard, social content, testing, documentation, demo production and submission |
+[Shivam](team/SHIVAM.md) · [Nandi](team/NANDI.md) · [Anshika](team/ANSHIKA.md) · [Janvi](team/JANVI.md)
 
-The two builders own technical integration. The other two members provide continuous testing and product feedback throughout the sprint.
+Use these four guides for the active assignments. The tables below group milestones by topic. [CONTRIBUTING.md](CONTRIBUTING.md) defines file boundaries and the order of integration.
 
 Hold two daily integration checkpoints at approximately 1 PM and 8 PM IST. Keep the default branch deployable.
 
@@ -495,7 +490,7 @@ Hold two daily integration checkpoints at approximately 1 PM and 8 PM IST. Keep 
 
 **Foundation, blank world and Sarvam integration**
 
-| Builder 1 | Builder 2 |
+| Family experience | Data and services |
 |---|---|
 | Setup frontend and design tokens | Setup Supabase and authentication |
 | Integrate available component libraries | Configure Sarvam credentials |
@@ -503,7 +498,7 @@ Hold two daily integration checkpoints at approximately 1 PM and 8 PM IST. Keep 
 | Implement floors and walls | Define structured scene actions |
 | Render initial fixture-based objects | Setup multilingual infrastructure |
 
-**Supporting team**
+**Also on Day 1**
 
 - Confirm registrations and team name.
 - Organize component and asset libraries.
@@ -521,7 +516,7 @@ Hold two daily integration checkpoints at approximately 1 PM and 8 PM IST. Keep 
 
 **Shared environment and multiplayer**
 
-| Builder 1 | Builder 2 |
+| Family experience | Data and services |
 |---|---|
 | Doors, windows and object placement | Private invitation redemption |
 | Mobile storyteller interface | Room membership and security |
@@ -539,7 +534,7 @@ Hold two daily integration checkpoints at approximately 1 PM and 8 PM IST. Keep 
 
 **Multilingual intelligence**
 
-| Builder 1 | Builder 2 |
+| Family experience | Data and services |
 |---|---|
 | Voice and transcript interface | Complete speech-to-scene pipeline |
 | Ambiguous object highlighting | Context and reference resolution |
@@ -559,7 +554,7 @@ Test conversational corrections, architecture generation and mixed-language inte
 
 **Emotional experience and family testing**
 
-| Builder 1 | Builder 2 |
+| Family experience | Data and services |
 |---|---|
 | Recording and playback interface | Private audio storage |
 | Story cards and question markers | Consent and deletion |
