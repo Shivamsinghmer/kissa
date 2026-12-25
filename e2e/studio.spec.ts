@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 
+// The room draws with a software renderer in CI, which is far slower than a
+// phone; give the first paint room to finish before failing the test.
+test.describe.configure({ timeout: 90_000 });
+
 // The product changed: the room opens with voices on it, so these tests check
 // the room, the people strip and the memory flow rather than an empty prompt.
 for (const width of [390, 1280])
