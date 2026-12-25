@@ -1,6 +1,10 @@
 # Kissa
 
-Build a remembered place together. Day 1 is a single-browser courtyard prototype for Sarvam’s Call Family More track.
+**BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in Hindi or English. The demo runs in one browser.
+
+[Watch the Day 1 walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) · [See the Blender models](components/scene/models/README.md) · [Review the working branch](https://github.com/Shivamsinghmer/kissa/pull/11)
+
+Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. Start cooking, answer the memory prompt and visit the family album in the sitting room. Choose **Build house** to preview another layout. Replies last for the current walk.
 
 ## Sarvam integrations
 
@@ -31,6 +35,7 @@ Install Node 24 with npm and Git. Use a WebGL-capable browser.
 ```sh
 git clone https://github.com/Shivamsinghmer/kissa.git
 cd kissa
+git switch feat/courtyard-models
 npm ci
 npm run dev
 ```

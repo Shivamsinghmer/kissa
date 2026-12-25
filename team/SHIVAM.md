@@ -144,6 +144,4 @@ On `feat/courtyard-models`, start at **Explore village → Walk to**. Try the co
 - `components/scene/RoomAction.tsx` and `Artifact.tsx` animate named model parts. `components/studio/walk` handles action state, prompts and follow-ups. Preserve Blender pivot names when changing a mesh.
 - Local verification passed 112 unit tests, the production build and 11 Chrome tests. All 24 GLBs passed the Khronos validator. English and Hindi controls were exercised in fixture mode. Try the controls on a physical phone next. Live voice and shared persistence still need separate verification.
 
-X draft — “What did you hear first at Dadi’s house? A pressure cooker whistle, or the TV in the next room? We’ve built 12 interactive objects for Kissa’s kitchen, bedroom and sitting room. Each one asks a different question about home.”
-
-The draft is unsent. After publication is approved, use the public commit and room render for the Sarvam project update, submit the X URL for the social claim and check both point totals.
+BRX Devs published the [walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) and [rank snapshot](https://x.com/ShivamSinghMer/status/2136420524511363306). Sarvam acknowledged both posts and the project update. See the [shared log](../TASKS.md) before taking any further action. The next check is public approval of the team name and points.
