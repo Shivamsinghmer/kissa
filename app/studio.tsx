@@ -428,7 +428,7 @@ function Editor({ live, auth }: Props) {
           </button>
         ))}
       </nav>
-      <header className="room-head">
+      <div className="room-head">
         <h1>{t("room")}</h1>
         <p>
           {t("remembered")} {roster.length}
@@ -454,6 +454,13 @@ function Editor({ live, auth }: Props) {
           <Undo2 size={19} />
         </button>
       </aside>
+      {!pending && (
+        <div className="primary">
+          <button className="accent" onClick={() => openSheet(true)}>
+            {t("addMemory")}
+          </button>
+        </div>
+      )}
       <section className="t-panel-slide" key={pending ? "review" : "describe"}>
         {pending ? (
           <div className="row">
@@ -474,9 +481,6 @@ function Editor({ live, auth }: Props) {
           </div>
         ) : (
           <>
-            <button className="accent big" onClick={() => openSheet(true)}>
-              {t("addMemory")}
-            </button>
             <p role="status">{busy ? "…" : msg}</p>
             {!auth &&
               !msg &&
