@@ -23,7 +23,7 @@ const openingSchema = z
     asset: z.enum(["door", "window"]),
     wallId: id,
     // Distance from the start of the wall to the centre of the opening.
-    offset: coordinate.nonnegative(),
+    offset: z.number().min(0).max(24),
   })
   .refine((o) => o.id !== o.wallId, "An opening cannot be its own wall");
 
