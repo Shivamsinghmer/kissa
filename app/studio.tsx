@@ -452,13 +452,6 @@ function Editor({ live, auth }: Props) {
           <Undo2 size={19} />
         </button>
       </aside>
-      {!pending && (
-        <div className="primary">
-          <button className="accent" onClick={() => openSheet(true)}>
-            {t("addMemory")}
-          </button>
-        </div>
-      )}
       <section className="t-panel-slide" key={pending ? "review" : "describe"}>
         {pending ? (
           <div className="row">
@@ -479,6 +472,9 @@ function Editor({ live, auth }: Props) {
           </div>
         ) : (
           <>
+            <button className="accent add-memory" onClick={() => openSheet(true)}>
+              {t("addMemory")}
+            </button>
             <p role="status">{busy ? "…" : msg}</p>
             {!auth &&
               !msg &&

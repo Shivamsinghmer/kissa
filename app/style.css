@@ -352,13 +352,6 @@ aside button.on {
 
 /* Layout bands, bottom to top: input panel, primary action, people, gap count.
    Nothing shares a band, so nothing overlaps on a phone. */
-.primary button {
-  padding: 11px 22px;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  box-shadow: 0 10px 26px rgba(179, 84, 58, 0.28);
-}
 .people button {
   display: grid;
   gap: 1px;
@@ -396,6 +389,8 @@ aside button.on {
 /* Three bands that never touch: title in the header, people under it, and the
    primary action directly above the input panel. The scene keeps the middle. */
 .room-head {
+  display: grid;
+  gap: 2px;
   position: fixed;
   top: 10px;
   left: 50%;
@@ -405,6 +400,8 @@ aside button.on {
   pointer-events: none;
 }
 .room-head h1 {
+  position: static;
+  inset: auto;
   margin: 0;
   font-size: 0.98rem;
   font-weight: 600;
@@ -453,24 +450,19 @@ aside button.on {
   color: #a08a75;
   font-size: 0.64rem;
 }
-.primary {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 104px;
-  z-index: 6;
-}
-.primary button {
-  padding: 11px 22px;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  box-shadow: 0 10px 26px rgba(179, 84, 58, 0.28);
-}
 @media (max-width: 720px) {
   .room-head { top: 8px; }
   .room-head h1 { font-size: 0.9rem; }
   .people { top: 54px; gap: 5px; }
   .people button { padding: 5px 8px; font-size: 0.72rem; }
   .primary { bottom: 112px; }
+}
+
+button.add-memory {
+  display: block;
+  width: auto;
+  margin: 0 auto 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-weight: 600;
 }
