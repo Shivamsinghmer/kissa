@@ -40,3 +40,16 @@ export async function requireCaller(request: Request): Promise<Caller> {
     throw new KissaError("unauthenticated", "That session is no longer valid.");
   return { userId: data.user.id, client };
 }
+
+/**
+ * A member-only route says no out loud. Without this check row level security
+ * would answer with an empty list, which looks like "nothing saved yet".
+ */
+export async function requireMember(client: SupabaseClient, roomId: string) {
+  const { data, error } = await client.rpc("kissa_is_member", {
+    p_room: roomId,
+  });
+  if (error) throw error;
+  if (!data)
+    throw new KissaError("denied", "You do not have access to this room.");
+}

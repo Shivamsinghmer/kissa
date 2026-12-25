@@ -113,3 +113,11 @@ X draft or existing post covering this work, project update needed:
 When to flip it: once Shivam's scene contract returns objects with stable IDs, the renderer should read `room_scene_objects` for the confirmed state and treat `rooms.scene` as a derived cache. Then the array is a projection of the object table, the flag becomes the only path, and `rooms.scene` can be dropped in a later migration. Until then the array can be one decision behind the object table, which is why the flag defaults off.
 
 Realtime is also behind a flag (`NEXT_PUBLIC_KISSA_REALTIME=1`). The channel only listens to `room_events`, the one table published to `supabase_realtime`; member-only RLS applies to it, so a non-member receives nothing. A revision gap still needs a fresh snapshot, and none of this is verified against a live project yet.
+
+## Day 3 note · stories, questions and captions (schema unapplied)
+
+Stories, questions, answers and cached captions are written: `supabase/migrations/202612251600_memories.sql`, the memories and caption routes, the per-object actions route, and the live client methods behind them. The original text is stored once and each caption is a separate row keyed by story, version and language, so a translation never replaces what a relative actually said.
+
+**The schema is not applied to any database.** Nobody should treat stories or questions as live. Whoever owns the Kissa Supabase project needs to run, in order: `202612250001_rooms.sql`, `202612251200_membership.sql`, `202612251400_scene_objects_realtime.sql`, then `202612251600_memories.sql`, and re-run `supabase/tests/rooms.sql` afterwards. Until then the routes exist and refuse, and the fixture client is the only working path for Janvi's panel.
+
+Two decisions worth knowing. Deleting a memory is the contributor's own act; a host cannot delete a relative's words. And while `room_scene_objects` is empty the server cannot check an object ID, so the actions route reports `checkedAgainst: "legacy_scene"` instead of claiming the ID was verified.

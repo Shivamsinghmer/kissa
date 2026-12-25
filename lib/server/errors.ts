@@ -12,6 +12,9 @@ const MESSAGES: Record<string, Mapped> = {
   room_not_found: { code: "not_found", status: 404, message: "That room does not exist." },
   proposal_not_found: { code: "not_found", status: 404, message: "That proposal does not exist." },
   invite_not_found: { code: "not_found", status: 404, message: "That invitation does not exist." },
+  story_not_found: { code: "not_found", status: 404, message: "That memory does not exist." },
+  question_not_found: { code: "not_found", status: 404, message: "That question does not exist." },
+  object_not_found: { code: "not_found", status: 404, message: "That object is not in this room." },
   invite_used: { code: "invite_used", status: 409, message: "That invitation was already used." },
   invite_expired: { code: "invite_expired", status: 410, message: "That invitation has expired." },
   stale_revision: {

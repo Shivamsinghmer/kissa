@@ -9,12 +9,17 @@
 import {
   KissaError,
   type CreatedRoom,
+  type ErrorCode,
   type KissaClient,
+  type Memories,
+  type Question,
   type RoomEvent,
   type RoomSummary,
   type SceneObject,
   type SceneSnapshot,
   type SessionUser,
+  type Story,
+  type StoryDraft,
 } from "../contracts/rooms";
 import { subscribeToRoomEvents } from "../realtime/room";
 
@@ -45,6 +50,65 @@ function unavailable(what: string): never {
     what +
       " is not connected yet. This needs the matching server route and migration.",
   );
+}
+
+const ERROR_CODES: readonly ErrorCode[] = [
+  "unauthenticated",
+  "denied",
+  "not_found",
+  "invite_expired",
+  "invite_used",
+  "stale_revision",
+  "network",
+  "unavailable",
+  "invalid",
+];
+
+async function accessToken() {
+  const client = await supabase();
+  const { data } = await client.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new KissaError("unauthenticated", "Sign in to continue.");
+  return token;
+}
+
+/**
+ * Call a Kissa route with the caller's own token. The route repeats the
+ * membership check, so a stale token gets a clear refusal rather than an
+ * empty list that looks like an empty room.
+ */
+async function routeCall<T>(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<T> {
+  const token = await accessToken();
+  const response = await fetch(path, {
+    method: init.method ?? "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(init.body === undefined
+        ? {}
+        : { "Content-Type": "application/json" }),
+    },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: "no-store",
+  }).catch(() => {
+    throw new KissaError("network", "Could not reach the server. Try again.");
+  });
+  const payload = (await response.json().catch(() => null)) as {
+    error?: string;
+    message?: string;
+  } | null;
+  if (!response.ok) {
+    const code = ERROR_CODES.includes(payload?.error as ErrorCode)
+      ? (payload?.error as ErrorCode)
+      : "network";
+    throw new KissaError(
+      code,
+      payload?.message || "The request failed. Try again.",
+    );
+  }
+  return payload as T;
 }
 
 function toKissaError(error: {
@@ -227,24 +291,59 @@ export function createLiveClient(): KissaClient {
       return () => stop();
     },
 
-    async getMemories() {
-      return unavailable("Stories and questions");
+    async getMemories(roomId: string, objectId: string) {
+      return routeCall<Memories>(
+        "/api/rooms/" +
+          encodeURIComponent(roomId) +
+          "/memories?objectId=" +
+          encodeURIComponent(objectId),
+      );
     },
 
-    async addStory() {
-      return unavailable("Stories");
+    async addStory(roomId: string, objectId: string, draft: StoryDraft) {
+      return routeCall<Story>(
+        "/api/rooms/" + encodeURIComponent(roomId) + "/memories/stories",
+        {
+          method: "POST",
+          body: {
+            objectId,
+            text: draft.text,
+            language: draft.language,
+            audioRef: draft.audioRef ?? null,
+          },
+        },
+      );
     },
 
-    async addQuestion() {
-      return unavailable("Questions");
+    async addQuestion(roomId: string, objectId: string, text: string) {
+      return routeCall<Question>(
+        "/api/rooms/" + encodeURIComponent(roomId) + "/memories/questions",
+        { method: "POST", body: { objectId, text, language: "en" } },
+      );
     },
 
-    async answerQuestion() {
-      return unavailable("Answers");
+    async answerQuestion(
+      roomId: string,
+      questionId: string,
+      text: string,
+    ) {
+      return routeCall<Question>(
+        "/api/rooms/" +
+          encodeURIComponent(roomId) +
+          "/memories/questions/" +
+          encodeURIComponent(questionId),
+        { method: "POST", body: { text, language: "en" } },
+      );
     },
 
-    async deleteStory() {
-      return unavailable("Deleting a story");
+    async deleteStory(roomId: string, storyId: string) {
+      return routeCall<{ deleted: true }>(
+        "/api/rooms/" +
+          encodeURIComponent(roomId) +
+          "/memories/stories/" +
+          encodeURIComponent(storyId),
+        { method: "DELETE" },
+      );
     },
 
     async uploadRecording() {
