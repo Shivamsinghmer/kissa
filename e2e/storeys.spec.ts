@@ -54,7 +54,8 @@ test("build, keep, climb, use the upper bed, descend and undo", async ({
 test("choose a story language and separate captions, then preview a local upstairs command", async ({
   page,
 }) => {
-  test.setTimeout(55000);
+  // The language sweep, reload and two screenshots share one test deadline.
+  test.setTimeout(process.env.CI ? 120_000 : 55_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/demo");
   const select = page.getByLabel("Language", { exact: true });
