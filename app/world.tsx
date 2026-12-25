@@ -389,14 +389,53 @@ function Radio({
 
 /* ------------------------------------------------------------------ camera */
 
-function Controls({ reset }: { reset: number }) {
-  const { camera, size } = useThree();
+function Controls({ reset, focus }: { reset: number; focus: string | null }) {
+  const { camera, size, invalidate, controls } = useThree();
+  const orbit = controls as unknown as {
+    target: THREE.Vector3;
+    update: () => void;
+  } | null;
   useLayoutEffect(() => {
     camera.position
       .set(10.6, 8.4, 15.2)
       .multiplyScalar(Math.max(1, (0.94 * size.height) / size.width));
     camera.lookAt(0, 1.15, 0);
   }, [camera, reset, size.width, size.height]);
+
+  // Play-the-room speaks one object at a time, so the view travels to it: the
+  // viewer should never have to hunt for what is being talked about. The canvas
+  // renders on demand, so every step of the move has to ask for a frame.
+  useLayoutEffect(() => {
+    if (!focus) return;
+    const at = positions[focus];
+    if (!at) return;
+    const from = camera.position.clone();
+    const fromTarget = orbit
+      ? orbit.target.clone()
+      : new THREE.Vector3(0, 1.15, 0);
+    const toTarget = new THREE.Vector3(at[0], Math.min(1.7, at[1] + 1), at[2]);
+    const away = from.clone().sub(fromTarget);
+    if (away.lengthSq() < 0.001) away.set(0.6, 0.5, 1);
+    const to = toTarget
+      .clone()
+      .add(away.normalize().multiplyScalar(9.5))
+      .setY(4.4);
+    const started = performance.now();
+    let frame = 0;
+    const step = () => {
+      const t = Math.min(1, (performance.now() - started) / 700);
+      const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      camera.position.lerpVectors(from, to, eased);
+      const aim = new THREE.Vector3().lerpVectors(fromTarget, toTarget, eased);
+      if (orbit) orbit.target.copy(aim);
+      camera.lookAt(aim);
+      orbit?.update();
+      invalidate();
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    step();
+    return () => cancelAnimationFrame(frame);
+  }, [focus, camera, orbit, invalidate]);
   return (
     <OrbitControls
       makeDefault
@@ -420,6 +459,7 @@ export default function World({
   onSelect,
   highlight,
   ghostLabel,
+  focus,
 }: {
   items: Scene;
   reset: number;
@@ -428,6 +468,7 @@ export default function World({
   onSelect: (id: string | null) => void;
   highlight?: Set<string> | null;
   ghostLabel?: string;
+  focus?: string | null;
 }) {
   const materials = useRoomMaterials();
   const describedCount = (id: string) => described.has(id);
@@ -597,7 +638,7 @@ export default function World({
         color="#6b4a2f"
       />
 
-      <Controls reset={reset} />
+      <Controls reset={reset} focus={focus ?? null} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.14, 0]} receiveShadow>
         <planeGeometry args={[40, 40]} />
         <meshStandardMaterial map={materials.ground} roughness={0.96} />

@@ -13,6 +13,7 @@ import {
   ArrowUp,
   Languages,
   AudioLines,
+  Mic,
 } from "lucide-react";
 import { Scene, propose, schema } from "../lib/scene";
 import {
@@ -59,6 +60,12 @@ const messages = {
     saved_local: "Saved in this browser only. A live room keeps it privately.",
     speaking: "Playing",
     memoryFor: "Memory for",
+    holdToSpeak: "Hold to speak",
+    listening: "Listening…",
+    transcribing: "Transcribing with Sarvam…",
+    bySarvam: "Speech is transcribed by Sarvam",
+    keepSaid: "Keep what I said",
+    noMic: "No microphone here.",
   },
   hi: {
     title: "आप किस जगह को याद करना चाहेंगे?",
@@ -92,6 +99,12 @@ const messages = {
     saved_local: "सिर्फ़ इस ब्राउज़र में सहेजा गया। असली कमरे में यह निजी तौर पर रहेगा।",
     speaking: "चल रहा है",
     memoryFor: "याद इसके लिए",
+    holdToSpeak: "बोलने के लिए दबाए रखें",
+    listening: "सुन रहे हैं…",
+    transcribing: "Sarvam से लिखा जा रहा है…",
+    bySarvam: "आवाज़ Sarvam से लिखी जाती है",
+    keepSaid: "जो कहा उसे रखें",
+    noMic: "यहाँ माइक्रोफ़ोन नहीं है।",
   },
 };
 const useHistory = create<{ steps: Scene[] }>(() => ({ steps: [demoRoom] }));
@@ -121,11 +134,15 @@ function VoiceCard({
   t,
   close,
   voices,
+  scene,
+  remember,
 }: {
   id: string;
   t: (key: string) => string;
   close: () => void;
   voices: VoiceMemory[];
+  scene: Scene;
+  remember: (objectId: string, text: string) => void;
 }) {
   const voice = voiceFor(id, voices);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -152,6 +169,94 @@ function VoiceCard({
     };
   }, [voice]);
   const [engine, setEngine] = useState<"idle" | "sarvam" | "browser">("idle");
+
+  /* Speaking a memory. Sarvam's speech model takes a whole clip rather than a
+     stream, so holding the button records short clips back to back and sends
+     each one as it closes. What has already been transcribed stays even if a
+     later clip fails, and the last clip is not thrown away: the words wait in
+     the card until someone keeps them. */
+  const [listening, setListening] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [micNote, setMicNote] = useState("");
+  const stream = useRef<MediaStream | null>(null);
+  const stopClip = useRef<(() => void) | null>(null);
+
+  useEffect(
+    () => () => {
+      stopClip.current?.();
+      stream.current?.getTracks().forEach((track) => track.stop());
+    },
+    [],
+  );
+
+  const listen = async () => {
+    if (listening) return;
+    setMicNote("");
+    setHeard("");
+    let mic: MediaStream;
+    try {
+      mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      setMicNote(t("noMic"));
+      return;
+    }
+    stream.current = mic;
+    setListening(true);
+    let alive = true;
+    const clip = () => {
+      if (!alive) return;
+      const parts: Blob[] = [];
+      const recorder = new MediaRecorder(mic);
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) parts.push(event.data);
+      };
+      recorder.onstop = async () => {
+        const blob = new Blob(parts, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        if (blob.size > 1500) {
+          setBusy(true);
+          try {
+            const form = new FormData();
+            form.set("file", blob, "clip.webm");
+            scene.forEach((asset) => form.append("asset", asset));
+            const res = await fetch("/api/memory", {
+              method: "POST",
+              body: form,
+            });
+            const body = await res.json();
+            if (res.ok && typeof body?.text === "string" && body.text.trim())
+              setHeard((prev) =>
+                (prev ? prev + " " : "") + body.text.trim(),
+              );
+          } catch {
+            // keep the words already transcribed; the next clip may land
+          }
+          setBusy(false);
+        }
+        clip();
+      };
+      recorder.start();
+      const timer = setTimeout(() => {
+        if (recorder.state === "recording") recorder.stop();
+      }, 5000);
+      stopClip.current = () => {
+        alive = false;
+        clearTimeout(timer);
+        if (recorder.state === "recording") recorder.stop();
+      };
+    };
+    clip();
+  };
+
+  const stopListening = () => {
+    stopClip.current?.();
+    stopClip.current = null;
+    stream.current?.getTracks().forEach((track) => track.stop());
+    stream.current = null;
+    setListening(false);
+  };
 
   const play = () => {
     if (voice?.audio && audioRef.current) {
@@ -230,6 +335,38 @@ function VoiceCard({
           {!voice.audio && engine === "browser" && (
             <small>{t("voiceNote")}</small>
           )}
+          <div className="listen">
+            <button
+              type="button"
+              className={listening ? "accent" : ""}
+              onPointerDown={(event) => {
+                event.preventDefault();
+                void listen();
+              }}
+              onPointerUp={stopListening}
+              onPointerLeave={stopListening}
+              onPointerCancel={stopListening}
+            >
+              <Mic size={16} />
+              {listening ? t("listening") : t("holdToSpeak")}
+            </button>
+            <small>{busy ? t("transcribing") : t("bySarvam")}</small>
+          </div>
+          {heard && (
+            <div className="row">
+              <p className="original">{heard}</p>
+              <button
+                className="accent"
+                onClick={() => {
+                  remember(id, heard);
+                  setHeard("");
+                }}
+              >
+                {t("keepSaid")}
+              </button>
+            </div>
+          )}
+          {micNote && <small>{micNote}</small>}
         </>
       ) : (
         <div className="row">
@@ -319,18 +456,11 @@ function Editor({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
-  function saveMemory() {
-    const text = draft.trim();
-    if (!text) return;
-    const shown = pending ?? scene;
-    const known = describedIds(shown, voices);
-    const target =
-      selected ?? objectIds(shown).find((object) => !known.has(object.id))?.id;
-    if (!target) return;
+  function remember(objectId: string, text: string) {
     keep([
       ...extra,
       {
-        objectId: target,
+        objectId,
         speaker: "You",
         relation: "this browser",
         language: locale === "hi" ? "hi" : "en",
@@ -341,9 +471,20 @@ function Editor({
         kind: "browser",
       },
     ]);
+    pick(objectId);
+  }
+
+  function saveMemory() {
+    const text = draft.trim();
+    if (!text) return;
+    const shown = pending ?? scene;
+    const known = describedIds(shown, voices);
+    const target =
+      selected ?? objectIds(shown).find((object) => !known.has(object.id))?.id;
+    if (!target) return;
+    remember(target, text);
     write("");
     openSheet(false);
-    pick(target);
   }
 
   function change(s: string) {
@@ -416,10 +557,18 @@ function Editor({
           onSelect={pick}
           highlight={highlighted}
           ghostLabel={t("notYet")}
+          focus={playing === null ? null : (voices[playing]?.objectId ?? null)}
         />
       </div>
       {selected && (
-        <VoiceCard id={selected} t={t} close={() => pick(null)} voices={voices} />
+        <VoiceCard
+          id={selected}
+          t={t}
+          close={() => pick(null)}
+          voices={voices}
+          scene={scene}
+          remember={remember}
+        />
       )}
 
       <nav className="people" aria-label={t("peopleTitle")}>
