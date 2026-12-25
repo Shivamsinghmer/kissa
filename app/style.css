@@ -352,31 +352,12 @@ aside button.on {
 
 /* Layout bands, bottom to top: input panel, primary action, people, gap count.
    Nothing shares a band, so nothing overlaps on a phone. */
-.primary {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 104px;
-  z-index: 6;
-}
 .primary button {
   padding: 11px 22px;
   border-radius: 999px;
   font-size: 0.92rem;
   font-weight: 600;
   box-shadow: 0 10px 26px rgba(179, 84, 58, 0.28);
-}
-.people {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 164px;
-  display: flex;
-  gap: 8px;
-  z-index: 5;
-  flex-wrap: wrap;
-  justify-content: center;
-  width: min(720px, calc(100vw - 20px));
 }
 .people button {
   display: grid;
@@ -404,47 +385,92 @@ aside button.on {
   color: #a08a75;
   font-size: 0.66rem;
 }
-.ghost-count {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 238px;
-  margin: 0;
-  font-size: 0.68rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #8d7660;
-  border: 1px dashed rgba(141, 118, 96, 0.55);
-  border-radius: 999px;
-  padding: 3px 10px;
-  background: rgba(255, 251, 244, 0.9);
-  z-index: 5;
-}
-.room-head {
-  position: fixed;
-  top: 74px;
-  left: 26px;
-  z-index: 4;
-  pointer-events: none;
-  text-align: left;
-}
-.room-head h1 {
-  margin: 0;
-  font-size: 1.02rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-.room-head p {
-  margin: 1px 0 0;
-  font-size: 0.7rem;
-  color: #8d7660;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 @media (max-width: 720px) {
   .room-head { top: 62px; left: 16px; }
   .people { bottom: 176px; width: calc(100vw - 16px); gap: 6px; }
   .people button { padding: 6px 9px; font-size: 0.74rem; }
   .primary { bottom: 112px; }
   .ghost-count { bottom: 248px; }
+}
+
+/* Three bands that never touch: title in the header, people under it, and the
+   primary action directly above the input panel. The scene keeps the middle. */
+.room-head {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  text-align: center;
+  pointer-events: none;
+}
+.room-head h1 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+.room-head p {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8d7660;
+}
+.people {
+  position: fixed;
+  top: 62px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  gap: 7px;
+  z-index: 5;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.people button {
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(120, 88, 60, 0.16);
+  background: rgba(255, 251, 244, 0.92);
+  backdrop-filter: blur(8px);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.76rem;
+  color: #4b392b;
+}
+.people button.on {
+  border-color: #b3543a;
+  box-shadow: 0 0 0 2px rgba(179, 84, 58, 0.22);
+}
+.people small {
+  color: #8d7660;
+  font-size: 0.66rem;
+}
+.people em {
+  font-style: normal;
+  color: #a08a75;
+  font-size: 0.64rem;
+}
+.primary {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 104px;
+  z-index: 6;
+}
+.primary button {
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(179, 84, 58, 0.28);
+}
+@media (max-width: 720px) {
+  .room-head { top: 8px; }
+  .room-head h1 { font-size: 0.9rem; }
+  .people { top: 54px; gap: 5px; }
+  .people button { padding: 5px 8px; font-size: 0.72rem; }
+  .primary { bottom: 112px; }
 }

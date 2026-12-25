@@ -405,12 +405,6 @@ function Editor({ live, auth }: Props) {
         <VoiceCard id={selected} t={t} close={() => pick(null)} voices={voices} />
       )}
 
-      <p className="ghost-count">
-        {objectIds(pending ?? scene).filter(
-          (object) => !describedIds(pending ?? scene, voices).has(object.id),
-        ).length}{" "}
-        {t("notYet")}
-      </p>
       <nav className="people" aria-label={t("peopleTitle")}>
         {roster.map((entry) => (
           <button
@@ -431,7 +425,11 @@ function Editor({ live, auth }: Props) {
       <div className="room-head">
         <h1>{t("room")}</h1>
         <p>
-          {t("remembered")} {roster.length}
+          {t("remembered")} {roster.length} ·{" "}
+          {objectIds(pending ?? scene).filter(
+            (object) => !describedIds(pending ?? scene, voices).has(object.id),
+          ).length}{" "}
+          {t("notYet")}
         </p>
       </div>
       <aside>
