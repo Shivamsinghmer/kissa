@@ -246,6 +246,7 @@ nav button {
 /* The voice card: the object under the finger is a person's memory. */
 .voice-card {
   position: fixed;
+  pointer-events: none;
   left: 50%;
   transform: translateX(-50%);
   bottom: 116px;
@@ -279,6 +280,11 @@ nav button {
 .voice-card .row {
   align-items: center;
   gap: 8px;
+}
+.voice-card button,
+.voice-card a,
+.voice-card input {
+  pointer-events: auto;
 }
 @media (min-width: 900px) {
   .voice-card {
@@ -316,6 +322,12 @@ aside button.on {
 .sheet {
   position: fixed;
   inset: auto 0 0 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: none;
+  max-height: 88dvh;
+  overflow-y: auto;
   z-index: 8;
   display: grid;
   gap: 8px;
