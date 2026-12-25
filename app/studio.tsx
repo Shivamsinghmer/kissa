@@ -1,13 +1,47 @@
 "use client";
+import "../components/ui/studioTheme.css";
+import { Wordmark } from "../components/ui/Wordmark";
+import {
+  defaultHome,
+  describeHome,
+  homeSchema,
+  type Home,
+} from "../lib/placement/home";
+import {
+  StoryLanguage,
+  Options,
+  useStoryLanguage,
+  commandText,
+  translate as captionText,
+} from "../components/studio/StoryLanguage";
+import { type Language, names, languageSchema } from "../lib/languages";
+import indic from "../messages/studio/indic.json";
+import { useApp } from "../components/i18n/AppProviders";
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { describeChanges } from "../lib/catalogue";
+import { catalogue, describeChanges } from "../lib/catalogue";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
-import { create } from "zustand";
+import ObjectPicker, { objectLabel } from "../components/studio/ObjectPicker";
+import { Voice } from "../components/studio/walk/Voice";
+import type { PlacedObject, SelectionHandler } from "../lib/contracts/scene";
 import {
-  Sun,
+  appendStep,
+  assetNames,
+  bedCommand,
+  nudge,
+  loadDemo,
+  place,
+  saveDemo,
+} from "../lib/placement/demo";
+import {
   Play,
+  Pause,
+  PenLine,
+  House,
+  Trees,
+  Building2,
+  PanelsTopLeft,
   RotateCcw,
   Undo2,
   ArrowUp,
@@ -15,7 +49,10 @@ import {
   AudioLines,
   Mic,
 } from "lucide-react";
-import { Scene, propose, schema } from "../lib/scene";
+import { assets, maxObjects, propose } from "../lib/scene";
+const Walk = dynamic(() => import("../components/studio/walk/Walk"), {
+  ssr: false,
+});
 import {
   demoRoom,
   demoVoices,
@@ -25,15 +62,33 @@ import {
   voiceFor,
   type VoiceMemory,
 } from "../lib/voices";
+
+const VoiceWorld = dynamic(() => import("../components/scene/VoiceWorld"), {
+  ssr: false,
+});
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
   en: {
+    inspect: "View up close",
+    addProps: "Add objects",
+    furnished: "Furnished courtyard",
+    objects: "Objects",
+    select: "Select an object",
+    clear: "Clear selection",
+    move: "Move",
+    position: "Position",
+    metre: "m",
+    left: "Move left 25 cm",
+    right: "Move right 25 cm",
+    back: "Move back 25 cm",
+    forward: "Move forward 25 cm",
     title: "Which place would you like to remember?",
     hint: "Describe a place or add a detail…",
     keep: "Keep changes",
     cancel: "Discard",
-    empty: "Try a courtyard, three walls, a neem tree, two charpais or a radio.",
+    empty:
+      "Try a courtyard, three walls, a neem tree, two charpais or a radio.",
     local: "Local demo",
     preview: "Preview",
     undo: "Undo",
@@ -45,7 +100,8 @@ const messages = {
     undescribed:
       "Nobody has described this yet. Speak about it and it fills in.",
     voiceNote: "This browser's voice, not Sarvam.",
-    demoNote: "Sarvam voice, generated for this demo. Not a recording of a real relative.",
+    demoNote:
+      "Sarvam voice, generated for this demo. Not a recording of a real relative.",
     close: "Close",
     room: "Our aangan",
     remembered: "remembered by",
@@ -57,7 +113,7 @@ const messages = {
     notYet: "not yet remembered",
     peopleTitle: "Who remembers this room",
     save: "Save memory",
-    saved_local: "Saved in this browser only. A live room keeps it privately.",
+    saved_local: "Available in this tab until you reload.",
     speaking: "Playing",
     memoryFor: "Memory for",
     holdToSpeak: "Hold to speak",
@@ -68,6 +124,19 @@ const messages = {
     noMic: "No microphone here.",
   },
   hi: {
+    inspect: "पास से देखें",
+    addProps: "वस्तुएँ जोड़ें",
+    furnished: "सजा हुआ आँगन",
+    objects: "वस्तुएँ",
+    select: "वस्तु चुनें",
+    clear: "चयन हटाएँ",
+    move: "खिसकाएँ",
+    position: "स्थान",
+    metre: "मी",
+    left: "25 सेमी बाएँ",
+    right: "25 सेमी दाएँ",
+    back: "25 सेमी पीछे",
+    forward: "25 सेमी आगे",
     title: "आप किस जगह को याद करना चाहेंगे?",
     hint: "किसी जगह के बारे में बताइए…",
     keep: "बदलाव रखें",
@@ -84,7 +153,8 @@ const messages = {
     undescribed:
       "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
     voiceNote: "इस ब्राउज़र की आवाज़, Sarvam की नहीं।",
-    demoNote: "Sarvam से बनी डेमो आवाज़। यह किसी अपने की असली रिकॉर्डिंग नहीं है।",
+    demoNote:
+      "Sarvam से बनी डेमो आवाज़। यह किसी अपने की असली रिकॉर्डिंग नहीं है।",
     close: "बंद करें",
     room: "हमारा आँगन",
     remembered: "याद रखा है",
@@ -96,7 +166,7 @@ const messages = {
     notYet: "अभी याद नहीं",
     peopleTitle: "यह कमरा किसे याद है",
     save: "याद रखें",
-    saved_local: "सिर्फ़ इस ब्राउज़र में सहेजा गया। असली कमरे में यह निजी तौर पर रहेगा।",
+    saved_local: "यह याद सिर्फ़ इस टैब में पेज फिर से लोड होने तक रहेगी।",
     speaking: "चल रहा है",
     memoryFor: "याद इसके लिए",
     holdToSpeak: "बोलने के लिए दबाए रखें",
@@ -107,69 +177,157 @@ const messages = {
     noMic: "यहाँ माइक्रोफ़ोन नहीं है।",
   },
 };
-const useHistory = create<{ steps: Scene[] }>(() => ({ steps: [demoRoom] }));
-const storageKey = "kissa:demo:v1";
-const historySchema = schema
-  .array()
-  .min(1)
-  .max(9)
-  .refine((steps) => steps[0].length === 0);
 type Props = { live: boolean; auth: boolean };
 export default function Studio(props: Props) {
-  const [lang, set] = useState<"hi" | "en">("en");
+  const { api, user, lang: interfaceLanguage } = useApp();
+  const [promptLanguage, readPrompts] = useState<Language>();
+  const [lang, set] = useState<Language>("en");
+  const [output, read] = useState<Language | null>(null);
+  const [auto, detect] = useState(true);
+  const [locked, lock] = useState(false);
+  useEffect(() => {
+    try {
+      const stored = languageSchema.safeParse(
+        localStorage.getItem("kissa:language"),
+      );
+      if (stored.success) {
+        set(stored.data);
+        detect(false);
+      }
+      const target = languageSchema.safeParse(
+        localStorage.getItem("kissa:captions"),
+      );
+      if (target.success) read(target.data);
+    } catch {
+      /* session only */
+    }
+  }, []);
+  useEffect(() => {
+    let active = true;
+    if (user)
+      api.client
+        .getProfile()
+        .then((profile) => {
+          if (!active || !profile) return;
+          set(profile.preferences.speech);
+          detect(api.choices().auto);
+          read(profile.preferences.captions);
+          readPrompts(profile.preferences.prompt);
+        })
+        .catch(() => {});
+    else if (user === null) {
+      readPrompts(undefined);
+      try {
+        if (
+          !localStorage.getItem("kissa:language") &&
+          interfaceLanguage !== "en"
+        ) {
+          set(interfaceLanguage);
+          detect(false);
+        }
+      } catch {}
+    }
+    return () => {
+      active = false;
+    };
+  }, [api, user?.id, interfaceLanguage]);
+  const target = output ?? (lang === "en" ? "hi" : "en");
+  const strings =
+    lang === "hi" || lang === "en"
+      ? messages[lang]
+      : { ...messages.en, ...indic[lang], room: indic[lang].title };
   return (
     <NextIntlClientProvider
       locale={lang}
-      messages={messages[lang]}
+      messages={strings}
       timeZone="Asia/Kolkata"
     >
-      <main lang={lang}>
-        <Editor {...props} lang={lang} setLang={set} />
-      </main>
+      <StoryLanguage.Provider
+        value={{ lang, target, auto, prompt: promptLanguage }}
+      >
+        <main className="kissa-studio" lang={lang}>
+          <Editor
+            {...props}
+            langChange={(next: Language) => {
+              set(next);
+              detect(false);
+              try {
+                localStorage.setItem("kissa:language", next);
+              } catch {}
+            }}
+            locked={locked}
+            autoCaption={output === null}
+            onCaption={(value) => {
+              read(value);
+              try {
+                localStorage.setItem("kissa:captions", value);
+              } catch {}
+            }}
+            lock={lock}
+          />
+        </main>
+      </StoryLanguage.Provider>
     </NextIntlClientProvider>
   );
+}
+function voiceKey(id: string) {
+  return id.replace(/^bed-/, "charpai-");
+}
+function sceneKey(id: string) {
+  return id.replace(/^charpai-/, "bed-");
 }
 function VoiceCard({
   id,
   t,
   close,
   voices,
+  live,
+  active,
   scene,
   remember,
+  pause,
   compact,
 }: {
+  compact: boolean;
+  scene: ReturnType<typeof assetNames>;
+  pause: () => void;
+  remember: (id: string, text: string, language?: Language) => void;
+  live: boolean;
+  active?: VoiceMemory;
   id: string;
   t: (key: string) => string;
   close: () => void;
   voices: VoiceMemory[];
-  scene: Scene;
-  remember: (objectId: string, text: string) => void;
-  compact?: boolean;
 }) {
-  const voice = voiceFor(id, voices);
+  const voice = active ?? voiceFor(id, [...voices].reverse());
+  const { target, lang, auto } = useStoryLanguage();
+  const to =
+    voice?.language === target ? (target === "hi" ? "en" : "hi") : target;
+  const defaultTarget = voice?.language === "hi" ? "en" : "hi";
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [line, setLine] = useState(voice?.translation ?? "");
-
-  // The second language is Sarvam's translation of the original text, not a
-  // string someone typed into the fixture. It only runs when the memory has
-  // no translation already.
+  const [line, setLine] = useState("");
   useEffect(() => {
-    if (!voice || voice.translation) return;
-    let alive = true;
-    const form = new FormData();
-    form.set("text", voice.original);
-    form.set("translate", "yes");
-    form.set("target", voice.language === "hi" ? "en" : "hi");
-    void fetch("/api/memory", { method: "POST", body: form })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body) => {
-        if (alive && typeof body?.caption === "string") setLine(body.caption);
+    if (!voice || !live || (voice.translation && to === defaultTarget)) return;
+    const controller = new AbortController();
+    captionText(voice.original, voice.language, to, true, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setLine(result);
       })
       .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [voice]);
+    return () => controller.abort();
+  }, [voice, live, to, defaultTarget]);
+  const sound = useRef<HTMLAudioElement | null>(null);
+  const request = useRef<AbortController | null>(null);
+  function stop() {
+    request.current?.abort();
+    if (sound.current) {
+      sound.current.pause();
+      URL.revokeObjectURL(sound.current.src);
+      sound.current = null;
+    }
+    window.speechSynthesis?.cancel();
+  }
+  useEffect(() => () => stop(), []);
   const [engine, setEngine] = useState<"idle" | "sarvam" | "browser">("idle");
 
   /* Speaking a memory. Sarvam's speech model takes a whole clip rather than a
@@ -181,26 +339,41 @@ function VoiceCard({
   const [busy, setBusy] = useState(false);
   const [heard, setHeard] = useState("");
   const [micNote, setMicNote] = useState("");
+  const pressed = useRef(false);
+  const disposed = useRef(false);
+  const transcriptLanguage = useRef<Language | undefined>(undefined);
   const stream = useRef<MediaStream | null>(null);
   const stopClip = useRef<(() => void) | null>(null);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    disposed.current = false;
+    return () => {
+      disposed.current = true;
+      pressed.current = false;
       stopClip.current?.();
       stream.current?.getTracks().forEach((track) => track.stop());
-    },
-    [],
-  );
+    };
+  }, []);
 
   const listen = async () => {
-    if (listening) return;
+    if (!live || pressed.current || busy) return;
+    pressed.current = true;
+    pause();
+    stop();
+    audioRef.current?.pause();
+    transcriptLanguage.current = undefined;
     setMicNote("");
     setHeard("");
     let mic: MediaStream;
     try {
       mic = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
+      pressed.current = false;
       setMicNote(t("noMic"));
+      return;
+    }
+    if (!pressed.current || disposed.current) {
+      mic.getTracks().forEach((track) => track.stop());
       return;
     }
     stream.current = mic;
@@ -209,11 +382,19 @@ function VoiceCard({
     const clip = () => {
       if (!alive) return;
       const parts: Blob[] = [];
-      const recorder = new MediaRecorder(mic);
+      let recorder: MediaRecorder;
+      try {
+        recorder = new MediaRecorder(mic);
+      } catch {
+        stopListening();
+        setMicNote(t("noMic"));
+        return;
+      }
       recorder.ondataavailable = (event) => {
         if (event.data.size) parts.push(event.data);
       };
       recorder.onstop = async () => {
+        if (disposed.current) return;
         const blob = new Blob(parts, {
           type: recorder.mimeType || "audio/webm",
         });
@@ -222,17 +403,22 @@ function VoiceCard({
           try {
             const form = new FormData();
             form.set("file", blob, "clip.webm");
+            if (!auto) form.set("source", lang);
             scene.forEach((asset) => form.append("asset", asset));
             const res = await fetch("/api/memory", {
               method: "POST",
               body: form,
             });
             const body = await res.json();
+            if (disposed.current) return;
+            if (body.language) transcriptLanguage.current = body.language;
             if (res.ok && typeof body?.text === "string" && body.text.trim())
               setHeard((prev) =>
-                (prev ? prev + " " : "") + body.text.trim(),
+                ((prev ? prev + " " : "") + body.text.trim()).slice(0, 500),
               );
+            else setMicNote("Transcription unavailable. Try again.");
           } catch {
+            setMicNote("Transcription unavailable. Try again.");
             // keep the words already transcribed; the next clip may land
           }
           setBusy(false);
@@ -253,6 +439,7 @@ function VoiceCard({
   };
 
   const stopListening = () => {
+    pressed.current = false;
     stopClip.current?.();
     stopClip.current = null;
     stream.current?.getTracks().forEach((track) => track.stop());
@@ -263,7 +450,7 @@ function VoiceCard({
   const play = () => {
     if (voice?.audio && audioRef.current) {
       audioRef.current.currentTime = 0;
-      void audioRef.current.play();
+      void audioRef.current.play().catch(() => {});
       return;
     }
     void speak();
@@ -274,50 +461,57 @@ function VoiceCard({
   // was used, because none of them is a real relative's voice in this build.
   const speak = async () => {
     if (!voice) return;
-    try {
-      const res = await fetch("/api/voice", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text: voice.original,
-          language: voice.language,
-        }),
-      });
-      if (res.ok) {
-        const url = URL.createObjectURL(await res.blob());
-        const audio = new Audio(url);
-        audio.onended = () => URL.revokeObjectURL(url);
-        await audio.play();
-        setEngine("sarvam");
-        return;
+    stop();
+    const controller = new AbortController();
+    request.current = controller;
+    if (live && (voice.language === "hi" || voice.language === "en"))
+      try {
+        const res = await fetch("/api/voice", {
+          signal: controller.signal,
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: voice.original,
+            language: voice.language,
+          }),
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          if (controller.signal.aborted) return;
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          sound.current = audio;
+          audio.onended = () => URL.revokeObjectURL(url);
+          await audio.play();
+          setEngine("sarvam");
+          return;
+        }
+      } catch {
+        // fall through to the browser engine
       }
-    } catch {
-      // fall through to the browser engine
-    }
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (
+      controller.signal.aborted ||
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window)
+    )
+      return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(voice.original);
-    utterance.lang = voice.language === "hi" ? "hi-IN" : "en-IN";
+    utterance.lang = voice.language + "-IN";
     utterance.rate = 0.92;
     window.speechSynthesis.speak(utterance);
     setEngine("browser");
   };
 
-  if (compact && voice)
-    return (
-      <section className="voice-card compact" aria-live="polite">
+  const caption = line || voice?.translation;
+  return (
+    <section className={compact ? "voice-card compact" : "voice-card"} aria-live="polite">
+      {compact && voice ? (
         <div className="row">
           <b>{voice.speaker}</b>
-          <small>
-            {voice.relation} · {voice.when}
-          </small>
+          <small>{voice.relation} · {voice.when}</small>
         </div>
-      </section>
-    );
-
-  return (
-    <section className="voice-card" aria-live="polite">
-      {voice ? (
+      ) : voice ? (
         <>
           <div className="row">
             <b>{voice.speaker}</b>
@@ -331,12 +525,13 @@ function VoiceCard({
               ×
             </button>
           </div>
-          <p className="original" lang={voice.language}>
+          <p className="original" dir="auto" lang={voice.language}>
             {voice.original}
           </p>
-          {line && (
+          {caption && (
             <p className="translation">
-              <small>{t("translation")}</small> {line}
+              <small>{names[line ? to : defaultTarget][1]}</small>{" "}
+              <span dir="auto">{caption}</span>
             </p>
           )}
           {voice.audio && (
@@ -349,10 +544,33 @@ function VoiceCard({
           {!voice.audio && engine === "browser" && (
             <small>{t("voiceNote")}</small>
           )}
+        </>
+      ) : (
+        <div className="row">
+          <p>{t("undescribed")}</p>
+          <button onClick={close} aria-label={t("close")}>
+            ×
+          </button>
+        </div>
+      )}
+      {live && (
+        <>
+          {" "}
           <div className="listen">
             <button
               type="button"
               className={listening ? "accent" : ""}
+              disabled={busy && !listening}
+              onBlur={stopListening}
+              onKeyDown={(e) => {
+                if ([" ", "Enter"].includes(e.key)) {
+                  e.preventDefault();
+                  if (!e.repeat) void listen();
+                }
+              }}
+              onKeyUp={(e) => {
+                if ([" ", "Enter"].includes(e.key)) stopListening();
+              }}
               onPointerDown={(event) => {
                 event.preventDefault();
                 void listen();
@@ -370,9 +588,10 @@ function VoiceCard({
             <div className="row">
               <p className="original">{heard}</p>
               <button
+                disabled={listening || busy}
                 className="accent"
                 onClick={() => {
-                  remember(id, heard);
+                  remember(id, heard, transcriptLanguage.current);
                   setHeard("");
                 }}
               >
@@ -382,13 +601,6 @@ function VoiceCard({
           )}
           {micNote && <small>{micNote}</small>}
         </>
-      ) : (
-        <div className="row">
-          <p>{t("undescribed")}</p>
-          <button onClick={close} aria-label={t("close")}>
-            ×
-          </button>
-        </div>
       )}
     </section>
   );
@@ -397,67 +609,177 @@ function VoiceCard({
 function Editor({
   live,
   auth,
-  lang,
-  setLang,
-}: Props & { lang: "hi" | "en"; setLang: (next: "hi" | "en") => void }) {
+  langChange,
+  locked,
+  autoCaption,
+  onCaption,
+  lock,
+}: Props & {
+  langChange: (next: Language) => void;
+  locked: boolean;
+  autoCaption: boolean;
+  onCaption: (code: Language) => void;
+  lock: (value: boolean) => void;
+}) {
+  const { lang, target, auto, copy, sample } = useStoryLanguage();
+  const [normalized, setNormalized] = useState("");
+  const [detected, heard] = useState<Language>();
+
   const t = useTranslations();
   const locale = useLocale();
   const [storage, setStorage] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
+  const [plans, changePlans] = useState<Home[]>([defaultHome]);
+  const [tour, tourMode] = useState<{
+    setting: Home["setting"];
+    draft: Home | null;
+  } | null>(null);
+  const [temporary, temp] = useState(false);
+  const plan = plans.at(-1)!;
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("kissa:house:v1");
+      if (raw)
+        changePlans(homeSchema.array().min(1).max(12).parse(JSON.parse(raw)));
+    } catch {
+      temp(true);
+    }
+  }, []);
+  function storePlans(next: Home[]) {
+    const recent = next.slice(-12);
+    changePlans(recent);
+    tourMode({ setting: recent.at(-1)!.setting, draft: null });
+    try {
+      localStorage.setItem("kissa:house:v1", JSON.stringify(recent));
+      temp(false);
+    } catch {
+      temp(true);
+    }
+  }
+  const [steps, setSteps] = useState<PlacedObject[][]>([[]]);
+  const [voiceMode, showVoices] = useState(false);
+  const [focusId, focus] = useState<string | null>(null);
+  const [selectedObjectId, onSelect] = useState<string | null>(null);
+  const [choosing, ask] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [pending, show] = useState<PlacedObject[] | null>(null);
+  const scene = steps.at(-1)!;
+  const moving = !!pending && pending.length === scene.length;
+  // The welcome room has playable voices but is never saved without consent.
+  const welcome = !scene.length && !pending;
+  const visible = welcome ? place(demoRoom) : (pending ?? scene);
+  // The voice fixtures use charpai-N. The room client and demo cache use bed-N.
+  const voiceId = selectedObjectId?.replace(/^bed-/, "charpai-") ?? null;
+  const voiceView = !focusId && !pending && (welcome || voiceMode);
+  const [extra, keep] = useState<VoiceMemory[]>([]),
+    [sheet, openSheet] = useState(false),
+    [draft, write] = useState(""),
+    [person, pickPerson] = useState<string | null>(null),
+    [playing, setPlaying] = useState<number | null>(null);
+
+  const voices = [...demoVoices, ...extra].filter((v) =>
+    visible.some((o) => voiceKey(o.id) === v.objectId),
+  );
+  const known = describedIds(assetNames(visible), voices);
+  const available = objectIds(assetNames(visible));
+  const memoryTarget =
+    voiceId ?? available.find((o) => !known.has(o.id))?.id ?? available[0]?.id;
+  const roster = people(voices);
+  const highlighted = person
+    ? new Set(roster.find((entry) => entry.name === person)?.objectIds ?? [])
+    : null;
+
+  const selected = visible.find((o) => o.id === selectedObjectId);
+  const beds = scene.filter((o) => o.asset === "charpai");
+  function chooseBed(id: string, command = normalized || text) {
+    ask(false);
+    focus(null);
+    onSelect(id);
+    const direction = bedCommand(command)?.direction;
+    if (!direction) {
+      say(
+        locale === "hi"
+          ? "तीर से दिशा चुनें।"
+          : "Use the arrows to choose a direction.",
+      );
+      return;
+    }
+    const next = nudge(scene, id, direction);
+    if (next) {
+      show(next);
+      say("");
+    } else
+      say(
+        locale === "hi"
+          ? "उस ओर जगह नहीं है।"
+          : "There isn’t room in that direction.",
+      );
+  }
+  const select: SelectionHandler = (id) => {
+    setPlaying(null);
+    if (choosing && id && beds.some((o) => o.id === id)) return chooseBed(id);
+    if (!pending) {
+      onSelect(id);
+      if (id !== selectedObjectId) focus(null);
+    }
+  };
   useEffect(() => {
     if (auth) {
       setStorage("ready");
       return;
     }
     try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw)
-        useHistory.setState({ steps: historySchema.parse(JSON.parse(raw)) });
+      setSteps(loadDemo(localStorage));
       setStorage("ready");
     } catch {
       setStorage("failed");
     }
   }, [auth]);
-  function commit(steps: Scene[]) {
-    useHistory.setState({ steps });
+  function commit(steps: PlacedObject[][]) {
+    setSteps(steps);
+    if (!steps.at(-1)!.some((o) => o.id === focusId)) focus(null);
+    if (!steps.at(-1)!.some((o) => o.id === selectedObjectId)) onSelect(null);
     if (auth) return;
     try {
-      if (steps.length === 1) localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey, JSON.stringify(steps));
+      saveDemo(localStorage, steps);
       setStorage("ready");
     } catch {
       setStorage("failed");
     }
   }
-  const { steps } = useHistory(),
-    scene = steps.at(-1)!;
-
-  const [extra, keep] = useState<VoiceMemory[]>([]),
-    [sheet, openSheet] = useState(false),
-    [draft, write] = useState(""),
-    [person, pickPerson] = useState<string | null>(null),
-    [playing, setPlaying] = useState<number | null>(null),
-    [selected, pick] = useState<string | null>(null),
-    [pending, show] = useState<Scene | null>(null),
-    [text, edit] = useState(""),
+  const [text, edit] = useState(""),
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
     [reset, center] = useState(0);
-  const voices = [...demoVoices, ...extra];
-  const roster = people(voices);
-  const highlighted = person
-    ? new Set(roster.find((entry) => entry.name === person)?.objectIds ?? [])
-    : null;
-
+  useEffect(() => {
+    lock(recording || busy);
+    return () => lock(false);
+  }, [recording, busy, lock]);
+  useEffect(() => {
+    say("");
+    ask(false);
+    setNormalized("");
+  }, [lang, target]);
+  useEffect(() => {
+    heard(undefined);
+  }, [lang]);
+  // Stop narration on navigation, manual selection, or any new preview.
+  useEffect(() => {
+    if (tour || pending || !voiceView) {
+      setPlaying(null);
+      openSheet(false);
+    }
+  }, [tour, pending, voiceView]);
   useEffect(() => {
     if (playing === null) return;
     const voice = voices[playing];
     if (!voice) {
+      onSelect(null);
       setPlaying(null);
       return;
     }
-    pick(voice.objectId);
+    onSelect(sceneKey(voice.objectId));
     const audio = voice.audio ? new Audio(voice.audio) : null;
     if (audio) void audio.play().catch(() => {});
     const timer = setTimeout(
@@ -470,14 +792,15 @@ function Editor({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
-  function remember(objectId: string, text: string) {
+  function remember(target: string, text: string, language?: Language) {
     keep([
       ...extra,
       {
-        objectId,
+        objectId: target,
         speaker: "You",
         relation: "this browser",
-        language: locale === "hi" ? "hi" : "en",
+        language:
+          language ?? (auto && /[\u0900-\u097f]/.test(text) ? "hi" : lang),
         original: text,
         translation: "",
         when: new Date().toISOString().slice(0, 10),
@@ -485,67 +808,145 @@ function Editor({
         kind: "browser",
       },
     ]);
-    pick(objectId);
+    onSelect(sceneKey(target));
   }
-
   function saveMemory() {
-    const text = draft.trim();
-    if (!text) return;
-    const shown = pending ?? scene;
-    const known = describedIds(shown, voices);
-    const target =
-      selected ?? objectIds(shown).find((object) => !known.has(object.id))?.id;
-    if (!target) return;
-    remember(target, text);
+    if (!draft.trim() || !memoryTarget) return;
+    remember(memoryTarget, draft.trim());
     write("");
     openSheet(false);
   }
 
-  function change(s: string) {
+  function change(s: string, language?: Language) {
+    heard(language);
+    setNormalized("");
+    ask(false);
     edit(s);
     say("");
   }
+  const source = auto
+    ? (detected ?? (lang === "en" && /[\u0900-\u097f]/.test(text) ? "hi" : lang))
+    : lang;
+  const captionTarget = auto && autoCaption && source === "hi" ? "en" : target;
   async function submit(file?: File, translate = false) {
-    const data = new FormData();
-    data.set("text", text);
-    scene.forEach((a) => data.append("asset", a));
-    if (file) data.set("file", file);
+    if (busy || recording) return;
+    ask(false);
+    let command = text;
     if (translate) {
-      data.set("translate", "yes");
-      data.set("target", /[\u0900-\u097f]/.test(text) ? "en" : "hi");
+      wait(true);
+      try {
+        say(await captionText(text, source, captionTarget, live));
+      } catch (e) {
+        say(e instanceof Error ? e.message : "Try again.");
+      } finally {
+        wait(false);
+      }
+      return;
     }
+    if (!file) {
+      wait(true);
+      try {
+        command = await commandText(text, source, live);
+      } catch {
+        say(
+          live
+            ? "Translation failed. Please retry."
+            : "Try a language sample in the offline demo.",
+        );
+        return;
+      } finally {
+        wait(false);
+      }
+      setNormalized(command);
+      if (bedCommand(command)) {
+        if (!beds.length)
+          return say(
+            locale === "hi" ? "पहले चारपाई जोड़ें।" : "Add a charpai first.",
+          );
+        if (beds.length === 1) return chooseBed(beds[0].id, command);
+        focus(null);
+        showVoices(false);
+        onSelect(null);
+        ask(true);
+        say("");
+        return;
+      }
+      const draft = describeHome(command, plan);
+      if (
+        draft &&
+        /city|town|sheher|shahar|शहर|village|gaon|gaav|गाँव|गांव|house|home|kitchen|bedroom|living|sitting|baithak|rasoi|घर|रसोई|शयन|बैठक|stor(?:ey|y|ies)|floors?|upstairs|upper level|on top|ऊपर|मंज़?िल/i.test(
+          command,
+        )
+      ) {
+        tourMode({ setting: plan.setting, draft });
+        return;
+      }
+    }
+    const data = new FormData();
+    data.set("text", command);
+    if (!auto) data.set("source", lang);
+    scene.forEach(({ asset }) => data.append("asset", asset));
+    if (file) data.set("file", file);
+
     wait(true);
     say("");
     try {
       const res = await fetch("/api/memory", { method: "POST", body: data });
       const body = await res.json();
       if (!res.ok) return say(body.error);
-      if (file) return change(body.text);
-      if (translate) return say(body.caption);
-      const next = propose(scene, body.actions);
+      if (file) return change(body.text, body.language);
+      if (body.clarification === "absence")
+        return say(lang === "hi"
+          ? "कुछ नहीं जोड़ा गया। जो वहाँ था, उसका वर्णन करें।"
+          : "Nothing added. Describe just the things that were there.");
+      const next = propose(assetNames(scene), body.actions);
       if (next.length === scene.length) return say(t("empty"));
-      show(next);
+      focus(null);
+      show(place(next, scene));
     } catch {
       say("Could not connect. Try again.");
     } finally {
       wait(false);
     }
   }
-  if (storage === "loading") return null;
+  if (storage === "loading")
+    return (
+      <div className="studio-wait" role="status">
+        <Wordmark />
+      </div>
+    );
+  if (tour)
+    return (
+      <Walk
+        scene={scene}
+        hi={locale === "hi"}
+        live={live}
+        home={{ ...plan, setting: tour.setting }}
+        initialDraft={tour.draft}
+        commit={(next) => storePlans([...plans, next])}
+        temporary={temporary}
+        undo={() => storePlans(plans.slice(0, -1))}
+        canUndo={plans.length > 1}
+        exit={() => tourMode(null)}
+      />
+    );
   return (
     <>
-      <header>
+      <header className="studio-header">
         <strong>
-          <Sun size={26} />
-          kissa
+          <a href="/" aria-label="Kissa">
+            <Wordmark />
+          </a>
         </strong>
         <div className="room-head">
           <h1>{t("room")}</h1>
           <p>
             {t("remembered")} {roster.length} ·{" "}
-            {objectIds(pending ?? scene).filter(
-              (object) => !describedIds(pending ?? scene, voices).has(object.id),
-            ).length}{" "}
+            {
+              objectIds(assetNames(visible)).filter(
+                (object) => !known.has(object.id),
+              ).length
+            }{" "}
             {t("notYet")}
           </p>
         </div>
@@ -555,87 +956,208 @@ function Editor({
         <select
           aria-label="Language"
           value={lang}
-          onChange={(event) => setLang(event.target.value as "hi" | "en")}
+          disabled={locked}
+          onChange={(e) => langChange(languageSchema.parse(e.target.value))}
         >
-          <option value="en">English</option>
-          <option value="hi">हिन्दी</option>
+          <Options />
         </select>
         {auth && <Login />}
       </header>
       <div className="world">
-        <World
-          items={pending ?? scene}
-          reset={reset}
-          described={describedIds(pending ?? scene, voices)}
-          selected={selected}
-          onSelect={pick}
-          highlight={highlighted}
-          ghostLabel={t("notYet")}
-          focus={playing === null ? null : (voices[playing]?.objectId ?? null)}
-        />
+        {voiceView ? (
+          <VoiceWorld
+            objects={visible}
+            reset={reset}
+            focus={
+              playing === null ? null : (voices[playing]?.objectId ?? null)
+            }
+            highlight={highlighted}
+            ghostLabel={t("notYet")}
+            described={known}
+            selected={voiceId}
+            onSelect={(id) => select(id?.replace(/^charpai-/, "bed-") ?? null)}
+          />
+        ) : (
+          <World
+            items={visible}
+            reset={reset}
+            focusId={focusId}
+            selectedObjectId={selectedObjectId}
+            onSelect={select}
+            previewIds={choosing ? beds.map((o) => o.id) : []}
+          />
+        )}
       </div>
-      {selected && (
+      {voiceView && voiceId && !pending && (
         <VoiceCard
-          id={selected}
-          t={t}
-          close={() => pick(null)}
-          voices={voices}
-          scene={scene}
+          key={[voiceId, extra.length, target].join(":")}
+          scene={assetNames(visible)}
           remember={remember}
           compact={playing !== null}
+          pause={() => setPlaying(null)}
+          id={voiceId}
+          live={live}
+          active={playing === null ? undefined : voices[playing]}
+          voices={voices}
+          t={t}
+          close={() => select(null)}
         />
       )}
-
-      <nav className="people" aria-label={t("peopleTitle")}>
-        {roster.map((entry) => (
+      {voiceView && (welcome || !voiceId) && (
+        <nav className="people" aria-label={t("peopleTitle")}>
+          <span className="people-label">{t("peopleTitle")}?</span>
+          {roster.map((entry) => (
+            <button
+              key={entry.name}
+              className={person === entry.name ? "on" : ""}
+              aria-pressed={person === entry.name}
+              onClick={() =>
+                pickPerson(person === entry.name ? null : entry.name)
+              }
+            >
+              <span className="initial" aria-hidden="true">
+                {Array.from(entry.name)[0]}
+              </span>
+              <b>{entry.name}</b>
+              <small>{entry.relation}</small>
+              <em>
+                {names[entry.language][1]} · {entry.objectIds.length}
+              </em>
+            </button>
+          ))}
+        </nav>
+      )}
+      {!!scene.length && (!pending || moving) && (
+        <ObjectPicker
+          items={visible}
+          selectedObjectId={selectedObjectId}
+          onSelect={select}
+          busy={busy}
+          inspecting={!!focusId}
+          onFocus={() => {
+            focus(focusId ? null : selectedObjectId);
+            center(reset + 1);
+          }}
+          moving={moving}
+          onMove={(next) => {
+            const bed = next.find((o) => o.id === selectedObjectId)!;
+            const original = scene.find((o) => o.id === selectedObjectId)!;
+            show(bed.x === original.x && bed.z === original.z ? null : next);
+          }}
+        />
+      )}
+      {!pending && (
+        <div className="studio-visit">
+          {(["village", "city"] as const).map((setting) => (
+            <button
+              key={setting}
+              disabled={busy}
+              onClick={() => tourMode({ setting, draft: null })}
+            >
+              {setting === "village" ? (
+                <Trees size={17} />
+              ) : (
+                <Building2 size={17} />
+              )}
+              {setting === "village"
+                ? locale === "hi"
+                  ? "गाँव घूमें"
+                  : (copy?.village ?? "Explore village")
+                : locale === "hi"
+                  ? "शहर घूमें"
+                  : (copy?.city ?? "Explore city")}
+            </button>
+          ))}
+          {!!scene.length && (
+            <button
+              aria-pressed={voiceMode}
+              onClick={() => {
+                setPlaying(null);
+                pickPerson(null);
+                showVoices(!voiceMode);
+                focus(null);
+              }}
+            >
+              {locale === "hi" ? "आवाज़ें" : "Voices"}
+            </button>
+          )}
+        </div>
+      )}
+      <aside className="studio-tools">
+        {voiceView && !!voices.length && (
           <button
-            key={entry.name}
-            className={person === entry.name ? "on" : ""}
-            aria-pressed={person === entry.name}
-            onClick={() => pickPerson(person === entry.name ? null : entry.name)}
+            title={t("playRoom")}
+            aria-pressed={playing !== null}
+            className={playing !== null ? "on" : ""}
+            onClick={() => {
+              if (playing === null) {
+                setPlaying(0);
+              } else {
+                select(null);
+              }
+            }}
           >
-            <b>{entry.name}</b>
-            <small>{entry.relation}</small>
-            <em>
-              {entry.language === "hi" ? "हिन्दी" : "English"} ·{" "}
-              {entry.objectIds.length}
-            </em>
+            {playing === null ? (
+              <Play size={17} fill="currentColor" />
+            ) : (
+              <Pause size={17} fill="currentColor" />
+            )}
           </button>
-        ))}
-      </nav>
-      <aside>
+        )}
+        {!pending && (
+          <a
+            className="plan-link"
+            aria-label={locale === "hi" ? "नक्शा" : (copy?.plan ?? "Room plan")}
+            href="/room/demo-home"
+            target="_blank"
+            rel="noopener"
+          >
+            <PanelsTopLeft size={18} />
+            <span>
+              {locale === "hi" ? "नक्शा" : (copy?.plan ?? "Room plan")} ↗
+            </span>
+          </a>
+        )}
         <button
-          title={t("playRoom")}
-          aria-pressed={playing !== null}
-          className={playing !== null ? "on" : ""}
-          onClick={() => setPlaying(playing === null ? 0 : null)}
+          title="Reset view"
+          onClick={() => {
+            focus(null);
+            center(reset + 1);
+          }}
         >
-          <Play size={19} />
-        </button>
-        <button title="Reset view" onClick={() => center(reset + 1)}>
           <RotateCcw size={19} />
         </button>
         <button
           title={t("undo")}
-          disabled={steps.length === 1 || !!pending || busy}
+          disabled={steps.length === 1 || !!pending || busy || choosing}
           onClick={() => commit(steps.slice(0, -1))}
         >
           <Undo2 size={19} />
         </button>
       </aside>
-      <section className="t-panel-slide" key={pending ? "review" : "describe"}>
+      <section
+        className="studio-composer t-panel-slide"
+        key={pending ? "review" : "describe"}
+      >
         {pending ? (
           <div className="row">
             <b>
-              {t("preview")} · {describeChanges(scene, pending, locale)}
+              {t("preview")} ·{" "}
+              {moving && selected
+                ? t("move") + " · " + objectLabel(selected, locale)
+                : describeChanges(
+                    assetNames(scene),
+                    assetNames(pending),
+                    locale,
+                  )}
             </b>
             <button onClick={() => show(null)}>{t("cancel")}</button>
             <button
               className="accent"
               onClick={() => {
-                commit([...steps, pending]);
+                commit(appendStep(steps, pending));
                 show(null);
-                change("");
+                if (!moving) change("");
               }}
             >
               {t("keep")}
@@ -643,10 +1165,40 @@ function Editor({
           </div>
         ) : (
           <>
-            <button className="accent add-memory" onClick={() => openSheet(true)}>
-              {t("addMemory")}
-            </button>
-            <p role="status">{busy ? "…" : msg}</p>
+            {voiceView && !recording && !busy && (
+              <div className="memory-actions">
+                <button
+                  className="accent add-memory"
+                  onClick={() => {
+                    setPlaying(null);
+                    openSheet(true);
+                  }}
+                >
+                  <PenLine size={16} />
+                  {t("addMemory")}
+                </button>
+                {welcome && (
+                  <button
+                    onClick={() => {
+                      onSelect(null);
+                      show(place(demoRoom));
+                    }}
+                  >
+                    <House size={16} />
+                    {lang === "hi" ? "यह आँगन चुनें" : "Use this courtyard"}
+                  </button>
+                )}
+              </div>
+            )}
+            <p role="status" dir="auto">
+              {busy
+                ? "…"
+                : recording
+                  ? locale === "hi"
+                    ? "निर्देश सुन रहे हैं…"
+                    : "Voice command in progress…"
+                  : msg}
+            </p>
             {!auth &&
               !msg &&
               !busy &&
@@ -655,18 +1207,96 @@ function Editor({
                   {t(storage === "failed" ? "failed" : "saved")}
                 </div>
               )}
-            <nav>
-              {[
-                "Ek bada aangan tha",
-                "तीन दीवारें",
-                "Neem + two charpais",
-                "Radio",
-              ].map((s) => (
-                <button disabled={busy} key={s} onClick={() => change(s)}>
-                  {s}
-                </button>
-              ))}
-            </nav>
+            {choosing ? (
+              <nav
+                aria-label={
+                  locale === "hi" ? "कौन सी चारपाई?" : "Which charpai?"
+                }
+              >
+                <strong>
+                  {locale === "hi" ? "कौन सी चारपाई?" : "Which charpai?"}
+                </strong>
+                {beds.map((bed) => (
+                  <button key={bed.id} onClick={() => chooseBed(bed.id)}>
+                    {objectLabel(bed, locale)}
+                  </button>
+                ))}
+                <button onClick={() => ask(false)}>{t("cancel")}</button>
+              </nav>
+            ) : (
+              <nav>
+                {live && !busy && (
+                  <Voice
+                    hi={locale === "hi"}
+                    command
+                    onText={change}
+                    onActive={setRecording}
+                  />
+                )}
+                {!recording && (
+                  <>
+                    {(copy
+                      ? sample.slice(0, 3)
+                      : [
+                          "Ek bada aangan tha",
+                          "तीन दीवारें",
+                          "Neem + two charpais",
+                          "Radio",
+                        ]
+                    ).map((s) => (
+                      <button disabled={busy} key={s} onClick={() => change(s)}>
+                        {s}
+                      </button>
+                    ))}
+                    <select
+                      value=""
+                      aria-label={t("addProps")}
+                      disabled={busy || scene.length === maxObjects}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (!value) return;
+                        const extra = assets.filter((a) => a === value);
+                        const next = propose(
+                          assetNames(scene),
+                          value === "all" ? [...assets, "charpai"] : extra,
+                        );
+                        if (next.length > scene.length) {
+                          say("");
+                          focus(null);
+                          onSelect(null);
+                          show(place(next, scene));
+                        }
+                      }}
+                    >
+                      <option value="" disabled>
+                        ＋ {t("addProps")}
+                      </option>
+                      <option value="all">{t("furnished")}</option>
+                      {(
+                        [
+                          "matka",
+                          "tulsi",
+                          "pump",
+                          "trunk",
+                          "chair",
+                          "lantern",
+                          "tea",
+                        ] as const
+                      ).map((asset) => (
+                        <option
+                          key={asset}
+                          disabled={scene.some((o) => o.asset === asset)}
+                          value={asset}
+                        >
+                          {copy?.[asset] ??
+                            catalogue[asset][locale === "hi" ? "hi" : "en"]}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
+              </nav>
+            )}
             <form
               className="row"
               onSubmit={(e) => {
@@ -674,7 +1304,7 @@ function Editor({
                 submit();
               }}
             >
-              {live && (
+              {live && !recording && (
                 <>
                   <label title="Send a clip under 30 seconds to Saaras">
                     <AudioLines />
@@ -690,19 +1320,27 @@ function Editor({
                       }}
                     />
                   </label>
-                  <button
-                    type="button"
-                    title="Translate Hindi / English"
-                    disabled={!text || busy}
-                    onClick={() => submit(undefined, true)}
-                  >
-                    <Languages />
-                  </button>
                 </>
               )}
+              {!recording && (
+                <button
+                  type="button"
+                  aria-label="Translate memory"
+                  title={
+                    auto && autoCaption
+                      ? "Translate Hindi / English"
+                      : "Translate to " + names[target][0]
+                  }
+                  disabled={!text.trim() || busy}
+                  onClick={() => submit(undefined, true)}
+                >
+                  <Languages />
+                </button>
+              )}
               <input
+                dir="auto"
                 aria-label={t("hint")}
-                disabled={busy}
+                disabled={busy || recording}
                 maxLength={500}
                 placeholder={t("hint")}
                 value={text}
@@ -710,12 +1348,27 @@ function Editor({
               />
               <button
                 className="accent"
-                disabled={!text.trim() || busy}
+                disabled={!text.trim() || busy || recording}
                 aria-label={t("preview")}
               >
                 <ArrowUp />
               </button>
             </form>
+            {!recording && (
+              <label className="caption-select">
+                {copy?.caption ?? (lang === "hi" ? "अनुवाद" : "Captions")}
+                <select
+                  aria-label="Read captions in"
+                  value={captionTarget}
+                  disabled={busy}
+                  onChange={(e) =>
+                    onCaption(languageSchema.parse(e.target.value))
+                  }
+                >
+                  <Options />
+                </select>
+              </label>
+            )}
             {live && (
               <small>
                 Text and selected audio go to Sarvam. Clips under 30 seconds
@@ -726,7 +1379,14 @@ function Editor({
         )}
       </section>
       {sheet && (
-        <section className="sheet" role="dialog" aria-label={t("addMemory")}>
+        <section
+          onKeyDown={(e) => {
+            if (e.key === "Escape") openSheet(false);
+          }}
+          className="sheet"
+          role="dialog"
+          aria-label={t("addMemory")}
+        >
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -734,10 +1394,12 @@ function Editor({
             }}
           >
             <p>
-              {t("memoryFor")} · {selected ?? t("notYet")}
+              {t("memoryFor")} · {memoryTarget ?? t("notYet")}
             </p>
             <input
               autoFocus
+              dir="auto"
+              maxLength={500}
               aria-label={t("describe")}
               value={draft}
               onChange={(event) => write(event.target.value)}

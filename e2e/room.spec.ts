@@ -1,0 +1,150 @@
+import { test, expect, type Page } from "@playwright/test";
+const path = "/room/demo-home";
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+const pick = (page: Page, id: string) =>
+  page.getByLabel("Select object").selectOption(id);
+test("an interrupted local approval remains a preview and can be retried", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const write = Storage.prototype.setItem;
+    let fail = true;
+    Storage.prototype.setItem = function (key, value) {
+      if (fail && key === "kissa:floor-plan:v1") {
+        fail = false;
+        throw new DOMException("Storage full", "QuotaExceededError");
+      }
+      return write.call(this, key, value);
+    };
+  });
+  await page.goto(path);
+  await page.getByLabel("Add to room").selectOption("left");
+  await button(page, "Keep changes").click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Couldn’t save",
+  );
+  await expect(page.getByText("Revision 0")).toBeVisible();
+  await button(page, "Keep changes").click();
+  await expect(page.getByText("Revision 1")).toBeVisible();
+  await page.reload();
+  await pick(page, "left-1");
+});
+test("a private room never falls through to the local editor", async ({
+  page,
+}) => {
+  await page.goto("/room/00000000-0000-0000-0000-000000000000");
+  await expect(page.getByRole("status")).toContainText("Sign in");
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.getByLabel("Add to room")).toHaveCount(0);
+});
+test("discard, accept, reload one wall, then undo an opening", async ({
+  page,
+}) => {
+  test.setTimeout(75000);
+  await page.goto(path);
+  const add = page.getByLabel("Add to room");
+  await add.selectOption("back");
+  await button(page, "Discard").click();
+  await page.reload();
+  await expect(page.getByLabel("Select object")).toHaveCount(0);
+  await add.selectOption("back");
+  await button(page, "Keep changes").click();
+  // Saving waits for the cross-tab lock. A click alone doesn't confirm a write.
+  await expect(page.getByText("Revision 1", { exact: true })).toBeVisible();
+  await page.reload();
+  await pick(page, "back-1");
+  await expect(
+    page.getByLabel("Select object").locator("option[value='back-1']"),
+  ).toHaveCount(1);
+  await button(page, "Kitchen entrance").click();
+  await button(page, "Keep changes").click();
+  // Saving waits for the cross-tab lock. A click alone doesn't confirm a write.
+  await expect(page.getByText("Revision 2", { exact: true })).toBeVisible();
+  await page.reload();
+  await pick(page, "back-1");
+  await expect(button(page, "Kitchen entrance")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await button(page, "Undo").click();
+  await expect(button(page, "Kitchen entrance")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await expect(page.getByText("Revision 3")).toBeVisible();
+});
+test("two tabs require another preview before overwriting a newer edit", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(90000);
+  await page.goto(path);
+  await button(page, "Try a furnished courtyard").click();
+  await button(page, "Keep changes").click();
+  await button(page, "Floor plan").click();
+  await pick(page, "bed-2");
+  await button(page, "Right 25 cm").click();
+  const other = await context.newPage();
+  await other.goto(path);
+  await pick(other, "back-1");
+  await button(other, "Window").click();
+  await button(other, "Keep changes").click();
+  await expect(button(page, "Keep changes")).toHaveCount(0);
+  await button(page, "Preview again").click();
+  await button(page, "Keep changes").click();
+  await expect(other.getByText("Revision 3")).toBeVisible();
+  await expect(button(other, "Window")).toHaveAttribute("aria-pressed", "true");
+  await pick(other, "bed-2");
+  await expect(other.getByLabel("Position")).toContainText("-1.25");
+});
+test("phone plan supports dragging, rotation and Hindi review", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.goto(path);
+  await button(page, "Try a furnished courtyard").click();
+  await button(page, "Keep changes").click();
+  await button(page, "Floor plan").click();
+  const bed = page.locator('g[data-item="bed-2"]');
+  const box = (await bed.boundingBox())!;
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 38, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByLabel("Position")).toContainText("-0.50");
+  await button(page, "Rotate 90°").click();
+  await expect(page.getByLabel("Position")).toContainText("90°");
+  await button(page, "हिन्दी").click();
+  await expect(button(page, "बदलाव रखें")).toBeInViewport();
+  await page.screenshot({ path: "test-results/room-phone.png" });
+  await button(page, "बदलाव रखें").click();
+  await button(page, "3D").click();
+  await expect(page.locator(".scene-viewport")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.getByLabel("वस्तु चुनें").selectOption("back-1");
+  await button(page, "रसोई का दरवाज़ा").click();
+  await expect(page.getByText("रसोई", { exact: true })).toBeVisible({
+    timeout: 15000,
+  });
+  await button(page, "बदलाव रखें").click();
+  await expect(page.getByText("संस्करण 3")).toBeVisible();
+  await page.screenshot({ path: "test-results/room-view.png" });
+});
+
+test("a browser without Web Locks can discard but cannot overwrite a room", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "locks", { value: undefined }));
+  await page.goto(path);
+  await page.getByLabel("Add to room").selectOption("left");
+  await button(page, "Keep changes").click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Couldn’t save");
+  await button(page, "Discard").click();
+  await expect(button(page, "Keep changes")).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("kissa:floor-plan:v1"))).toBeNull();
+});

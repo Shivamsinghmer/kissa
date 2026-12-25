@@ -4,6 +4,12 @@ Run `npm run verify` for the complete suite. Browser tests set KISSA_FIXTURE_MOD
 
 Run npm test, npm run build and npx playwright test (installed Chrome, port 3189, fixture mode). Confirm the canvas loads, proposals can be discarded or accepted and the language switch and undo work. Inspect the miniature at 390 and 1280 pixels. Verify reduced motion with OS settings.
 
+## Room and microphone checks
+
+The [room suite](e2e/room.spec.ts) tests a practice layout on one origin. A second tab verifies stale revisions. A simulated storage error on Keep must leave the revision unchanged and allow retry. Two tabs do not prove two-device collaboration.
+
+After building, run `node e2e/scene-voice.mjs` separately. It starts an isolated loopback server, uses a fake Chrome microphone, intercepts the speech and caption requests and blocks other origins. It checks cancellation, audio track release, retry, transcript correction, translation and denied microphone access. The live callback and a real phone remain separate checks.
+
 ## Live checks still required
 
 1. Configure .env.local and restart on loopback. Verify Sarvam status. Use a fictional short Hindi audio clip under 30 seconds. Check the editable Saaras transcript. Correct names and request an English caption. Compare meaning with a fluent speaker.
@@ -15,9 +21,28 @@ Run npm test, npm run build and npx playwright test (installed Chrome, port 3189
 
 Date / anonymous session ID / language / device / task / outcome / time / observed confusion / fix owner / retest. Obtain consent before storing any media. Do not commit identifiable observations.
 
+## Ten-language caption check
+
+On 25 December, all 19 live checks passed with a synthetic recording and fictional text. Run `npm run test:live` using the setup below. The [integration suite](integration/live.test.ts) sends “Grandmother kept a radio beside the window.” through the studio’s memory route for each target. The route calls Sarvam Translate. Each assertion checks for the expected writing system in the returned caption.
+
+| Language | App code | Expected script |
+| --- | --- | --- |
+| Hindi | hi | Devanagari |
+| Bengali | bn | Bengali |
+| Gujarati | gu | Gujarati |
+| Kannada | kn | Kannada |
+| Malayalam | ml | Malayalam |
+| Odia | or | Odia |
+| Punjabi | pa | Gurmukhi |
+| Tamil | ta | Tamil |
+| Telugu | te | Telugu |
+| Urdu | ur | Arabic |
+
+The suite also checks Tamil to Urdu directly. For scene descriptions, it checks Hindi and Hinglish extraction via Token Factory and confirms that “There was no radio in the room.” returns clarification without an addition via Prism. Script checks cannot establish translation quality, dialect coverage or speech availability. Ask fluent speakers to verify the meaning and kinship terms. The hosted sample flow uses bundled examples. Free-form captions require a configured server.
+
 ## Day 1 live checks · Dec 25
 
-Use Node 24 and an ignored .env.local with all three variables. Disable fixture mode. In Windows PowerShell run ./scripts/synthetic-clip.ps1 once to generate private/courtyard.wav. On other systems supply a synthetic English WAV saying “There was a large courtyard with a tree and a radio.” Keep the clip under 30 seconds. The opt-in npm run test:live command uploads that clip and makes four additional Sarvam requests. Only use the synthetic clip. CI never runs this suite.
+Use Node 24 and an ignored .env.local with all three variables. Disable fixture mode. In Windows PowerShell run ./scripts/synthetic-clip.ps1 once to generate private/courtyard.wav. On other systems supply a synthetic English WAV saying “There was a large courtyard with a tree and a radio.” Keep the clip under 30 seconds. The opt-in npm run test:live command uploads that clip and makes sixteen additional Sarvam requests. Only use the synthetic clip. CI never runs this suite.
 
 - Seven live checks passed. 105B interpreted Hindi and Hinglish. Translate produced both directions. Saaras recognized a synthetic English clip. Supabase Auth accepted the publishable key with email enabled. The anonymous REST role received 42501 on rooms.
 - The public schema was initially missing. Applied 202612250001_rooms.sql in a transaction in the Kissa dashboard. Executed supabase/tests/rooms.sql with a rollback. A simulated authenticated owner inserted and read the test room. An unrelated user saw no rooms. No test room persisted.

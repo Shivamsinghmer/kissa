@@ -7,7 +7,8 @@
  * branches can import without an adapter.
  */
 
-export type Language = "en" | "hi";
+import type { Language } from "../languages";
+export type { Language };
 
 export type ClientMode = "fixture" | "live";
 

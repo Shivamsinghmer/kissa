@@ -1,0 +1,392 @@
+import { test, expect, type Page } from "@playwright/test";
+import { PerspectiveCamera, Vector3 } from "three";
+
+const oldHistory = [
+  [],
+  ["floor"],
+  ["floor", "back", "left", "right"],
+  ["floor", "back", "left", "right", "neem", "charpai", "charpai"],
+  ["floor", "back", "left", "right", "neem", "charpai", "charpai", "radio"],
+];
+
+async function saved(page: Page) {
+  return page.evaluate(() =>
+    JSON.parse(localStorage.getItem("kissa:demo:v2") ?? "[]"),
+  );
+}
+
+test.use({ hasTouch: true });
+test("a spoken or typed move waits for the right charpai", async ({ page }) => {
+  await page.goto("/demo");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Neem + two charpais");
+  await click("Preview");
+  await click("Keep changes");
+  const before = await saved(page);
+  await page.getByRole("textbox").fill("Move the charpai right");
+  await click("Preview");
+  await expect(page.getByText("Which charpai?")).toBeVisible();
+  await click("Charpai 2");
+  await expect(page.getByLabel("Position")).toContainText("-1.25");
+  expect(await saved(page)).toEqual(before);
+  await click("Keep changes");
+  const after = (await saved(page)).at(-1);
+  expect(after[1]).toEqual(before.at(-1)[1]);
+  expect(after[2]).toEqual({ ...before.at(-1)[2], x: -1.25 });
+});
+for (const width of [390, 1280]) {
+  test("select, preview and undo by identity at " + width, async ({ page }) => {
+    test.setTimeout(60000);
+    const height = 820;
+    await page.setViewportSize({ width, height });
+    await page.addInitScript((steps) => {
+      if (!sessionStorage.getItem("seeded")) {
+        localStorage.setItem("kissa:demo:v1", JSON.stringify(steps));
+        sessionStorage.setItem("seeded", "1");
+      }
+    }, oldHistory);
+    await page.goto("/demo");
+    const picker = page.getByRole("combobox", { name: "Objects", exact: true });
+    await expect(picker).toBeVisible();
+    const initial = await saved(page);
+    expect(initial.at(-1)).toHaveLength(8);
+    expect(
+      await page.evaluate(() => localStorage.getItem("kissa:demo:v1")),
+    ).toBeNull();
+    const camera = new PerspectiveCamera(36, width / height);
+    camera.position
+      .set(9, 9, 13)
+      .multiplyScalar(Math.max(1, (0.94 * height) / width));
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    const point = (x: number, y: number, z: number): [number, number] => {
+      const p = new Vector3(x, y, z).project(camera);
+      return [((1 + p.x) * width) / 2, ((1 - p.y) * height) / 2];
+    };
+    const tap = (x: number, y: number) =>
+      width === 390 ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+    const first = point(-1.5, 0.53, 0);
+    const second = point(-1.5, 0.53, 1.75);
+    await expect(page.locator("canvas")).toBeVisible();
+    await expect(async () => {
+      await tap(...first);
+      await expect(picker).toHaveValue("bed-1", { timeout: 500 });
+    }).toPass({ timeout: 12000 });
+    await tap(...second);
+    await expect(picker).toHaveValue("bed-2");
+    await page.getByTitle("Reset view").click();
+    await page.getByLabel("Language").selectOption("hi");
+    await expect(
+      page.getByRole("combobox", { name: "वस्तुएँ", exact: true }),
+    ).toHaveValue("bed-2");
+    await page.getByLabel("Language").selectOption("en");
+    const right = page.getByRole("button", { name: "Move right 25 cm" });
+    await right.click();
+    await expect(page.getByLabel("Position")).toContainText("-1.25");
+    await page.screenshot({
+      animations: "disabled",
+      path: "test-results/day1-" + width + ".png",
+    });
+    expect(await saved(page)).toEqual(initial);
+    await page.getByRole("button", { name: "Discard" }).click();
+    await expect(page.getByLabel("Position")).toContainText("-1.50");
+    expect(await saved(page)).toEqual(initial);
+    await tap(...point(1, 0, 1.8));
+    await expect(picker).toHaveValue("");
+    await picker.focus();
+    await picker.press("End");
+    await picker.press("ArrowUp");
+    await expect(picker).toHaveValue("bed-2");
+    await right.click();
+    await page.getByRole("button", { name: "Keep changes" }).click();
+    await expect(right).toBeVisible();
+    const moved = await saved(page);
+    expect(moved.at(-1)).toEqual(
+      initial
+        .at(-1)
+        .map((o: { id: string }) =>
+          o.id === "bed-2" ? { ...o, x: -1.25 } : o,
+        ),
+    );
+    await right.click();
+    await page.reload();
+    await expect(picker).toBeVisible();
+    expect(await saved(page)).toEqual(moved);
+    await picker.selectOption("bed-2");
+    await expect(page.getByLabel("Position")).toContainText("-1.25");
+    await page.getByTitle("Undo").click();
+    await expect(picker).toHaveValue("bed-2");
+    await expect(page.getByLabel("Position")).toContainText("-1.50");
+    expect(await saved(page)).toEqual(initial);
+    await expect(page.locator("canvas")).toBeVisible();
+    await page.mouse.move(...first);
+    await page.mouse.down();
+    await page.mouse.move(first[0] + 50, first[1] + 20, { steps: 5 });
+    await page.mouse.move(...first, { steps: 5 });
+    await page.mouse.up();
+    await expect(picker).toHaveValue("bed-2");
+    await page.getByTitle("Undo").click();
+    await page.getByTitle("Undo").click();
+    await expect(picker).toHaveValue("");
+  });
+}
+
+test("studio styling leaves other pages and nested panels alone", async ({
+  page,
+}) => {
+  await page.goto("/demo");
+  await expect(page.locator(".studio-composer")).toBeVisible();
+  const positions = await page.evaluate(() => {
+    const studio = document.querySelector(".kissa-studio")!;
+    return [document.body, studio].flatMap((parent) => {
+      const panel = document.createElement("div");
+      panel.innerHTML =
+        "<main><header><h1>Title</h1></header><section><aside><details open><form><button>Save</button></form></details></aside></section></main>";
+      parent.append(panel);
+      return Array.from(
+        panel.querySelectorAll("*"),
+        (el) => getComputedStyle(el).position,
+      );
+    });
+  });
+  expect(new Set(positions)).toEqual(new Set(["static"]));
+});
+test("inspect the furnished courtyard and reopen saved props", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  const loaded = new Set<string>();
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && !msg.location().url.endsWith("/favicon.ico"))
+      errors.push(msg.location().url + " " + msg.text());
+  });
+  page.on("response", (r) => {
+    if (r.ok() && r.url().endsWith(".glb")) loaded.add(r.url());
+  });
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto("/demo");
+  const menu = page.getByLabel("Add objects");
+  await menu.selectOption("all");
+  await page.getByText("Keep changes").click();
+  const waitForModels = async () => {
+    await expect.poll(() => loaded.size, { timeout: 20000 }).toBe(12);
+    await expect(page.locator(".scene-viewport")).toHaveAttribute(
+      "aria-busy",
+      "false",
+      { timeout: 20000 },
+    );
+  };
+  await waitForModels();
+  const capture = async (name: string) => {
+    if (!process.env.KISSA_CAPTURE_MODELS) return;
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await page.screenshot({
+      path: "test-results/" + name + ".png",
+      animations: "disabled",
+    });
+  };
+  await capture("full");
+  const picker = page.getByRole("combobox", { name: "Objects", exact: true });
+  for (const name of [
+    "charpai",
+    "radio",
+    "matka",
+    "tulsi",
+    "pump",
+    "trunk",
+    "chair",
+    "lantern",
+    "tea",
+    "neem",
+  ]) {
+    await picker.selectOption(name === "charpai" ? "bed-1" : name + "-1");
+    await page.getByTitle("View up close").click();
+    await expect(page.getByTitle("View up close")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await capture(name);
+  }
+  await page.getByTitle("Reset view").click();
+  await page.setViewportSize({ width: 390, height: 820 });
+  loaded.clear();
+  await page.reload();
+  await expect(picker.locator("option")).toHaveCount(16);
+  await expect(page.locator("canvas")).toBeVisible();
+  await waitForModels();
+  await capture("mobile");
+  expect(errors).toEqual([]);
+});
+test("walk from the village, tell a story, preview and keep a city house", async ({
+  page,
+}) => {
+  // This full journey includes two WebGL mounts on the CPU-only CI runner.
+  // Keep the individual walk and dialog deadlines independent of this budget.
+  test.setTimeout(process.env.CI ? 240000 : 120000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.location().url.endsWith("/favicon.ico"))
+      errors.push(m.text());
+  });
+  const shot = async (name: string) => {
+    if (!process.env.KISSA_CAPTURE_MODELS) return;
+    await page.waitForTimeout(1100);
+    await page.screenshot({
+      path: "test-results/" + name + ".png",
+      animations: "disabled",
+    });
+  };
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Explore village" }).click();
+  const walk = page.getByRole("combobox", { name: "Walk to" });
+  await expect(walk).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  await shot("street");
+  await walk.selectOption("flowers-stall");
+  await expect(
+    page.getByText("What flowers grew near your front door?"),
+  ).toBeVisible({ timeout: 30000 });
+  await shot("flowers");
+  await page.keyboard.press("Escape");
+  await walk.selectOption("pump-1");
+  await expect(
+    page.getByRole("button", { name: "Stop walking" }),
+  ).toBeVisible();
+  const reply = page.getByLabel("Your reply");
+  await expect(reply).toBeVisible({ timeout: 45000 });
+  await shot("story");
+  await reply.fill("We filled our bucket here.");
+  await page.getByRole("button", { name: "Send reply" }).click();
+  await expect(page.getByText(/Your replies/)).toBeVisible();
+  await page.getByRole("button", { name: "Close conversation" }).click();
+  await page.getByRole("button", { name: "Build house" }).click();
+  await page
+    .getByLabel("Describe your house")
+    .fill("Blue city house, kitchen on the right, bedroom on the left");
+  await page.getByText("Preview description").click();
+  await expect(page.getByLabel("Right wing")).toHaveValue("kitchen");
+  await expect(page.getByLabel("Setting")).toHaveValue("city");
+  await shot("builder");
+  await page.getByRole("button", { name: "Discard", exact: true }).click();
+  expect(
+    await page.evaluate(() => localStorage.getItem("kissa:house:v1")),
+  ).toBeNull();
+  await page.getByRole("button", { name: "Build house" }).click();
+  await page.getByLabel("Setting").selectOption("city");
+  await page.getByLabel("Exterior").selectOption("blue");
+  await page.getByLabel("Right wing").selectOption("kitchen");
+  await page.getByText("Keep house").click();
+  await shot("city");
+  await page.getByRole("button", { name: "Go home" }).click();
+  await expect(
+    page.getByRole("button", { name: "Stop walking" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stop walking" })).toBeHidden({
+    timeout: 35000,
+  });
+  await shot("inside");
+  await page.reload();
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.getByRole("button", { name: "Explore city" }).click();
+  await expect(walk.locator("option[value=right-kitchen-4]")).toHaveCount(1);
+  await shot("street-mobile");
+  await page.getByRole("button", { name: "Build house" }).click();
+  await expect(page.getByLabel("Right wing")).toHaveValue("kitchen");
+  await shot("builder-mobile");
+  await page.getByRole("button", { name: "Discard", exact: true }).click();
+  await page.getByRole("button", { name: "Undo house" }).click();
+  await page.getByRole("button", { name: "Studio" }).click();
+  await expect(page.getByRole("heading")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test("walk by tapping the road and interrupt the route with the keyboard", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Explore village" }).click();
+  await expect(page.locator("canvas")).toBeVisible();
+  const stop = page.getByRole("button", { name: "Stop walking" });
+  await expect(async () => {
+    await page.touchscreen.tap(410, 498);
+    await expect(stop).toBeVisible({ timeout: 900 });
+  }).toPass({ timeout: 10000 });
+  await page.keyboard.down("w");
+  await expect(stop).toBeHidden();
+  await page.keyboard.up("w");
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Map", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Studio" }).click();
+  await page.getByLabel("Language").selectOption("hi");
+  await page.getByRole("button", { name: "गाँव घूमें" }).click();
+  await expect(page.getByRole("button", { name: "घर बनाएँ" })).toBeVisible();
+});
+test("voice view resolves the correct charpai after switching views", async ({
+  page,
+}) => {
+  await page.goto("/demo");
+  await page.getByText("Neem + two charpais").click();
+  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByText("Keep changes").click();
+  const picker = page.getByRole("combobox", { name: "Objects", exact: true });
+  await picker.selectOption("bed-1");
+  await page.getByRole("button", { name: "Voices" }).click();
+  await expect(page.getByText("Papa", { exact: true })).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  await picker.selectOption("bed-2");
+  await expect(page.getByText(/Nobody has described/)).toBeVisible();
+  await page.getByRole("button", { name: "Voices" }).click();
+  await expect(picker).toHaveValue("bed-2");
+});
+
+test("use furniture in each wing and keep the TV on during the walk", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  const failed: string[] = [];
+  const models = new Set<string>();
+  page.on("pageerror", (error) => failed.push(error.message));
+  page.on("response", (res) => {
+    if (!res.url().endsWith(".glb")) return;
+    if (!res.ok()) failed.push(res.url());
+    else models.add(res.url());
+  });
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Explore village" }).click();
+  const menu = page.getByRole("combobox", { name: "Walk to" });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  // The courtyard wall GLB is loaded by the editor. Walk uses the 11 other
+  // courtyard files and the 12 interior files.
+  await expect
+    .poll(() => models.size, { timeout: 40000 })
+    .toBeGreaterThanOrEqual(23);
+  for (const [id, start, end] of [
+    ["back-living-television", "Switch on TV", "Switch off TV"],
+    ["left-kitchen-fridge", "Open fridge", "Close fridge"],
+    ["right-bedroom-wardrobe", "Open wardrobe", "Close wardrobe"],
+    ["back-living-television", "Switch off TV", "Switch on TV"],
+  ]) {
+    await menu.selectOption(id);
+    await expect(button(start)).toBeVisible({ timeout: 40000 });
+    await button(start).click();
+    await expect(button(end)).toBeVisible();
+    await expect(page.getByLabel("Your reply")).toBeVisible();
+    await button("Close conversation").click();
+  }
+  expect(failed).toEqual([]);
+});

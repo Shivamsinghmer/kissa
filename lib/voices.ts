@@ -10,13 +10,14 @@
  * room_stories (see lib/server/memories.ts); the ids match the object ids the
  * scene draws.
  */
+import type { Language } from "./languages";
 import type { Scene } from "./scene";
 
 export type VoiceMemory = {
   objectId: string;
   speaker: string;
   relation: string;
-  language: "hi" | "en";
+  language: Language;
   original: string;
   translation: string;
   when: string;
@@ -100,7 +101,7 @@ export function objectIds(items: Scene): SceneObject[] {
 export type Person = {
   name: string;
   relation: string;
-  language: "hi" | "en";
+  language: Language;
   objectIds: string[];
 };
 

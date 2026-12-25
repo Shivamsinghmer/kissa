@@ -1,0 +1,851 @@
+"use client";
+import { Wordmark } from "./Wordmark";
+import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Plus,
+  ArrowLeft,
+  UserPlus,
+  LockKeyhole,
+  Monitor,
+  Check,
+  Settings as Gear,
+  Mail,
+  House,
+  Play,
+  UserRound,
+  KeyRound,
+  LoaderCircle,
+  LogOut,
+} from "lucide-react";
+import { LanguagePicker } from "./LanguagePicker";
+import {
+  DEFAULT_PREFERENCES,
+  isKissaError,
+  type RoomSummary,
+} from "../../lib/contracts/rooms";
+import { useApp } from "../i18n/AppProviders";
+import { InviteDialog } from "../invites/InviteDialog";
+import s from "./entry.module.css";
+import d from "./places.module.css";
+import { Doorway } from "./Doorway";
+function Frame({ children }: { children: ReactNode }) {
+  const { t, dir, lang, setLang, live, user } = useApp();
+  return (
+    <main className={s.entry} lang={lang} dir={dir}>
+      <header className={s.bar}>
+        <Link href="/" className={s.logo}>
+          <Wordmark />
+        </Link>
+        <LanguagePicker label={t.language} value={lang} choose={setLang} />
+        {user ? (
+          <Link aria-label={t.settings} href="/settings">
+            <Gear size={21} />
+          </Link>
+        ) : (
+          <Link href="/login">{t.login}</Link>
+        )}
+      </header>
+      <section className={s.body}>
+        {!live && <span className={s.tag}>{t.fixture}</span>}
+        {children}
+      </section>
+      {lang !== "en" && <footer>{t.unreviewed}</footer>}
+    </main>
+  );
+}
+function AccessFrame({
+  children,
+  onboarding = false,
+  account,
+  placeName,
+}: {
+  children: ReactNode;
+  onboarding?: boolean;
+  account?: ReactNode;
+  placeName?: string;
+}) {
+  const { t, lang, dir, live, setLang } = useApp();
+  return (
+    <main
+      className={`${s.entry} ${s.access}`}
+      lang={lang}
+      dir={dir}
+      data-onboarding={onboarding}
+      data-naming={placeName !== undefined}
+    >
+      <aside className={s.scene} aria-hidden="true">
+        <Image
+          src="/story/summer.webp"
+          width={1672}
+          height={941}
+          unoptimized
+          priority
+          alt=""
+        />
+        {placeName !== undefined ? (
+          <div className={d.plaque} data-filled={!!placeName}>
+            <bdi>{placeName || t.hint}</bdi>
+          </div>
+        ) : (
+          <p>
+            {onboarding ? (
+              lang === "en" ? (
+                <>
+                  One story,<em>many languages.</em>
+                </>
+              ) : (
+                t.languageTitle
+              )
+            ) : (
+              <>
+                {t.headline}
+                <em>{t.accent}</em>
+              </>
+            )}
+          </p>
+        )}
+      </aside>
+      <header className={s.mast}>
+        <Link className={s.logo} href="/" aria-label={t.backHome}>
+          <Wordmark />
+        </Link>
+        {account ?? (
+          <LanguagePicker label={t.language} value={lang} choose={setLang} />
+        )}
+      </header>
+      <section className={s.sheet}>
+        <div className={s.content}>
+          {!live && <span className={s.tag}>{t.fixture}</span>}
+          {children}
+          {lang !== "en" && <footer>{t.unreviewed}</footer>}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function ProfileProgress() {
+  const { t } = useApp();
+  return (
+    <div role="status" aria-label={t.preferences}>
+      <LoaderCircle className={s.spinner} size={24} />
+    </div>
+  );
+}
+function Feedback({ error, retry }: { error: string; retry?: () => void }) {
+  const { t } = useApp();
+  return error ? (
+    <div className={s.error} role="alert">
+      {error}{" "}
+      {retry && (
+        <button type="button" onClick={retry}>
+          {t.retry}
+        </button>
+      )}
+    </div>
+  ) : null;
+}
+function Guard({
+  children,
+  onboarding = false,
+}: {
+  children: ReactNode;
+  onboarding?: boolean;
+}) {
+  const { user, t } = useApp(),
+    router = useRouter();
+  useEffect(() => {
+    if (user === null) router.replace("/login");
+  }, [user, router]);
+  return user ? (
+    <div key={user.id}>{children}</div>
+  ) : onboarding ? (
+    <AccessFrame onboarding>
+      <ProfileProgress />
+    </AccessFrame>
+  ) : (
+    <main className={d.waiting} role="status" aria-label={t.loading}>
+      <Wordmark />
+    </main>
+  );
+}
+export function Login() {
+  const { api, live, user, t, setLang, lang } = useApp(),
+    router = useRouter();
+  const [email, setEmail] = useState(""),
+    [code, setCode] = useState(""),
+    [sent, mark] = useState(0),
+    [now, tick] = useState(0),
+    [busy, wait] = useState(false),
+    [error, say] = useState(""),
+    [retry, attempt] = useState(0);
+  const emailInput = useRef<HTMLInputElement>(null);
+  const remain = Math.max(0, 30 - Math.floor((now - sent) / 1000));
+  useEffect(() => {
+    if (!sent || !remain) return;
+    const timer = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [sent, remain]);
+  useEffect(() => {
+    if (!user) return;
+    let current = true;
+    api.client
+      .getProfile()
+      .then((p) => {
+        if (!current) return;
+        if (p) setLang(p.preferences.interface);
+        router.replace(p ? "/dashboard" : "/onboarding");
+      })
+      .catch(() => {
+        if (current) say(t.failed);
+      });
+    return () => {
+      current = false;
+    };
+  }, [user, api, router, retry]);
+  useEffect(() => {
+    if (
+      location.hash.includes("error=") ||
+      new URLSearchParams(location.search).has("error")
+    ) {
+      say(t.linkError);
+      history.replaceState(null, "", "/login");
+    }
+  }, []);
+  async function send() {
+    if (busy || !email.trim() || (sent && remain)) return;
+    wait(true);
+    say("");
+    try {
+      await api.client.requestSignIn(email.trim());
+      const at = Date.now();
+      mark(at);
+      tick(at);
+      setCode("");
+    } catch {
+      say(t.failed);
+    } finally {
+      wait(false);
+    }
+  }
+  async function verify() {
+    if (busy || !code.trim()) return;
+    if (!live && Date.now() - sent > 600000) {
+      say(t.expiredCode);
+      return;
+    }
+    wait(true);
+    say("");
+    try {
+      await api.client.verifyCode(email.trim(), code.trim());
+    } catch {
+      say(t.invalid);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <AccessFrame>
+      <div className={s.panel} key={sent ? "verify" : "email"}>
+        <div className={s.intro}>
+          <h1>
+            {lang === "en" ? (
+              sent ? (
+                <>
+                  Enter your <em>code.</em>
+                </>
+              ) : (
+                <>
+                  {t.login} to <em>Kissa.</em>
+                </>
+              )
+            ) : sent ? (
+              t.verify
+            ) : (
+              t.login
+            )}
+          </h1>
+          {!sent && <p>{t.signPrompt}</p>}
+          {!!sent && (
+            <p>
+              {live && t.paste + " "}
+              <bdi>{email}</bdi>
+            </p>
+          )}
+        </div>
+        <form
+          aria-busy={busy || !!user}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!user) void (sent ? verify() : send());
+          }}
+        >
+          {!!sent && !live ? (
+            <p className={s.practice}>
+              {t.sampleCode} · <b dir="ltr">123456</b>
+            </p>
+          ) : null}
+          <label>
+            {sent ? t.code : t.email}
+            <span className={s.inputWrap}>
+              {sent ? <KeyRound size={19} /> : <Mail size={19} />}
+              {sent ? (
+                <input
+                  autoFocus
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  dir="ltr"
+                  required
+                  className={s.otp}
+                  maxLength={12}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.trim())}
+                  readOnly={!!user || busy}
+                />
+              ) : (
+                <input
+                  ref={emailInput}
+                  type="email"
+                  dir="ltr"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  placeholder={
+                    live ? "name@example.com" : "riya@example.invalid"
+                  }
+                  onChange={(e) => setEmail(e.target.value)}
+                  readOnly={!!user || busy}
+                />
+              )}
+            </span>
+          </label>
+          <Feedback
+            error={error}
+            retry={
+              user
+                ? () => {
+                    say("");
+                    attempt((x) => x + 1);
+                  }
+                : undefined
+            }
+          />
+          <button className={s.primary} disabled={busy || !!user}>
+            {sent ? t.verify : t.send}
+            {busy || user ? (
+              <LoaderCircle className={s.spinner} size={19} />
+            ) : (
+              <ArrowRight size={19} />
+            )}
+          </button>
+        </form>
+        {user && error && (
+          <button onClick={() => void api.client.signOut()}>{t.logout}</button>
+        )}
+        {!!sent && !user && (
+          <div className={s.actions}>
+            <button
+              disabled={busy}
+              onClick={() => {
+                mark(0);
+                say("");
+                setCode("");
+                requestAnimationFrame(() => emailInput.current?.focus());
+              }}
+            >
+              {t.change}
+            </button>
+            <button disabled={busy || remain > 0} onClick={send}>
+              {t.resend} {remain ? <bdi>{remain}s</bdi> : null}
+            </button>
+          </div>
+        )}
+        {!live && !sent && <small className={s.note}>{t.demoInfo}</small>}
+        <div className={s.demo}>
+          <Link href="/demo">
+            <Play size={14} fill="currentColor" />
+            {t.tryDemo}
+          </Link>
+        </div>
+      </div>
+    </AccessFrame>
+  );
+}
+function PreferencesForm({ first }: { first: boolean }) {
+  const { api, t, setLang, lang } = useApp(),
+    router = useRouter();
+  const [name, write] = useState(""),
+    [prefs, change] = useState({ ...DEFAULT_PREFERENCES, interface: lang }),
+    [auto, detect] = useState(true);
+  const [busy, wait] = useState(false),
+    [error, say] = useState(""),
+    [ready, load] = useState(false),
+    [retry, attempt] = useState(0);
+  useEffect(() => {
+    let current = true;
+    api.client
+      .getProfile()
+      .then((p) => {
+        if (!current) return;
+        if (p) {
+          write(p.displayName ?? "");
+          change(p.preferences);
+          detect(api.choices().auto);
+        }
+        load(true);
+      })
+      .catch(() => {
+        if (current) say(t.failed);
+      });
+    return () => {
+      current = false;
+    };
+  }, [api, retry]);
+  async function submit() {
+    if (!name.trim() || busy || !ready) return;
+    wait(true);
+    say("");
+    try {
+      await api.save({ displayName: name.trim(), preferences: prefs, auto });
+      setLang(prefs.interface);
+      router.replace("/dashboard");
+    } catch {
+      say(t.failed);
+      wait(false);
+    }
+  }
+  async function logout() {
+    try {
+      await api.client.signOut();
+      router.replace("/");
+    } catch {
+      say(t.failed);
+    }
+  }
+  const signOut = (
+    <button type="button" onClick={logout} disabled={busy}>
+      <LogOut size={17} /> {t.logout}
+    </button>
+  );
+  return (
+    <AccessFrame onboarding account={signOut}>
+      <div className={s.panel}>
+        <div className={s.intro}>
+          <h1>
+            {!first ? (
+              t.settings
+            ) : lang === "en" ? (
+              <>
+                Make yourself <em>at home.</em>
+              </>
+            ) : (
+              t.welcome
+            )}
+          </h1>
+          <p>{t.guide}</p>
+        </div>
+        <Feedback
+          error={error}
+          retry={
+            ready
+              ? undefined
+              : () => {
+                  say("");
+                  attempt((x) => x + 1);
+                }
+          }
+        />
+        {!ready && !error && <ProfileProgress />}
+        {ready && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            <label>
+              {t.name}
+              <span className={s.inputWrap}>
+                <UserRound size={19} />
+                <input
+                  required
+                  maxLength={80}
+                  value={name}
+                  dir="auto"
+                  onChange={(e) => write(e.target.value)}
+                  placeholder="Riya"
+                />
+              </span>
+            </label>
+            <div className={s.columns}>
+              {(["interface", "speech", "captions", "prompt"] as const).map(
+                (k) => {
+                  const title = k === "interface" ? t.language : t[k];
+                  return (
+                    <label key={k}>
+                      {title}
+                      <LanguagePicker
+                        variant="field"
+                        label={title}
+                        value={prefs[k]}
+                        choose={(v) => change({ ...prefs, [k]: v })}
+                      />
+                    </label>
+                  );
+                },
+              )}
+            </div>
+            <label className={first ? s.check : d.toggle}>
+              <input
+                type="checkbox"
+                checked={auto}
+                onChange={(e) => detect(e.target.checked)}
+              />
+              {t.auto}
+            </label>
+            <small className={s.help}>{t.explain}</small>
+            <div className={first ? d.continue : d.commit}>
+              {!first && <Link href="/dashboard">{t.cancel}</Link>}
+              <button className={s.primary} disabled={busy || !name.trim()}>
+                {first ? t.continue : t.save}
+                {busy ? (
+                  <LoaderCircle className={s.spinner} size={19} />
+                ) : first ? (
+                  <ArrowRight size={19} />
+                ) : (
+                  <Check size={19} />
+                )}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </AccessFrame>
+  );
+}
+export function Settings() {
+  return (
+    <Guard onboarding>
+      <PreferencesForm first={false} />
+    </Guard>
+  );
+}
+export function Onboarding() {
+  return (
+    <Guard onboarding>
+      <PreferencesForm first />
+    </Guard>
+  );
+}
+
+function List() {
+  const { api, t, live, lang, dir, setLang } = useApp();
+  const [rooms, set] = useState<RoomSummary[]>(),
+    [error, say] = useState(""),
+    [n, retry] = useState(0),
+    [dialog, open] = useState("");
+  useEffect(() => {
+    let ok = true;
+    set(undefined);
+    say("");
+    api.client
+      .getMyRooms()
+      .then((list) => {
+        if (ok) set(list);
+      })
+      .catch((e) => {
+        if (ok) say(isKissaError(e, "denied") ? t.denied : t.failed);
+      });
+    return () => {
+      ok = false;
+    };
+  }, [api, n]);
+  const host = !api.isPracticeGuest();
+  const counts = new Map<string, number>();
+  rooms?.forEach((r) => counts.set(r.title, (counts.get(r.title) ?? 0) + 1));
+  return (
+    <main className={`${s.entry} ${d.dashboard}`} lang={lang} dir={dir}>
+      <header className={d.header}>
+        <Link href="/" className={s.logo} aria-label={t.backHome}>
+          <Wordmark />
+        </Link>
+        <LanguagePicker label={t.language} value={lang} choose={setLang} />
+        <Link className={d.settings} href="/settings" aria-label={t.settings}>
+          <Gear size={18} />
+          <span>{t.settings}</span>
+        </Link>
+      </header>
+      <section className={d.banner}>
+        <Image
+          priority
+          unoptimized
+          src="/story/summer.webp"
+          width={1672}
+          height={941}
+          alt=""
+        />
+        <div className={d.summary}>
+          {!live && <span className={s.tag}>{t.fixture}</span>}
+          <h1>
+            {lang === "en" ? (
+              <>
+                My <em>places</em>
+              </>
+            ) : (
+              t.places
+            )}
+          </h1>
+          <p>{live ? t.privacy : t.sample}</p>
+          {host && (
+            <Link href="/create" className={s.primary}>
+              <Plus size={19} />
+              {t.newPlace}
+            </Link>
+          )}
+        </div>
+      </section>
+      <section className={d.collection} aria-label={t.places}>
+        <Feedback error={error} retry={() => retry((i) => i + 1)} />
+        {!rooms && !error && <p role="status">{t.loading}</p>}
+        {rooms?.length === 0 && (
+          <div className={d.empty}>
+            <div className={d.print}>
+              <Image
+                src="/story/courtyard.webp"
+                width={1200}
+                height={900}
+                unoptimized
+                alt={t.yardPicture}
+              />
+            </div>
+            <div>
+              <h2>{t.empty}</h2>
+              {host && <p>{t.emptyNote}</p>}
+              <Link href="/demo">
+                <Play size={15} fill="currentColor" />
+                {t.tryDemo}
+              </Link>
+            </div>
+          </div>
+        )}
+        {!!rooms?.length && (
+          <ul className={d.shelf}>
+            {rooms.map((r) => (
+              <li key={r.id} className={d.place}>
+                <Link
+                  className={d.open}
+                  title={r.title}
+                  href={"/room/" + encodeURIComponent(r.id)}
+                  prefetch={false}
+                >
+                  <Doorway id={r.id} />
+                  <span>
+                    <bdi id={"room-" + r.id}>{r.title}</bdi>
+                    <small>
+                      <time dateTime={r.updatedAt}>
+                        {new Date(r.updatedAt).toLocaleDateString(lang, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </time>
+                      {counts.get(r.title)! > 1 && (
+                        <>
+                          {" "}
+                          · <bdi dir="ltr">{r.id.slice(-6)}</bdi>
+                        </>
+                      )}
+                    </small>
+                  </span>
+                  <ArrowRight size={20} />
+                </Link>
+                {r.role === "host" && (
+                  <button
+                    className={d.invite}
+                    aria-describedby={"room-" + r.id}
+                    onClick={() => open(r.id)}
+                  >
+                    <UserPlus size={17} />
+                    {t.invite}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {lang !== "en" && <footer>{t.unreviewed}</footer>}
+      </section>
+      {dialog && (
+        <InviteDialog
+          roomId={dialog}
+          client={api.client}
+          onClose={() => open("")}
+        />
+      )}
+    </main>
+  );
+}
+export function Dashboard() {
+  return (
+    <Guard>
+      <List />
+    </Guard>
+  );
+}
+function CreateForm() {
+  const { api, t, live, lang } = useApp(),
+    router = useRouter();
+  const [title, edit] = useState(""),
+    [busy, wait] = useState(false),
+    [error, say] = useState("");
+  const locked = useRef(false);
+  async function submit() {
+    if (locked.current || !title.trim() || title.trim().length > 120) return;
+    locked.current = true;
+    wait(true);
+    say("");
+    try {
+      const room = await api.client.createRoom(title.trim());
+      router.replace("/room/" + encodeURIComponent(room.id));
+    } catch {
+      say(t.failed);
+      wait(false);
+      locked.current = false;
+    }
+  }
+  return (
+    <AccessFrame
+      placeName={title.trim()}
+      account={
+        <Link className={d.back} href="/dashboard">
+          <ArrowLeft size={18} />
+          {t.places}
+        </Link>
+      }
+    >
+      <div className={s.panel}>
+        <div className={s.intro}>
+          <h1>
+            {lang === "en" ? (
+              <>
+                Create <em>a place</em>
+              </>
+            ) : (
+              t.newPlace
+            )}
+          </h1>
+          <p>
+            {lang === "en"
+              ? "Give it a name your family will recognise."
+              : t.emptyNote}
+          </p>
+        </div>
+        <form
+          aria-busy={busy}
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <label>
+            {t.title}
+            <span className={s.inputWrap}>
+              <House size={19} />
+              <input
+                autoFocus
+                required
+                dir="auto"
+                maxLength={120}
+                value={title}
+                readOnly={busy}
+                onChange={(e) => edit(e.target.value)}
+                placeholder={t.hint}
+              />
+            </span>
+          </label>
+          <small className={d.privacy}>
+            {live ? <LockKeyhole size={16} /> : <Monitor size={16} />}{" "}
+            {live ? t.privacy : t.sample}
+          </small>
+          <Feedback error={error} />
+          <button className={s.primary} disabled={!title.trim() || busy}>
+            {t.newPlace}
+            {busy ? (
+              <LoaderCircle className={s.spinner} size={19} />
+            ) : (
+              <ArrowRight size={19} />
+            )}
+          </button>
+        </form>
+        <Link href="/dashboard" className={d.cancel}>
+          {t.cancel}
+        </Link>
+      </div>
+    </AccessFrame>
+  );
+}
+export function Create() {
+  return (
+    <Guard>
+      <CreateForm />
+    </Guard>
+  );
+}
+export function Join({ token }: { token: string }) {
+  const { api, t, live, user } = useApp(),
+    router = useRouter();
+  const [busy, wait] = useState(false),
+    [error, say] = useState("");
+  const locked = useRef(false);
+  async function submit() {
+    if (locked.current || user === undefined) return;
+    locked.current = true;
+    wait(true);
+    say("");
+    try {
+      if (!user) await api.guest();
+      const room = await api.client.joinRoom(token);
+      router.replace("/room/" + encodeURIComponent(room.roomId));
+    } catch (e) {
+      say(
+        isKissaError(e, "invite_expired")
+          ? t.expired
+          : isKissaError(e, "invite_used")
+            ? t.used
+            : isKissaError(e, "denied")
+              ? t.denied
+              : isKissaError(e, "not_found")
+                ? t.missing
+                : isKissaError(e, "unavailable")
+                  ? t.liveInvite
+                  : t.failed,
+      );
+      wait(false);
+      locked.current = false;
+    }
+  }
+  return (
+    <Frame>
+      <div className={s.panel}>
+        <Mail />
+        <h1>{t.join}</h1>
+        <p>{t.joinInfo}</p>
+        {!live && <small>{t.sameBrowser}</small>}
+        <Feedback error={error} />
+        {error && <p>{t.ask}</p>}
+        <button
+          className={s.primary}
+          disabled={busy || user === undefined}
+          onClick={submit}
+        >
+          {user ? t.join : t.guest}
+        </button>
+        <Link href="/">{t.backHome}</Link>
+      </div>
+    </Frame>
+  );
+}

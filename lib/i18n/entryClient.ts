@@ -1,0 +1,216 @@
+import { getClient } from "../client";
+import { routeCall, supabase } from "../client/kissa";
+import {
+  DEFAULT_PREFERENCES,
+  KissaError,
+  type Profile,
+  type Invite,
+  type RoomSummary,
+  type CreatedRoom,
+  type Preferences,
+  type KissaClient,
+} from "../contracts/rooms";
+import { languageSchema } from "../languages";
+import { z } from "zod";
+
+const schema = z.object({
+  displayName: z.string().trim().min(1).max(80),
+  auto: z.boolean(),
+  preferences: z.object({
+    interface: languageSchema,
+    speech: languageSchema,
+    prompt: languageSchema,
+    captions: languageSchema,
+  }),
+});
+export type Choices = z.infer<typeof schema>;
+const prefix = "kissa:practice:";
+const saved = "kissa:practice:settings";
+const active = prefix + "session";
+const guestRooms = prefix + "guest-rooms";
+const guestSettings = prefix + "guest-settings";
+const visiting = () => sessionStorage.getItem(active) === "guest";
+function guestIds(): string[] {
+  return JSON.parse(sessionStorage.getItem(guestRooms) ?? "[]");
+}
+export const isDemoId = (id: string) => /^practice-[a-f0-9-]{36}$/.test(id);
+const empty: Choices = {
+  displayName: "",
+  auto: true,
+  preferences: DEFAULT_PREFERENCES,
+};
+export function readPracticeRooms(): RoomSummary[] {
+  return JSON.parse(localStorage.getItem(prefix + "rooms") ?? "[]");
+}
+const remember = (v: Choices) => {
+  if (visiting()) sessionStorage.setItem(guestSettings, JSON.stringify(v));
+  else localStorage.setItem(saved, JSON.stringify(v));
+};
+export function entryClient(live: boolean) {
+  const shared = getClient(live ? "live" : "fixture", { signedIn: false });
+  // One fictional user per browser. Demo state never enters the private client.
+  let current = empty;
+  async function profile(): Promise<Profile | null> {
+    if (live) {
+      const { data, error } = await (await supabase()).auth.getUser();
+      if (error || !data.user)
+        throw new KissaError("unauthenticated", "Sign in again.");
+      const found = schema.safeParse(data.user.user_metadata?.kissa);
+      current = found.success ? found.data : empty;
+      return found.success ? { id: data.user.id, ...current } : null;
+    }
+    const p = await shared.getProfile();
+    const found = schema.safeParse(
+      JSON.parse(
+        (visiting()
+          ? sessionStorage.getItem(guestSettings)
+          : localStorage.getItem(saved)) ?? "null",
+      ),
+    );
+    current = found.success ? found.data : empty;
+    return found.success && p ? { ...p, ...current } : null;
+  }
+  async function save(choices: Choices) {
+    const parsed = schema.parse(choices);
+    if (live) {
+      const { data, error } = await (
+        await supabase()
+      ).auth.updateUser({ data: { kissa: parsed } });
+      if (error || !data.user)
+        throw new KissaError("network", "Preferences unavailable.");
+      current = parsed;
+      return { id: data.user.id, ...parsed };
+    }
+    const p = await shared.updatePreferences(parsed.preferences);
+    remember(parsed);
+    current = parsed;
+    return { ...p, ...parsed };
+  }
+  const client: KissaClient = {
+    ...shared,
+    getProfile: profile,
+    async updatePreferences(p: Partial<Preferences>) {
+      return save({
+        ...current,
+        preferences: { ...current.preferences, ...p },
+      });
+    },
+    async getMyRooms() {
+      if (live)
+        return (await routeCall<{ rooms: RoomSummary[] }>("/api/rooms")).rooms;
+      await shared.getProfile();
+      const rooms = readPracticeRooms();
+      if (!visiting()) return rooms;
+      const allowed = guestIds();
+      return rooms
+        .filter((r) => allowed.includes(r.id))
+        .map((r) => ({ ...r, role: "guest" as const }));
+    },
+    async createRoom(title) {
+      if (live)
+        return (
+          await routeCall<{ room: CreatedRoom }>("/api/rooms", {
+            method: "POST",
+            body: { title },
+          })
+        ).room;
+      if (visiting()) throw new KissaError("denied", "Host required");
+      const draft = await shared.createRoom(title);
+      const room: RoomSummary = {
+        ...draft,
+        id: "practice-" + crypto.randomUUID(),
+        role: "host",
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(
+        prefix + "rooms",
+        JSON.stringify([room, ...readPracticeRooms()]),
+      );
+      return room;
+    },
+    async createInvite(id) {
+      if (live)
+        return (
+          await routeCall<{ invite: Invite }>(
+            "/api/rooms/" + encodeURIComponent(id) + "/invites",
+            { method: "POST" },
+          )
+        ).invite;
+      if (
+        !(await client.getMyRooms()).some(
+          (r) => r.id === id && r.role === "host",
+        )
+      )
+        throw new KissaError("denied", "Denied");
+      const token = "practice-" + crypto.randomUUID(),
+        expiresAt = new Date(Date.now() + 86400000).toISOString();
+      localStorage.setItem(prefix + token, JSON.stringify({ id, expiresAt }));
+      return { token, url: location.origin + "/join/" + token, expiresAt };
+    },
+    async joinRoom(token) {
+      if (live)
+        return routeCall<{ roomId: string }>("/api/invitations/redeem", {
+          method: "POST",
+          body: { token },
+        });
+      if (!isDemoId(token)) return shared.joinRoom(token);
+      function redeem() {
+        const key = prefix + token;
+        const info = JSON.parse(localStorage.getItem(key) ?? "null");
+        if (!info) throw new KissaError("not_found", "Invalid");
+        if (info.used) throw new KissaError("invite_used", "Already used");
+        if (Date.parse(info.expiresAt) <= Date.now())
+          throw new KissaError("invite_expired", "Expired");
+        if (!readPracticeRooms().some((r) => r.id === info.id))
+          throw new KissaError("denied", "No access");
+        if (visiting())
+          sessionStorage.setItem(
+            guestRooms,
+            JSON.stringify([...new Set([...guestIds(), info.id])]),
+          );
+        localStorage.setItem(key, JSON.stringify({ ...info, used: true }));
+        return { roomId: info.id as string };
+      }
+      return navigator.locks
+        ? navigator.locks.request(prefix + "redeem", redeem)
+        : redeem();
+    },
+    async verifyCode(email, code) {
+      const user = await shared.verifyCode(email, code);
+      if (!live) sessionStorage.setItem(active, "yes");
+      return user;
+    },
+    async signOut() {
+      if (!live) {
+        sessionStorage.removeItem(active);
+        sessionStorage.removeItem(guestRooms);
+        sessionStorage.removeItem(guestSettings);
+      }
+      await shared.signOut();
+      current = empty;
+    },
+  };
+  return {
+    client,
+    save,
+    choices: () => current,
+    isPracticeGuest: () => !live && typeof window !== "undefined" && visiting(),
+    async restore() {
+      if (
+        !live &&
+        ["yes", "guest"].includes(sessionStorage.getItem(active) ?? "")
+      )
+        await shared.verifyCode("demo@example.invalid", "123456");
+    },
+    async guest() {
+      if (!live) {
+        sessionStorage.setItem(active, "guest");
+        await shared.verifyCode("guest@example.invalid", "123456");
+        return;
+      }
+      const { error } = await (await supabase()).auth.signInAnonymously();
+      if (error)
+        throw new KissaError("unavailable", "Guest sign in unavailable.");
+    },
+  };
+}

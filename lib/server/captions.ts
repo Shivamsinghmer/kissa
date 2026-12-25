@@ -9,18 +9,19 @@
 import { z } from "zod";
 import { KissaError, type Language } from "../contracts/rooms";
 
+import {languageSchema,providerCode} from "../languages";
 export const captionRequestSchema = z
   .object({
     storyId: z.string().trim().min(1).max(64).optional(),
     text: z.string().trim().min(1).max(2000).optional(),
-    source: z.enum(["en", "hi"]).optional(),
-    target: z.enum(["en", "hi"]),
+    source: languageSchema.optional(),
+    target: languageSchema,
   })
   .refine((value) => Boolean(value.storyId || value.text), {
     message: "Send text or a story to caption.",
   });
 
-const PROVIDER_LANGUAGE: Record<Language, string> = { en: "en-IN", hi: "hi-IN" };
+
 
 export type CaptionStore = {
   read(storyId: string, version: number, language: Language): Promise<string | null>;
@@ -49,8 +50,8 @@ export async function translateCaption(input: {
       body: JSON.stringify({
         model: "sarvam-translate:v1",
         input: input.text,
-        source_language_code: PROVIDER_LANGUAGE[input.source],
-        target_language_code: PROVIDER_LANGUAGE[input.target],
+        source_language_code: providerCode(input.source),
+        target_language_code: providerCode(input.target),
       }),
     });
   } catch {

@@ -24,6 +24,10 @@ export async function requireCaller(request: Request): Promise<Caller> {
   const token = header.toLowerCase().startsWith("bearer ")
     ? header.slice(7).trim()
     : "";
+  return verifyCallerToken(token);
+}
+
+export async function verifyCallerToken(token: string): Promise<Caller> {
   if (!token) throw new KissaError("unauthenticated", "Sign in to continue.");
 
   const client = createClient(

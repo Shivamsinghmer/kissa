@@ -1,16 +1,44 @@
-# Leaderboard runbook
+# BRX Devs leaderboard runbook
 
-Checked the [points page](https://www.sarvam.ai/year-end-hackathon#points), [update forms](https://www.sarvam.ai/year-end-hackathon#update), [FAQ](https://www.sarvam.ai/year-end-hackathon/faq#g-leaderboard-and-points) and [wall](https://www.sarvam.ai/year-end-hackathon/wall) in Chrome on Dec 25. The leaderboard contributes 10% and judging contributes 90%. Kissa's registration, rank and score remain unverified.
+Use **BRX Devs** for the team, **Kissa** for the product and the same Luma account for every update.
+
+### Product evidence for Shivam’s next update
+
+Shivam will fill the form. Check [the memory route](app/api/memory/route.ts) before changing the product list. Saaras v4 transcribes speech, Sarvam 105B interprets scene descriptions and Mayura / Sarvam Translate generates captions. The scene extraction request now uses the V2 chat completions endpoint documented under [Token Factory](https://docs.sarvam.ai/api/token-factory/chat-completions). This is the platform serving the 105B request. Separate leaderboard credit for the platform is unconfirmed.
+
+Bulbul v3 generated the launch film’s narration. The application now includes four [Sarvam demo clips](public/demo/README.md) and a [Bulbul v3 route](app/api/voice/route.ts) for added Hindi and English memories. The browser fallback is labelled separately. Possible negations now go through [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) before a proposed addition. Dictate, Document AI, Voice Agents, Content Studio and Cowork are not claimed. Both new video files remain local. Do not submit local file paths or template dashboard numbers as evidence.
+
+Checked the [official points page](https://www.sarvam.ai/year-end-hackathon#points), [update forms](https://www.sarvam.ai/year-end-hackathon#update) and [live leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) on Dec 25, 2026. The leaderboard contributes 10% and judging contributes 90%. Recheck the live rules before each milestone.
+
+## Current scoring
 
 | Category | Credit | Evidence |
-|---|---|---|
-| Progress | 5 Started, 15 Building, 25 Shipped, highest stage only | Public repo calling Sarvam, then working link or demo clip, then final submission with README setup and link or video |
-| Products | 10 each, max 30 | Actual use in public code. Verify Saaras, Sarvam 105B and Mayura / Sarvam Translate |
-| Commit days | 3 per distinct day, max 15 | Public Git history across five build days |
-| Social | 4 per approved unique post, max 20 | Each permalink submitted individually |
-| Feedback | 10 once | [Detailed feedback](https://tally.so/r/EqK2bo) with registration email, reproduction, impact and suggestion |
+| --- | --- | --- |
+| Progress | 10 Started, 30 Building, 50 Shipped | Latest stage only. A working link or clip showing the core flow can support Building. Shipped requires the final submission. |
+| Products | 10 each for the first three, 5 per additional product | Public code must actually use the product. |
+| Build streak | 5 per day, plus 15 for all five days | Public commits on distinct days. |
+| Project score | Up to 50 | Up to 10 each for functionality, Sarvam depth, usefulness, originality and polish. |
+| Indian languages | 2 each for up to 10 | Count only working Indian languages. |
+| Live link | 10 once | A usable public app. Localhost does not qualify. |
+| Demo and README | 10 for a working demo video, 5 for setup instructions | Show the actual product flow and keep the setup steps reproducible. |
+| Social | 4 per approved unique post, up to five per day | Submit each permalink once. The daily count resets at midnight IST. |
+| Feedback | 10 once | [Detailed product feedback](https://tally.so/r/EqK2bo) based on an observed problem and a concrete suggestion. |
 
-Use a registered email already listed on the leaderboard. Keep team spelling consistent. Check Discord for team linkage and final submission. Do not assume personal scores combine. Reviews take roughly three hours and pause midnight–8 AM IST. Plan early updates. The wall and social form are alternative submission paths for a post. Do not submit duplicates. See [recurring tasks](TASKS.md).
+## Day 1 baseline
+
+Before the village update, the Kissa entry ranked 222 with **84 points**. This was a snapshot, and ranks can change. Started earned 10, Sarvam 105B, Saaras and Mayura earned 30, one commit day earned 5, Hindi and README earned 7, the project score was 28/50 and the approved announcement earned 4. Feedback was unclaimed. No demo or live link credit was visible.
+
+Use the Luma registration email privately and keep the team name consistent. Tag @SarvamAI and @SarvamForDevs and include #SarvamYearEndHackathon. The [wall](https://www.sarvam.ai/year-end-hackathon/wall) and social form are alternative submission paths for the same post. The project form is separate. Reviews take about three hours and pause midnight–8 AM IST. Record receipts separately from verified points in [TASKS.md](TASKS.md). Follow Discord for final submission instructions.
+
+## Published evidence
+
+- [Announcement with poster](https://x.com/ShivamSinghMer/status/2136349460162871370) earned the first 4 social points.
+- [Village and furnished-house video](https://x.com/ShivamSinghMer/status/2136420282776871073) shows an offline walk with a fictional reply and original Blender renders. This permalink was also supplied as project video evidence.
+- [Day 1 rank card](https://x.com/ShivamSinghMer/status/2136420524511363306) shows the pre-update rank of 222 out of 6,427 builders. It is a historical snapshot.
+
+Sarvam acknowledged the updated project and both new social claims on Dec 25. The team name change from Kissa to BRX Devs was submitted with the project. Wait for review before recording an increase. See [the submission log](TASKS.md#day-1--dec-25). These posts cover the furniture work and this documentation update.
+
+## Earlier drafts
 
 ## Draft 1 · unpublished
 
@@ -21,7 +49,7 @@ Attach a short fictional courtyard capture after verifying the build. Next stori
 
 ## Team update
 
-Alternative Day 1 draft, unpublished. Choose one Day 1 post and submit its URL once.
+Unused alternative from before the announcement. The published links above cover this work.
 
 Kissa is public! Our 3D courtyard demo now remembers approved edits in the same browser. Teammates can build and test without API keys. https://github.com/Shivamsinghmer/kissa @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
 
@@ -30,3 +58,13 @@ Kissa is public! Our 3D courtyard demo now remembers approved edits in the same 
 Unpublished Day 1 alternative. Use fictional inputs and crop all account details.
 
 Kissa now turns “Ek bada aangan tha” into a 3D courtyard. We tested Saaras speech recognition, Sarvam 105B scene previews and Hindi ↔ English captions with Sarvam Translate. https://github.com/Shivamsinghmer/kissa @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+
+## Language and house demos
+
+Day 1 snapshot supplied by Shivam showed 129 points, including four products, one language and three posts. [Ten live caption checks](TESTING.md#ten-language-caption-check) are now reproducible. No new points are confirmed. Check the project review separately.
+
+[Language post](https://x.com/ShivamSinghMer/status/2136515525794800029) submitted once to Sarvam. Receipt confirmed, review pending. Can Dadi tell it in Tamil while you read it in Urdu? In Kissa, captions sit beside the original memory. We tested a family story in 10 Indian languages with Sarvam Translate. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+
+[Public demo announcement](https://x.com/ShivamSinghMer/status/2136518931741552923) submitted once. Both post receipts and the feedback submission are confirmed. The leaderboard was still showing 129 points at the last check. Do not resubmit these links.
+
+**Unused house draft** — Where did Dadi keep the quilts? Upstairs, in the room at the back. In Kissa you can describe that room, preview the layout, climb the stairs and tell the story at the bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon

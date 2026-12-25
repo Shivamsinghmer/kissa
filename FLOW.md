@@ -1,4 +1,30 @@
-# End-to-end flow · proposed pilot
+# End-to-end flow
+
+## Available now on the room branch
+
+```mermaid
+flowchart TD
+ Studio[Studio] -->|Room plan| Local[Local courtyard]
+ Local --> View[3D or floor plan]
+ View --> Edit[Add, resize, open a wall or move furniture]
+ Edit --> Fit{Fits the room?}
+ Fit -->|No| View
+ Fit -->|Yes| Review[Review temporary layout]
+ Review -->|Discard| View
+ Review -->|Keep| Check{Revision current?}
+ Check -->|No| Again[Read latest and preview again]
+ Again --> Fit
+ Check -->|Yes| Save[Write local snapshot]
+ Save -->|Success, reload or undo| View
+ Save -->|Storage failure| Review
+ Link[Private room link] --> Access{Signed in and room visible?}
+ Access -->|Yes| Read[Read-only 3D scene]
+ Access -->|No| Deny[No scene data]
+```
+
+The studio composer has a separate flow. Record or type a description, correct it, then preview. If two beds match a move, choose one by ID. Without a direction, the arrows let you choose the first step. Nothing moves permanently until you keep the change.
+
+## Proposed pilot
 
 Solid flow below is the intended product. See [current boundaries](ARCHITECTURE.md) before promising features.
 

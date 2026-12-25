@@ -1,0 +1,156 @@
+.trigger[data-variant] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 44px;
+  color: inherit;
+  font:
+    560 15px/1.4 var(--sans),
+    "Nirmala UI",
+    sans-serif;
+  cursor: pointer;
+  border-radius: 24px;
+}
+.trigger[data-variant] svg {
+  flex: none;
+}
+.trigger bdi {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 115px;
+}
+.trigger[data-variant="header"]:hover {
+  text-decoration: none;
+  color: #a83916;
+}
+.trigger[data-variant="caption"] {
+  color: #ffcf89;
+  background: #ffffff0a;
+  border: 1px solid #f6c68663;
+  padding: 8px 14px;
+}
+.trigger[data-variant="caption"]:is(:focus-visible, [aria-expanded="true"]) {
+  outline: 2px solid #ffce8c;
+  outline-offset: 3px;
+}
+.trigger[data-variant="field"] {
+  width: 100%;
+  padding: 13px 14px;
+  justify-content: space-between;
+  border: 1px solid #80573d63;
+  border-radius: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+}
+.trigger[data-variant="field"] bdi {
+  max-width: none;
+}
+.trigger[data-variant="field"]:hover {
+  text-decoration: none;
+  border-color: var(--rust);
+}
+.trigger[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.list {
+  --menu-ink: #3c271d;
+  --muted: #765f4c;
+  --accent: #a83916;
+  --surface: #fff9ee;
+  --border: #61381833;
+  --active: #f6ebda;
+  --chosen: #f5e2cf;
+  background: var(--surface);
+  color: var(--menu-ink);
+  font:
+    540 16px/1.5 var(--sans),
+    "Nirmala UI",
+    sans-serif;
+  position: fixed;
+  z-index: 1000;
+  width: min(292px, calc(100vw - 24px));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px;
+  box-shadow:
+    0 16px 44px #23190b29,
+    0 2px 8px #241e0c17;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+.list[data-variant="caption"] {
+  --surface: #19372d;
+  --menu-ink: #fff5df;
+  --muted: #c4cfbf;
+  --accent: #ffce8c;
+  --border: #ffce8c59;
+  --active: #2e4a3d;
+  --chosen: #424e37;
+}
+.list [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+.list span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 450;
+}
+.list svg {
+  margin-inline-start: auto;
+}
+.list [aria-selected="true"] {
+  background: var(--chosen);
+  color: var(--accent);
+  font-weight: 680;
+}
+.list [data-active="true"]:not([aria-selected="true"]) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--active);
+}
+@media (hover: hover) {
+  .list [role="option"]:hover:not([aria-selected="true"]) {
+    background: var(--active);
+  }
+}
+@media (max-width: 620px) {
+  .trigger[data-variant="header"] {
+    gap: 3px;
+    width: 42px;
+  }
+  .trigger[data-variant="header"] bdi {
+    position: absolute;
+    clip-path: inset(100%);
+    width: 1px;
+  }
+  .trigger[data-variant="caption"] {
+    padding-inline: 10px;
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .list {
+    animation: open 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .trigger svg:last-child {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}

@@ -1,0 +1,13 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.19em;
+  font: 680 1em/1 var(--book, Georgia, serif);
+  letter-spacing: -0.066em;
+  color: var(--wordmark-ink, #382219);
+  white-space: nowrap;
+}
+.wordmark img {
+  width: 1.04em;
+  height: 1.04em;
+}

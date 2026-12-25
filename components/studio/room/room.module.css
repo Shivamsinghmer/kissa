@@ -1,0 +1,460 @@
+.room,
+.waiting {
+  --ink: #38251b;
+  --paper: #fff9ed;
+  --rust: #a83916;
+  --line: #80573d38;
+  --green: #25483f;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    460 16px/1.5 var(--sans),
+    "Nirmala UI",
+    sans-serif;
+}
+.waiting {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  font-size: 38px;
+}
+.waiting p,
+.waiting a,
+.waiting button {
+  font-size: 16px;
+}
+.waiting button {
+  background: var(--rust);
+  color: white;
+  cursor: pointer;
+  border-radius: 30px;
+  padding: 12px 22px;
+}
+.waiting .line {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.waiting .message button {
+  margin: 0;
+}
+.waiting a {
+  color: var(--rust);
+}
+.room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 430px);
+  grid-template-rows: auto 1fr;
+}
+.room header,
+.line,
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.room header {
+  grid-column: 1/-1;
+  padding: 16px clamp(20px, 3.2vw, 62px);
+  border-bottom: 1px solid var(--line);
+  gap: 14px;
+}
+.room header a {
+  display: flex;
+  font-size: clamp(31px, 2.7vw, 41px);
+}
+.name {
+  padding-inline-start: 20px;
+  border-inline-start: 1px solid var(--line);
+  margin-right: auto;
+  font:
+    500 clamp(20px, 2vw, 29px)/1.25 var(--book),
+    "Nirmala UI",
+    serif;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room header:not(:has(.name)) a {
+  margin-right: auto;
+}
+.room header > :not(.name) {
+  flex: none;
+}
+.room header > span[data-tone="neutral"] {
+  background: #f7e1c9;
+  color: #8b371c;
+}
+.room header > span[data-tone] {
+  font:
+    590 12px var(--sans),
+    sans-serif;
+  color: #385447;
+  background: #e8eddb;
+  border-radius: 24px;
+  height: auto;
+  padding: 7px 12px;
+}
+.room button,
+.room select {
+  min-height: 44px;
+  min-width: 0;
+  padding: 10px 15px;
+  border-radius: 25px;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 610;
+  cursor: pointer;
+  color: var(--ink);
+}
+.room select {
+  width: 100%;
+  border-radius: 14px;
+  min-height: 50px;
+  appearance: none;
+  padding-right: 40px;
+  background: #fffdf8
+    url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23564332' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")
+    no-repeat right 16px center;
+  text-overflow: ellipsis;
+}
+.room button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.room button svg {
+  flex: none;
+}
+.room :is(button, select):enabled:hover {
+  border-color: var(--rust);
+}
+.room :disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.room :focus-visible {
+  outline: 3px solid #197563;
+  outline-offset: 3px;
+}
+.room button.primary,
+.room .invite {
+  background: var(--rust);
+  color: white;
+  border-color: transparent;
+}
+.room button.primary:enabled:hover,
+.room .invite:hover {
+  background: #8a2c0f;
+}
+.room button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.room h1,
+.room h2 {
+  font:
+    470 34px/1.12 var(--book),
+    "Nirmala UI",
+    serif;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.room h2 {
+  margin-right: auto;
+}
+.room small,
+.room p,
+.room output {
+  font-size: 14px;
+  color: #6a513c;
+  text-wrap: pretty;
+}
+.room output {
+  font-variant-numeric: tabular-nums;
+}
+.room [role="alert"] {
+  color: #973519;
+}
+.message {
+  grid-column: 1/-1;
+  margin: auto;
+  padding: 30px;
+  text-align: center;
+  max-width: 520px;
+}
+.message button {
+  margin-top: 20px;
+}
+.view {
+  position: relative;
+  min-height: 410px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 45% 50%, #f4deb9, #fcf1dd 72%);
+}
+.view > :global(.scene-viewport),
+.view > svg,
+.introduction {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.view > svg text {
+  font-family: var(--sans), "Nirmala UI", sans-serif;
+  font-weight: 600;
+}
+.view > svg [data-item^="neem-"] rect {
+  fill: #c3d3a4;
+}
+.view > svg [data-item^="bed-"] rect {
+  fill: #f0ce90;
+}
+.view > svg [data-item^="radio-"] rect {
+  fill: #dfaa87;
+}
+.view > svg {
+  touch-action: none;
+  user-select: none;
+  padding: 75px 4% 25px;
+}
+.view:has(.toggle) > :global(.scene-viewport) {
+  top: 58px;
+  height: calc(100% - 58px);
+}
+.introduction {
+  display: grid;
+  isolation: isolate;
+  background: #ffefc9 url("/story/summer.webp") center top/320% 330% no-repeat;
+}
+.introduction img {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  mask-image: linear-gradient(transparent, black 39%);
+  z-index: -1;
+}
+.introduction h1 {
+  text-align: center;
+  padding: clamp(54px, 10vh, 130px) 14px 0;
+  font-size: clamp(46px, 5.2vw, 96px);
+  line-height: 1.04;
+}
+.introduction em {
+  display: block;
+  color: var(--rust);
+  font-weight: 420;
+}
+.room:lang(hi) :is(h1, h2, .name) {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.toggle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 16px;
+  padding: 4px;
+  gap: 4px;
+  width: max-content;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--paper);
+  box-shadow: 0 5px 24px #53311614;
+}
+.toggle button {
+  background: none;
+  border-color: transparent;
+  min-height: 40px;
+  padding: 7px 14px;
+}
+.room aside {
+  padding: clamp(21px, 2.2vw, 35px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-left: 1px solid var(--line);
+  background: var(--paper);
+}
+.room aside > .line {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.room aside > .line small {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.room fieldset,
+.review {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.room input {
+  display: block;
+  min-height: 32px;
+  width: 100%;
+  accent-color: var(--rust);
+}
+.line button {
+  padding-inline: 10px;
+}
+.room fieldset .line button,
+.review .line button {
+  flex: 1;
+}
+.review {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.review p {
+  color: var(--rust);
+  font-weight: 600;
+}
+.room aside .primary {
+  min-height: 50px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .review,
+  .room fieldset,
+  .introduction h1,
+  .room aside > .line {
+    animation: reveal 0.4s var(--ease);
+  }
+  .room button,
+  .room select {
+    transition:
+      background-color 0.2s,
+      border-color 0.18s,
+      scale 0.2s var(--ease);
+  }
+  .room button:enabled:active {
+    scale: 0.96;
+  }
+}
+@keyframes reveal {
+  from {
+    translate: 0 12px;
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+@media (max-width: 920px) {
+  .room header {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .room header button {
+    padding: 8px 11px;
+  }
+  .name {
+    padding-left: 10px;
+  }
+}
+@media (max-width: 800px) {
+  .room {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(290px, 1fr) auto;
+  }
+  .room header {
+    flex-wrap: wrap;
+  }
+  .room header:has(.invite) .name,
+  .room header:has(bdi) .name {
+    width: calc(100% - 130px);
+    text-align: end;
+    border: 0;
+    margin-left: auto;
+    margin-right: 0;
+  }
+  .room header > a {
+    font-size: 29px;
+  }
+  .room header > span[data-tone] {
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+  .room header:has(bdi) span[data-tone="warning"] {
+    display: none;
+  }
+  .room header:has(bdi) button:last-child {
+    margin-left: auto;
+  }
+  .room aside {
+    margin: auto;
+    width: min(100%, 600px);
+    padding: 16px 18px 22px;
+    gap: 10px;
+    border: 0;
+  }
+  .room aside > .line {
+    padding-bottom: 10px;
+    margin-bottom: 0;
+  }
+  .room h2 {
+    font-size: 28px;
+  }
+  .room fieldset {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  }
+  .room fieldset :is(.line, output) {
+    grid-column: 1/-1;
+  }
+  .room select {
+    min-height: 44px;
+  }
+  .room aside .primary {
+    min-height: 45px;
+  }
+  .view {
+    min-height: 290px;
+  }
+  .introduction h1 {
+    font-size: clamp(34px, 7vw, 48px);
+    padding-top: clamp(20px, 5dvh, 60px);
+  }
+  .view > svg {
+    padding: 58px 6px 0;
+  }
+  .toggle {
+    top: 8px;
+  }
+}
+@media (max-width: 540px) {
+  .room header > span.name {
+    display: none;
+  }
+  .room header > a {
+    margin-right: auto;
+  }
+  .room header > span[data-tone] {
+    padding-inline: 6px;
+    font-size: 10px;
+    max-width: 34vw;
+  }
+}
+@media (max-width: 370px) {
+  .room header button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .room header button svg {
+    display: none;
+  }
+  .room .line {
+    gap: 5px;
+  }
+  .line button {
+    padding-inline: 7px;
+  }
+}

@@ -6,7 +6,7 @@ type Entry = {
   hi: string;
   placement: "ground" | "boundary";
 };
-// Bounds in metres (X,Y,Z). All seven assets are original procedural meshes in app/world.tsx.
+// Bounds in metres (X,Y,Z). Source geometry lives in components/scene/models.
 export const catalogue: Record<Scene[number], Entry> = {
   floor: {
     category: "ground",
@@ -48,6 +48,55 @@ export const catalogue: Record<Scene[number], Entry> = {
     size: [2, 0.56, 0.94],
     en: "Charpai",
     hi: "चारपाई",
+    placement: "ground",
+  },
+  matka: {
+    category: "household",
+    size: [0.53, 0.92, 0.53],
+    en: "Water pot",
+    hi: "मटका",
+    placement: "ground",
+  },
+  tulsi: {
+    category: "nature",
+    size: [0.76, 1.6, 0.76],
+    en: "Tulsi planter",
+    hi: "तुलसी का चौरा",
+    placement: "ground",
+  },
+  pump: {
+    category: "household",
+    size: [1.36, 1.45, 0.71],
+    en: "Hand pump",
+    hi: "हैंडपंप",
+    placement: "ground",
+  },
+  trunk: {
+    category: "furniture",
+    size: [1.25, 0.61, 0.72],
+    en: "Storage trunk",
+    hi: "संदूक",
+    placement: "ground",
+  },
+  chair: {
+    category: "furniture",
+    size: [0.67, 1, 0.77],
+    en: "Cane chair",
+    hi: "बेंत की कुर्सी",
+    placement: "ground",
+  },
+  lantern: {
+    category: "household",
+    size: [0.27, 0.58, 0.22],
+    en: "Lantern",
+    hi: "लालटेन",
+    placement: "ground",
+  },
+  tea: {
+    category: "household",
+    size: [0.64, 0.37, 0.64],
+    en: "Brass tea set",
+    hi: "चाय का सेट",
     placement: "ground",
   },
   radio: {

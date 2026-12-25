@@ -1,6 +1,40 @@
 # Kissa
 
-Build a remembered place together. Day 1 is a single-browser courtyard prototype for Sarvam’s Call Family More track.
+**BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in one of India’s 22 scheduled languages or English. The demo runs in one browser.
+
+[Try Kissa](https://kissa-sage.vercel.app) · [Watch the Day 1 walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) · [See the Blender models](components/scene/models/README.md) · [Review the working branch](https://github.com/Shivamsinghmer/kissa/pull/11)
+
+Start with the [illustrated tour](docs/review/entry/full.jpg) at `/`. Switch between the house, floor plan and bedroom. Choose one of the four Kissa screenshots in **Memories** to hear its Hindi sample. Switch between the village and city at the bottom of the page. The interactive 3D scene opens in `/demo`. **Languages** changes the captions independently. Choose **Start a place** to try sign-in and invitations.
+
+Choose **Try a courtyard** to open `/demo`. In the studio, choose **Play the room** to hear the four [generated family voices](public/demo/README.md), or **Add a memory** to attach text for this session. **Use this courtyard** previews the example as a starting layout. A new description starts your own scene. Only confirmed layouts enter the editor history. Open **Voices** on a saved scene to hear its stories.
+
+Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. Start cooking, answer the memory prompt and visit the family album in the sitting room. Choose **Build house** to preview another layout. Replies last for the current walk.
+
+## Start here
+
+Open **Try a courtyard** from the landing page to reach [the studio](http://127.0.0.1:3000/demo). For the separate practice account flow, choose **Start a place**. Use fictional details only. Practice rooms and one-use practice invitations work within one browser profile. See [the entry handoff](team/ANSHIKA.md#entry-flow-handoff--featfrontend-entry) for sign-in, settings and invite checks.
+
+## Build a two-storey house
+
+In the studio, type **Two-storey house, kitchen on the left, upstairs bedroom at the back**. Or open **Explore village** or **Explore city**, then **Build house → Storeys → Two storeys**. Switch between **Ground floor** and **Upstairs** to choose the three wings on each level. **Wall** closes a wing. Discard to leave the house alone, or keep the house to store a local revision. Earlier one-storey saves still open.
+
+Use **Go upstairs** or tap the outside stairs. The camera walks to the steps and climbs to the gallery. **Walk to** and **Map** follow the current floor. Try the upstairs quilt, nightstand and wardrobe. **Go downstairs** returns to the lane. The house supports two levels. Its layout and undo history stay in this browser. Replies last for the current walk.
+
+## When the speaker says something was missing
+
+In the connected studio, try **There was no radio in the room.** When the description contains a possible negation, [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) checks whether the speaker is denying an object was present. A likely denial leaves the scene untouched and asks the speaker to describe what was there. Otherwise, [Token Factory](https://docs.sarvam.ai/api/token-factory) runs Sarvam 105B to extract a proposed set of objects. You still decide whether to keep the preview. The key-free version uses the local parser. See [the route](app/api/memory/route.ts) and [live checks](integration/live.test.ts).
+
+## Tell a story in your language
+
+**Try a memory across languages.** Start in Tamil, choose Urdu for captions and tap the first sample about a courtyard. Translate it. The Tamil text stays in the editor while the caption appears in Urdu. Try the third sample to preview an upstairs bedroom. These examples work without an API key.
+
+[Live caption checks](TESTING.md#ten-language-caption-check) cover Hindi, Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu and Urdu. The [offline tests](lib/languages.test.ts) cover all 22 scheduled Indian languages and English for sample captions, radio placement and the upstairs bedroom.
+
+The header selector sets the story and prompt language. Pick a separate captions language under the composer. Enter a sentence and press the translation icon to read a caption without changing the words. With a key you can also record or upload a short clip, correct the transcript and preview the description. For example, choose Tamil, select Urdu captions and try **எங்கள் வீட்டில் ஒரு முற்றம் இருந்தது.** Review the result before keeping it.
+
+Speech and text use the 22 scheduled languages plus English listed in [the language registry](lib/languages.ts). Additional dialects are outside this set. The local demo has translated sample prompts for the additional languages, including an upstairs bedroom. Free-form translation and speech require Sarvam. Browser read-aloud depends on available device voices. New machine translations need fluent review and some secondary controls still use English.
+
+For authenticated memory storage, the [language migration](supabase/migrations/202612260100_story_languages.sql) must follow the existing memories migration. The local walk and studio work without a database migration.
 
 ## Sarvam integrations
 
@@ -8,7 +42,8 @@ The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). Se
 
 | Product | What to try with a configured key |
 |---|---|
-| Saaras | Upload a short fictional speech clip and check the editable transcript. |
+| Bulbul v3 | Play the generated demo clips, or read an added Hindi or English memory aloud with the [voice route](app/api/voice/route.ts). Browser fallback is labelled. |
+| Saaras v4 | Upload a short fictional speech clip and check the editable transcript. |
 | Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. |
 | Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. |
 
@@ -31,6 +66,7 @@ Install Node 24 with npm and Git. Use a WebGL-capable browser.
 ```sh
 git clone https://github.com/Shivamsinghmer/kissa.git
 cd kissa
+git switch feat/courtyard-models
 npm ci
 npm run dev
 ```
@@ -38,6 +74,14 @@ npm run dev
 Open [the studio](http://127.0.0.1:3000). On Windows, use npm.cmd if PowerShell blocks npm.ps1. For a clean demo on a configured machine, add KISSA_FIXTURE_MODE=1 to .env.local and restart. Remove that setting to resume live development.
 
 Choose “Ek bada aangan tha”, press the arrow and keep the preview. Add three walls and a neem with two charpais. Drag to orbit, scroll to zoom, undo to revert. The local parser recognizes selected English, Hindi and Hinglish keywords. Without Supabase auth configured, approved asset IDs and undo history persist in this browser. Other people using this browser profile can see the layout. Undo all changes to clear it. Pending previews, text and audio are never written to this cache.
+
+## Plan a room
+
+Open [Room plan](http://127.0.0.1:3000/room/demo-home) from the studio. Choose **Try a furnished courtyard → Keep changes**. Select **Back wall → Kitchen entrance** and review the opening in 3D. Choose **Floor plan** to drag a bed or use the arrows to move it by 25 cm. Select **Courtyard** to resize the floor. Each wall supports one centred opening. Select the active opening again to close it.
+
+This practice layout is shared by tabs on the same browser profile and origin. It has its own undo history, separate from the studio and the village walk. Use fictional layouts. Private room links require a signed-in member. Live rooms are read-only while shared editing is being connected.
+
+In the [main studio](http://127.0.0.1:3000), add **Neem + two charpais** and keep the preview. Type “Move the charpai right”, press Preview, and choose **Charpai 2**. With Sarvam enabled, **Record scene command** sends a short clip when you stop or after 24 seconds. Cancel before stopping to avoid sending. Correct the transcript before previewing. A failed clip can be retried without recording again.
 
 ## Verify your changes
 

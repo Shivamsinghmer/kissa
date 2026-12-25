@@ -1,0 +1,94 @@
+import { Component, Suspense, useMemo, type ReactNode } from "react";
+import { useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { MathUtils, Mesh } from "three";
+import type { PlacedObject } from "../../lib/contracts/scene";
+
+import type { Furniture } from "../../lib/placement/interiors";
+import { mechanism } from "./RoomAction";
+
+type ArtifactItem = PlacedObject | Furniture;
+
+// A failed asset should only affect its own object.
+class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function Finished({ item, active }: { item: ArtifactItem; active: boolean }) {
+  const side = item.asset === "left" || item.asset === "right";
+  const name = side || item.asset === "back" ? "wall" : item.asset;
+  const { scene } = useGLTF("/models/" + name + ".glb", false, false);
+  const model = useMemo(() => {
+    // Separate transforms for both beds, shared materials and buffers.
+    const copy = scene.clone();
+    copy.traverse((node) => {
+      if (node instanceof Mesh) {
+        node.castShadow = true;
+        node.receiveShadow = true;
+      }
+    });
+    return copy;
+  }, [scene]);
+  const animate = useMemo(() => mechanism(model), [model]);
+  const hinge = useMemo(
+    () => model.getObjectByName("Lid") ?? model.getObjectByName("Lever"),
+    [model],
+  );
+  useFrame(({ clock }, dt) => {
+    animate(active, dt);
+    if (!hinge) return;
+    if (hinge.name === "Lid")
+      hinge.rotation.x = MathUtils.damp(
+        hinge.rotation.x,
+        active ? -1.38 : 0,
+        7,
+        dt,
+      );
+    else
+      hinge.rotation.z = MathUtils.damp(
+        hinge.rotation.z,
+        active ? 0.38 + 0.38 * Math.sin(clock.elapsedTime * 4) : 0,
+        12,
+        dt,
+      );
+  });
+  return (
+    <primitive
+      object={model}
+      dispose={null}
+      rotation-y={side ? Math.PI / 2 : 0}
+      scale-x={
+        side
+          ? item.size[2] / 8
+          : name === "wall" || name === "floor"
+            ? item.size[0] / 8
+            : 1
+      }
+      scale-z={name === "floor" ? item.size[2] / 6 : 1}
+    />
+  );
+}
+
+export function Artifact({
+  item,
+  children,
+  active = false,
+}: {
+  active?: boolean;
+  item: ArtifactItem;
+  children: ReactNode;
+}) {
+  return (
+    <Boundary fallback={children}>
+      <Suspense fallback={children}>
+        <Finished item={item} active={active} />
+      </Suspense>
+    </Boundary>
+  );
+}

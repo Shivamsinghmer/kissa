@@ -1,0 +1,610 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  House,
+  Map,
+  Footprints,
+  Undo2,
+} from "lucide-react";
+import { useStoryLanguage } from "../StoryLanguage";
+import { interiors } from "../../../lib/placement/interiors";
+import { RoomAction } from "../../scene/RoomAction";
+import { Artifact } from "../../scene/Artifact";
+import { WalkCamera, type Journey } from "../../scene/WalkCamera";
+import { District } from "../../scene/District";
+import { Model } from "../../../app/world";
+import type { PlacedObject } from "../../../lib/contracts/scene";
+import {
+  type Home,
+  centers,
+  upperItems,
+  rise,
+  foot,
+  landing,
+  wings,
+  furnished,
+  rooms,
+} from "../../../lib/placement/home";
+import { Neighbor } from "../../scene/Neighbor";
+import {
+  landmark,
+  vendors,
+  type Encounter,
+  type Spot,
+} from "../../../lib/placement/walk";
+import { objectLabel } from "../ObjectPicker";
+import { Builder } from "./Builder";
+import { Conversation, type Turn } from "./Conversation";
+import ui from "./walk.module.css";
+
+// Keep the controls at native resolution. Reduce only the 3D work on
+// devices that consistently take over 125 ms per frame once loaded.
+function CheckFrameRate({ simplify }: { simplify: () => void }) {
+  const slow = useRef(0);
+  useFrame(({ clock }, delta) => {
+    if (clock.elapsedTime < 2 || document.hidden) return;
+    slow.current = delta > 0.125 ? slow.current + 1 : 0;
+    if (slow.current === 6) simplify();
+  });
+  return null;
+}
+
+export default function Walk({
+  scene,
+  home,
+  initialDraft,
+  commit,
+  undo,
+  canUndo,
+  exit,
+  live,
+  hi,
+  temporary,
+}: {
+  initialDraft: Home | null;
+  scene: PlacedObject[];
+  home: Home;
+  commit: (h: Home) => void;
+  undo: () => void;
+  canUndo: boolean;
+  exit: () => void;
+  live: boolean;
+  hi: boolean;
+  temporary: boolean;
+}) {
+  const { copy } = useStoryLanguage();
+  const [draft, preview] = useState<Home | null>(initialDraft),
+    [map, showMap] = useState(false);
+  const plan = draft ?? home,
+    overhead = map || !!draft;
+  const [floor, setFloor] = useState(false);
+  const [editFloor, setEditFloor] = useState(!!initialDraft?.upper);
+  const upstairs = !!plan.upper && (draft ? editFloor : floor);
+  const level = upstairs && plan.upper ? plan.upper : plan;
+  const ground = useMemo(
+    () => [...furnished(plan, scene), ...vendors],
+    [plan, scene],
+  );
+  const upper = useMemo(() => upperItems(plan), [plan]);
+  const items = upstairs ? upper : ground;
+  const visible = overhead ? items : [...ground, ...upper];
+  const props = useMemo(() => items.filter(landmark), [items]);
+  const [active, open] = useState<Encounter>(),
+    [near, setNear] = useState<Encounter>();
+  const [journey, go] = useState<Journey | null>(null);
+  const [turns, remember] = useState<Record<string, Turn[]>>({});
+  const keys = useRef({ keys: new Set<string>(), drag: false });
+  const [seen, visit] = useState<string[]>([]);
+  const [start, reset] = useState(0);
+  const [lightweight, simplify] = useState(false);
+  const [switched, setSwitched] = useState<Record<string, boolean>>({});
+  function roomName(side: (typeof wings)[number]) {
+    const room = level[side];
+    return copy && room !== "none" ? copy[room] : rooms[room][hi ? 1 : 0];
+  }
+  function label(o: Encounter) {
+    if ("name" in o) return o.name[hi ? 1 : 0];
+    const wing = wings.find(
+      (side) =>
+        o.id.startsWith((upstairs ? "upper-" : "") + side + "-") &&
+        o.id.includes("-" + level[side] + "-"),
+    );
+    const title =
+      "interior" in o
+        ? (copy?.[`${o.asset}label`] ?? interiors[o.asset].label[hi ? 1 : 0])
+        : copy && o.asset in copy
+          ? copy[o.asset as keyof typeof copy]
+          : objectLabel(o, hi ? "hi" : "en");
+    if (!wing) return title;
+    const side = hi ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }[wing] : wing;
+    return roomName(wing) + " (" + side + ") · " + title.replace(/ [345]$/, "");
+  }
+  function stop() {
+    if (
+      active &&
+      "interior" in active &&
+      active.asset !== "nightstand" &&
+      active.asset !== "television"
+    ) {
+      setSwitched((values) => ({ ...values, [active.id]: false }));
+    }
+    keys.current.keys.clear();
+    go(null);
+    open(undefined);
+  }
+  function walk(to: Spot, object?: Encounter, room = false) {
+    stop();
+    showMap(false);
+    go({ to, object, room });
+  }
+  function stairs() {
+    if (!home.upper || draft || active || journey) return;
+    stop();
+    showMap(false);
+    go({ to: upstairs ? landing : foot, stairs: true });
+  }
+  function arrive(o?: Encounter) {
+    go(null);
+    open(o);
+    if (o) visit((ids) => (ids.includes(o.id) ? ids : [...ids, o.id]));
+  }
+  function reposition() {
+    stop();
+    showMap(false);
+    setNear(undefined);
+    setFloor(false);
+    reset((n) => n + 1);
+  }
+  useEffect(() => {
+    const current = keys.current;
+    function keydown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        if (draft) preview(null);
+        else if (map) showMap(false);
+        else if (active || journey) stop();
+        else exit();
+        return;
+      }
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement ||
+        active ||
+        overhead ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey
+      )
+        return;
+      const k = e.key.toLowerCase();
+      if (k === "e" && near && !journey) walk(near, near);
+      if (
+        [
+          "w",
+          "s",
+          "a",
+          "d",
+          "arrowleft",
+          "arrowright",
+          "arrowup",
+          "arrowdown",
+        ].includes(k)
+      ) {
+        e.preventDefault();
+        if (journey) go(null);
+        current.keys.add(k);
+      }
+    }
+    const up = (e: KeyboardEvent) => current.keys.delete(e.key.toLowerCase());
+    const release = () => current.keys.clear();
+    window.addEventListener("keydown", keydown);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", keydown);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", release);
+    };
+  });
+  const destinations: Record<string, Spot> = upstairs
+    ? {
+        [hi ? "छत" : (copy?.terrace ?? "Gallery")]: { x: 0, z: 0.43 },
+        [hi ? "सीढ़ियाँ" : (copy?.stairs ?? "Stairs")]: landing,
+      }
+    : {
+        [hi ? "आँगन" : (copy?.courtyard ?? "Courtyard")]: { x: 0, z: 1.28 },
+        [hi ? "घर का फाटक" : (copy?.gate ?? "Front gate")]: { x: 0, z: 5.24 },
+        [hi ? "बाज़ार" : (copy?.market ?? "Market lane")]: { x: 0, z: 10.81 },
+        [hi ? "पिछली गली" : (copy?.lane ?? "Back lane")]: { x: 0, z: -9.72 },
+      };
+  const roomStops = new Set<string>();
+  wings.forEach((side) => {
+    const [x, z] = centers[side];
+    if (level[side] !== "none") {
+      const key =
+        roomName(side) +
+        " · " +
+        (hi ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }[side] : side);
+      roomStops.add(key);
+      destinations[key] = { x, z: z + 0.47 };
+    }
+  });
+  const visits = props.filter((o) => seen.includes(o.id)).length;
+  return (
+    <div className={ui.walk + " walk-active"}>
+      <div className={ui.surface} data-map={overhead} data-edit={!!draft}>
+        <Canvas
+          shadows={!lightweight}
+          camera={{ fov: 68, near: 0.045, far: 115, position: [0, 1.5, 9.65] }}
+          dpr={lightweight ? 0.75 : [1, 1.5]}
+        >
+          {!lightweight && <CheckFrameRate simplify={() => simplify(true)} />}
+          <color attach="background" args={["#b8dfed"]} />
+          {!overhead && <fog attach="fog" args={["#f9dfbf", 11, 54]} />}
+          <hemisphereLight
+            intensity={1.84}
+            color="#f6fbff"
+            groundColor="#eec097"
+          />
+          <directionalLight
+            castShadow={!lightweight}
+            position={[-9, 16, 7]}
+            color="#ffebc4"
+            intensity={2.72}
+            shadow-normalBias={0.023}
+            shadow-bias={-0.00024}
+            shadow-camera-left={-16}
+            shadow-camera-right={16}
+            shadow-camera-top={16}
+            shadow-camera-bottom={-16}
+            shadow-mapSize={[1536, 1536]}
+          />
+          <District upstairs={upstairs} home={plan} map={overhead} hi={hi} />
+          <mesh
+            rotation-x={-Math.PI / 2}
+            position-y={0.016 + (upstairs ? rise : 0)}
+            onClick={(event) => {
+              if (!keys.current.drag && !draft && !active)
+                walk({ x: event.point.x, z: event.point.z });
+            }}
+          >
+            <planeGeometry args={[60, 30]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+          {plan.upper && !overhead && (
+            <mesh
+              position={[5.85, rise / 2, 3.8]}
+              rotation-z={-Math.atan(rise / 4.25)}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!keys.current.drag) stairs();
+              }}
+            >
+              <boxGeometry args={[5.45, 0.32, 1.24]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          )}
+          {visible
+            .filter((o) => o.asset === "floor" || landmark(o))
+            .map((o) => {
+              const acting =
+                "interior" in o ? !!switched[o.id] : o.id === active?.id;
+              return (
+                <group
+                  key={o.id}
+                  position={[o.x, o.id.startsWith("upper-") ? rise : 0, o.z]}
+                  rotation-y={o.rotation}
+                  onClick={(event) => {
+                    if (!landmark(o) || o.id.startsWith("upper-") !== upstairs)
+                      return;
+                    event.stopPropagation();
+                    if (!keys.current.drag && !draft && !active) walk(o, o);
+                  }}
+                >
+                  {"name" in o ? (
+                    <Neighbor
+                      flowers={o.asset === "flowers"}
+                      talking={acting}
+                    />
+                  ) : (
+                    <Artifact item={o} active={acting}>
+                      {"interior" in o ? (
+                        <mesh position-y={o.size[1] / 2}>
+                          <boxGeometry args={o.size} />
+                          <meshStandardMaterial color="#996643" />
+                        </mesh>
+                      ) : (
+                        <Model item={o} />
+                      )}
+                    </Artifact>
+                  )}
+                  {acting && "interior" in o && <RoomAction asset={o.asset} />}
+                  {acting && o.asset === "pump" && (
+                    <mesh position={[-0.35, 0.592, 0]}>
+                      <cylinderGeometry args={[0.022, 0.03, 0.46]} />
+                      <meshPhysicalMaterial
+                        color="#9feaf6"
+                        transparent
+                        opacity={0.72}
+                      />
+                    </mesh>
+                  )}
+                  {acting && o.asset === "lantern" && (
+                    <pointLight
+                      color="#ffa53c"
+                      intensity={0.7}
+                      distance={1.65}
+                      position={[0, 0.21, 0]}
+                    />
+                  )}
+                  {acting && o.asset === "radio" && (
+                    <>
+                      <pointLight
+                        color="#ffb238"
+                        intensity={0.33}
+                        distance={0.85}
+                        position={[0.16, 0.32, 0.3]}
+                      />
+                      <mesh position={[0.2, 0.3, 0.154]}>
+                        <planeGeometry args={[0.28, 0.115]} />
+                        <meshBasicMaterial
+                          transparent
+                          opacity={0.27}
+                          color="#ffb32b"
+                        />
+                      </mesh>
+                    </>
+                  )}
+                  {acting && o.asset === "trunk" && (
+                    <group position={[0, 0.515, 0]} rotation-y={0.24}>
+                      <mesh>
+                        <boxGeometry args={[0.44, 0.018, 0.256]} />
+                        <meshStandardMaterial color="#ffe6b2" />
+                      </mesh>
+                      <mesh position={[0, 0.01, 0]}>
+                        <boxGeometry args={[0.034, 0.008, 0.26]} />
+                        <meshStandardMaterial color="#9d3e22" />
+                      </mesh>
+                    </group>
+                  )}
+                  {!active &&
+                    !draft &&
+                    upstairs === o.id.startsWith("upper-") &&
+                    landmark(o) && (
+                      <mesh
+                        position={[
+                          0,
+                          o.asset === "neem" ? 1.68 : o.size[1] + 0.21,
+                          o.asset === "neem" ? 0.31 : 0,
+                        ]}
+                      >
+                        <octahedronGeometry args={[0.076]} />
+                        <meshBasicMaterial
+                          color={seen.includes(o.id) ? "#96e1c7" : "#ffbc33"}
+                        />
+                      </mesh>
+                    )}
+                </group>
+              );
+            })}
+          <WalkCamera
+            key={start}
+            upstairs={upstairs}
+            changeFloor={() => {
+              stop();
+              setNear(undefined);
+              setFloor(!upstairs);
+            }}
+            items={props}
+            controls={keys}
+            home={plan}
+            overhead={overhead}
+            active={active}
+            near={setNear}
+            journey={journey}
+            arrive={arrive}
+          />
+        </Canvas>
+      </div>
+      {!draft && (
+        <div className={ui.top}>
+          <button onClick={exit}>
+            <ArrowLeft />
+            {hi ? "स्टूडियो" : (copy?.studio ?? "Studio")}
+          </button>
+          <span className={ui.title}>
+            {plan.setting === "village"
+              ? hi
+                ? "गाँव"
+                : (copy?.placeVillage ?? "Village")
+              : hi
+                ? "शहर"
+                : (copy?.placeCity ?? "City")}{" "}
+            · {visits}/{props.length}
+          </span>
+          <button
+            onClick={() => {
+              stop();
+              showMap(!map);
+            }}
+            aria-pressed={map}
+          >
+            <Map />
+            {hi ? "नक्शा" : (copy?.map ?? "Map")}
+          </button>
+          <button
+            className={ui.green}
+            onClick={() => {
+              stop();
+              showMap(false);
+              setEditFloor(upstairs);
+              preview(home);
+            }}
+          >
+            <House />
+            {hi ? "घर बनाएँ" : (copy?.build ?? "Build house")}
+          </button>
+          {canUndo && (
+            <button
+              aria-label={hi ? "घर का बदलाव वापस लें" : "Undo house"}
+              onClick={() => {
+                reposition();
+                undo();
+              }}
+            >
+              <Undo2 />
+            </button>
+          )}
+        </div>
+      )}
+      {draft ? (
+        <Builder
+          hi={hi}
+          live={live}
+          draft={draft}
+          upstairs={upstairs}
+          setUpstairs={setEditFloor}
+          update={preview}
+          keep={() => {
+            commit(draft);
+            preview(null);
+            reposition();
+          }}
+          close={() => preview(null)}
+        />
+      ) : active ? (
+        <Conversation
+          key={active.id}
+          item={active}
+          switched={!!switched[active.id]}
+          toggle={() =>
+            setSwitched((values) => ({
+              ...values,
+              [active.id]: !values[active.id],
+            }))
+          }
+          hi={hi}
+          name={label(active)}
+          live={live}
+          close={stop}
+          turns={turns[active.id] ?? []}
+          remember={(turn) =>
+            remember((all) => ({
+              ...all,
+              [active.id]: [...(all[active.id] ?? []), turn].slice(-20),
+            }))
+          }
+        />
+      ) : (
+        <>
+          <div className={ui.travel}>
+            {plan.upper && !journey && (
+              <button className={ui.green} onClick={stairs}>
+                {upstairs
+                  ? hi
+                    ? "नीचे जाएँ"
+                    : (copy?.down ?? "Go downstairs")
+                  : hi
+                    ? "ऊपर जाएँ"
+                    : (copy?.up ?? "Go upstairs")}
+              </button>
+            )}
+            {!journey && !upstairs && (
+              <button
+                className={ui.green}
+                onClick={() => walk({ x: 0, z: 1.28 })}
+              >
+                <Footprints />
+                {hi ? "घर चलें" : (copy?.goHome ?? "Go home")}
+              </button>
+            )}
+            <select
+              value=""
+              aria-label={hi ? "जगह चुनें" : "Walk to"}
+              onChange={(event) => {
+                const key = event.target.value;
+                event.target.blur();
+                const o = props.find((p) => p.id === key);
+                if (o) walk(o, o);
+                else if (destinations[key])
+                  walk(destinations[key], undefined, roomStops.has(key));
+              }}
+            >
+              <option disabled value="">
+                {hi ? "कहाँ चलें?" : (copy?.walk ?? "Walk to…")}
+              </option>
+              {Object.keys(destinations).map((dest) => (
+                <option key={dest}>{dest}</option>
+              ))}
+              {props.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {label(o)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {!journey && !map && (
+            <div className={ui.pad}>
+              {(
+                [
+                  ["w", ArrowUp],
+                  ["a", ArrowLeft],
+                  ["s", ArrowDown],
+                  ["d", ArrowRight],
+                ] as const
+              ).map(([k, Icon]) => (
+                <button
+                  key={k}
+                  aria-label={k}
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    keys.current.keys.add(k);
+                  }}
+                  onLostPointerCapture={() => keys.current.keys.delete(k)}
+                >
+                  <Icon />
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={ui.bottom}>
+            {journey ? (
+              <button onClick={stop}>
+                <Footprints />
+                {hi ? "रुकें" : (copy?.stopWalking ?? "Stop walking")}
+              </button>
+            ) : map ? (
+              <span>
+                {hi
+                  ? "चलने के लिए ज़मीन या वस्तु चुनें"
+                  : "Tap the ground or an object to walk there"}
+              </span>
+            ) : near ? (
+              <button className={ui.green} onClick={() => walk(near, near)}>
+                <Footprints />
+                {label(near)} · E
+              </button>
+            ) : (
+              <span>
+                {hi
+                  ? "चलने के लिए ज़मीन छुएँ · देखने के लिए खींचें"
+                  : (copy?.tap ??
+                    "WASD or tap to walk · Drag to look · Tap a gold marker")}
+              </span>
+            )}
+            {temporary && (
+              <small>
+                {hi ? "इस सत्र तक" : "House changes last this session"}
+              </small>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

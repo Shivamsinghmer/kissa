@@ -48,26 +48,19 @@ I verified the [official hackathon website](https://www.sarvam.ai/year-end-hacka
 | Review time | Approximately three hours |
 | No-review window | Midnight to 8 AM IST |
 
-### Our leaderboard target — 100/100
+### Leaderboard targets
 
-| Category | Scoring | Maximum | Our target |
-|---|---|---:|---:|
-| Project progress | Shipped stage | 25 | 25 |
-| Sarvam products | 10 per product, maximum three | 30 | 30 |
-| Daily commits | 3 per day, maximum five | 15 | 15 |
-| Social posts | 4 per approved post, maximum five | 20 | 20 |
-| Product feedback | One detailed submission | 10 | 10 |
-| **Total** | | **100** | **100** |
+Use the [current points table](HACKATHON.md#current-scoring) and [submission log](TASKS.md). The leaderboard has no overall cap. Track the stage, product use, daily commits, project score, languages, live link, demo video, README, social posts and feedback independently.
 
 ### Progress milestones
 
 | Stage | Points | Requirement |
 |---|---:|---|
-| Started | 5 | Public repository calling at least one Sarvam API |
-| Building | 15 | Working core feature demonstrated through a live link or video |
-| Shipped | 25 | Final submission, setup documentation and working link or demo |
+| Started | 10 | Public repository calling at least one Sarvam API |
+| Building | 30 | Working core feature demonstrated through a live link or video |
+| Shipped | 50 | Final submission, setup documentation and working link or demo |
 
-These are cumulative stage values. Reaching Shipped earns 25 progress points.
+Only the latest approved stage counts. Moving from Started to Building adds 20 points.
 
 ### Sarvam integration strategy
 
@@ -78,7 +71,7 @@ These are cumulative stage values. Reaching Shipped earns 25 progress points.
 | Sarvam Translate | Multilingual captions and interface localization | P0 |
 | Bulbul | Spoken prompts and accessibility | P1 |
 
-The first three genuine integrations cover the maximum product points. Bulbul adds meaningful accessibility value.
+The first three genuine integrations earned 30 product points. Each additional verified product earns 5. Bulbul is a proposed accessibility improvement.
 
 We will avoid adding unrelated Sarvam services purely for the leaderboard.
 
@@ -87,7 +80,7 @@ We will avoid adding unrelated Sarvam services purely for the leaderboard.
 Assign one team member to coordinate hackathon activity.
 
 - Ensure all four members register on Luma.
-- Use the same team name, **Kissa**, across updates.
+- Use **BRX Devs** as the team name and **Kissa** as the product name across updates.
 - Maintain a public GitHub repository throughout development.
 - Make meaningful commits on all five days.
 - Submit progress updates as milestones are reached.
@@ -612,17 +605,9 @@ Document genuine progress through five distinct posts.
 
 Each post should explain something we learned, built or tested. Use fictional family information unless participants explicitly approve publication.
 
-### Target leaderboard progression
+### Leaderboard verification
 
-| Day | Progress | Products | Commits | Posts | Feedback | Target total |
-|---|---:|---:|---:|---:|---:|---:|
-| 1 | 5 | 10 | 3 | 4 | 0 | 22 |
-| 2 | 15 | 20 | 6 | 8 | 0 | 49 |
-| 3 | 15 | 30 | 9 | 12 | 0 | 66 |
-| 4 | 15 | 30 | 12 | 16 | 10 | 83 |
-| 5 | 25 | 30 | 15 | 20 | 10 | **100** |
-
-These are targets subject to Sarvam's verification and approval.
+The [Day 1 scorecard](https://x.com/ShivamSinghMer/status/2136420524511363306) recorded 84 points before the two follow-up posts were reviewed. Use [TASKS.md](TASKS.md) to track actual approvals and avoid duplicate submissions. Review the score breakdown after each milestone.
 
 ---
 

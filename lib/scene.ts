@@ -7,8 +7,16 @@ export const assets = [
   "neem",
   "charpai",
   "radio",
+  "matka",
+  "tulsi",
+  "pump",
+  "trunk",
+  "chair",
+  "lantern",
+  "tea",
 ] as const;
-export const schema = z.array(z.enum(assets)).max(8);
+export const maxObjects = assets.length + 1; // one additional charpai
+export const schema = z.array(z.enum(assets)).max(maxObjects);
 export type Scene = z.infer<typeof schema>;
 export function propose(scene: Scene, actions: Scene) {
   const next = [...scene];
@@ -42,5 +50,14 @@ export function fixture(input: string) {
     if (/two|\bdo\b|दो|2/.test(s)) result.push("charpai");
   }
   if (/radio|रेडियो/.test(s)) result.push("radio");
+  if (/matka|matki|water pot|ghada|मटका|घड़ा|मटकी/.test(s))
+    result.push("matka");
+  if (/tulsi|tulasi|holy basil|तुलसी/.test(s)) result.push("tulsi");
+  if (/hand[ -]?pump|हैंडपंप|हैंड पंप|नलका/.test(s)) result.push("pump");
+  if (/\btrunk\b|storage chest|sandook|sanduk|संदूक|बक्सा/.test(s))
+    result.push("trunk");
+  if (/\b(chair|kursi)\b|कुर्सी/.test(s)) result.push("chair");
+  if (/\b(lantern|la+lte+n)\b|लालटेन/.test(s)) result.push("lantern");
+  if (/\b(tea|chai|kettle)\b|चाय|केतली/.test(s)) result.push("tea");
   return result;
 }
