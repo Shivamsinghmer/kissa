@@ -2,6 +2,58 @@
 
 **First outcome.** A visitor can try the current studio from the landing page without a key. Someone returning can sign in, choose an existing place or create one. Someone invited can join directly.
 
+## Entry flow handoff · feat/anshika-studio-ui
+
+This checkout starts from PR #11 at `30bdf42`. Target `feat/courtyard-models` while that PR is open, or `main` after it lands. Keep these changes separate from Shivam’s branch.
+
+### How to review
+
+1. In PowerShell run `$env:KISSA_FIXTURE_MODE="1"` and `npm run dev`. Go to [the landing page](http://127.0.0.1:3000/). Use **How it works** to switch between the house, floor plan and bedroom. Scroll to **Memories** and play the neem story. Pause, resume, then advance to another speaker. Check the image, speaker and voice change together. The four thumbnails play the corresponding story. The landing page contains no 3D canvas. In **Memories**, the four pictures, speakers and captions rotate every five seconds while the gallery is at least half visible. The upper-right control pauses or resumes the slideshow. Sound starts only on request. Playing audio or hiding the tab suspends the timer. Reduced motion starts with the slideshow paused. In **Languages**, change the captions and check that the interface stays the same. Open a question, try the village and city previews in the footer, return to the top, then open **Try a courtyard**. The narrated demo and the personal editor live at [the demo route](http://127.0.0.1:3000/demo). No account is needed. A first visit has an unsaved example. Type a description to start a personal layout.
+2. From **Start a place**, use a fictional address ending in `@example.invalid` and the practice code on the page. The fixture simulates email in the current browser. Live email is separate. Try an incorrect code, change email, and verify the correct one. Only verification creates a session. Choose a display name, speaking, prompt, interface and caption languages.
+3. Create two places with similar titles. Keep a wall in only one. Reload both rooms and confirm separate histories. **My places** returns to the dashboard. Use the gear to edit settings or sign out.
+4. Use **Invite** in the dashboard or a room, close with Escape, and open it again. No link should exist until **Create invitation**. In practice mode use a new independent tab on the same browser profile and origin. Joining requires a click. Only the invited room should be visible to that guest. Try the same link twice. Test `/join/expired-token`, `/join/denied-token` and `/join/used-token` in fixture mode.
+5. Capture only fictional content. See [full tour](../docs/review/entry/full.jpg), [phone landing](../docs/review/entry/landing.jpg), [desktop landing](../docs/review/entry/desktop.jpg), [dashboard](../docs/review/entry/dashboard.jpg) and [invitation](../docs/review/entry/invite.jpg). Stop before generating a link during capture.
+
+### Courtyard studio and room editor
+
+- The production build and all 125 unit tests passed. The full fixture run passed 34 of 35 browser checks. The gallery test intermittently missed a slide change with the simulated clock. It now measures the five-second intervals during real browser playback. All eight focused checks then passed, including the gallery, both entry journeys, mobile floor-plan editing and the four studio checks. The simulated microphone check passed. Live service and physical phone checks remain open.
+
+- Open [the demo](http://127.0.0.1:3225/demo). In the [desktop layout](../docs/review/entry/studio.jpg), choose someone in the speaker panel, play the room and open a memory. In the [phone layout](../docs/review/entry/studio-phone.jpg), the speakers scroll horizontally. Try the village and city, then add a fictional memory. The studio styles live in `components/ui/studioTheme.css`, scoped to the courtyard. `app/studio.tsx` renders the controls. The walk controls use `components/studio/walk/walk.module.css`.
+- Open [the room editor](http://127.0.0.1:3225/room/demo-home). Start with [an empty place](../docs/review/entry/room-empty.jpg), try a furnished courtyard and review the [3D preview](../docs/review/entry/room-preview.jpg). Keep it, open [Floor plan](../docs/review/entry/room-plan.jpg), drag a bed, preview and discard. Check undo and the Hindi controls. Personal rooms use their own layouts. Room actions still depend on membership and live rooms remain read-only.
+- The UI changes are in `components/studio/room/RoomEditor.tsx`, `room.module.css`, `components/invites/RoomNavigation.tsx` and the room loading and error pages. No scene coordinates or saved-layout formats changed in this design pass. Test denied access before sharing a link. The demo and screenshots use fictional data.
+
+### Dashboard, Create a place and Settings
+
+- `components/ui/Entry.tsx` and `places.module.css` style the [first visit](../docs/review/entry/empty.jpg), [saved places](../docs/review/entry/dashboard.jpg), [place naming](../docs/review/entry/create.jpg) and [settings](../docs/review/entry/settings.jpg). Check [the mobile dashboard](../docs/review/entry/places-phone.jpg) at a narrow width.
+- The courtyard postcard links to the demo. The painted doors in `components/ui/Doorway.tsx` are decorations tied to room IDs. They stay the same when the order changes. Room summaries have no thumbnail. Matching titles have a short identifier next to the date. Open the full place by selecting its name. Only hosts see **Invite**.
+- On `/create` the sign above the house previews the trimmed name. The preview can shorten long names. The input and save action retain up to 120 characters. Cancel returns to the dashboard without creating a room. In fixture mode check that an empty title stays disabled and a valid submission opens exactly one new place.
+- In `/settings` edit the display name or language choices and toggle automatic speech detection with Space. Save and return to check persistence, then use Cancel on a different edit to confirm it is discarded. Fixture data and screenshots are fictional. Live accounts still need separate verification.
+
+### Sign-in and onboarding
+
+- `AccessFrame` in `components/ui/Entry.tsx` uses the landing page’s courtyard image and fonts. The family appears beside [sign-in](../docs/review/entry/login.jpg) and [code entry](../docs/review/entry/code.jpg). The house appears beside [onboarding](../docs/review/entry/onboarding.jpg). On a phone, the picture becomes a banner above [the form](../docs/review/entry/onboarding-phone.jpg).
+- `components/ui/entry.module.css` scopes the new styles to these screens. Step changes reveal the form with a short upward movement. Reduced motion skips both the reveal and the image movement. Settings shares the illustrated layout and preferences form with onboarding.
+- Review with a fictional email in fixture mode. Check that **Change email** restores focus and keeps the address. Test an incorrect code before using the practice code. Give the profile a name, use the four language controls, then continue and check Settings. Sign out from onboarding to return without saving.
+- A Chrome layout check at 320 pixels covered all 23 interface languages on both pages. Long translations can scroll vertically. Native-speaker review and live email delivery are separate checks.
+
+### Entry polish and regression checks
+
+- The hero fills the viewport edge to edge. On narrow screens the sky continues behind the title so the family and house stay in frame.
+- `components/ui/LanguagePicker.tsx` and `languagePicker.module.css` serve the header, [caption menu](../docs/review/entry/languages.jpg) and account preferences. Use the arrows or type a language name, press Enter to choose and Escape to cancel. Changing the example caption leaves the interface language alone.
+- The landing links prefetch `/login` for signed-out visitors. Keep the existing loading screen scoped to `app/room/[roomId]`. A global fallback interrupts sign-in. In Chrome, holding login requests for one second at widths of 390 and 1903 pixels kept the hero visible until the form appeared.
+- An earlier entry-only fixture run passed 125 unit tests, the production build and all twelve Chrome tests in `e2e/entry.spec.ts`. All seven sections matched viewport height at 15 phone, tablet and desktop sizes with the default English text and closed questions.
+
+### Integration notes
+
+- `components/ui/Landing.tsx` and `landing.module.css` own the illustrated tour. `components/ui/Wordmark.tsx` uses the doorway and waveform in `public/kissa.svg` across the landing, account screens, studio and room editor. The app serves Fraunces and DM Sans locally from `app/fonts`, with the licenses alongside them. The original `summer.webp` illustration remains in the hero. The other images in `public/story` are captures of Kissa. Use the fixture walkthrough in `/demo` and hide the controls just for the capture. For Memories, walk into the courtyard, look left for the neem, then visit the first charpai, radio and front gate. For the family photo use the centre of the courtyard. The two footer views are the starting village and city streets. The house views use the two-storey demo. To update them, repeat the storeys tests and check the exterior, gallery and room captures before copying them. Each of the seven landing sections fills the current viewport. Taller content can expand a section for accessibility, long translations and open questions. Use the layout test in `e2e/entry.spec.ts` after any typography or spacing changes. Only the separate studio at `/demo` loads the 3D scene. No clip starts until a visitor chooses it.
+- Test results for the landing design include 23 interface options at 320, 390, 1024 and 1440 pixels with no horizontal overflow. This checks fit only. Verify the text and font coverage on target devices with speakers of each language. Hindi and English demo captions come from the voice samples. Other captions are translation candidates.
+- `components/ui/Entry.tsx` and its CSS module own the account screens. `components/i18n/AppProviders.tsx` supplies the shared session, language and direction. The studio keeps its scoped messages and accepts saved speech, prompt and caption choices. The shell has English defaults and machine translation candidates for all 22 scheduled languages. Fluent review is pending. Local read-aloud depends on device voices.
+- `components/invites/InviteDialog.tsx` exports `InviteDialog({roomId, client, onClose})`. `RoomNavigation` mounts it for hosts. Native dialog focus, Escape, outside click and a manual copy fallback are supported. `layoutKey` gives each practice room a separate browser key. UUID routes still require membership. Practice mode is one fictional household per browser and has no cross-device sync.
+- `lib/i18n/entryClient.ts` extends the existing client for these screens. It uses the verified Supabase user’s metadata for display name and language preferences. The live adapter calls the existing membership, creation, invitation and redemption endpoints with the client’s access token. No service key or schema change was added. Supabase needs the deployment’s `/login` redirect allowed and anonymous sign-in enabled for guest access. The live room editor is read-only. Do not treat fixture success as confirmation of live delivery or membership.
+- Local verification passed on the staged changes against `30bdf42` with fixture mode and one browser worker. `npm run verify` passed 125 unit tests, the production build and 28 Chrome tests. After replacing the landing canvas with product captures and redesigning the FAQ and footer, the 125 unit tests, production build and seven focused Chrome tests in `e2e/entry.spec.ts` passed again, including hero bounds, picture and voice selection, the street switcher, scroll-linked motion and reduced motion. See the [memory gallery](../docs/review/entry/memories.jpg) and [footer](../docs/review/entry/footer.jpg). `node e2e/scene-voice.mjs` passed the simulated microphone scenarios.
+- Test evidence is in `e2e/entry.spec.ts`, `lib/i18n/*.test.ts` and the studio, walk and room suites. Additional local checks covered pause and resume without reloading, voice switching, reduced motion, expired practice code, resend, long dashboard scrolling, retry and settings. The 640 × 410 viewport approximates a zoomed desktop. Physical devices, real two-account acceptance, an independent usability session and the timed release checks remain open. No invitations or outreach were sent.
+- Outreach draft for Anshika and Janvi to review — “Where did Dadi keep the radio? In Kissa, pick a family voice, hear the story and put the radio back where you remember it. Our new courtyard editor lets you move between the 3D view and the floor plan. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Social claim and Shivam’s project update remain unsent.
+
 ## Paste this into your coding agent
 
 ```text
@@ -23,9 +75,9 @@ Read the [story](../KISSA-STORY.md), [current status](../HANDOFF.md) and [page a
 
 ```sh
 git status -sb
-git switch main
-git pull --ff-only origin main
-git switch -c feat/frontend-entry
+git fetch origin
+git switch feat/anshika-studio-ui
+git pull --ff-only origin feat/anshika-studio-ui
 npm ci
 npm run dev
 ```
@@ -52,28 +104,29 @@ Other paths you can create are `components/ui/`, `components/onboarding/`, `comp
 
 ## December 25 · Preserve the current demo and build the front door
 
-- [ ] Open the current `/` first. Read the original browser tests. Ask Shivam when the global CSS scoping change is merging. Build your landing component with its own CSS module so it can be reviewed independently.
-- [ ] In one small PR, move today’s root rendering to `/demo`, make `/` the landing page and update every navigation in `e2e/studio.spec.ts` from `/` to `/demo`. Preserve all assertions. Do not duplicate the root with `app/(marketing)/page.tsx`. Keep the existing `Studio` props until a coordinated change lands.
-- [ ] Build login and onboarding using a fixture adapter in your own folder while waiting for Nandi. Distinguish “email sent” from “session verified”. Support pasting a code, resend cooldown and expired-code recovery. Preserve the default export used by the current studio and keep imports that need keys out of the fixture render.
-- [ ] Sketch dashboard states with fictional data. Use a loading state, no places, two places with similar names, and a retry state. Keep incomplete destinations disabled with a clear reason until their PR merges.
+- [x] Open the current `/` first. Read the original browser tests. Ask Shivam when the global CSS scoping change is merging. Build your landing component with its own CSS module so it can be reviewed independently.
+- [ ] Review the entry and editor changes on `feat/anshika-studio-ui` before merging. Check both desktop and phone with a fresh browser profile.
+- [x] Move today’s root rendering to `/demo`, make `/` the landing page and update every navigation in `e2e/studio.spec.ts` from `/` to `/demo`. Preserve all assertions. Do not duplicate the root with `app/(marketing)/page.tsx`. Keep the existing `Studio` props until a coordinated change lands.
+- [x] Build login and onboarding using a fixture adapter in your own folder while waiting for Nandi. Distinguish “email sent” from “session verified”. Support pasting a code, resend cooldown and expired-code recovery. Preserve the default export used by the current studio and keep imports that need keys out of the fixture render.
+- [x] Sketch dashboard states with fictional data. Use a loading state, no places, two places with similar names, and a retry state. Keep incomplete destinations disabled with a clear reason until their PR merges.
 
 **Pass** when a visitor can reach a working blank studio in one click and all three existing browser tests still pass. Send Shivam the new demo URL and sign-in transitions.
 
 ## December 26 · Create, revisit and invite
 
-- [ ] Wire `getProfile` and `updatePreferences` after sign-in. Use Nandi’s verified session and supported callback paths. Reject external return URLs. Clear private page state on logout and when membership is denied.
-- [ ] Connect `getMyRooms`, `createRoom`, `createInvite` and `joinRoom` through [the shared client](../CONTRIBUTING.md#proposed-client-calls). Show live failures instead of seeded rooms. Keep fixture data clearly labelled. A guest should not have to sign up as a new host.
-- [ ] Join must wait for a human click. Avoid automatic redemption during render, link previews, prefetch or refresh. On success use route replacement so the token leaves the visible address. Never put private links in analytics, screenshots or story content.
-- [ ] Give Shivam the invite dialog import and props. Test keyboard focus, Escape, click outside, returning focus to the opener and a failed copy action. Do not regenerate links every time the overlay opens.
+- [x] Wire `getProfile` and `updatePreferences` after sign-in. Use Nandi’s verified session and supported callback paths. Reject external return URLs. Clear private page state on logout and when membership is denied.
+- [x] Connect `getMyRooms`, `createRoom`, `createInvite` and `joinRoom` through [the shared client](../CONTRIBUTING.md#proposed-client-calls). Show live failures instead of seeded rooms. Keep fixture data clearly labelled. A guest should not have to sign up as a new host.
+- [x] Join must wait for a human click. Avoid automatic redemption during render, link previews, prefetch or refresh. On success use route replacement so the token leaves the visible address. Never put private links in analytics, screenshots or story content.
+- [x] Give Shivam the invite dialog import and props. Test keyboard focus, Escape, click outside, returning focus to the opener and a failed copy action. Do not regenerate links every time the overlay opens.
 
 **Pass** when a person can create a room, reach its ID-based route and invite someone who sees the same place. Check the used-link and access-denied paths separately.
 
 ## December 27 · Make language choices independent
 
-- [ ] Introduce `AppProviders` from `components/i18n/AppProviders.tsx` in the layout. Move your own visible copy to stable `shell` keys. Register `studio` and `memories` only after their files land. Keep English defaults. Coordinate removal of the nested studio provider with Shivam.
-- [ ] Maintain a language registry for English and the 22 scheduled languages in [the plan](../PLAN.md). Track interface, speaking, caption and spoken prompt preferences separately. Include auto-detect for speech where supported. Show unavailable features honestly. Changing the interface must not change object IDs or overwrite original captions.
+- [x] Introduce `AppProviders` from `components/i18n/AppProviders.tsx` in the layout. Move your own visible copy to stable `shell` keys. Register `studio` and `memories` only after their files land. Keep English defaults. Coordinate removal of the nested studio provider with Shivam.
+- [x] Maintain a language registry for English and the 22 scheduled languages in [the plan](../PLAN.md). Track interface, speaking, caption and spoken prompt preferences separately. Include auto-detect for speech where supported. Show unavailable features honestly. Changing the interface must not change object IDs or overwrite original captions.
 - [ ] Import candidate translations from Nandi. Validate placeholders and missing keys. Mark unreviewed translations, use script-appropriate fonts and RTL direction for relevant scripts. Test long names, Hindi, one other volunteer language and RTL navigation.
-- [ ] Add browser cases for landing, authentication errors, dashboard creation and invalid join. Keep mock-only tests separate from any real account flow.
+- [x] Add browser cases for landing, authentication errors, dashboard creation and invalid join. Keep mock-only tests separate from any real account flow.
 
 **Pass** when changing caption language leaves the interface intact and a missing translation falls back predictably.
 

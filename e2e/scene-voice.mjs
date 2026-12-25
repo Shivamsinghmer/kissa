@@ -55,7 +55,7 @@ try {
         ),
       )
       .toBe(true);
-  await page.goto(origin);
+  await page.goto(origin + '/demo');
   await press("Record scene command");
   await expect(
     page.getByRole("button", { name: "Stop recording" }),

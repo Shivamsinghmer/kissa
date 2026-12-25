@@ -1,7 +1,14 @@
 "use client";
+import { Wordmark } from "../../ui/Wordmark";
+import { RoomNavigation } from "../../invites/RoomNavigation";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useState } from "react";
 import {
+  Box,
+  PanelsTopLeft,
+  Languages,
+  Landmark,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -9,7 +16,6 @@ import {
   RotateCw,
   Undo2,
   RotateCcw,
-  Sun,
 } from "lucide-react";
 import { Badge } from "../../../app/Badge";
 import { catalogue } from "../../../lib/catalogue";
@@ -24,7 +30,7 @@ import {
   type Portal,
 } from "../../../lib/placement/room";
 import {
-  roomKey,
+  layoutKey,
   roomStore,
   proposeScene,
   type Draft,
@@ -138,13 +144,13 @@ export default function RoomEditor({
     warn(null);
     try {
       const apply = () => {
-        const store = roomStore(localStorage);
+        const store = roomStore(localStorage, layoutKey(roomId));
         return action === "undo"
           ? store.undoScene(room.revision)
           : store.reviewProposal(draft!, action);
       };
       const next = navigator.locks
-        ? await navigator.locks.request(roomKey, apply)
+        ? await navigator.locks.request(layoutKey(roomId), apply)
         : apply();
       setRoom(next);
       if (action === "accept" && edit?.type === "add")
@@ -152,7 +158,7 @@ export default function RoomEditor({
       stage(null);
     } catch (e) {
       if (isKissaError(e, "stale_revision")) {
-        setRoom(roomStore(localStorage).getScene());
+        setRoom(roomStore(localStorage, layoutKey(roomId)).getScene());
         warn("refresh");
       } else warn("save");
     } finally {
@@ -179,15 +185,21 @@ export default function RoomEditor({
     <main className={styles.room} lang={lang}>
       <header>
         <a href="/" aria-label={t("Back to Kissa", "किस्सा पर वापस जाएँ")}>
-          <Sun />
-          kissa
+          <Wordmark />
         </a>
-        <Badge tone={local ? "warning" : "neutral"}>
+        {roomId !== "demo-home" && status === "ready" && (
+          <RoomNavigation key={roomId} roomId={roomId} />
+        )}
+        {roomId === "demo-home" && (
+          <span className={styles.name}>{t("Room plan", "नक्शा")}</span>
+        )}
+        <Badge dot tone={local ? "warning" : "neutral"}>
           {local
             ? t("This browser only", "सिर्फ़ इस ब्राउज़र में")
             : t("Read only", "केवल देखें")}
         </Badge>
         <button onClick={() => language(!hi)}>
+          <Languages size={17} />
           {hi ? "English" : "हिन्दी"}
         </button>
       </header>
@@ -220,7 +232,31 @@ export default function RoomEditor({
       ) : (
         <>
           <section className={styles.view}>
-            {map && floor ? (
+            {!items.length ? (
+              <div className={styles.introduction}>
+                <Image
+                  src="/story/summer.webp"
+                  alt=""
+                  width={1672}
+                  height={941}
+                  priority
+                  unoptimized
+                />
+                <h1>
+                  {local ? (
+                    hi ? (
+                      "दादी की रसोई कहाँ थी?"
+                    ) : (
+                      <>
+                        Where was <em>Dadi’s kitchen?</em>
+                      </>
+                    )
+                  ) : (
+                    t("This room is empty.", "यह कमरा खाली है।")
+                  )}
+                </h1>
+              </div>
+            ) : map && floor ? (
               <Plan
                 items={items}
                 hi={hi}
@@ -249,19 +285,14 @@ export default function RoomEditor({
                 previewIds={changed.map((o) => o.id)}
               />
             )}
-            {!items.length && (
-              <h1>
-                {local
-                  ? t("Where was Dadi’s kitchen?", "दादी की रसोई कहाँ थी?")
-                  : t("This room is empty.", "यह कमरा खाली है।")}
-              </h1>
-            )}
             {!!floor && local && (
               <div className={styles.toggle}>
                 <button aria-pressed={!map} onClick={() => toggle(false)}>
+                  <Box size={17} />
                   3D
                 </button>
                 <button aria-pressed={map} onClick={() => toggle(true)}>
+                  <PanelsTopLeft size={17} />
                   {t("Floor plan", "नक्शा")}
                 </button>
                 {!map && (
@@ -298,6 +329,7 @@ export default function RoomEditor({
                     className={styles.primary}
                     onClick={() => preview({ type: "add", assets: starter })}
                   >
+                    <Landmark size={18} />
                     {t("Try a furnished courtyard", "सजा हुआ आँगन देखें")}
                   </button>
                 )}

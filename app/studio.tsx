@@ -1,4 +1,6 @@
 "use client";
+import "../components/ui/studioTheme.css";
+import { Wordmark } from "../components/ui/Wordmark";
 import {
   defaultHome,
   describeHome,
@@ -14,6 +16,7 @@ import {
 } from "../components/studio/StoryLanguage";
 import { type Language, names, languageSchema } from "../lib/languages";
 import indic from "../messages/studio/indic.json";
+import { useApp } from "../components/i18n/AppProviders";
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -32,8 +35,13 @@ import {
   saveDemo,
 } from "../lib/placement/demo";
 import {
-  Sun,
   Play,
+  Pause,
+  PenLine,
+  House,
+  Trees,
+  Building2,
+  PanelsTopLeft,
   RotateCcw,
   Undo2,
   ArrowUp,
@@ -142,9 +150,11 @@ const messages = {
     play: "आवाज़ सुनें",
     playAudio: "रिकॉर्डिंग सुनें",
     translation: "हिंदी में",
-    undescribed: "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
+    undescribed:
+      "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
     voiceNote: "इस ब्राउज़र की आवाज़, Sarvam की नहीं।",
-    demoNote: "Sarvam से बनी डेमो आवाज़। यह किसी अपने की असली रिकॉर्डिंग नहीं है।",
+    demoNote:
+      "Sarvam से बनी डेमो आवाज़। यह किसी अपने की असली रिकॉर्डिंग नहीं है।",
     close: "बंद करें",
     room: "हमारा आँगन",
     remembered: "याद रखा है",
@@ -169,6 +179,8 @@ const messages = {
 };
 type Props = { live: boolean; auth: boolean };
 export default function Studio(props: Props) {
+  const { api, user, lang: interfaceLanguage } = useApp();
+  const [promptLanguage, readPrompts] = useState<Language>();
   const [lang, set] = useState<Language>("en");
   const [output, read] = useState<Language | null>(null);
   const [auto, detect] = useState(true);
@@ -190,6 +202,35 @@ export default function Studio(props: Props) {
       /* session only */
     }
   }, []);
+  useEffect(() => {
+    let active = true;
+    if (user)
+      api.client
+        .getProfile()
+        .then((profile) => {
+          if (!active || !profile) return;
+          set(profile.preferences.speech);
+          detect(api.choices().auto);
+          read(profile.preferences.captions);
+          readPrompts(profile.preferences.prompt);
+        })
+        .catch(() => {});
+    else if (user === null) {
+      readPrompts(undefined);
+      try {
+        if (
+          !localStorage.getItem("kissa:language") &&
+          interfaceLanguage !== "en"
+        ) {
+          set(interfaceLanguage);
+          detect(false);
+        }
+      } catch {}
+    }
+    return () => {
+      active = false;
+    };
+  }, [api, user?.id, interfaceLanguage]);
   const target = output ?? (lang === "en" ? "hi" : "en");
   const strings =
     lang === "hi" || lang === "en"
@@ -201,7 +242,9 @@ export default function Studio(props: Props) {
       messages={strings}
       timeZone="Asia/Kolkata"
     >
-      <StoryLanguage.Provider value={{ lang, target, auto }}>
+      <StoryLanguage.Provider
+        value={{ lang, target, auto, prompt: promptLanguage }}
+      >
         <main className="kissa-studio" lang={lang}>
           <Editor
             {...props}
@@ -778,7 +821,8 @@ function Editor({
     if (busy || recording) return;
     ask(false);
     const source = auto
-      ? (detected ?? (/[\u0900-\u097f]/.test(text) ? "hi" : "en"))
+      ? (detected ??
+        (lang === "en" && /[\u0900-\u097f]/.test(text) ? "hi" : lang))
       : lang;
     let command = text;
     if (translate) {
@@ -855,7 +899,12 @@ function Editor({
       wait(false);
     }
   }
-  if (storage === "loading") return null;
+  if (storage === "loading")
+    return (
+      <div className="studio-wait" role="status">
+        <Wordmark />
+      </div>
+    );
   if (tour)
     return (
       <Walk
@@ -875,8 +924,9 @@ function Editor({
     <>
       <header className="studio-header">
         <strong>
-          <Sun size={26} />
-          kissa
+          <a href="/" aria-label="Kissa">
+            <Wordmark />
+          </a>
         </strong>
         <div className="room-head">
           <h1>{t("room")}</h1>
@@ -944,6 +994,7 @@ function Editor({
       )}
       {voiceView && (welcome || !voiceId) && (
         <nav className="people" aria-label={t("peopleTitle")}>
+          <span className="people-label">{t("peopleTitle")}?</span>
           {roster.map((entry) => (
             <button
               key={entry.name}
@@ -953,6 +1004,9 @@ function Editor({
                 pickPerson(person === entry.name ? null : entry.name)
               }
             >
+              <span className="initial" aria-hidden="true">
+                {Array.from(entry.name)[0]}
+              </span>
               <b>{entry.name}</b>
               <small>{entry.relation}</small>
               <em>
@@ -989,6 +1043,11 @@ function Editor({
               disabled={busy}
               onClick={() => tourMode({ setting, draft: null })}
             >
+              {setting === "village" ? (
+                <Trees size={17} />
+              ) : (
+                <Building2 size={17} />
+              )}
               {setting === "village"
                 ? locale === "hi"
                   ? "गाँव घूमें"
@@ -1027,17 +1086,25 @@ function Editor({
               }
             }}
           >
-            <Play size={19} />
+            {playing === null ? (
+              <Play size={17} fill="currentColor" />
+            ) : (
+              <Pause size={17} fill="currentColor" />
+            )}
           </button>
         )}
         {!pending && (
           <a
             className="plan-link"
+            aria-label={locale === "hi" ? "नक्शा" : (copy?.plan ?? "Room plan")}
             href="/room/demo-home"
             target="_blank"
             rel="noopener"
           >
-            {locale === "hi" ? "नक्शा" : (copy?.plan ?? "Room plan")} ↗
+            <PanelsTopLeft size={18} />
+            <span>
+              {locale === "hi" ? "नक्शा" : (copy?.plan ?? "Room plan")} ↗
+            </span>
           </a>
         )}
         <button
@@ -1096,6 +1163,7 @@ function Editor({
                     openSheet(true);
                   }}
                 >
+                  <PenLine size={16} />
                   {t("addMemory")}
                 </button>
                 {welcome && (
@@ -1105,6 +1173,7 @@ function Editor({
                       show(place(demoRoom));
                     }}
                   >
+                    <House size={16} />
                     {lang === "hi" ? "यह आँगन चुनें" : "Use this courtyard"}
                   </button>
                 )}

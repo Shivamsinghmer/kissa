@@ -17,7 +17,7 @@ async function saved(page: Page) {
 
 test.use({ hasTouch: true });
 test("a spoken or typed move waits for the right charpai", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
   await click("Neem + two charpais");
@@ -46,7 +46,7 @@ for (const width of [390, 1280]) {
         sessionStorage.setItem("seeded", "1");
       }
     }, oldHistory);
-    await page.goto("/");
+    await page.goto("/demo");
     const picker = page.getByRole("combobox", { name: "Objects", exact: true });
     await expect(picker).toBeVisible();
     const initial = await saved(page);
@@ -135,7 +135,7 @@ for (const width of [390, 1280]) {
 test("studio styling leaves other pages and nested panels alone", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await expect(page.locator(".studio-composer")).toBeVisible();
   const positions = await page.evaluate(() => {
     const studio = document.querySelector(".kissa-studio")!;
@@ -167,7 +167,7 @@ test("inspect the furnished courtyard and reopen saved props", async ({
     if (r.ok() && r.url().endsWith(".glb")) loaded.add(r.url());
   });
   await page.setViewportSize({ width: 1280, height: 820 });
-  await page.goto("/");
+  await page.goto("/demo");
   const menu = page.getByLabel("Add objects");
   await menu.selectOption("all");
   await page.getByText("Keep changes").click();
@@ -246,7 +246,7 @@ test("walk from the village, tell a story, preview and keep a city house", async
     });
   };
   await page.setViewportSize({ width: 1280, height: 820 });
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByRole("button", { name: "Explore village" }).click();
   const walk = page.getByRole("combobox", { name: "Walk to" });
   await expect(walk).toBeVisible();
@@ -314,7 +314,7 @@ test("walk by tapping the road and interrupt the route with the keyboard", async
 }) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 1280, height: 820 });
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByRole("button", { name: "Explore village" }).click();
   await expect(page.locator("canvas")).toBeVisible();
   const stop = page.getByRole("button", { name: "Stop walking" });
@@ -338,7 +338,7 @@ test("walk by tapping the road and interrupt the route with the keyboard", async
 test("voice view resolves the correct charpai after switching views", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByText("Neem + two charpais").click();
   await page.getByRole("button", { name: "Preview" }).click();
   await page.getByText("Keep changes").click();
@@ -365,7 +365,7 @@ test("use furniture in each wing and keep the TV on during the walk", async ({
     if (!res.ok()) failed.push(res.url());
     else models.add(res.url());
   });
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByRole("button", { name: "Explore village" }).click();
   const menu = page.getByRole("combobox", { name: "Walk to" });
   const button = (name: string) =>

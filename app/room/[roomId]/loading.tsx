@@ -1,9 +1,10 @@
+import styles from "../../../components/studio/room/room.module.css";
+import { Wordmark } from "../../../components/ui/Wordmark";
 export default function Loading() {
   return (
-    <main className="kissa-studio">
-      <h1 className="studio-title" role="status">
-        Opening the courtyard…
-      </h1>
+    <main className={styles.waiting}>
+      <Wordmark />
+      <p role="status">Opening the courtyard…</p>
     </main>
   );
 }

@@ -140,7 +140,13 @@ export function Conversation({
   const furniture = "interior" in item ? interiors[item.asset] : null;
   const prompts = furniture?.questions ?? questions[item.asset]!;
   const latest = turns.at(-1);
-  const { lang, target, copy, sample } = useStoryLanguage();
+  const {
+    lang,
+    target,
+    copy,
+    sample,
+    prompt: readLanguage,
+  } = useStoryLanguage();
   const [prompt, setPrompt] = useState<string>();
   const [caption, setCaption] = useState("");
   const question =
@@ -166,7 +172,7 @@ export function Conversation({
       .catch(() => {});
     return () => ctrl.abort();
   }, [question, lang, target, live]);
-  function listen() {
+  async function listen() {
     const synth = window.speechSynthesis;
     if (!synth) {
       noVoice(true);
@@ -177,14 +183,28 @@ export function Conversation({
       speak(false);
       return;
     }
+    const spoken = readLanguage ?? lang;
     const voice = synth
       .getVoices()
-      .find((v) => v.localService && v.lang.split("-")[0] === lang);
+      .find((v) => v.localService && v.lang.split("-")[0] === spoken);
     if (!voice) {
       noVoice(true);
       return;
     }
-    const line = new SpeechSynthesisUtterance(question);
+    let words = question;
+    if (spoken !== lang) {
+      try {
+        if (!latest && (spoken === "hi" || spoken === "en"))
+          words = prompts[0][spoken === "hi" ? 1 : 0];
+        else if (spoken === target && caption) words = caption;
+        else words = await translate(question, lang, spoken, live);
+      } catch {
+        noVoice(true);
+        return;
+      }
+    }
+    if (!alive.current) return;
+    const line = new SpeechSynthesisUtterance(words);
     line.voice = voice;
     line.lang = voice.lang;
     line.onend = () => speak(false);

@@ -4,7 +4,7 @@ for (const width of [390, 1280])
     await page.setViewportSize({ width, height: 820 });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.goto("/");
+    await page.goto("/demo");
     await expect(page.getByText("Local demo")).toBeVisible();
     await expect(page.getByText("Host sign in")).toHaveCount(0);
     await expect(page.locator("canvas")).toBeVisible();
@@ -32,7 +32,7 @@ for (const width of [390, 1280])
 test("reload restores only accepted changes and remembers undo", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/demo");
   await page.getByText("Ek bada aangan tha").click();
   const preview = page.getByRole("button", { name: "Preview" });
   await preview.click();
