@@ -1,6 +1,7 @@
 import { Component, Suspense, useMemo, type ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
-import { Mesh } from "three";
+import { useFrame } from "@react-three/fiber";
+import { MathUtils, Mesh } from "three";
 import type { PlacedObject } from "../../lib/contracts/scene";
 
 // A failed asset should only affect its own object.
@@ -14,7 +15,7 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }> {
   }
 }
 
-function Finished({ item }: { item: PlacedObject }) {
+function Finished({ item, active }: { item: PlacedObject; active: boolean }) {
   const side = item.asset === "left" || item.asset === "right";
   const name = side || item.asset === "back" ? "wall" : item.asset;
   const { scene } = useGLTF("/models/" + name + ".glb", false, false);
@@ -29,6 +30,27 @@ function Finished({ item }: { item: PlacedObject }) {
     });
     return copy;
   }, [scene]);
+  const hinge = useMemo(
+    () => model.getObjectByName("Lid") ?? model.getObjectByName("Lever"),
+    [model],
+  );
+  useFrame(({ clock }, dt) => {
+    if (!hinge) return;
+    if (hinge.name === "Lid")
+      hinge.rotation.x = MathUtils.damp(
+        hinge.rotation.x,
+        active ? -1.38 : 0,
+        7,
+        dt,
+      );
+    else
+      hinge.rotation.z = MathUtils.damp(
+        hinge.rotation.z,
+        active ? 0.38 + 0.38 * Math.sin(clock.elapsedTime * 4) : 0,
+        12,
+        dt,
+      );
+  });
   return (
     <primitive
       object={model}
@@ -42,14 +64,16 @@ function Finished({ item }: { item: PlacedObject }) {
 export function Artifact({
   item,
   children,
+  active = false,
 }: {
+  active?: boolean;
   item: PlacedObject;
   children: ReactNode;
 }) {
   return (
     <Boundary fallback={children}>
       <Suspense fallback={children}>
-        <Finished item={item} />
+        <Finished item={item} active={active} />
       </Suspense>
     </Boundary>
   );

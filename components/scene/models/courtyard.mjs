@@ -1,4 +1,14 @@
-import { box, turn, rod, bend, mat, emit, ring, random } from "./mesh.mjs";
+import {
+  articulate,
+  box,
+  turn,
+  rod,
+  bend,
+  mat,
+  emit,
+  ring,
+  random,
+} from "./mesh.mjs";
 import { brass, teal, black, iron, clay, sand, surface } from "./finish.mjs";
 const zinc = mat("Galvanised zinc", 0x9faca9, 0.44, 0.6, sand);
 const mint = mat("Worn verdigris", 0x479698, 0.59, 0.31, sand);
@@ -31,17 +41,19 @@ for (const z of [-0.062, 0.062])
   box(mint, [x, 1.321, z], [0.128, 0.228, 0.037], 0.018);
 rod(iron, [x, 1.396, -0.098], [x, 1.396, 0.098], 0.03, 0.03, 8);
 rod(zinc, [x - 0.093, 1.237, 0], [x - 0.093, 1.417, 0], 0.018);
-bend(
-  teal,
-  [
-    [0.023, 1.411, 0],
-    [0.196, 1.403, 0],
-    [0.437, 1.283, 0],
-    [0.608, 1.055, 0],
-  ],
-  0.028,
-);
-rod(black, [0.51, 1.193, 0], [0.64, 1.005, 0], 0.036);
+articulate("Lever", [x, 1.396, 0], () => {
+  bend(
+    teal,
+    [
+      [0.023, 1.411, 0],
+      [0.196, 1.403, 0],
+      [0.437, 1.283, 0],
+      [0.608, 1.055, 0],
+    ],
+    0.028,
+  );
+  rod(black, [0.51, 1.193, 0], [0.64, 1.005, 0], 0.036);
+});
 rod(mint, [x, 0.965, 0], [0.027, 0.965, 0], 0.083);
 bend(
   teal,

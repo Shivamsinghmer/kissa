@@ -1,0 +1,190 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef, useMemo, type RefObject } from "react";
+import { MathUtils } from "three";
+import type { Encounter as PlacedObject } from "../../lib/placement/walk";
+import type { Home } from "../../lib/placement/home";
+import {
+  canStand,
+  district,
+  pathTo,
+  distance,
+  type Spot,
+} from "../../lib/placement/walk";
+
+export type Journey = { to: Spot; object?: PlacedObject };
+export type Controls = { keys: Set<string>; drag: boolean };
+export function WalkCamera({
+  items,
+  controls,
+  journey,
+  arrive,
+  active,
+  near,
+  home,
+  overhead,
+}: {
+  home: Home;
+  overhead: boolean;
+  items: PlacedObject[];
+  controls: RefObject<Controls>;
+  journey: Journey | null;
+  arrive: (item?: PlacedObject) => void;
+  active: PlacedObject | undefined;
+  near: (item?: PlacedObject) => void;
+}) {
+  const { gl, camera } = useThree();
+  const inside = useMemo(() => district(home), [home]);
+  const motor = useRef({
+    pos: { x: 7, z: 9.25 },
+    yaw: gl.domElement.clientWidth < 600 ? 1.02 : 1.31,
+    pitch: 0.008,
+    path: [] as Spot[],
+    nearest: "",
+    steps: 0,
+    height: 1.47,
+  });
+  useEffect(() => {
+    const m = motor.current;
+    m.path = journey
+      ? pathTo(m.pos, journey.to, items, journey.object, inside)
+      : [];
+  }, [items, journey, inside]);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const m = motor.current;
+    let start: { x: number; y: number } | null = null;
+    function down(e: PointerEvent) {
+      start = { x: e.clientX, y: e.clientY };
+      controls.current.drag = false;
+      canvas.setPointerCapture(e.pointerId);
+    }
+    function move(e: PointerEvent) {
+      if (!start || active || journey) return;
+      const dx = e.clientX - start.x,
+        dy = e.clientY - start.y;
+      if (Math.hypot(dx, dy) < 4 && !controls.current.drag) return;
+      controls.current.drag = true;
+      m.yaw -= dx * 0.005;
+      m.pitch = MathUtils.clamp(m.pitch - dy * 0.005, -1.24, 0.94);
+      start = { x: e.clientX, y: e.clientY };
+    }
+    function up() {
+      start = null;
+    }
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", up);
+    return () => {
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerup", up);
+      canvas.removeEventListener("pointercancel", up);
+    };
+  }, [gl, controls, active, journey]);
+  useFrame((_, delta) => {
+    const m = motor.current,
+      dt = Math.min(delta, 0.1),
+      pos = m.pos;
+    if (overhead) {
+      camera.position.set(
+        0,
+        Math.max(
+          17,
+          (16 * gl.domElement.clientHeight) / gl.domElement.clientWidth,
+        ),
+        5,
+      );
+      camera.lookAt(0, 0, -1.6);
+      return;
+    }
+    const held = (key: string) => Number(controls.current.keys.has(key));
+    let moved = false;
+    if (journey) {
+      const next = m.path[0];
+      if (next) {
+        const step = Math.min(1, (dt * 2.7) / distance(pos, next));
+        pos.x += (next.x - pos.x) * step;
+        pos.z += (next.z - pos.z) * step;
+        if (step === 1) m.path.shift();
+        moved = true;
+      } else arrive(journey.object);
+    } else if (!active) {
+      const forward = held("w") - held("s"),
+        right = held("d") - held("a");
+      m.yaw += (held("arrowleft") - held("arrowright")) * dt * 1.85;
+      m.pitch = MathUtils.clamp(
+        m.pitch + (held("arrowup") - held("arrowdown")) * dt,
+        -1.24,
+        0.94,
+      );
+      const speed = (dt * 1.85) / Math.max(1, Math.hypot(forward, right));
+      const x =
+        pos.x + speed * (right * Math.cos(m.yaw) - forward * Math.sin(m.yaw));
+      const z =
+        pos.z - speed * (forward * Math.cos(m.yaw) + right * Math.sin(m.yaw));
+      if (canStand({ x, z: pos.z }, items, inside)) {
+        moved = x !== pos.x;
+        pos.x = x;
+      }
+      if (canStand({ x: pos.x, z }, items, inside)) {
+        moved ||= z !== pos.z;
+        pos.z = z;
+      }
+    }
+    const target = journey?.object ?? active;
+    const eye =
+      active?.asset === "charpai"
+        ? 1.06
+        : active
+          ? Math.min(1.55, active.size[1] + 0.46)
+          : 1.47;
+    m.height = MathUtils.damp(m.height, eye, 7, dt);
+    if (journey && !target && distance(pos, journey.to) > 0.45) {
+      const a = Math.atan2(pos.x - journey.to.x, pos.z - journey.to.z);
+      m.yaw +=
+        Math.atan2(Math.sin(a - m.yaw), Math.cos(a - m.yaw)) *
+        (1 - Math.exp(-dt * 7));
+      m.pitch = MathUtils.damp(m.pitch, -0.19, 6, dt);
+    }
+    if (target) {
+      const yaw = Math.atan2(pos.x - target.x, pos.z - target.z);
+      const turn = Math.atan2(Math.sin(yaw - m.yaw), Math.cos(yaw - m.yaw));
+      m.yaw += turn * (1 - Math.exp(-dt * 7));
+      m.pitch = MathUtils.damp(
+        m.pitch,
+        Math.atan2(
+          ("name" in target ? 1.28 : Math.min(2.3, target.size[1] * 0.44)) -
+            m.height,
+          distance(pos, target),
+        ) - 0.12,
+        7,
+        dt,
+      );
+    }
+    if (moved) m.steps += dt * 10;
+    camera.position.set(
+      pos.x,
+      m.height + (moved ? 0.018 * Math.sin(m.steps) : 0),
+      pos.z,
+    );
+    camera.rotation.set(m.pitch, m.yaw, 0, "YXZ");
+    if (!active && !journey) {
+      const closest = items
+        .filter((o) => {
+          const d = distance(pos, o);
+          return (
+            d < 2.35 &&
+            (pos.x - o.x) * Math.sin(m.yaw) + (pos.z - o.z) * Math.cos(m.yaw) >
+              0.45 * d
+          );
+        })
+        .sort((a, b) => distance(pos, a) - distance(pos, b))[0];
+      if (m.nearest !== (closest?.id ?? "")) {
+        m.nearest = closest?.id ?? "";
+        near(closest);
+      }
+    }
+  });
+  return null;
+}

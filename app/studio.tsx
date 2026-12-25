@@ -1,4 +1,10 @@
 "use client";
+import {
+  defaultHome,
+  describeHome,
+  homeSchema,
+  type Home,
+} from "../lib/placement/home";
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
@@ -22,6 +28,9 @@ import {
   AudioLines,
 } from "lucide-react";
 import { assets, maxObjects, propose } from "../lib/scene";
+const Walk = dynamic(() => import("../components/studio/walk/Walk"), {
+  ssr: false,
+});
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
@@ -116,6 +125,33 @@ function Editor({ live, auth }: Props) {
   const [storage, setStorage] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
+  const [plans, changePlans] = useState<Home[]>([defaultHome]);
+  const [tour, tourMode] = useState<{
+    setting: Home["setting"];
+    draft: Home | null;
+  } | null>(null);
+  const [temporary, temp] = useState(false);
+  const plan = plans.at(-1)!;
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("kissa:house:v1");
+      if (raw)
+        changePlans(homeSchema.array().min(1).max(12).parse(JSON.parse(raw)));
+    } catch {
+      temp(true);
+    }
+  }, []);
+  function storePlans(next: Home[]) {
+    const recent = next.slice(-12);
+    changePlans(recent);
+    tourMode({ setting: recent.at(-1)!.setting, draft: null });
+    try {
+      localStorage.setItem("kissa:house:v1", JSON.stringify(recent));
+      temp(false);
+    } catch {
+      temp(true);
+    }
+  }
   const [steps, setSteps] = useState<PlacedObject[][]>([[]]);
   const [focusId, focus] = useState<string | null>(null);
   const [selectedObjectId, onSelect] = useState<string | null>(null);
@@ -163,6 +199,18 @@ function Editor({ live, auth }: Props) {
     say("");
   }
   async function submit(file?: File, translate = false) {
+    if (!file && !translate) {
+      const draft = describeHome(text, plan);
+      if (
+        draft &&
+        /city|town|sheher|shahar|शहर|village|gaon|gaav|गाँव|गांव|house|home|kitchen|bedroom|living|sitting|baithak|rasoi|घर|रसोई|शयन|बैठक/i.test(
+          text,
+        )
+      ) {
+        tourMode({ setting: plan.setting, draft });
+        return;
+      }
+    }
     const data = new FormData();
     data.set("text", text);
     scene.forEach(({ asset }) => data.append("asset", asset));
@@ -190,6 +238,21 @@ function Editor({ live, auth }: Props) {
     }
   }
   if (storage === "loading") return null;
+  if (tour)
+    return (
+      <Walk
+        scene={scene}
+        hi={locale === "hi"}
+        live={live}
+        home={{ ...plan, setting: tour.setting }}
+        initialDraft={tour.draft}
+        commit={(next) => storePlans([...plans, next])}
+        temporary={temporary}
+        undo={() => storePlans(plans.slice(0, -1))}
+        canUndo={plans.length > 1}
+        exit={() => tourMode(null)}
+      />
+    );
   return (
     <>
       <div className="world">
@@ -224,6 +287,25 @@ function Editor({ live, auth }: Props) {
             show(bed.x === original.x && bed.z === original.z ? null : next);
           }}
         />
+      )}
+      {!pending && (
+        <div className="studio-visit">
+          {(["village", "city"] as const).map((setting) => (
+            <button
+              key={setting}
+              disabled={busy}
+              onClick={() => tourMode({ setting, draft: null })}
+            >
+              {setting === "village"
+                ? locale === "hi"
+                  ? "गाँव घूमें"
+                  : "Explore village"
+                : locale === "hi"
+                  ? "शहर घूमें"
+                  : "Explore city"}
+            </button>
+          ))}
+        </div>
       )}
       <aside className="studio-tools">
         <button

@@ -6,17 +6,17 @@ Open the studio and choose **Add objects → Furnished courtyard → Keep change
 
 Kissa's nine original GLBs are in [public/models](../../../public/models). These files use metres, Y up and ground-level pivots. The floor surface sits at Y = 0. Each file contains its geometry, materials and textures. No third-party model, texture pack, remote decoder or Blender installation is required. The tuning scale uses system-rendered text baked into the image. The leaves use double-sided cutout cards. Repeated pieces share geometry and textures in the studio.
 
-| GLB | Details |
-| --- | --- |
-| charpai | Turned sheesham frame, jute lashings, geometric twill and tension cords |
-| radio | Walnut case, speaker cloth, AM scale, switches and tuning knobs |
-| neem | Bark, branching canopy and compound leaf sprays |
-| tulsi | Painted masonry planter, soil and basil foliage |
-| matka | Earthen water pot on a low wooden stand with brass lid and lota |
-| pump | Hand pump with handle, spout, concrete pad and zinc bucket |
-| trunk | Indigo chest with metal straps, handles, rivets and lock |
-| floor | Sandstone tiles on a raised courtyard base |
-| wall | Limewash with terracotta skirting and coping. Rotate and shorten the same mesh for both side walls. |
+| GLB     | Details                                                                                             |
+| ------- | --------------------------------------------------------------------------------------------------- |
+| charpai | Turned sheesham frame, jute lashings, geometric twill and tension cords                             |
+| radio   | Walnut case, speaker cloth, AM scale, switches and tuning knobs                                     |
+| neem    | Bark, branching canopy and compound leaf sprays                                                     |
+| tulsi   | Painted masonry planter, soil and basil foliage                                                     |
+| matka   | Earthen water pot on a low wooden stand with brass lid and lota                                     |
+| pump    | Hand pump with handle, spout, concrete pad and zinc bucket                                          |
+| trunk   | Indigo chest with metal straps, handles, rivets and lock                                            |
+| floor   | Sandstone tiles on a raised courtyard base                                                          |
+| wall    | Limewash with terracotta skirting and coping. Rotate and shorten the same mesh for both side walls. |
 
 ## Editing
 
@@ -29,4 +29,3 @@ Run `node components/scene/models/build.mjs` from the project root after `npm ci
 - [Catalogue](../../../lib/catalogue.ts) stores nominal dimensions. [Demo placement](../../../lib/placement/demo.ts) stores starting positions. The canopy can overhang furniture. The demo keeps movement controls on the beds.
 
 Run `npm run verify` after rebuilding. Set `KISSA_CAPTURE_MODELS=1` during verification for Chrome screenshots under `test-results`. Confirm the nine files with the Khronos glTF Validator if changing the binary writer. No database changes are required for the offline demo.
-

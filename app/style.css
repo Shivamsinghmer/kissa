@@ -325,3 +325,57 @@
     filter: blur(var(--panel-blur));
   }
 }
+.kissa-studio:has(.walk-active) > .studio-header {
+  display: none;
+}
+.kissa-studio > .studio-visit {
+  position: absolute;
+  top: 104px;
+  left: 4%;
+  display: flex;
+  gap: 4px;
+  background: #fffaf0;
+  border: 1px solid #dac8ae;
+  border-radius: 32px;
+  padding: 4px;
+  box-shadow: 0 5px 25px #50371510;
+}
+.kissa-studio > .studio-visit > button {
+  border-radius: 28px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 11px 16px;
+  color: #773c22;
+}
+.kissa-studio > .studio-visit > button:first-child {
+  background: #22554c;
+  color: white;
+}
+.kissa-studio > .studio-visit > button:hover {
+  box-shadow: inset 0 0 0 2px #c28a53;
+}
+.kissa-studio:has(.studio-title) > .studio-visit {
+  top: 36%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+}
+@media (max-width: 720px) {
+  .kissa-studio > .studio-visit {
+    top: 140px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+  .kissa-studio > .studio-visit > button {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .kissa-studio:has(.object-move) > .studio-visit {
+    top: 178px;
+  }
+  .kissa-studio:has(.studio-title) > .studio-visit {
+    top: 29%;
+  }
+}

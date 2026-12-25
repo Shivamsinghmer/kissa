@@ -203,3 +203,111 @@ test("inspect the furnished courtyard and reopen saved props", async ({
   await capture("mobile");
   expect(errors).toEqual([]);
 });
+test("walk from the village, tell a story, preview and keep a city house", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.location().url.endsWith("/favicon.ico"))
+      errors.push(m.text());
+  });
+  const shot = async (name: string) => {
+    if (!process.env.KISSA_CAPTURE_MODELS) return;
+    await page.waitForTimeout(1100);
+    await page.screenshot({
+      path: "test-results/" + name + ".png",
+      animations: "disabled",
+    });
+  };
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore village" }).click();
+  const walk = page.getByRole("combobox", { name: "Walk to" });
+  await expect(walk).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  await shot("street");
+  await walk.selectOption("flowers-stall");
+  await expect(
+    page.getByText("What flowers grew near your front door?"),
+  ).toBeVisible({ timeout: 30000 });
+  await shot("flowers");
+  await page.keyboard.press("Escape");
+  await walk.selectOption("pump-1");
+  await expect(
+    page.getByRole("button", { name: "Stop walking" }),
+  ).toBeVisible();
+  const reply = page.getByLabel("Your reply");
+  await expect(reply).toBeVisible({ timeout: 45000 });
+  await shot("story");
+  await reply.fill("We filled our bucket here.");
+  await page.getByRole("button", { name: "Send reply" }).click();
+  await expect(page.getByText(/Your replies/)).toBeVisible();
+  await page.getByRole("button", { name: "Close conversation" }).click();
+  await page.getByRole("button", { name: "Build house" }).click();
+  await page
+    .getByLabel("Describe your house")
+    .fill("Blue city house, kitchen on the right, bedroom on the left");
+  await page.getByText("Preview description").click();
+  await expect(page.getByLabel("Right wing")).toHaveValue("kitchen");
+  await expect(page.getByLabel("Setting")).toHaveValue("city");
+  await shot("builder");
+  await page.getByRole("button", { name: "Discard", exact: true }).click();
+  expect(
+    await page.evaluate(() => localStorage.getItem("kissa:house:v1")),
+  ).toBeNull();
+  await page.getByRole("button", { name: "Build house" }).click();
+  await page.getByLabel("Setting").selectOption("city");
+  await page.getByLabel("Exterior").selectOption("blue");
+  await page.getByLabel("Right wing").selectOption("kitchen");
+  await page.getByText("Keep house").click();
+  await shot("city");
+  await page.getByRole("button", { name: "Go home" }).click();
+  await expect(
+    page.getByRole("button", { name: "Stop walking" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Stop walking" })).toBeHidden({
+    timeout: 35000,
+  });
+  await shot("inside");
+  await page.reload();
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.getByRole("button", { name: "Explore city" }).click();
+  await expect(walk.locator("option[value=right-kitchen-4]")).toHaveCount(1);
+  await shot("street-mobile");
+  await page.getByRole("button", { name: "Build house" }).click();
+  await expect(page.getByLabel("Right wing")).toHaveValue("kitchen");
+  await shot("builder-mobile");
+  await page.getByRole("button", { name: "Discard", exact: true }).click();
+  await page.getByRole("button", { name: "Undo house" }).click();
+  await page.getByRole("button", { name: "Studio" }).click();
+  await expect(page.getByRole("heading")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test("walk by tapping the road and interrupt the route with the keyboard", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explore village" }).click();
+  await expect(page.locator("canvas")).toBeVisible();
+  const stop = page.getByRole("button", { name: "Stop walking" });
+  await expect(async () => {
+    await page.touchscreen.tap(410, 498);
+    await expect(stop).toBeVisible({ timeout: 900 });
+  }).toPass({ timeout: 10000 });
+  await page.keyboard.down("w");
+  await expect(stop).toBeHidden();
+  await page.keyboard.up("w");
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Map", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Studio" }).click();
+  await page.getByLabel("Language").selectOption("hi");
+  await page.getByRole("button", { name: "गाँव घूमें" }).click();
+  await expect(page.getByRole("button", { name: "घर बनाएँ" })).toBeVisible();
+});

@@ -1,0 +1,262 @@
+import { useEffect, useRef, useState } from "react";
+import { Send, Volume2, X } from "lucide-react";
+import type { Encounter as PlacedObject } from "../../../lib/placement/walk";
+import { followUp } from "./guide";
+import { Voice } from "./Voice";
+import ui from "./walk.module.css";
+
+type Pair = [string, string];
+const questions: Partial<Record<PlacedObject["asset"], Pair[]>> = {
+  chai: [
+    [
+      "Ginger or cardamom? How did your family make chai?",
+      "अदरक या इलायची? आपके घर में चाय कैसे बनती थी?",
+    ],
+    [
+      "Who would sit down for a cup with you?",
+      "आपके साथ बैठकर चाय कौन पीता था?",
+    ],
+  ],
+  flowers: [
+    [
+      "What flowers grew near your front door?",
+      "आपके घर के दरवाज़े के पास कौन से फूल खिलते थे?",
+    ],
+    [
+      "Tell me about a day you decorated the house.",
+      "घर सजाने के किसी ख़ास दिन के बारे में बताइए।",
+    ],
+  ],
+  charpai: [
+    [
+      "Who stretched out on this charpai after lunch?",
+      "दोपहर के खाने के बाद इस चारपाई पर कौन लेटता था?",
+    ],
+    [
+      "What did they talk about as the evening cooled?",
+      "शाम ढलते ही वे क्या बातें करते थे?",
+    ],
+  ],
+  radio: [
+    [
+      "The dial lights up. What would you listen to together?",
+      "रेडियो जल उठा। सब मिलकर क्या सुनते थे?",
+    ],
+    ["Who was always changing the station?", "स्टेशन बार-बार कौन बदलता था?"],
+  ],
+  pump: [
+    [
+      "The bucket is filling. Who came here for water?",
+      "बाल्टी भर रही है। यहाँ पानी भरने कौन आता था?",
+    ],
+    [
+      "What happened while you waited for your turn?",
+      "अपनी बारी आने तक आप क्या करते थे?",
+    ],
+  ],
+  neem: [
+    [
+      "What happened under this tree on summer afternoons?",
+      "गर्मियों की दोपहर में इस पेड़ के नीचे क्या होता था?",
+    ],
+    ["Who planted it?", "इसे किसने लगाया था?"],
+  ],
+  matka: [
+    [
+      "How did that first sip of cool water taste?",
+      "मटके के ठंडे पानी का पहला घूँट कैसा लगता था?",
+    ],
+    ["Who filled the matka in the morning?", "सुबह मटका कौन भरता था?"],
+  ],
+  trunk: [
+    [
+      "The lid opens. What did your family keep inside?",
+      "संदूक खुल गया। घरवाले इसमें क्या रखते थे?",
+    ],
+    ["Who held the key?", "चाबी किसके पास रहती थी?"],
+  ],
+  tulsi: [
+    ["Who took care of the tulsi plant?", "तुलसी की देखभाल कौन करता था?"],
+    [
+      "What else could you smell nearby?",
+      "पास में और किस चीज़ की खुशबू आती थी?",
+    ],
+  ],
+};
+export type Turn = { question: string; reply: string; next: string };
+export function Conversation({
+  hi,
+  item,
+  name,
+  live,
+  turns,
+  remember,
+  close,
+}: {
+  hi: boolean;
+  item: PlacedObject;
+  name: string;
+  live: boolean;
+  turns: Turn[];
+  remember: (t: Turn) => void;
+  close: () => void;
+}) {
+  const [text, write] = useState(""),
+    [busy, wait] = useState(false),
+    [failed, fail] = useState(false),
+    [speaking, speak] = useState(false),
+    [mute, noVoice] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      window.speechSynthesis?.cancel();
+    };
+  }, []);
+  const prompts = questions[item.asset]!;
+  const latest = turns.at(-1);
+  const question = latest?.next ?? prompts[0][hi ? 1 : 0];
+  function listen() {
+    const synth = window.speechSynthesis;
+    if (!synth) {
+      noVoice(true);
+      return;
+    }
+    synth.cancel();
+    if (speaking) {
+      speak(false);
+      return;
+    }
+    const voice = synth
+      .getVoices()
+      .find((v) => v.localService && v.lang.startsWith(hi ? "hi" : "en"));
+    if (!voice) {
+      noVoice(true);
+      return;
+    }
+    const line = new SpeechSynthesisUtterance(question);
+    line.voice = voice;
+    line.lang = voice.lang;
+    line.onend = () => speak(false);
+    line.onerror = () => {
+      speak(false);
+      noVoice(true);
+    };
+    speak(true);
+    noVoice(false);
+    synth.speak(line);
+  }
+  async function send() {
+    const reply = text.trim();
+    if (!reply || busy) return;
+    wait(true);
+    fail(false);
+    const response = live
+      ? await followUp({
+          asset: item.asset,
+          hi,
+          turns: [
+            ...turns
+              .slice(-3)
+              .map(({ question, reply }) => ({ question, reply })),
+            { question, reply },
+          ],
+        }).catch(() => null)
+      : null;
+    if (!alive.current) return;
+    wait(false);
+    if (live && !response) {
+      fail(true);
+      return;
+    }
+    const next =
+      response ??
+      (turns.length === 0
+        ? prompts[1][hi ? 1 : 0]
+        : hi
+          ? "इस याद की और कौन सी बात आप बताना चाहेंगे?"
+          : "What else would you like to remember about that moment?");
+    remember({ question, reply, next });
+    write("");
+  }
+  return (
+    <section className={ui.dialog} aria-label={name}>
+      <div className={ui.row}>
+        <strong>
+          {name} · {hi ? "किस्सा" : "Kissa"}
+        </strong>
+        <button
+          onClick={listen}
+          aria-label={hi ? "सुनें" : "Read aloud"}
+          aria-pressed={speaking}
+        >
+          <Volume2 />
+        </button>
+        <button
+          onClick={close}
+          aria-label={hi ? "बंद करें" : "Close conversation"}
+        >
+          <X />
+        </button>
+      </div>
+      {latest && (
+        <details>
+          <summary>
+            {hi ? "आपकी बातें" : "Your replies"} ({turns.length}) ·{" "}
+            {latest.reply.slice(0, 52)}
+          </summary>
+          {turns.map((turn, i) => (
+            <p key={i}>
+              {turn.question}
+              <br />
+              <b>{turn.reply}</b>
+            </p>
+          ))}
+        </details>
+      )}
+      <p aria-live="polite">{question}</p>
+      <form
+        className={ui.row}
+        onSubmit={(e) => {
+          e.preventDefault();
+          send();
+        }}
+      >
+        <input
+          value={text}
+          disabled={busy}
+          maxLength={500}
+          onChange={(e) => write(e.target.value)}
+          aria-label={hi ? "आपका जवाब" : "Your reply"}
+          placeholder={hi ? "जवाब लिखें…" : "Tell Kissa…"}
+        />
+        {live && !busy && <Voice hi={hi} onText={write} />}
+        <button
+          className={ui.green}
+          disabled={busy || !text.trim()}
+          aria-label={hi ? "भेजें" : "Send reply"}
+        >
+          {busy ? "…" : <Send />}
+        </button>
+      </form>
+      <small>
+        {failed
+          ? hi
+            ? "जवाब नहीं आया। फिर कोशिश करें।"
+            : "No response. Try again."
+          : mute
+            ? hi
+              ? "इस भाषा की आवाज़ उपलब्ध नहीं है।"
+              : "No local voice for this language."
+            : live
+              ? hi
+                ? "आवाज़ और बातचीत Sarvam को भेजी जाती हैं।"
+                : "Recording sends audio to Sarvam. Sending shares this conversation with Sarvam."
+              : hi
+                ? "डेमो के सवाल · बातें केवल इस सैर तक।"
+                : "Guided demo · replies last only for this walk."}
+      </small>
+    </section>
+  );
+}

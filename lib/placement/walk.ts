@@ -1,0 +1,137 @@
+import type { PlacedObject } from "../contracts/scene";
+
+export type Encounter =
+  | PlacedObject
+  | (Omit<PlacedObject, "asset"> & {
+      asset: "chai" | "flowers";
+      name: [string, string];
+    });
+export const vendors: Encounter[] = [
+  {
+    asset: "chai",
+    name: ["Ravi · Chai", "रवि · चाय"],
+    id: "chai-stall",
+    x: -14.5,
+    z: 11.72,
+    rotation: Math.PI,
+    size: [0.65, 1.79, 0.56],
+  },
+  {
+    asset: "flowers",
+    name: ["Meera · Flowers", "मीरा · फूल"],
+    id: "flowers-stall",
+    x: 1.2,
+    z: 11.1,
+    rotation: Math.PI,
+    size: [0.65, 1.72, 0.56],
+  },
+];
+export type Spot = { x: number; z: number };
+export const distance = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.z - b.z);
+export function landmark(o: Encounter) {
+  return !["floor", "left", "right", "back"].includes(o.asset);
+}
+import {
+  type Home,
+  type Block,
+  inDistrict,
+  houseWalls,
+  roomFurniture,
+} from "./home";
+export function district(home: Home) {
+  const blocks: Block[] = [
+    ...houseWalls(home),
+    ...roomFurniture(home),
+    [0, 12.7, 60, 0.6],
+    ...Array.from(
+      { length: 8 },
+      (_, i): Block => [(i - 4) * 8 + 3.4, 4.05, 0.19, 0.19],
+    ),
+    [-8.2, 5.05, 2.4, 1.23],
+    [17.5, 5.05, 2.4, 1.23],
+    [-6.7, 3.49, 1.25, 0.54],
+    [6.7, 3.49, 1.25, 0.54],
+  ];
+  return (p: Spot) =>
+    inDistrict(p.x, p.z, home) &&
+    !blocks.some(
+      ([x, z, w, d]) =>
+        Math.abs(p.x - x) < w / 2 + 0.16 && Math.abs(p.z - z) < d / 2 + 0.16,
+    );
+}
+export function canStand(
+  at: Spot,
+  items: Encounter[],
+  inside?: (p: Spot) => boolean,
+) {
+  return (
+    (inside ? inside(at) : Math.abs(at.x) <= 3.75 && Math.abs(at.z) <= 2.75) &&
+    !items.some((o) => {
+      if (!landmark(o)) return false;
+      if (o.asset === "neem") return distance(at, o) < 0.46;
+      return (
+        Math.abs(at.x - o.x) < o.size[0] / 2 + 0.17 &&
+        Math.abs(at.z - o.z) < o.size[2] / 2 + 0.17
+      );
+    })
+  );
+}
+export function entrance(items: Encounter[]) {
+  for (let z = 2.65; z >= -2.65; z -= 0.25)
+    for (let i = 0; i <= 28; i++) {
+      const p = { x: (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.25, z };
+      if (canStand(p, items)) return p;
+    }
+  return { x: 0, z: 2.65 };
+}
+
+// Breadth-first search on the same quarter-metre grid as the editor.
+// Choose a reachable viewing position even if a prop blocks the tap.
+export function pathTo(
+  start: Spot,
+  goal: Spot,
+  items: Encounter[],
+  object?: Encounter,
+  inside?: (p: Spot) => boolean,
+) {
+  const queue = [start],
+    parents = [-1],
+    seen = new Set(["0,0"]);
+  let best = 0,
+    score = Infinity;
+  for (let i = 0; i < queue.length; i++) {
+    const p = queue[i];
+    const range = object
+      ? Math.max(1.1, Math.min(2.1, object.size[1] * 1.27))
+      : 0;
+    const cost = object
+      ? Math.abs(distance(p, goal) - range) +
+        0.58 * Math.abs(p.x - goal.x) +
+        Math.max(0, ("name" in object ? -1 : 1) * (goal.z - p.z)) * 2
+      : distance(p, goal);
+    if (cost < score) {
+      best = i;
+      score = cost;
+    }
+    if (score < 0.03) break;
+    for (const [dx, dz] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const x = p.x + dx * 0.25,
+        z = p.z + dz * 0.25;
+      const key =
+        Math.round((x - start.x) * 4) + "," + Math.round((z - start.z) * 4);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (!canStand({ x, z }, items, inside)) continue;
+      queue.push({ x, z });
+      parents.push(i);
+    }
+  }
+  const path: Spot[] = [];
+  for (let i = best; i > 0; i = parents[i]) path.push(queue[i]);
+  return path.reverse();
+}

@@ -76,6 +76,17 @@ Test the local demo at `/` with `KISSA_FIXTURE_MODE=1`. Keep each of the four pr
 - Next, agree with Nandi on the shared room representation of the new assets before sending them to live rooms. Keep the model pack separate from the two Day 1 reviews.
 - X draft, unsent — “What made Dadi’s courtyard hers? The weave of the charpai, a little radio and the matka beside the hand pump. We’ve added nine original 3D models to Kissa’s courtyard demo. Now you can zoom in on the details.” Queue the project update after public review. Submit a social link only after approved publication. Both Sarvam checks are pending.
 
+### Neighborhood walk · `feat/courtyard-models`
+
+Start the demo and choose **Explore village** or **Explore city**. Each preset includes a market, street loop and a family plot. An empty studio gets a furnished example for the walk. A studio with accepted objects carries those objects into the courtyard. Leaving the walk restores the editor. The house is a separate local layout. Nearby buildings are scenery.
+
+- Tap the road or walk with WASD. Drag or press arrow keys to look. Tap a marker, press E near a landmark or use **Walk to**. Try Meera at the flower stall and Ravi near the chai stall. **Go home** navigates through the gate. The pump, radio and trunk react to visits. The color of a visited marker changes.
+- In **Build house** try “Blue city house, kitchen on the right, bedroom on the left” or “गाँव में नीला घर, दाईं ओर रसोई, बाईं ओर बैठक”. The parser recognises setting, colour and left, rear and right room assignments. A wall closes an unused wing. Review the cutaway, keep or discard. **Undo house** restores a previous plan. Up to twelve confirmed plans live under `kissa:house:v1`. No family text or voice enters that key.
+- When Sarvam is enabled, the mic sends a short clip for transcription. Review the text before sending. The server action sends up to four exchanges about the selected object or fictional neighbor for a follow-up. Audio playback uses a local browser voice if available. The offline version uses written question sequences. Conversation history is held in memory until the visit ends. No shared room writes or voice storage.
+- [House plan](../lib/placement/home.ts), [walking routes](../lib/placement/walk.ts), [scene](../components/scene/District.tsx), [camera](../components/scene/WalkCamera.tsx), [neighbors](../components/scene/Neighbor.tsx) and [walk controls](../components/studio/walk/Walk.tsx) are separate from Nandi’s API and Janvi’s memory panel. Before public hosting agree on authenticated access and provider usage limits, then integrate room permissions and the consent flow.
+- The production build, 108 unit tests and nine Chrome checks passed locally. The guide was tested using mocked provider replies. Browser tests run in fixture mode. Live voice, physical phones and multiplayer remain unverified.
+- X draft, unsent — “Start in a village lane or a city market. Walk home, choose which side the kitchen was on and stop by the hand pump. What’s the first detail you remember about your grandparents’ home?” Project and social updates await authorization and public evidence. No submission or points confirmed.
+
 ## December 26 · Connect a real room
 
 - [ ] Add `/room/[roomId]`. The demo keeps its separate state. In a real room, use Nandi’s `getScene` and `subscribeToRoom`. Show loading, denied, offline and retry states. Reset selection and unsubscribe on room change. Ignore late responses from the previous room.

@@ -22,6 +22,13 @@ export const mat = (name, color, rough = 0.75, metal = 0, map = null) => ({
   map,
 });
 const parts = new Map();
+// Articulated pieces retain a local pivot when material batches are combined.
+let joint = null;
+export function articulate(name, origin, draw) {
+  joint = { name, origin, finishes: new Map() };
+  draw();
+  joint = null;
+}
 export function put(material, geo, pos = [0, 0, 0], rotation = [0, 0, 0]) {
   if (!geo.index) geo = mergeVertices(geo);
   geo.applyQuaternion(
@@ -30,6 +37,12 @@ export function put(material, geo, pos = [0, 0, 0], rotation = [0, 0, 0]) {
       : new T.Quaternion().setFromEuler(new T.Euler(...rotation)),
   );
   geo.translate(...pos);
+  if (joint) {
+    if (!joint.finishes.has(material))
+      joint.finishes.set(material, { ...material, joint });
+    material = joint.finishes.get(material);
+    geo.translate(...joint.origin.map((x) => -x));
+  }
   if (!parts.has(material)) parts.set(material, []);
   parts.get(material).push(geo);
 }
@@ -201,7 +214,22 @@ export function emit(name) {
         });
     }
     faces += g.index.count / 3;
-    gltf.meshes[0].primitives.push({
+    let mesh = 0;
+    if (m.joint) {
+      const part = m.joint;
+      if (part.mesh === undefined) {
+        part.mesh = gltf.meshes.push({ name: part.name, primitives: [] }) - 1;
+        const id =
+          gltf.nodes.push({
+            name: part.name,
+            translation: part.origin,
+            mesh: part.mesh,
+          }) - 1;
+        (gltf.nodes[0].children ??= []).push(id);
+      }
+      mesh = part.mesh;
+    }
+    gltf.meshes[mesh].primitives.push({
       attributes,
       material: gltf.materials.push(desc) - 1,
       indices: accessor(g.index.array, "SCALAR", g.index.count),

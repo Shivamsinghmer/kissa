@@ -77,7 +77,7 @@ function Controls({ reset, focus }: { reset: number; focus?: PlacedObject }) {
     />
   );
 }
-function Model({ item }: { item: PlacedObject }) {
+export function Model({ item }: { item: PlacedObject }) {
   const { asset, size } = item;
   switch (asset) {
     case "floor":
