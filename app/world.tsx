@@ -400,6 +400,7 @@ function Controls({ reset }: { reset: number }) {
   return (
     <OrbitControls
       makeDefault
+      enableDamping={false}
       enablePan={false}
       minDistance={6}
       maxDistance={48}
