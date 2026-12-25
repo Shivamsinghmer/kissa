@@ -438,10 +438,12 @@ aside button.on {
 @media (max-width: 720px) {
   .room-head { top: 6px; }
   .room-head h1 { font-size: 0.9rem; }
-  .room-head p { font-size: 0.6rem; }
+  /* The count line wraps into the strip on a narrow screen; the strip's own
+     counts say the same thing, so it is hidden here. */
+  .room-head p { display: none; }
   /* One scrolling row, so the strip never wraps into the scene. */
   .people {
-    top: 50px;
+    top: 40px;
     gap: 6px;
     flex-wrap: nowrap;
     justify-content: flex-start;
