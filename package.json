@@ -1,0 +1,39 @@
+{
+  "name": "kissa",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "vitest run lib",
+    "dev": "next dev -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "outreach": "node scripts/outreach.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.96.0",
+    "next": "^16.5.3",
+    "next-intl": "^4.17.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}

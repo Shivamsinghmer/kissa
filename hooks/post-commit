@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "Kissa $(git rev-parse --short HEAD) | TASKS.md: push public evidence, draft X update, submit post URL + project progress, verify points. Run npm run outreach."
+

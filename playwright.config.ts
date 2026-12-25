@@ -1,0 +1,14 @@
+import { defineConfig } from "@playwright/test";
+export default defineConfig({
+  testDir: "e2e",
+  use: {
+    baseURL: "http://127.0.0.1:3189",
+    channel: "chrome",
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
+  },
+  webServer: {
+    command: "npm run start -- -p 3189",
+    url: "http://127.0.0.1:3189",
+    env: { SARVAM_API_KEY: "" },
+  },
+});
