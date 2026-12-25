@@ -1,7 +1,7 @@
 "use client";
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { describeChanges } from "../lib/catalogue";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { create } from "zustand";
@@ -28,35 +28,8 @@ const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
   en: {
-    title: "Which place would you like to remember?",
-    hint: "Describe a place or add a detail…",
-    keep: "Keep changes",
-    cancel: "Discard",
-    empty:
       "Try a courtyard, three walls, a neem tree, two charpais or a radio.",
-    local: "Local demo",
-    preview: "Preview",
-    undo: "Undo",
-    saved: "Saved in this browser",
-    failed: "Browser storage unavailable. Changes are temporary.",
-    play: "Play voice",
-    translation: "In English",
-    undescribed:
       "Nobody has described this yet. Speak about it and it fills in.",
-    voiceNote: "Fixture voice, spoken by this browser.",
-    close: "Close",
-    room: "Our aangan",
-    remembered: "remembered by",
-    of: "of",
-    addMemory: "Add a memory",
-    describe: "Describe a detail",
-    playRoom: "Play the room",
-    stop: "Stop",
-    notYet: "not yet remembered",
-    peopleTitle: "Who remembers this room",
-    save: "Save memory",
-    saved: "Saved in this browser only. A live room keeps it privately.",
-    speaking: "Playing",
   },
   hi: {
     title: "आप किस जगह को याद करना चाहेंगे?",
@@ -67,7 +40,6 @@ const messages = {
     local: "स्थानीय डेमो",
     preview: "झलक",
     undo: "वापस लें",
-    saved: "इस ब्राउज़र में सहेजा गया",
     failed: "ब्राउज़र में सहेज नहीं पाए। बदलाव अस्थायी हैं।",
     play: "आवाज़ सुनें",
     translation: "हिंदी में",
@@ -288,6 +260,18 @@ function Editor({ live, auth }: Props) {
   }
   const { steps } = useHistory(),
     scene = steps.at(-1)!;
+
+  const [extra, keep] = useState<VoiceMemory[]>([]),
+    [sheet, openSheet] = useState(false),
+    [draft, write] = useState(""),
+    [person, pickPerson] = useState<string | null>(null),
+    [playing, setPlaying] = useState<number | null>(null),
+    [selected, pick] = useState<string | null>(null),
+    [pending, show] = useState<Scene | null>(null),
+    [text, edit] = useState(""),
+    [msg, say] = useState(""),
+    [busy, wait] = useState(false),
+    [reset, center] = useState(0);
   const voices = [...demoVoices, ...extra];
   const roster = people(voices);
   const highlighted = person
@@ -314,17 +298,6 @@ function Editor({ live, auth }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
-  const [extra, keep] = useState<VoiceMemory[]>([]),
-    [sheet, openSheet] = useState(false),
-    [draft, write] = useState(""),
-    [person, pickPerson] = useState<string | null>(null),
-    [playing, setPlaying] = useState<number | null>(null),
-    [selected, pick] = useState<string | null>(null),
-    [pending, show] = useState<Scene | null>(null),
-    [text, edit] = useState(""),
-    [msg, say] = useState(""),
-    [busy, wait] = useState(false),
-    [reset, center] = useState(0);
   function saveMemory() {
     const text = draft.trim();
     if (!text) return;

@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     );
 
   const payload = (await response.json().catch(() => null)) as {
-    audios?: unknown;
+    audios?: string[];
   } | null;
   const audio = z.string().min(1).safeParse(payload?.audios?.[0]);
   if (!audio.success)
