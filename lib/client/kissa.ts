@@ -1,0 +1,250 @@
+/**
+ * Live implementation of KissaClient.
+ *
+ * The Supabase browser client is created lazily, so importing this module (or
+ * the fixture module) never touches credentials and never creates a client.
+ * Calls whose server routes or migrations do not exist yet reject with
+ * "unavailable" instead of returning empty data that looks saved.
+ */
+import {
+  KissaError,
+  type CreatedRoom,
+  type KissaClient,
+  type RoomSummary,
+  type SceneObject,
+  type SceneSnapshot,
+  type SessionUser,
+} from "../contracts/rooms";
+
+type SupabaseBundle = Awaited<ReturnType<typeof loadSupabase>>;
+
+async function loadSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key)
+    throw new KissaError(
+      "unavailable",
+      "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, or use the fixture client.",
+    );
+  const { createClient } = await import("@supabase/supabase-js");
+  return { client: createClient(url, key) };
+}
+
+let cached: SupabaseBundle | null = null;
+
+async function supabase() {
+  if (!cached) cached = await loadSupabase();
+  return cached.client;
+}
+
+function unavailable(what: string): never {
+  throw new KissaError(
+    "unavailable",
+    what +
+      " is not connected yet. This needs the matching server route and migration.",
+  );
+}
+
+function toKissaError(error: {
+  code?: string;
+  message?: string;
+  status?: number;
+}) {
+  if (error.code === "PGRST116" || error.status === 404)
+    return new KissaError("not_found", "That item does not exist.");
+  if (error.status === 401)
+    return new KissaError("unauthenticated", "Sign in again.");
+  if (error.status === 403 || error.code === "42501")
+    return new KissaError("denied", "You do not have access to that room.");
+  return new KissaError("network", error.message || "Could not reach the server.");
+}
+
+/** Legacy rooms.scene stores asset names; give each a stable id until UUIDs land. */
+function fromLegacyScene(scene: unknown): SceneObject[] {
+  if (!Array.isArray(scene)) return [];
+  const seen = new Map<string, number>();
+  const objects: SceneObject[] = [];
+  scene.forEach((entry, index) => {
+    if (typeof entry !== "string") return;
+    const count = (seen.get(entry) ?? 0) + 1;
+    seen.set(entry, count);
+    objects.push({
+      id: entry + "-" + count,
+      asset: entry,
+      x: (index % 3) - 1,
+      z: Math.floor(index / 3),
+      rotation: 0,
+    });
+  });
+  return objects;
+}
+
+export function createLiveClient(): KissaClient {
+  return {
+    mode: "live",
+
+    async requestSignIn(email: string) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+        throw new KissaError("invalid", "Enter a valid email address.");
+      const client = await supabase();
+      const { error } = await client.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo:
+            typeof window === "undefined" ? undefined : window.location.origin,
+        },
+      });
+      if (error) throw toKissaError(error);
+      return { sent: true } as const;
+    },
+
+    async verifyCode(email: string, code: string) {
+      const client = await supabase();
+      const { data, error } = await client.auth.verifyOtp({
+        email,
+        token: code,
+        type: "email",
+      });
+      if (error) throw toKissaError(error);
+      const user = data.user;
+      if (!user)
+        throw new KissaError("unauthenticated", "That code did not sign in.");
+      return { id: user.id, email: user.email ?? null } satisfies SessionUser;
+    },
+
+    async signOut() {
+      const client = await supabase();
+      const { error } = await client.auth.signOut();
+      if (error) throw toKissaError(error);
+    },
+
+    onSessionChange(observer: (value: SessionUser | null) => void) {
+      let cleanup = () => {};
+      void supabase()
+        .then((client) => {
+          const { data } = client.auth.onAuthStateChange((_event, session) => {
+            observer(
+              session?.user
+                ? { id: session.user.id, email: session.user.email ?? null }
+                : null,
+            );
+          });
+          cleanup = () => data.subscription.unsubscribe();
+        })
+        .catch(() => observer(null));
+      return () => cleanup();
+    },
+
+    async getProfile() {
+      return unavailable("Profile storage");
+    },
+
+    async updatePreferences() {
+      return unavailable("Profile preferences");
+    },
+
+    async getMyRooms() {
+      const client = await supabase();
+      const { data, error } = await client
+        .from("rooms")
+        .select("id,title,revision,created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw toKissaError(error);
+      return (data ?? []).map<RoomSummary>((row) => ({
+        id: String(row.id),
+        title: String(row.title),
+        revision: Number(row.revision ?? 0),
+        role: "host" as const,
+        updatedAt: String(row.created_at ?? new Date().toISOString()),
+      }));
+    },
+
+    async createRoom(title: string) {
+      const trimmed = title.trim();
+      if (trimmed.length < 1 || trimmed.length > 120)
+        throw new KissaError(
+          "invalid",
+          "Give the room a title of 1 to 120 characters.",
+        );
+      const client = await supabase();
+      const { data, error } = await client
+        .from("rooms")
+        .insert({ title: trimmed })
+        .select("id,title,revision")
+        .single();
+      if (error) throw toKissaError(error);
+      return {
+        id: String(data.id),
+        title: String(data.title),
+        revision: Number(data.revision ?? 0),
+      } satisfies CreatedRoom;
+    },
+
+    async createInvite() {
+      return unavailable("Invitations");
+    },
+
+    async joinRoom() {
+      return unavailable("Joining by invitation");
+    },
+
+    async getScene(roomId: string) {
+      const client = await supabase();
+      const { data, error } = await client
+        .from("rooms")
+        .select("id,revision,scene")
+        .eq("id", roomId)
+        .single();
+      if (error) throw toKissaError(error);
+      return {
+        roomId: String(data.id),
+        revision: Number(data.revision ?? 0),
+        objects: fromLegacyScene(data.scene),
+      } satisfies SceneSnapshot;
+    },
+
+    async proposeScene() {
+      return unavailable("Shared proposals");
+    },
+
+    async reviewProposal() {
+      return unavailable("Approving a proposal");
+    },
+
+    async undoScene() {
+      return unavailable("Undo on the server");
+    },
+
+    subscribeToRoom() {
+      return () => {};
+    },
+
+    async getMemories() {
+      return unavailable("Stories and questions");
+    },
+
+    async addStory() {
+      return unavailable("Stories");
+    },
+
+    async addQuestion() {
+      return unavailable("Questions");
+    },
+
+    async answerQuestion() {
+      return unavailable("Answers");
+    },
+
+    async deleteStory() {
+      return unavailable("Deleting a story");
+    },
+
+    async uploadRecording() {
+      return unavailable("Private audio upload");
+    },
+
+    async getPlaybackUrl() {
+      return unavailable("Audio playback");
+    },
+  };
+}
