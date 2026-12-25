@@ -53,3 +53,52 @@ test("a memory added here stays in this browser", async ({ page }) => {
     "यहाँ चारपाई पर दादा जी सोते थे",
   );
 });
+
+// The tests above only prove the parts exist. On a phone the header, the
+// people strip and the primary action share a small screen, and the last three
+// layout passes shipped with them on top of each other, so measure the boxes.
+test("the phone header, strip and action never overlap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Our aangan" }),
+  ).toBeVisible();
+  const boxes = await page.evaluate(() => {
+    const selectors = [
+      "header strong",
+      ".room-head",
+      "header > span",
+      "header select",
+      ".people",
+      ".add-memory",
+    ];
+    return selectors.map((sel) => {
+      const el = document.querySelector(sel);
+      const rect = el ? el.getBoundingClientRect() : null;
+      return {
+        sel,
+        present: Boolean(el),
+        x: rect ? rect.x : 0,
+        y: rect ? rect.y : 0,
+        w: rect ? rect.width : 0,
+        h: rect ? rect.height : 0,
+      };
+    });
+  });
+  for (const box of boxes) expect(box.present, box.sel + " is on the page").toBe(true);
+  const overlaps = (a: (typeof boxes)[number], b: (typeof boxes)[number]) =>
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  // Every header item is in one row, so no pair of them may share pixels.
+  const header = boxes.filter((box) => !box.sel.startsWith(".") || box.sel === ".room-head");
+  for (let i = 0; i < header.length; i += 1)
+    for (let j = i + 1; j < header.length; j += 1)
+      expect(
+        overlaps(header[i], header[j]),
+        header[i].sel + " overlaps " + header[j].sel,
+      ).toBe(false);
+  const strip = boxes.find((box) => box.sel === ".people")!;
+  const action = boxes.find((box) => box.sel === ".add-memory")!;
+  expect(strip.y + strip.h, "the strip clears the primary action").toBeLessThanOrEqual(
+    action.y,
+  );
+});
