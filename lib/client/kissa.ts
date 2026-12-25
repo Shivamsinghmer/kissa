@@ -346,12 +346,55 @@ export function createLiveClient(): KissaClient {
       );
     },
 
-    async uploadRecording() {
-      return unavailable("Private audio upload");
+    async uploadRecording(
+      roomId: string,
+      objectId: string,
+      blob: Blob,
+      consent: boolean,
+    ) {
+      const token = await accessToken();
+      const form = new FormData();
+      form.set("objectId", objectId);
+      form.set("consent", consent ? "yes" : "no");
+      form.set("file", blob, "recording.m4a");
+      const response = await fetch(
+        "/api/rooms/" + encodeURIComponent(roomId) + "/audio",
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: form,
+        },
+      ).catch(() => {
+        throw new KissaError(
+          "network",
+          "Could not reach the server. Try again.",
+        );
+      });
+      const payload = (await response.json().catch(() => null)) as {
+        audioRef?: string;
+        error?: string;
+        message?: string;
+      } | null;
+      if (!response.ok || !payload?.audioRef) {
+        const code = ERROR_CODES.includes(payload?.error as ErrorCode)
+          ? (payload?.error as ErrorCode)
+          : "network";
+        throw new KissaError(
+          code,
+          payload?.message || "Could not store the recording.",
+        );
+      }
+      return { audioRef: payload.audioRef };
     },
 
-    async getPlaybackUrl() {
-      return unavailable("Audio playback");
+    async getPlaybackUrl(roomId: string, storyId: string) {
+      return routeCall<{ url: string }>(
+        "/api/rooms/" +
+          encodeURIComponent(roomId) +
+          "/audio/" +
+          encodeURIComponent(storyId) +
+          "/url",
+      );
     },
   };
 }
