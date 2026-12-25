@@ -14,3 +14,17 @@ Run npm test, npm run build and npx playwright test (installed Chrome, port 3189
 ## Family session log template
 
 Date / anonymous session ID / language / device / task / outcome / time / observed confusion / fix owner / retest. Obtain consent before storing any media. Do not commit identifiable observations.
+
+## Day 1 live checks · Dec 25
+
+Use Node 24 and an ignored .env.local with all three variables. Disable fixture mode. In Windows PowerShell run ./scripts/synthetic-clip.ps1 once to generate private/courtyard.wav. On other systems supply a synthetic English WAV saying “There was a large courtyard with a tree and a radio.” Keep the clip under 30 seconds. The opt-in npm run test:live command uploads that clip and makes four additional Sarvam requests. Only use the synthetic clip. CI never runs this suite.
+
+- Seven live checks passed. 105B interpreted Hindi and Hinglish. Translate produced both directions. Saaras recognized a synthetic English clip. Supabase Auth accepted the publishable key with email enabled. The anonymous REST role received 42501 on rooms.
+- The public schema was initially missing. Applied 202612250001_rooms.sql in a transaction in the Kissa dashboard. Executed supabase/tests/rooms.sql with a rollback. A simulated authenticated owner inserted and read the test room. An unrelated user saw no rooms. No test room persisted.
+- A test sign-in email arrived. Delivery is separate from completing sign-in. Do not record links, OTPs, addresses or session identifiers here.
+- Live HTTP replay produced floor, three walls, neem with two beds, and radio in sequence. The phrase suite is synthetic and does not establish human-reviewed command accuracy.
+- Development request tally through this replay, including retries and diagnostics, was 12 chat, 7 translation and 3 transcription attempts. This is a request count. Billed credit usage requires dashboard reconciliation.
+
+### Feedback evidence for review
+
+Translate rejected source_language_code auto with HTTP 400. Explicit hi-IN and en-IN succeeded. The initial plain array prompt sometimes yielded no objects for a valid Hindi sentence. JSON object output with examples passed repeated Hindi and Hinglish checks. Track regressions before drawing model-wide conclusions.

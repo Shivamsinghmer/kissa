@@ -19,13 +19,17 @@ The author owns the draft. The submission lead owns publication and verification
 |---|---|---|---|---|
 | Public foundation 8bce97e and local scene restoration | Submission lead | [Draft 1](HACKATHON.md) | Both unsent | Unknown |
 | Team onboarding f704cc8 and Node 24 CI action updates | Submission lead | [Day 1 alternative](HACKATHON.md#team-update) | Both unsent | Unknown |
+| Live Sarvam and Supabase checks | Submission lead | [Live draft](HACKATHON.md#live-integrations) | Both unsent | Unknown |
 
 ## Day 1 · Dec 25
 - [x] B1 scaffold Next, responsive canvas, procedural assets, preview and undo
 - [x] B2 add validated server adapters, optional OTP UI, migration and two initial UI languages
-- [ ] B2 configure credentials privately, run [integration checks](TESTING.md), record usage and fix failures
-- [ ] B1 collect component and asset libraries with licences
-- [ ] Research lead gather multilingual descriptions and schedule family tests
+- [x] B2 configure credentials, run seven live checks, apply rooms schema and verify isolation
+- [ ] Confirm the email callback in the browser. Indus daily spend checked privately, hackathon credit conversion unknown.
+- [x] B1 register seven procedural assets with bilingual labels in lib/catalogue.ts
+- [ ] B1 review external library licences when supplied
+- [x] Add 24 synthetic Hindi, English and Hinglish cases
+- [ ] Research lead collect volunteer phrases and schedule family tests
 - [ ] All review [architecture](REVIEW.md), register individually and confirm Discord team instructions
 - [x] Publish public repo and verify main on GitHub
 - [ ] Submission lead verify commit credit, submit Started and post 1

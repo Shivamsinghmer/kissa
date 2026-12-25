@@ -30,7 +30,9 @@ Run `npm run verify` with Google Chrome installed and port 3189 free. It runs Vi
 Copy .env.example to .env.local. Restart after changes. Use fictional inputs.
 
 - Set SARVAM_API_KEY server-side for [105B](https://docs.sarvam.ai/api/token-factory/chat-completions), [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) and [Translate](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate). Selecting audio sends it immediately. Live mode consumes credits. Keep it local until access and quota controls land.
-- For host login set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from a development project. Enable email OTP and include {{ .Token }} in the signup and login email templates. Apply supabase/migrations/202612250001_rooms.sql once in the development SQL editor. Login alone does not persist scenes. Never use a service role key in the browser.
+- For host login set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from a development project. Enable email OTP and include {{ .Token }} in the signup and login email templates. For a new project only, apply supabase/migrations/202612250001_rooms.sql once in the development SQL editor. The shared Kissa project already has this migration. For link-based sign-in, allow the local callback URL in Supabase. Login alone does not persist scenes. Never use a service role key in the browser.
+
+See [live testing](TESTING.md) for the opt-in provider checks. Use only synthetic inputs.
 
 ## Team index
 

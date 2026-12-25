@@ -24,3 +24,9 @@ Attach a short fictional courtyard capture after verifying the build. Next stori
 Alternative Day 1 draft, unpublished. Choose one Day 1 post and submit its URL once.
 
 Kissa is public! Our 3D courtyard demo now remembers approved edits in the same browser. Teammates can build and test without API keys. https://github.com/Shivamsinghmer/kissa @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+
+## Live integrations
+
+Unpublished Day 1 alternative. Use fictional inputs and crop all account details.
+
+Kissa now turns “Ek bada aangan tha” into a 3D courtyard. We tested Saaras speech recognition, Sarvam 105B scene previews and Hindi ↔ English captions with Sarvam Translate. https://github.com/Shivamsinghmer/kissa @SarvamAI @SarvamForDevs #SarvamYearEndHackathon

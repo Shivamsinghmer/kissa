@@ -9,12 +9,12 @@ for (const [endpoint, payload, expected] of [
   ["translate", { translated_text: "Courtyard" }, { caption: "Courtyard" }],
   [
     "v1/chat/completions",
-    { choices: [{ message: { content: '["floor"]' } }] },
+    { choices: [{ message: { content: '{"actions":["floor"]}' } }] },
     { actions: ["floor"] },
   ],
   [
     "v1/chat/completions",
-    { choices: [{ message: { content: '["DELETE"]' } }] },
+    { choices: [{ message: { content: '{"actions":["DELETE"]}' } }] },
     null,
   ],
 ] as const)

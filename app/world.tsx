@@ -1,6 +1,7 @@
 "use client";
 import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls } from "@react-three/drei";
+import { catalogue } from "../lib/catalogue";
 import type { Scene } from "../lib/scene";
 type XYZ = [number, number, number];
 function Box({ p, s, c }: { p: XYZ; s: XYZ; c: string }) {
@@ -81,15 +82,20 @@ export default function World({
         fadeDistance={34}
       />
       {items.includes("floor") && (
-        <Box p={[0, -0.075, 0]} s={[8, 0.15, 6]} c="#dfaa7a" />
+        <Box p={[0, -0.075, 0]} s={catalogue.floor.size} c="#dfaa7a" />
       )}
       {items.includes("back") && (
-        <Box p={[0, 1, -3]} s={[8, 2, 0.16]} c="#edbd90" />
+        <Box p={[0, 1, -3]} s={catalogue.back.size} c="#edbd90" />
       )}
       {[-1, 1].map(
         (x) =>
           items.includes(x < 0 ? "left" : "right") && (
-            <Box key={x} p={[4 * x, 1, 0]} s={[0.16, 2, 6]} c="#e5ac7b" />
+            <Box
+              key={x}
+              p={[4 * x, 1, 0]}
+              s={catalogue[x < 0 ? "left" : "right"].size}
+              c="#e5ac7b"
+            />
           ),
       )}
       {items.includes("neem") && (

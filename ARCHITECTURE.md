@@ -20,7 +20,7 @@ flowchart LR
  S -. optional .-> O[Supabase email OTP]
 ```
 
-The route passes typed descriptions and asset IDs to 105B, selected clips to Saaras and translation requests to Translate. Upload returns editable text. Preview requires another explicit action. No audio is written by Kissa. Configured sign-in is independent of local scene state. Without auth configuration, validated snapshots restore from browser storage. With auth configured the history remains in memory only to avoid sharing layouts between accounts. The owner-only migration is staged separately. No server endpoint currently saves a scene.
+The route passes typed descriptions and asset IDs to 105B, selected clips to Saaras and translation requests to Translate. Upload returns editable text. Preview requires another explicit action. No audio is written by Kissa. Configured sign-in is independent of local scene state. Without auth configuration, validated snapshots restore from browser storage. With auth configured the history remains in memory only to avoid sharing layouts between accounts. The owner-only rooms migration is applied to the development project. The SQL isolation test uses a transaction that rolls back. No server endpoint currently saves a scene.
 
 ## Proposed pilot
 
@@ -75,7 +75,7 @@ erDiagram
 
 Today POST /api/memory accepts multipart text (1–500 characters), repeated asset fields, optional translate=yes and target=hi or en, or file for transcription. Success returns actions, caption or text respectively. Invalid input returns 400, upstream failure 502, missing integration 503. Asset arrays are bounded to eight entries. The renderer uses fixed metre positions and one 8 × 6 floor. Walls imply a floor. Repeated assets deduplicate except two beds.
 
-Next replace string IDs with versioned operations from PLAN §6. Assign UUIDs at creation. Keep model output declarative. Resolve references and snap to 0.25 m inside 24 × 24 m bounds, check footprints and opening containment, ask for clarification on ambiguous objects. Unknown items become labelled markers. Keep destructive operations behind independent controls. Store licensed GLB paths, attribution, dimensions, aliases and procedural fallback per asset. No supplied libraries yet.
+Next replace string IDs with versioned operations from PLAN §6. Assign UUIDs at creation. Keep model output declarative. Resolve references and snap to 0.25 m inside 24 × 24 m bounds, check footprints and opening containment, ask for clarification on ambiguous objects. Unknown items become labelled markers. Keep destructive operations behind independent controls. Store licensed GLB paths, attribution, dimensions, aliases and procedural fallback per asset. lib/catalogue.ts contains bilingual names, placement categories and approximate bounds for the seven original procedural meshes in app/world.tsx. No external model files are included.
 
 ## Tradeoffs for review
 

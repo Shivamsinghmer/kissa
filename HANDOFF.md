@@ -14,8 +14,8 @@ Node 24 on Windows. The baseline includes mocked provider checks, mobile and des
 
 ## Resume here
 
-1. Run npm run outreach and open TASKS.md. Initial post drafted only. Foundation pushed to public GitHub. No X post, leaderboard submission or verified points yet.
-2. Configure development credentials via ignored .env.local, restart and execute TESTING.md. No live Sarvam usage or Supabase migration verified. No API quota or membership guard yet. Do not expose a credentialed server publicly.
+1. Run npm run outreach and open TASKS.md. Post alternatives drafted only. Foundation pushed to public GitHub. No X post, leaderboard submission or verified points yet.
+2. Seven live checks passed on Dec 25. The rooms migration was applied manually in the Kissa SQL editor. Do not rerun it there. The rollback test verified owner access and isolation. Email delivery verified, user callback pending. See TESTING.md for opt-in reproduction. No API quota or membership guard yet. Do not expose a credentialed server publicly.
 3. Review the diagrams together. Build membership and transactional approvals next. Replace fixed placements and array snapshots with object IDs and events. Approved demo layouts and undo history now survive reload in this browser when Supabase auth is unconfigured. No shared rooms, stored stories, integrated microphone or 23-language catalogue yet.
 4. Follow AGENTS.md after each change. Keep personal contacts and tokens outside Git.
 

@@ -26,7 +26,8 @@ export function propose(scene: Scene, actions: Scene) {
 export function fixture(input: string) {
   const s = input.toLowerCase();
   const result: Scene = [];
-  if (/remove|move|delete|undo|नहीं|nahi|don't/.test(s)) return result;
+  if (/remove|move|delete|undo|\b(no|not|without)\b|नहीं|nahi|don't/.test(s))
+    return result;
   if (/floor|courtyard|a+ngan|आँगन|आंगन|फ़र्श/.test(s)) result.push("floor");
   if (/wall|de+wa+r|दीवार/.test(s)) {
     if (/three|teen|तीन|3|walls/.test(s)) result.push("back", "left", "right");
@@ -36,7 +37,7 @@ export function fixture(input: string) {
       );
   }
   if (/neem|tree|ped|नीम|पेड़/.test(s)) result.push("neem");
-  if (/charpai|bed|चारपाई|खाट/.test(s)) {
+  if (/charpai|\bbeds?\b|चारपाई|खाट/.test(s)) {
     result.push("charpai");
     if (/two|\bdo\b|दो|2/.test(s)) result.push("charpai");
   }

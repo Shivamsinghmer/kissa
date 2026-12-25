@@ -2,8 +2,8 @@
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { schema } from "../lib/scene";
-import { NextIntlClientProvider, useTranslations } from "next-intl";
+import { describeChanges } from "../lib/catalogue";
+import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { create } from "zustand";
 import {
   Sun,
@@ -13,7 +13,7 @@ import {
   Languages,
   AudioLines,
 } from "lucide-react";
-import { Scene, propose } from "../lib/scene";
+import { Scene, propose, schema } from "../lib/scene";
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
@@ -85,6 +85,7 @@ export default function Studio(props: Props) {
 }
 function Editor({ live, auth }: Props) {
   const t = useTranslations();
+  const locale = useLocale();
   const [storage, setStorage] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
@@ -173,16 +174,7 @@ function Editor({ live, auth }: Props) {
         {pending ? (
           <div className="row">
             <b>
-              {t("preview")} ·{" "}
-              {pending
-                .filter(
-                  (x) =>
-                    !scene.includes(x) ||
-                    (x === "charpai" &&
-                      pending.filter((y) => y === x).length >
-                        scene.filter((y) => y === x).length),
-                )
-                .join(", ")}
+              {t("preview")} · {describeChanges(scene, pending, locale)}
             </b>
             <button onClick={() => show(null)}>{t("cancel")}</button>
             <button

@@ -53,7 +53,7 @@ export async function POST(req: Request) {
       const result = await call("translate", {
         model: "sarvam-translate:v1",
         input: text,
-        source_language_code: "auto",
+        source_language_code: form.get("target") === "hi" ? "en-IN" : "hi-IN",
         target_language_code: form.get("target") === "hi" ? "hi-IN" : "en-IN",
       });
       return Response.json({
@@ -63,22 +63,30 @@ export async function POST(req: Request) {
     if (!key) return Response.json({ actions: fixture(text) });
     const result = await call("v1/chat/completions", {
       model: "sarvam-105b",
+      temperature: 0,
+      response_format: { type: "json_object" },
       reasoning_effort: null,
       max_tokens: 180,
       messages: [
         {
           role: "system",
           content:
-            "Extract additions only. Reply with a plain JSON array of strings from " +
+            'Extract scene additions from a family memory in any language. Past tense describes things to add. Return a JSON object with key "actions" containing an array of strings chosen from ' +
             assets.join(", ") +
-            ". Courtyard means floor. Three walls means back,left,right. Repeat charpai for two beds. Unsupported, corrections or unclear means []. Current scene " +
-            JSON.stringify(scene.data),
+            ". आँगन, आंगन, aangan, courtyard all mean floor. नीम, पेड़, ped or tree mean neem. तीन दीवारें or three walls means back,left,right. दो चारपाई or two beds means charpai twice. रेडियो means radio. Include the floor when a courtyard is mentioned even as context. For corrections or unsupported input return no actions. Existing objects: " +
+            (scene.data.join(", ") || "none"),
         },
+        { role: "user", content: "आंगन में एक रेडियो था" },
+        { role: "assistant", content: '{"actions":["floor","radio"]}' },
+        { role: "user", content: "Ped ke paas ek khat thi" },
+        { role: "assistant", content: '{"actions":["neem","charpai"]}' },
         { role: "user", content: text },
       ],
     });
     return Response.json({
-      actions: schema.parse(JSON.parse(result.choices[0].message.content)),
+      actions: schema.parse(
+        JSON.parse(result.choices[0].message.content).actions,
+      ),
     });
   } catch {
     return fail(
