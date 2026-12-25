@@ -28,16 +28,7 @@ export type VoiceMemory = {
 };
 
 /** The room a first-time visitor lands in: a courtyard that already has voices. */
-export const demoRoom: Scene = [
-  "floor",
-  "back",
-  "left",
-  "right",
-  "neem",
-  "charpai",
-  "charpai",
-  "radio",
-];
+export const demoRoom: Scene = ["floor", "neem", "charpai", "charpai", "radio"];
 
 export const demoVoices: VoiceMemory[] = [
   {
