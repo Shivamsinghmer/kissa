@@ -418,7 +418,7 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
     },
 
     async deleteStory(roomId: string, storyId: string) {
-      requireRoom(roomId);
+      const room = requireRoom(roomId);
       const story = stories.get(storyId);
       if (!story || story.roomId !== roomId)
         throw new KissaError("not_found", "That story does not exist.");
