@@ -341,14 +341,6 @@ aside button.on {
 .sheet small {
   color: #8d7660;
 }
-@media (max-width: 720px) {
-  .people {
-    bottom: 210px;
-  }
-  .room-head {
-    top: 66px;
-  }
-}
 
 /* Layout bands, bottom to top: input panel, primary action, people, gap count.
    Nothing shares a band, so nothing overlaps on a phone. */
@@ -377,13 +369,6 @@ aside button.on {
   font-style: normal;
   color: #a08a75;
   font-size: 0.66rem;
-}
-@media (max-width: 720px) {
-  .room-head { top: 62px; left: 16px; }
-  .people { bottom: 176px; width: calc(100vw - 16px); gap: 6px; }
-  .people button { padding: 6px 9px; font-size: 0.74rem; }
-  .primary { bottom: 112px; }
-  .ghost-count { bottom: 248px; }
 }
 
 /* Three bands that never touch: title in the header, people under it, and the
@@ -451,11 +436,23 @@ aside button.on {
   font-size: 0.64rem;
 }
 @media (max-width: 720px) {
-  .room-head { top: 8px; }
+  .room-head { top: 6px; }
   .room-head h1 { font-size: 0.9rem; }
-  .people { top: 54px; gap: 5px; }
-  .people button { padding: 5px 8px; font-size: 0.72rem; }
-  .primary { bottom: 112px; }
+  .room-head p { font-size: 0.6rem; }
+  /* One scrolling row, so the strip never wraps into the scene. */
+  .people {
+    top: 50px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+  }
+  .people button {
+    padding: 5px 9px;
+    font-size: 0.72rem;
+    flex: 0 0 auto;
+  }
 }
 
 button.add-memory {
