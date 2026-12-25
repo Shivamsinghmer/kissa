@@ -1,17 +1,73 @@
 @import "tailwindcss";
-body {
-  color: #45352a;
-  background: #faf5ea;
-  font:
-    16px Arial,
-    sans-serif;
+
+/* One set of tokens for the whole surface: colour, spacing, radii and a type
+   scale. Nothing below should invent a size, a gap or a radius of its own. */
+:root {
+  --ink: #3b2a1c;
+  --ink-soft: #6f5a48;
+  --ink-faint: #9a8571;
+  --paper: #fbf5e9;
+  --surface: #fffdf8;
+  --surface-2: #f5ead8;
+  --accent: #a8452a;
+  --accent-strong: #88341e;
+  --accent-soft: #f3ddd2;
+  --line: rgba(88, 60, 36, 0.14);
+  --line-strong: rgba(88, 60, 36, 0.26);
+  --success: #4c6a3d;
+  --success-soft: #e2ead6;
+
+  --radius-chip: 12px;
+  --radius-card: 20px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --text-xs: 0.7rem;
+  --text-sm: 0.8rem;
+  --text-base: 0.95rem;
+  --text-lg: 1.1rem;
+  --text-xl: 1.35rem;
+
+  --font-ui:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  --shadow-1: 0 2px 10px rgba(96, 64, 36, 0.07);
+  --shadow-2: 0 14px 40px rgba(96, 64, 36, 0.15);
+
+  --panel-open-dur: 400ms;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --panel-translate-y: 14px;
+  --panel-blur: 2px;
+
+  /* Badge.css reads these. */
+  --ss-success-text: #485e39;
+  --ss-success-soft: #e2ead6;
+  --ss-radius-pill: 40px;
 }
+
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font: var(--text-base) / 1.45 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
 main {
   height: 100dvh;
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #f6e7cd, #faf7ef 78%);
+  background: radial-gradient(ellipse at 50% 40%, #f7e8d0, #fbf8f1 76%);
 }
+
 header,
 strong,
 nav,
@@ -19,14 +75,19 @@ nav,
 aside {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
+
+/* One header row. The room title takes the space that is left, so the badge
+   and the language control can never sit on top of it. */
 header {
   position: relative;
   z-index: 3;
-  padding: 10px 14px;
+  padding: var(--space-3) var(--space-4);
   flex-wrap: nowrap;
-  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(10px);
 }
 header > * {
   flex: 0 0 auto;
@@ -35,10 +96,11 @@ header .room-head {
   flex: 1 1 auto;
   min-width: 0;
 }
+
 strong {
-  font: bold italic 22px Georgia;
-  letter-spacing: -1px;
-  color: #a7472c;
+  font: italic 600 var(--text-xl) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--accent);
   margin-right: 0;
 }
 
@@ -46,61 +108,94 @@ select,
 button,
 label,
 summary {
-  font-size: 14px;
-  padding: 11px 16px;
-  border-radius: 32px;
-  background: #fffcf6;
-  border: 1px solid #50391e21;
+  font: 500 var(--text-sm) var(--font-ui);
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-1);
 }
-.unused {
-  background: #e3e8d8;
-  color: #445339;
-}
+
 button,
 label,
 select,
 summary {
   cursor: pointer;
 }
+
 button:hover:enabled,
 label:hover {
-  background: #eadac5;
+  background: var(--surface-2);
+  border-color: var(--line-strong);
 }
+
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
+  box-shadow: none;
 }
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 button.accent {
-  background: #ad4527;
-  color: white;
-  padding: 13px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff8f2;
+  padding: 10px 16px;
+  font-weight: 600;
 }
+
 button.accent:hover:enabled {
-  background: #82371e;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
+
+.unused {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
 .world {
   position: absolute;
   inset: 0;
+  mask-image: linear-gradient(
+    transparent 7%,
+    black 32%,
+    black 75%,
+    transparent 102%
+  );
 }
+
 h1 {
-  position: absolute;
-  top: 16%;
-  width: 100%;
-  padding: 0 6%;
-  text-align: center;
-  font: normal clamp(30px, 4vw, 60px)/1.1 Georgia;
-  letter-spacing: -0.04em;
-  pointer-events: none;
+  max-width: 19em;
+  margin: 0;
+  font: 600 var(--text-xl) / 1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
+
 aside {
   position: absolute;
-  right: 4%;
-  top: 43%;
+  right: var(--space-4);
+  top: 42%;
   flex-direction: column;
+  gap: var(--space-2);
 }
 aside button {
-  padding: 13px;
+  padding: 11px;
 }
+aside button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff8f2;
+}
+
 section {
   position: absolute;
   width: min(700px, 94%);
@@ -109,123 +204,142 @@ section {
   transform: translateX(-50%);
   text-align: center;
 }
+
 nav {
   justify-content: center;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-3);
 }
+
+/* The story chips are one scrolling row, so they cannot push the primary
+   action down into the scene on a narrow screen. */
+.t-panel-slide nav {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+}
+.t-panel-slide nav button {
+  flex: 0 0 auto;
+}
+
+nav button {
+  box-shadow: none;
+  font-size: var(--text-sm);
+  padding: 8px 13px;
+}
+
 .row,
 details form {
-  background: #fffdf8;
-  box-shadow: 0 10px 40px #7b542522;
-  border: 1px solid #73462726;
-  padding: 10px 12px 10px 22px;
-  border-radius: 36px;
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  border: 1px solid var(--line);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  gap: var(--space-2);
 }
+
 input,
 b {
   flex: 1;
   min-width: 0;
 }
+
 input {
-  padding: 8px 0;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--text-base) var(--font-ui);
 }
+input::placeholder {
+  color: var(--ink-faint);
+}
+
 details form {
   position: absolute;
-  right: 4%;
-  padding: 20px;
+  right: var(--space-4);
+  padding: var(--space-5);
   max-width: 90vw;
+  border-radius: var(--radius-card);
 }
+
 p:not(:empty),
 small {
   display: inline-block;
-  padding: 8px;
-  background: #fffaf0;
-  border-radius: 14px;
-  margin: 6px;
+  padding: 6px 10px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-radius: var(--radius-chip);
+  margin: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
 }
-@media (max-width: 600px) {
-  header {
-    gap: 4px;
-  }
-  strong {
-    font-size: 30px;
-  }
 
-  button,
-  select,
-  summary {
-    font-size: 12px;
-    padding: 9px;
+.row:focus-within {
+  box-shadow:
+    var(--shadow-2),
+    0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+@media (max-width: 720px) {
+  header {
+    padding: var(--space-2) 10px;
+    gap: 6px;
   }
-  nav {
-    gap: 5px;
+  header strong {
+    font-size: 1.05rem;
+  }
+  header select {
+    padding: 6px 9px;
+    font-size: 0.75rem;
+  }
+  .room-head h1 {
+    font-size: 0.85rem;
+  }
+  /* The count line repeats the strip's own counts; the strip says it better. */
+  .room-head p {
+    display: none;
   }
   section {
     bottom: 2%;
   }
   .row {
-    padding: 8px 8px 8px 15px;
-    gap: 4px;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    gap: 6px;
   }
   aside {
     top: 34%;
-  }
-  h1 {
-    top: 13%;
+    right: var(--space-2);
   }
 }
 
-:root {
-  --ss-success-text: #485e39;
-  --ss-success-soft: #e2ead6;
-  --ss-radius-pill: 40px;
-  --panel-open-dur: 400ms;
-  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --panel-translate-y: 18px;
-  --panel-blur: 2px;
+@media (max-width: 540px) {
+  .row:has(b) {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: var(--radius-card);
+  }
+  .row b {
+    flex-basis: 100%;
+  }
 }
-h1 {
-  max-width: 19em;
-  left: 50%;
-  translate: -50%;
-  text-wrap: balance;
-  line-height: 1.05;
-}
-.world {
-  mask-image: linear-gradient(
-    transparent 7%,
-    black 32%,
-    black 75%,
-    transparent 102%
-  );
-}
-.row:focus-within {
-  box-shadow:
-    0 8px 40px #60371e25,
-    0 0 0 2px #ba643e;
-}
-nav button {
-  box-shadow: 0 3px 10px #68482909;
-}
+
 @media (prefers-reduced-motion: no-preference) {
   .t-panel-slide,
-  h1,
   details form {
     animation: panel-in var(--panel-open-dur) var(--panel-ease);
   }
   button {
     transition:
-      transform 0.18s ease,
-      background-color 0.2s ease;
+      transform 0.16s ease,
+      background-color 0.18s ease,
+      border-color 0.18s ease;
   }
   button:active:enabled {
-    transform: scale(0.95);
-  }
-  nav button:hover:enabled {
-    transform: translateY(-2px);
+    transform: scale(0.97);
   }
 }
+
 @keyframes panel-in {
   from {
     opacity: 0;
@@ -233,138 +347,8 @@ nav button {
     filter: blur(var(--panel-blur));
   }
 }
-@media (max-width: 540px) {
-  .row:has(b) {
-    flex-wrap: wrap;
-    justify-content: center;
-    border-radius: 24px;
-  }
-  .row b {
-    flex-basis: 100%;
-  }
-  header {
-    flex-wrap: wrap;
-  }
-}
-.save-status {
-  font-size: 13px;
-  margin-bottom: 12px;
-  color: #444833;
-}
-
-/* The voice card: the object under the finger is a person's memory. */
-.voice-card {
-  position: fixed;
-  pointer-events: none;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 116px;
-  width: min(560px, calc(100vw - 28px));
-  padding: 14px 16px 12px;
-  border-radius: 20px;
-  background: rgba(255, 251, 244, 0.95);
-  box-shadow: 0 18px 44px rgba(90, 58, 32, 0.18);
-  backdrop-filter: blur(12px);
-  z-index: 6;
-  display: grid;
-  gap: 6px;
-}
-.voice-card .original {
-  font-size: 1.14rem;
-  margin: 0;
-  line-height: 1.4;
-}
-.voice-card .translation {
-  margin: 0;
-  color: #6b5544;
-  line-height: 1.45;
-}
-.voice-card .translation small {
-  display: block;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.66rem;
-  color: #a08a75;
-}
-.voice-card .row {
-  align-items: center;
-  gap: 8px;
-}
-.voice-card button,
-.voice-card a,
-.voice-card input {
-  pointer-events: auto;
-}
-@media (min-width: 900px) {
-  .voice-card {
-    left: 24px;
-    bottom: auto;
-    top: 104px;
-    transform: none;
-    width: 360px;
-  }
-}
-@media (max-width: 720px) {
-  .voice-card {
-    bottom: 150px;
-    padding: 12px 14px 10px;
-  }
-  .voice-card .original {
-    font-size: 1.02rem;
-  }
-}
 
 /* The room first: who remembers it, and what is still unremembered. */
-aside button.on {
-  background: #b3543a;
-  color: #fff;
-}
-.ghost-tag {
-  font-size: 11px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(255, 251, 244, 0.92);
-  color: #8d7660;
-  border: 1px dashed rgba(141, 118, 96, 0.6);
-  white-space: nowrap;
-}
-.sheet {
-  position: fixed;
-  inset: auto 0 0 0;
-  left: 0;
-  right: 0;
-  width: 100%;
-  transform: none;
-  max-height: 88dvh;
-  overflow-y: auto;
-  z-index: 8;
-  display: grid;
-  gap: 8px;
-  padding: 18px;
-  background: rgba(255, 251, 244, 0.97);
-  box-shadow: 0 -18px 44px rgba(90, 58, 32, 0.16);
-  border-radius: 22px 22px 0 0;
-}
-.sheet form {
-  display: grid;
-  gap: 10px;
-}
-.sheet p {
-  margin: 0;
-  font-weight: 600;
-}
-.sheet input {
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(120, 88, 60, 0.24);
-  font-size: 0.95rem;
-}
-.sheet small {
-  color: #8d7660;
-}
-
-/* Three bands that never touch: title in the header, people under it, and the
-   primary action directly above the input panel. The scene keeps the middle. */
 .room-head {
   display: grid;
   gap: 0;
@@ -382,118 +366,248 @@ aside button.on {
   max-width: none;
   padding: 0;
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.15;
+  font: 600 var(--text-base) / 1.2 var(--font-display);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .room-head p {
   margin: 0;
-  font-size: 0.64rem;
-  letter-spacing: 0.06em;
+  padding: 0;
+  background: none;
+  font-size: var(--text-xs);
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #8d7660;
+  color: var(--ink-faint);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* The people strip sits in the flow under the header, one scrolling row. */
 .people {
   position: relative;
   z-index: 5;
   display: flex;
-  gap: 7px;
-  padding: 0 14px 8px;
-  flex-wrap: wrap;
-  justify-content: center;
+  gap: 6px;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  justify-content: flex-start;
 }
 .people button {
   display: grid;
   gap: 1px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(120, 88, 60, 0.16);
-  background: rgba(255, 251, 244, 0.92);
+  padding: 6px 11px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
   backdrop-filter: blur(8px);
   text-align: left;
   cursor: pointer;
-  font-size: 0.76rem;
-  color: #4b392b;
+  font-size: var(--text-sm);
+  color: var(--ink);
+  flex: 0 0 auto;
+  box-shadow: none;
 }
 .people button.on {
-  border-color: #b3543a;
-  box-shadow: 0 0 0 2px rgba(179, 84, 58, 0.22);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .people small {
-  color: #8d7660;
-  font-size: 0.66rem;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+  background: none;
+  padding: 0;
+  margin: 0;
 }
 .people em {
   font-style: normal;
-  color: #a08a75;
-  font-size: 0.64rem;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
 }
+
 @media (max-width: 720px) {
-  header {
-    padding: 8px 10px;
-    gap: 6px;
-  }
-  header strong {
-    font-size: 17px;
-  }
-  header select {
-    padding: 7px 9px;
-    font-size: 12px;
-  }
-  .room-head h1 {
-    font-size: 0.86rem;
-  }
-  /* The count line repeats the strip's own counts; the strip says it better. */
-  .room-head p {
-    display: none;
-  }
-  /* One scrolling row, so the strip never wraps into the scene. */
-  .people {
-    gap: 6px;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding: 0 10px 6px;
-  }
   /* The phone gets the compact chip: name and count, no relation line. */
+  .people {
+    padding: var(--space-1) 10px var(--space-2);
+  }
   .people button {
     display: flex;
     align-items: baseline;
     gap: 5px;
     padding: 5px 9px;
-    font-size: 0.72rem;
-    flex: 0 0 auto;
+    font-size: 0.75rem;
   }
   .people small {
     display: none;
   }
 }
 
+.save-status {
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-3);
+  color: var(--ink-soft);
+}
+
 button.add-memory {
   display: block;
   width: auto;
-  margin: 0 auto 6px;
+  margin: 0 auto var(--space-2);
   padding: 9px 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-weight: 600;
+  font-size: var(--text-sm);
 }
 
-/* The story chips are one scrolling row, so they cannot push the primary
-   action down into the scene on a narrow screen. */
-.t-panel-slide nav {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  overflow-x: auto;
-  padding-bottom: 2px;
+.ghost-tag {
+  font-size: var(--text-xs);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--ink-soft);
+  border: 1px dashed var(--line-strong);
+  white-space: nowrap;
 }
-.t-panel-slide nav button {
-  flex: 0 0 auto;
+
+/* The voice card: the object under the finger is a person's memory. */
+.voice-card {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 118px;
+  width: min(560px, calc(100vw - 28px));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: blur(12px);
+  z-index: 6;
+  display: grid;
+  gap: var(--space-2);
+}
+.voice-card .original {
+  font: 500 var(--text-lg) / 1.4 var(--font-display);
+  margin: 0;
+}
+.voice-card .translation {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.voice-card .translation small {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  color: var(--ink-faint);
+  background: none;
+  padding: 0;
+  margin: 0 0 2px;
+}
+.voice-card .row {
+  align-items: center;
+  gap: var(--space-2);
+  box-shadow: none;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.voice-card p:not(:empty) {
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .voice-card {
+    left: var(--space-5);
+    bottom: auto;
+    top: 104px;
+    transform: none;
+    width: 372px;
+  }
+}
+@media (max-width: 720px) {
+  .voice-card {
+    bottom: 150px;
+    padding: var(--space-3);
+  }
+  .voice-card .original {
+    font-size: var(--text-base);
+  }
+}
+
+/* Speaking a memory: hold to record, and the words arrive as the clips close. */
+.listen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.listen button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  touch-action: none;
+  user-select: none;
+  padding: 8px 13px;
+}
+.listen small {
+  margin: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink-faint);
+  font-size: var(--text-xs);
+}
+
+/* The add-memory sheet is pinned to the viewport, so its Save can never land
+   off screen, and it scrolls when it is taller than the phone. */
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  /* It is a <section>, so undo the panel's own band: full width, no shift. */
+  left: 0;
+  right: 0;
+  width: 100%;
+  transform: none;
+  text-align: left;
+  z-index: 8;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  max-height: 82dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  box-shadow: 0 -18px 44px rgba(90, 58, 32, 0.16);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  border-top: 1px solid var(--line);
+}
+.sheet form {
+  display: grid;
+  gap: var(--space-3);
+}
+.sheet p {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.sheet input {
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-size: var(--text-base);
+}
+.sheet small {
+  color: var(--ink-faint);
+  background: none;
+  padding: 0;
+  margin: 0;
 }
 
 /* Speaking a memory: hold to record, and the words arrive as the clips close. */
