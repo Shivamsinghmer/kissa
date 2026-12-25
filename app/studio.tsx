@@ -140,14 +140,52 @@ function VoiceCard({
   voices: VoiceMemory[];
 }) {
   const voice = voiceFor(id, voices);
-  const speak = () => {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [engine, setEngine] = useState<"idle" | "sarvam" | "browser">("idle");
+
+  const play = () => {
+    if (voice?.audio && audioRef.current) {
+      audioRef.current.currentTime = 0;
+      void audioRef.current.play();
+      return;
+    }
+    void speak();
+  };
+
+  // A stored recording plays itself. Without one, Sarvam speaks the stored
+  // text. The browser engine is only a fallback, and the card says which one
+  // was used, because none of them is a real relative's voice in this build.
+  const speak = async () => {
+    if (!voice) return;
+    try {
+      const res = await fetch("/api/voice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: voice.original,
+          language: voice.language,
+        }),
+      });
+      if (res.ok) {
+        const url = URL.createObjectURL(await res.blob());
+        const audio = new Audio(url);
+        audio.onended = () => URL.revokeObjectURL(url);
+        await audio.play();
+        setEngine("sarvam");
+        return;
+      }
+    } catch {
+      // fall through to the browser engine
+    }
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(voice ? voice.original : id);
-    utterance.lang = voice?.language === "hi" ? "hi-IN" : "en-IN";
+    const utterance = new SpeechSynthesisUtterance(voice.original);
+    utterance.lang = voice.language === "hi" ? "hi-IN" : "en-IN";
     utterance.rate = 0.92;
     window.speechSynthesis.speak(utterance);
+    setEngine("browser");
   };
+
   return (
     <section className="voice-card" aria-live="polite">
       {voice ? (
@@ -157,8 +195,8 @@ function VoiceCard({
             <small>
               {voice.relation} · {voice.when}
             </small>
-            <button className="accent" onClick={speak}>
-              {t("play")}
+            <button className="accent" onClick={play}>
+              {voice.audio ? t("playAudio") : t("play")}
             </button>
             <button onClick={close} aria-label={t("close")}>
               ×
@@ -172,7 +210,16 @@ function VoiceCard({
               <small>{t("translation")}</small> {voice.translation}
             </p>
           )}
-          <small>{t("voiceNote")}</small>
+          {voice.audio ? (
+            <>
+              <audio ref={audioRef} src={voice.audio} preload="none" />
+              <small>{t("demoNote")}</small>
+            </>
+          ) : engine === "browser" ? (
+            <small>{t("voiceNote")}</small>
+          ) : (
+            <small>{t("demoNote")}</small>
+          )}
         </>
       ) : (
         <div className="row">
