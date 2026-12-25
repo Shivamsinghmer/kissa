@@ -31,6 +31,10 @@ import { assets, maxObjects, propose } from "../lib/scene";
 const Walk = dynamic(() => import("../components/studio/walk/Walk"), {
   ssr: false,
 });
+import { describedIds, voiceFor } from "../lib/voices";
+const VoiceWorld = dynamic(() => import("../components/scene/VoiceWorld"), {
+  ssr: false,
+});
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
@@ -59,6 +63,12 @@ const messages = {
     undo: "Undo",
     saved: "Saved in this browser",
     failed: "Browser storage unavailable. Changes are temporary.",
+    play: "Play voice",
+    translation: "In English",
+    undescribed:
+      "Nobody has described this yet. Speak about it and it fills in.",
+    voiceNote: "Fixture voice, spoken by this browser.",
+    close: "Close",
   },
   hi: {
     inspect: "पास से देखें",
@@ -84,6 +94,12 @@ const messages = {
     undo: "वापस लें",
     saved: "इस ब्राउज़र में सहेजा गया",
     failed: "ब्राउज़र में सहेज नहीं पाए। बदलाव अस्थायी हैं।",
+    play: "आवाज़ सुनें",
+    translation: "हिंदी में",
+    undescribed:
+      "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
+    voiceNote: "डेमो आवाज़, इसी ब्राउज़र से।",
+    close: "बंद करें",
   },
 };
 type Props = { live: boolean; auth: boolean };
@@ -119,6 +135,62 @@ export default function Studio(props: Props) {
     </NextIntlClientProvider>
   );
 }
+function VoiceCard({
+  id,
+  t,
+  close,
+}: {
+  id: string;
+  t: (key: string) => string;
+  close: () => void;
+}) {
+  const voice = voiceFor(id);
+  useEffect(() => () => window.speechSynthesis?.cancel(), [id]);
+  const speak = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(voice ? voice.original : id);
+    utterance.lang = voice?.language === "hi" ? "hi-IN" : "en-IN";
+    utterance.rate = 0.92;
+    window.speechSynthesis.speak(utterance);
+  };
+  return (
+    <section className="voice-card" aria-live="polite">
+      {voice ? (
+        <>
+          <div className="row">
+            <b>{voice.speaker}</b>
+            <small>
+              {voice.relation} · {voice.when}
+            </small>
+            <button className="accent" onClick={speak}>
+              {t("play")}
+            </button>
+            <button onClick={close} aria-label={t("close")}>
+              ×
+            </button>
+          </div>
+          <p className="original" lang={voice.language}>
+            {voice.original}
+          </p>
+          <p className="translation">
+            <small>{voice.language === "hi" ? "English" : "हिन्दी"}</small>{" "}
+            {voice.translation}
+          </p>
+          <small>{t("voiceNote")}</small>
+        </>
+      ) : (
+        <div className="row">
+          <p>{t("undescribed")}</p>
+          <button onClick={close} aria-label={t("close")}>
+            ×
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Editor({ live, auth }: Props) {
   const t = useTranslations();
   const locale = useLocale();
@@ -153,12 +225,16 @@ function Editor({ live, auth }: Props) {
     }
   }
   const [steps, setSteps] = useState<PlacedObject[][]>([[]]);
+  const [voices, showVoices] = useState(false);
   const [focusId, focus] = useState<string | null>(null);
   const [selectedObjectId, onSelect] = useState<string | null>(null);
   const [pending, show] = useState<PlacedObject[] | null>(null);
   const scene = steps.at(-1)!;
   const moving = !!pending && pending.length === scene.length;
   const visible = pending ?? scene;
+  // The voice fixtures use charpai-N. The room client and demo cache use bed-N.
+  const voiceId = selectedObjectId?.replace(/^bed-/, "charpai-") ?? null;
+  const voiceView = voices && !focusId && !!scene.length;
   const selected = visible.find((o) => o.id === selectedObjectId);
   const select: SelectionHandler = (id) => {
     if (!pending) {
@@ -256,14 +332,27 @@ function Editor({ live, auth }: Props) {
   return (
     <>
       <div className="world">
-        <World
-          items={visible}
-          reset={reset}
-          focusId={focusId}
-          selectedObjectId={selectedObjectId}
-          onSelect={select}
-        />
+        {voiceView ? (
+          <VoiceWorld
+            objects={visible}
+            reset={reset}
+            described={describedIds(assetNames(visible))}
+            selected={voiceId}
+            onSelect={(id) => select(id?.replace(/^charpai-/, "bed-") ?? null)}
+          />
+        ) : (
+          <World
+            items={visible}
+            reset={reset}
+            focusId={focusId}
+            selectedObjectId={selectedObjectId}
+            onSelect={select}
+          />
+        )}
       </div>
+      {voiceView && voiceId && !pending && (
+        <VoiceCard id={voiceId} t={t} close={() => select(null)} />
+      )}
       {!scene.length && !pending && (
         <h1 className="studio-title" key={t("title")}>
           {t("title")}
@@ -305,6 +394,17 @@ function Editor({ live, auth }: Props) {
                   : "Explore city"}
             </button>
           ))}
+          {!!scene.length && (
+            <button
+              aria-pressed={voices}
+              onClick={() => {
+                showVoices(!voices);
+                focus(null);
+              }}
+            >
+              {locale === "hi" ? "आवाज़ें" : "Voices"}
+            </button>
+          )}
         </div>
       )}
       <aside className="studio-tools">

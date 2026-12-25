@@ -311,3 +311,20 @@ test("walk by tapping the road and interrupt the route with the keyboard", async
   await page.getByRole("button", { name: "गाँव घूमें" }).click();
   await expect(page.getByRole("button", { name: "घर बनाएँ" })).toBeVisible();
 });
+test("voice view resolves the correct charpai after switching views", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByText("Neem + two charpais").click();
+  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByText("Keep changes").click();
+  const picker = page.getByRole("combobox", { name: "Objects", exact: true });
+  await picker.selectOption("bed-1");
+  await page.getByRole("button", { name: "Voices" }).click();
+  await expect(page.getByText("Papa", { exact: true })).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  await picker.selectOption("bed-2");
+  await expect(page.getByText(/Nobody has described/)).toBeVisible();
+  await page.getByRole("button", { name: "Voices" }).click();
+  await expect(picker).toHaveValue("bed-2");
+});
