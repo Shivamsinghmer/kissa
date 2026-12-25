@@ -3,7 +3,7 @@ import { getClient } from "../../../lib/client";
 import { isKissaError } from "../../../lib/contracts/rooms";
 import { readLegacy } from "../../../lib/placement/room";
 import {
-  roomKey,
+  layoutKey,
   roomStore,
   type SavedRoom,
 } from "../../../lib/placement/roomStore";
@@ -31,14 +31,14 @@ export function useRoom(roomId: string, mode: Mode) {
     if (mode === "local") {
       function read() {
         try {
-          setRoom(roomStore(localStorage).getScene());
+          setRoom(roomStore(localStorage, layoutKey(roomId)).getScene());
           setStatus("ready");
         } catch {
           hide("failed");
         }
       }
       function storage(e: StorageEvent) {
-        if (e.key === null || e.key === roomKey) read();
+        if (e.key === null || e.key === layoutKey(roomId)) read();
       }
       read();
       window.addEventListener("storage", storage);

@@ -39,7 +39,7 @@ async function loadSupabase() {
 
 let cached: SupabaseBundle | null = null;
 
-async function supabase() {
+export async function supabase() {
   if (!cached) cached = await loadSupabase();
   return cached.client;
 }
@@ -77,7 +77,7 @@ export async function accessToken() {
  * membership check, so a stale token gets a clear refusal rather than an
  * empty list that looks like an empty room.
  */
-async function routeCall<T>(
+export async function routeCall<T>(
   path: string,
   init: { method?: string; body?: unknown } = {},
 ): Promise<T> {
@@ -157,7 +157,7 @@ export function createLiveClient(): KissaClient {
         email,
         options: {
           emailRedirectTo:
-            typeof window === "undefined" ? undefined : window.location.origin,
+            typeof window === "undefined" ? undefined : window.location.origin + "/login",
         },
       });
       if (error) throw toKissaError(error);
@@ -186,8 +186,10 @@ export function createLiveClient(): KissaClient {
 
     onSessionChange(observer: (value: SessionUser | null) => void) {
       let cleanup = () => {};
+      let active=true;
       void supabase()
         .then((client) => {
+          if(!active)return;
           const { data } = client.auth.onAuthStateChange((_event, session) => {
             observer(
               session?.user
@@ -198,7 +200,7 @@ export function createLiveClient(): KissaClient {
           cleanup = () => data.subscription.unsubscribe();
         })
         .catch(() => observer(null));
-      return () => cleanup();
+      return () => {active=false;cleanup()};
     },
 
     async getProfile() {

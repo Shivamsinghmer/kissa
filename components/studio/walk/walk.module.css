@@ -4,7 +4,7 @@
   background: #f7ebcd;
   color: #36291c;
   isolation: isolate;
-  font-family: Arial, sans-serif;
+  font-family: var(--sans), "Nirmala UI", sans-serif;
   --paper: #fffaf0f7;
   --shadow: 0 7px 26px #33251129, 0 1px 4px #33251114;
 }
@@ -65,7 +65,7 @@
 .walk .green,
 .walk button[aria-pressed="true"] {
   color: #fffaf0;
-  background: #174d43;
+  background: #25483f;
 }
 .top,
 .travel,
@@ -158,13 +158,20 @@
 }
 .dialog p {
   font:
-    normal 21px/1.36 Georgia,
+    490 23px/1.3 var(--book),
     serif;
   margin: 10px 0 15px;
   overflow-wrap: anywhere;
 }
-.dialog p.caption{color:#205247;font-size:16px;margin-top:-5px;}
-.builder button,.travel button{overflow-wrap:anywhere}
+.dialog p.caption {
+  color: #205247;
+  font-size: 16px;
+  margin-top: -5px;
+}
+.builder button,
+.travel button {
+  overflow-wrap: anywhere;
+}
 .dialog details {
   font-size: 13px;
   cursor: pointer;
@@ -173,7 +180,10 @@
   overflow-wrap: anywhere;
 }
 .dialog details p {
-  font: 14px/1.4 Arial;
+  font:
+    14px/1.45 var(--sans),
+    "Nirmala UI",
+    sans-serif;
   margin: 6px 0;
 }
 .walk small {
@@ -311,6 +321,14 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .walk button {
+    transition:
+      background-color 0.18s ease,
+      scale 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .walk button:enabled:active {
+    scale: 0.97;
+  }
   .builder,
   .dialog {
     animation: enter var(--panel-open-dur) var(--panel-ease);

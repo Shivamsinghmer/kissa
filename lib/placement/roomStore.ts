@@ -12,8 +12,17 @@ export function proposeScene(room: SavedRoom, edit: Edit): Draft | null {
   return { baseRevision: room.revision, edit, objects };
 }
 
-// Only for /room/demo-home. Never hydrate a private room from browser storage.
-export function roomStore(cache: Pick<Storage, "getItem" | "setItem">) {
+// Only local practice IDs get browser layout keys. Private IDs never fall back.
+export function layoutKey(id: string) {
+  if (id === "demo-home") return roomKey;
+  if (!/^practice-[a-f0-9-]{36}$/.test(id))
+    throw new KissaError("denied", "Unknown practice room");
+  return roomKey + ":" + id;
+}
+export function roomStore(
+  cache: Pick<Storage, "getItem" | "setItem">,
+  roomKey = layoutKey("demo-home"),
+) {
   function load() {
     const raw = cache.getItem(roomKey);
     return raw === null

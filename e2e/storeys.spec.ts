@@ -7,7 +7,7 @@ test("build, keep, climb, use the upper bed, descend and undo", async ({
   test.setTimeout(process.env.CI ? 260000 : 160000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/demo");
   const btn = (name: string) => page.getByRole("button", { name, exact: true });
   const walk = page.getByLabel("Walk to", { exact: true });
   await btn("Explore village").click();
@@ -56,7 +56,7 @@ test("choose a story language and separate captions, then preview a local upstai
 }) => {
   test.setTimeout(55000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/demo");
   const select = page.getByLabel("Language", { exact: true });
   await expect(select.locator("option")).toHaveCount(23);
   for (const [code, translation] of Object.entries(strings)) {
