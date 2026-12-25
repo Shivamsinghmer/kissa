@@ -1,7 +1,8 @@
 "use client";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Grid, OrbitControls } from "@react-three/drei";
-import { useLayoutEffect, useRef } from "react";
+import { Grid, OrbitControls, Shadow, useProgress } from "@react-three/drei";
+import { Artifact } from "../components/scene/Artifact";
+import { useLayoutEffect, useRef, type ComponentRef } from "react";
 import type { PlacedObject, SelectionHandler } from "../lib/contracts/scene";
 type XYZ = [number, number, number];
 function Box({ p, s, c }: { p: XYZ; s: XYZ; c: string }) {
@@ -38,19 +39,39 @@ function Bed() {
   );
 }
 
-function Controls({ reset }: { reset: number }) {
+function Controls({ reset, focus }: { reset: number; focus?: PlacedObject }) {
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const { camera, size } = useThree();
   useLayoutEffect(() => {
-    camera.position
-      .set(9, 9, 13)
-      .multiplyScalar(Math.max(1, (0.94 * size.height) / size.width));
-    camera.lookAt(0, 0, 0);
-  }, [camera, reset, size.width, size.height]);
+    const orbit = controls.current;
+    if (!orbit) return;
+    const ratio = size.height / size.width;
+    if (focus) {
+      const [w, h, d] = focus.size;
+      const span = Math.max(w, d, h * 1.3, w * ratio, d * ratio);
+      orbit.target.set(focus.x, h * 0.35, focus.z);
+      camera.position
+        .set(
+          focus.asset === "pump" || focus.asset === "matka" ? -0.46 : 0.55,
+          focus.asset === "charpai" || focus.asset === "trunk" ? 0.84 : 0.51,
+          1.15,
+        )
+        .normalize()
+        .multiplyScalar(span * 2.48)
+        .add(orbit.target);
+    } else {
+      orbit.target.set(0, 0, 0);
+      camera.position.set(9, 9, 13).multiplyScalar(Math.max(1, 0.94 * ratio));
+    }
+    camera.lookAt(orbit.target);
+    orbit.update();
+  }, [camera, focus, reset, size.width, size.height]);
   return (
     <OrbitControls
+      ref={controls}
       makeDefault
       enablePan={false}
-      minDistance={6}
+      minDistance={0.65}
       maxDistance={52}
       maxPolarAngle={1.48}
     />
@@ -99,6 +120,17 @@ function Model({ item }: { item: PlacedObject }) {
           ))}
         </group>
       );
+    case "tulsi":
+    case "matka":
+    case "trunk":
+    case "pump":
+      return (
+        <Box
+          p={[0, size[1] / 2, 0]}
+          s={size}
+          c={asset === "matka" ? "#ba5832" : "#40655d"}
+        />
+      );
     case "radio":
       return (
         <group position={[0, 0.25, 0]}>
@@ -136,18 +168,22 @@ export default function World({
   items,
   reset,
   selectedObjectId,
+  focusId,
   onSelect,
 }: {
   items: PlacedObject[];
+  focusId: string | null;
   reset: number;
   selectedObjectId: string | null;
   onSelect: SelectionHandler;
 }) {
   // Track the whole gesture, including orbits that end where they started.
+  const loading = useProgress((state) => state.active);
   const gesture = useRef({ x: 0, y: 0, drag: false });
   return (
     <div
       className="scene-viewport"
+      aria-busy={loading}
       onPointerDownCapture={(e) => {
         gesture.current = { x: e.clientX, y: e.clientY, drag: !e.isPrimary };
       }}
@@ -158,6 +194,7 @@ export default function World({
       }}
     >
       <Canvas
+        frameloop="demand"
         shadows
         camera={{ position: [9, 9, 13], fov: 36 }}
         dpr={[1, 1.6]}
@@ -165,12 +202,28 @@ export default function World({
           if (!gesture.current.drag) onSelect(null);
         }}
       >
-        <hemisphereLight intensity={1.65} groundColor="#f3c9a1" />
+        <hemisphereLight
+          intensity={1.45}
+          color="#fff6e4"
+          groundColor="#dfbf9d"
+        />
         <directionalLight
           castShadow
-          position={[3, 9, 5]}
-          intensity={2.3}
+          position={[-4, 9, 5]}
+          color="#fff1d8"
+          intensity={2.75}
+          shadow-normalBias={0.012}
+          shadow-bias={-0.0002}
+          shadow-camera-left={-6}
+          shadow-camera-right={6}
+          shadow-camera-bottom={-6}
+          shadow-camera-top={6}
           shadow-mapSize={[1024, 1024]}
+        />
+        <directionalLight
+          position={[4, 4, -3]}
+          intensity={0.85}
+          color="#e2f0ff"
         />
         <Grid
           args={[24, 24]}
@@ -192,11 +245,29 @@ export default function World({
                 onSelect(item.asset === "floor" ? null : item.id);
             }}
           >
-            <Model item={item} />
-            {item.id === selectedObjectId && <Highlight item={item} />}
+            {!["floor", "back", "left", "right"].includes(item.asset) && (
+              <Shadow
+                raycast={() => {}}
+                position-y={0.004}
+                scale={
+                  item.asset === "neem"
+                    ? [1.5, 1.5, 1]
+                    : [item.size[0] * 1.6, item.size[2] * 1.7, 1]
+                }
+                color="#40210e"
+                opacity={0.31}
+                colorStop={0.27}
+              />
+            )}
+            <Artifact item={item}>
+              <Model item={item} />
+            </Artifact>
+            {item.id === selectedObjectId && !focusId && (
+              <Highlight item={item} />
+            )}
           </group>
         ))}
-        <Controls reset={reset} />
+        <Controls reset={reset} focus={items.find((o) => o.id === focusId)} />
       </Canvas>
     </div>
   );

@@ -99,3 +99,27 @@ it("uses the room client's IDs for the neem and both charpais", async () => {
     expect(objects).toContainEqual(expect.objectContaining({ id, asset }));
   }
 });
+it("places new props around previously moved beds without mutating history", () => {
+  const bed = { ...place(["charpai"])[0], x: 1, z: -0.5 };
+  const next = place(["charpai", "matka"], [bed]);
+  expect(next[0]).toBe(bed);
+  expect(next[1].z).not.toBe(-0.47);
+  expect(place(["charpai", "matka", "radio"], next)[1]).toBe(next[1]);
+});
+it("restores a furnished courtyard including two independently selectable beds", () => {
+  const scene = fixture(
+    "courtyard, three walls, neem, two charpais, radio, matka, tulsi, hand pump, storage chest",
+  );
+  expect(scene).toHaveLength(12);
+  expect(fixture("मटका, तुलसी, हैंडपंप, संदूक")).toEqual([
+    "matka",
+    "tulsi",
+    "pump",
+    "trunk",
+  ]);
+  const cache = cacheFor([[]]);
+  const next = place(scene);
+  saveDemo(cache, [[], next]);
+  expect(loadDemo(cache).at(-1)).toEqual(next);
+  expect(propose(scene, fixture("Radio and two beds"))).toEqual(scene);
+});

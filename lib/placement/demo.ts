@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { catalogue } from "../catalogue";
 import { placedObjectSchema, type PlacedObject } from "../contracts/scene";
-import { schema, type Scene } from "../scene";
+import { maxObjects, schema, type Scene } from "../scene";
 
 const origins: Record<Scene[number], [number, number]> = {
   floor: [0, 0],
@@ -11,6 +11,10 @@ const origins: Record<Scene[number], [number, number]> = {
   neem: [-2.5, -1.7],
   charpai: [-1.5, 0],
   radio: [2, 1],
+  matka: [1.05, -0.47],
+  tulsi: [-1.08, -2.13],
+  pump: [2.15, -2.18],
+  trunk: [0.35, -2.33],
 };
 
 // The fixture parser only adds assets, with at most two beds. Their ordinal
@@ -20,7 +24,7 @@ export function place(
   existing: PlacedObject[] = [],
 ): PlacedObject[] {
   let beds = 0;
-  return assets.map((asset) => {
+  const next = assets.map((asset) => {
     const bed = asset === "charpai";
     const id = bed ? "bed-" + ++beds : asset + "-1";
     const [x, z] = origins[asset];
@@ -35,7 +39,31 @@ export function place(
       }
     );
   });
+  // Existing v2 histories may have a bed where a new prop now belongs.
+  for (const o of next) {
+    if (!isProp(o) || existing.includes(o)) continue;
+    const free = (x: number, z: number) =>
+      !next.some(
+        (other) =>
+          other !== o &&
+          (isProp(other) || other.asset === "charpai") &&
+          Math.abs(x - other.x) < (o.size[0] + other.size[0]) / 2 + 0.04 &&
+          Math.abs(z - other.z) < (o.size[2] + other.size[2]) / 2 + 0.04,
+      );
+    if (free(o.x, o.z)) continue;
+    const spare = [
+      [1.4, 2.25],
+      [2.8, -0.5],
+      [0.35, -1.25],
+      [2.9, 2.25],
+      [-2.8, 2.25],
+    ].find(([x, z]) => free(x, z));
+    if (spare) [o.x, o.z] = spare;
+  }
+  return next;
 }
+const isProp = (item: PlacedObject) =>
+  ["radio", "pump", "trunk", "tulsi", "matka"].includes(item.asset);
 
 export const assetNames = (items: PlacedObject[]) =>
   items.map((item) => item.asset);
@@ -51,7 +79,7 @@ const legacy = schema
   .refine((steps) => steps[0].length === 0);
 const snapshot = placedObjectSchema
   .array()
-  .max(8)
+  .max(maxObjects)
   .refine((items) => {
     const expected = place(assetNames(items));
     return (
@@ -105,12 +133,12 @@ export function nudge(items: PlacedObject[], id: string, direction: Direction) {
     halfZ = bed.size[2] / 2;
   if (Math.abs(x) + halfX > 3.9 || Math.abs(z) + halfZ > 2.9) return null;
 
-  // Leave space for the fixed props even if a later prompt adds them.
+  // Keep the tree base clear. Its leaves overhang the beds.
   const overlaps = (cx: number, cz: number, w: number, d: number) =>
     Math.abs(x - cx) < halfX + w / 2 && Math.abs(z - cz) < halfZ + d / 2;
   if (
     overlaps(...origins.neem, 0.46, 0.46) ||
-    overlaps(...origins.radio, 0.8, 0.33)
+    items.some((o) => isProp(o) && overlaps(o.x, o.z, o.size[0], o.size[2]))
   )
     return null;
   const other = items.find((o) => o.asset === "charpai" && o.id !== id);

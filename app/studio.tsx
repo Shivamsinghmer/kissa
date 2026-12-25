@@ -2,7 +2,7 @@
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { describeChanges } from "../lib/catalogue";
+import { catalogue, describeChanges } from "../lib/catalogue";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import ObjectPicker, { objectLabel } from "../components/studio/ObjectPicker";
 import type { PlacedObject, SelectionHandler } from "../lib/contracts/scene";
@@ -21,11 +21,14 @@ import {
   Languages,
   AudioLines,
 } from "lucide-react";
-import { propose } from "../lib/scene";
+import { assets, maxObjects, propose } from "../lib/scene";
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 const messages = {
   en: {
+    inspect: "View up close",
+    addProps: "Add objects",
+    furnished: "Furnished courtyard",
     objects: "Objects",
     select: "Select an object",
     clear: "Clear selection",
@@ -49,6 +52,9 @@ const messages = {
     failed: "Browser storage unavailable. Changes are temporary.",
   },
   hi: {
+    inspect: "पास से देखें",
+    addProps: "वस्तुएँ जोड़ें",
+    furnished: "सजा हुआ आँगन",
     objects: "वस्तुएँ",
     select: "वस्तु चुनें",
     clear: "चयन हटाएँ",
@@ -111,6 +117,7 @@ function Editor({ live, auth }: Props) {
     "loading",
   );
   const [steps, setSteps] = useState<PlacedObject[][]>([[]]);
+  const [focusId, focus] = useState<string | null>(null);
   const [selectedObjectId, onSelect] = useState<string | null>(null);
   const [pending, show] = useState<PlacedObject[] | null>(null);
   const scene = steps.at(-1)!;
@@ -118,7 +125,10 @@ function Editor({ live, auth }: Props) {
   const visible = pending ?? scene;
   const selected = visible.find((o) => o.id === selectedObjectId);
   const select: SelectionHandler = (id) => {
-    if (!pending) onSelect(id);
+    if (!pending) {
+      onSelect(id);
+      if (id !== selectedObjectId) focus(null);
+    }
   };
   useEffect(() => {
     if (auth) {
@@ -134,6 +144,7 @@ function Editor({ live, auth }: Props) {
   }, [auth]);
   function commit(steps: PlacedObject[][]) {
     setSteps(steps);
+    if (!steps.at(-1)!.some((o) => o.id === focusId)) focus(null);
     if (!steps.at(-1)!.some((o) => o.id === selectedObjectId)) onSelect(null);
     if (auth) return;
     try {
@@ -170,6 +181,7 @@ function Editor({ live, auth }: Props) {
       if (translate) return say(body.caption);
       const next = propose(assetNames(scene), body.actions);
       if (next.length === scene.length) return say(t("empty"));
+      focus(null);
       show(place(next, scene));
     } catch {
       say("Could not connect. Try again.");
@@ -184,6 +196,7 @@ function Editor({ live, auth }: Props) {
         <World
           items={visible}
           reset={reset}
+          focusId={focusId}
           selectedObjectId={selectedObjectId}
           onSelect={select}
         />
@@ -199,6 +212,11 @@ function Editor({ live, auth }: Props) {
           selectedObjectId={selectedObjectId}
           onSelect={select}
           busy={busy}
+          inspecting={!!focusId}
+          onFocus={() => {
+            focus(focusId ? null : selectedObjectId);
+            center(reset + 1);
+          }}
           moving={moving}
           onMove={(next) => {
             const bed = next.find((o) => o.id === selectedObjectId)!;
@@ -208,7 +226,13 @@ function Editor({ live, auth }: Props) {
         />
       )}
       <aside className="studio-tools">
-        <button title="Reset view" onClick={() => center(reset + 1)}>
+        <button
+          title="Reset view"
+          onClick={() => {
+            focus(null);
+            center(reset + 1);
+          }}
+        >
           <RotateCcw size={19} />
         </button>
         <button
@@ -269,6 +293,40 @@ function Editor({ live, auth }: Props) {
                   {s}
                 </button>
               ))}
+              <select
+                value=""
+                aria-label={t("addProps")}
+                disabled={busy || scene.length === maxObjects}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (!value) return;
+                  const extra = assets.filter((a) => a === value);
+                  const next = propose(
+                    assetNames(scene),
+                    value === "all" ? [...assets, "charpai"] : extra,
+                  );
+                  if (next.length > scene.length) {
+                    say("");
+                    focus(null);
+                    onSelect(null);
+                    show(place(next, scene));
+                  }
+                }}
+              >
+                <option value="" disabled>
+                  ＋ {t("addProps")}
+                </option>
+                <option value="all">{t("furnished")}</option>
+                {(["matka", "tulsi", "pump", "trunk"] as const).map((asset) => (
+                  <option
+                    key={asset}
+                    disabled={scene.some((o) => o.asset === asset)}
+                    value={asset}
+                  >
+                    {catalogue[asset][locale === "hi" ? "hi" : "en"]}
+                  </option>
+                ))}
+              </select>
             </nav>
             <form
               className="row"

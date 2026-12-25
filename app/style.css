@@ -44,7 +44,7 @@
   & > .studio-header > :is(button, select),
   & > .studio-header > details > summary,
   & > .studio-header > details > form > button,
-  & > .studio-composer > :is(.row, nav) > :is(button, label),
+  & > .studio-composer > :is(.row, nav) > :is(button, label, select),
   & > .object-picker :is(select, button) {
     cursor: pointer;
     font-size: 14px;
@@ -114,6 +114,10 @@
     left: 50%;
     transform: translateX(-50%);
     text-align: center;
+  }
+  & > .studio-composer > nav > select {
+    width: 10.8em;
+    color: #773e22;
   }
   & > .studio-composer > nav {
     justify-content: center;
@@ -188,8 +192,8 @@
   }
   & > .world {
     mask-image: linear-gradient(
-      transparent 7%,
-      black 32%,
+      transparent 0%,
+      black 13%,
       black 75%,
       transparent 102%
     );
@@ -226,12 +230,20 @@
     }
   }
   & > .studio-composer > .save-status {
+    width: fit-content;
+    margin-inline: auto;
+    background: #fffcf6ec;
+    border-radius: 22px;
+    padding: 4px 12px;
     font-size: 13px;
     margin-bottom: 12px;
     color: #444833;
   }
   & > .world > .scene-viewport {
     height: 100%;
+  }
+  & > .object-picker button[aria-pressed="true"] {
+    background: #f2dfca;
   }
   & > .object-picker {
     position: absolute;

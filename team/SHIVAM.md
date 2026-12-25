@@ -68,6 +68,14 @@ Test the local demo at `/` with `KISSA_FIXTURE_MODE=1`. Keep each of the four pr
 - **Next** — Nandi’s [room client](../lib/client/index.ts) is on main. The fixture test checks that IDs and asset names agree across both demos. For Day 2, map the [room snapshot](../lib/contracts/rooms.ts) to catalogue sizes and coordinate changes with Nandi. Room proposals currently take `{id, x?, z?, rotation?}`. Keep the five tagged changes out of live requests until the server supports them. The local demo supports bed movement. Rotation, resize and wall openings currently have validation contracts only.
 - **Outreach queued** — The same draft covers the sync with main and the shared ID check. “Which charpai was Dadi’s? In Kissa you can now pick either bed, move it a little, then keep or discard the change. Even after a reload, the demo remembers which bed moved.” Project update pending. Publish after approval, submit the post URL once and verify both Sarvam entries. No points claimed here.
 
+### Courtyard model pack · `feat/courtyard-models`
+
+- This follow-up branch starts at `41babd1` on `feat/scene-selection`. It adds [nine self-contained models and their source recipes](../components/scene/models/README.md). In the demo, select **Add objects → Furnished courtyard → Keep changes**, then select a prop and press **View up close**. Press it again to zoom out.
+- `app/world.tsx` and `components/scene/Artifact.tsx` share loaded assets. `app/studio.tsx`, `app/style.css` and `components/studio/ObjectPicker.tsx` provide preview and inspection. `lib/scene.ts`, `lib/catalogue.ts` and `lib/placement/demo.ts` recognise the new props and support 12 objects. No room schema changes. The local placement helper is for the fixed courtyard layout.
+- Check `lib/placement/demo.test.ts` and `e2e/scene.spec.ts` for offline placement, full scene reload and camera tests. Re-run `npm run verify` before review. The Khronos validator reported zero errors and zero warnings on all nine files. Desktop Chrome and mobile emulation cover the fixture, not live room storage or physical phone performance.
+- Next, agree with Nandi on the shared room representation of the new assets before sending them to live rooms. Keep the model pack separate from the two Day 1 reviews.
+- X draft, unsent — “What made Dadi’s courtyard hers? The weave of the charpai, a little radio and the matka beside the hand pump. We’ve added nine original 3D models to Kissa’s courtyard demo. Now you can zoom in on the details.” Queue the project update after public review. Submit a social link only after approved publication. Both Sarvam checks are pending.
+
 ## December 26 · Connect a real room
 
 - [ ] Add `/room/[roomId]`. The demo keeps its separate state. In a real room, use Nandi’s `getScene` and `subscribeToRoom`. Show loading, denied, offline and retry states. Reset selection and unsubscribe on room change. Ignore late responses from the previous room.

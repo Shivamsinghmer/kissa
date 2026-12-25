@@ -5,6 +5,7 @@ import {
   ArrowDown,
   X,
   Layers,
+  Scan,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { catalogue } from "../../lib/catalogue";
@@ -30,12 +31,16 @@ export default function ObjectPicker({
   selectedObjectId,
   onSelect,
   onMove,
+  onFocus,
+  inspecting,
   busy,
   moving,
 }: {
   items: PlacedObject[];
   selectedObjectId: string | null;
   onSelect: SelectionHandler;
+  onFocus: () => void;
+  inspecting: boolean;
   onMove: (preview: PlacedObject[]) => void;
   busy: boolean;
   moving: boolean;
@@ -60,6 +65,16 @@ export default function ObjectPicker({
             </option>
           ))}
         </select>
+        {selected && (
+          <button
+            aria-pressed={inspecting}
+            onClick={onFocus}
+            aria-label={t("inspect")}
+            title={t("inspect")}
+          >
+            <Scan size={18} />
+          </button>
+        )}
         {selected && !moving && (
           <button
             aria-label={t("clear")}

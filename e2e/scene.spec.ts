@@ -28,7 +28,7 @@ for (const width of [390, 1280]) {
       }
     }, oldHistory);
     await page.goto("/");
-    const picker = page.getByRole("combobox", { name: "Objects" });
+    const picker = page.getByRole("combobox", { name: "Objects", exact: true });
     await expect(picker).toBeVisible();
     const initial = await saved(page);
     expect(initial.at(-1)).toHaveLength(8);
@@ -58,9 +58,9 @@ for (const width of [390, 1280]) {
     await expect(picker).toHaveValue("bed-2");
     await page.getByTitle("Reset view").click();
     await page.getByLabel("Language").selectOption("hi");
-    await expect(page.getByRole("combobox", { name: "वस्तुएँ" })).toHaveValue(
-      "bed-2",
-    );
+    await expect(
+      page.getByRole("combobox", { name: "वस्तुएँ", exact: true }),
+    ).toHaveValue("bed-2");
     await page.getByLabel("Language").selectOption("en");
     const right = page.getByRole("button", { name: "Move right 25 cm" });
     await right.click();
@@ -132,4 +132,74 @@ test("studio styling leaves other pages and nested panels alone", async ({
     });
   });
   expect(new Set(positions)).toEqual(new Set(["static"]));
+});
+test("inspect the furnished courtyard and reopen saved props", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  const errors: string[] = [];
+  const loaded = new Set<string>();
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && !msg.location().url.endsWith("/favicon.ico"))
+      errors.push(msg.location().url + " " + msg.text());
+  });
+  page.on("response", (r) => {
+    if (r.ok() && r.url().endsWith(".glb")) loaded.add(r.url());
+  });
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto("/");
+  const menu = page.getByLabel("Add objects");
+  await menu.selectOption("all");
+  await page.getByText("Keep changes").click();
+  const waitForModels = async () => {
+    await expect.poll(() => loaded.size, { timeout: 20000 }).toBe(9);
+    await expect(page.locator(".scene-viewport")).toHaveAttribute(
+      "aria-busy",
+      "false",
+      { timeout: 20000 },
+    );
+  };
+  await waitForModels();
+  const capture = async (name: string) => {
+    if (!process.env.KISSA_CAPTURE_MODELS) return;
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await page.screenshot({
+      path: "test-results/" + name + ".png",
+      animations: "disabled",
+    });
+  };
+  await capture("full");
+  const picker = page.getByRole("combobox", { name: "Objects", exact: true });
+  for (const name of [
+    "charpai",
+    "radio",
+    "matka",
+    "tulsi",
+    "pump",
+    "trunk",
+    "neem",
+  ]) {
+    await picker.selectOption(name === "charpai" ? "bed-1" : name + "-1");
+    await page.getByTitle("View up close").click();
+    await expect(page.getByTitle("View up close")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await capture(name);
+  }
+  await page.getByTitle("Reset view").click();
+  await page.setViewportSize({ width: 390, height: 820 });
+  loaded.clear();
+  await page.reload();
+  await expect(picker.locator("option")).toHaveCount(13);
+  await expect(page.locator("canvas")).toBeVisible();
+  await waitForModels();
+  await capture("mobile");
+  expect(errors).toEqual([]);
 });
