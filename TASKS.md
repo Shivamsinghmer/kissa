@@ -22,6 +22,7 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
 | [Courtyard integration #11](https://github.com/Shivamsinghmer/kissa/pull/11) and [entry flow #20](https://github.com/Shivamsinghmer/kissa/pull/20) | Shivam and Anshika | [Integration draft](HANDOFF.md#integration-checks-for-11-and-20) | X, social claim and project update pending | Unverified |
+| [Caption tests](integration/live.test.ts) for ten Indian languages | Shivam | Language draft in HACKATHON.md | Social and project submissions pending | Unverified |
 | Main through #16, two-storey houses and 22 scheduled Indian languages plus English | Shivam | Draft in HANDOFF.md | Social post and claim pending. Project update reserved for Shivam. | Unverified |
 | Public foundation 8bce97e and local scene restoration | Janvi | [Draft 1](HACKATHON.md) | Draft unused. Day 1 project submitted | Unknown |
 | Team onboarding f704cc8 and Node 24 CI action updates | Janvi | [Day 1 alternative](HACKATHON.md#team-update) | Draft unused. Day 1 project submitted | Unknown |

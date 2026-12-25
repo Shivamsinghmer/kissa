@@ -58,3 +58,11 @@ Kissa is public! Our 3D courtyard demo now remembers approved edits in the same 
 Unpublished Day 1 alternative. Use fictional inputs and crop all account details.
 
 Kissa now turns “Ek bada aangan tha” into a 3D courtyard. We tested Saaras speech recognition, Sarvam 105B scene previews and Hindi ↔ English captions with Sarvam Translate. https://github.com/Shivamsinghmer/kissa @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+
+## Language and house demos
+
+Day 1 snapshot supplied by Shivam showed 129 points, including four products, one language and three posts. [Ten live caption checks](TESTING.md#ten-language-caption-check) are now reproducible. No new points are confirmed. Record each public post once and verify the project review separately.
+
+**Language draft** — Can Dadi tell it in Tamil while you read it in Urdu? In Kissa, captions sit beside the original memory. We tested a family story in 10 Indian languages with Sarvam Translate. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+
+**House draft** — Where did Dadi keep the quilts? Upstairs, in the room at the back. In Kissa you can describe that room, preview the layout, climb the stairs and tell the story at the bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon

@@ -16,6 +16,10 @@ Use **Go upstairs** or tap the outside stairs. The camera walks to the steps and
 
 ## Tell a story in your language
 
+**Try a memory across languages.** Start in Tamil, choose Urdu for captions and tap the first sample about a courtyard. Translate it. The Tamil text stays in the editor while the caption appears in Urdu. Try the third sample to preview an upstairs bedroom. These examples work without an API key.
+
+[Live caption checks](TESTING.md#ten-language-caption-check) cover Hindi, Bengali, Gujarati, Kannada, Malayalam, Odia, Punjabi, Tamil, Telugu and Urdu. The [offline tests](lib/languages.test.ts) cover all 22 scheduled Indian languages and English for sample captions, radio placement and the upstairs bedroom.
+
 The header selector sets the story and prompt language. Pick a separate captions language under the composer. Enter a sentence and press the translation icon to read a caption without changing the words. With a key you can also record or upload a short clip, correct the transcript and preview the description. For example, choose Tamil, select Urdu captions and try **எங்கள் வீட்டில் ஒரு முற்றம் இருந்தது.** Review the result before keeping it.
 
 Speech and text use the 22 scheduled languages plus English listed in [the language registry](lib/languages.ts). Additional dialects are outside this set. The local demo has translated sample prompts for the additional languages, including an upstairs bedroom. Free-form translation and speech require Sarvam. Browser read-aloud depends on available device voices. New machine translations need fluent review and some secondary controls still use English.

@@ -61,6 +61,36 @@ live(
   },
   25000,
 );
+
+// One fictional memory, sent through the same handler as the studio. This
+// checks script coverage, not linguistic accuracy or speech synthesis.
+const captionScripts = {
+  hi: /\p{Script=Devanagari}/u,
+  bn: /\p{Script=Bengali}/u,
+  gu: /\p{Script=Gujarati}/u,
+  kn: /\p{Script=Kannada}/u,
+  ml: /\p{Script=Malayalam}/u,
+  or: /\p{Script=Oriya}/u,
+  pa: /\p{Script=Gurmukhi}/u,
+  ta: /\p{Script=Tamil}/u,
+  te: /\p{Script=Telugu}/u,
+  ur: /\p{Script=Arabic}/u,
+};
+for (const [target, script] of Object.entries(captionScripts)) {
+  live(
+    "English family memory gets a caption in " + target,
+    async () => {
+      const { caption } = await memory({
+        text: "Grandmother kept a radio beside the window.",
+        translate: "yes",
+        source: "en",
+        target,
+      });
+      expect(caption).toMatch(script);
+    },
+    25000,
+  );
+}
 function supabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
