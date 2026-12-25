@@ -4,6 +4,16 @@
 
 Public main branch at https://github.com/Shivamsinghmer/kissa. Start with README.md. The original PLAN.md is the proposed sprint, not a completion report. Review ARCHITECTURE.md, FLOW.md, DESIGN.md and REVIEW.md. Every signoff is pending.
 
+## Two storeys and story languages
+
+Local work on `feat/courtyard-models`. See the [demo steps](README.md#build-a-two-storey-house) and [browser scenarios](e2e/storeys.spec.ts). In the village or city, open **Build house → Storeys → Two storeys**. Choose wings independently, keep the draft and walk upstairs to the rear bedroom. Climb down before undoing. Earlier single-level saves still work. House plans stay in this browser. Shared rooms do not sync the house layout.
+
+- Shivam updated `lib/placement/{home,walk}.ts`, `components/scene/{District,WalkCamera}.tsx` and `components/studio/walk`. Stair endpoints, gallery bounds and gallery geometry need to stay aligned.
+- The [language registry](lib/languages.ts) covers the 22 scheduled Indian languages and English. In the studio, choose Tamil and Urdu captions. Try a sample, translate it and check that the Tamil text remains editable. Other paths include recorded speech, scene descriptions and walk prompts. See `app/studio.tsx`, `components/studio/StoryLanguage.tsx`, `messages/studio`, `app/api/memory` and `lib/server/captions.ts`. Review the machine translations with fluent speakers. Secondary controls can still appear in English. Device voices vary.
+- Local checks passed with 121 unit tests, the production build, 19 browser tests and 8 live integration checks. English and Hindi speech and Tamil to Urdu translation were sampled live. Other language codes have automated contract coverage. The [migration](supabase/migrations/202612260100_story_languages.sql) passed an isolated PostgreSQL check with all 23 codes for stories, questions, replies and captions. It is pending on shared Supabase. Coordinate an approved migration and test private room writes with separate accounts before relying on remote storage.
+- Shivam owns the next project update. Janvi can gather the exterior, upper room and caption screenshots from the browser tests. X, social claim and project update are unsent for this milestone. No points confirmed.
+- X draft — “Was Dadi’s room upstairs? In Kissa you can now build a two-storey home, climb the stairs and open the family wardrobe. Try a Tamil memory with Urdu captions. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+
 ## Team onboarding
 
 [Shivam](team/SHIVAM.md) · [Nandi](team/NANDI.md) · [Anshika](team/ANSHIKA.md) · [Janvi](team/JANVI.md)

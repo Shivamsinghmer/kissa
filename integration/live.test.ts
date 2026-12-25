@@ -48,6 +48,19 @@ live(
   },
   25000,
 );
+live(
+  "Tamil speech text can be captioned directly in Urdu",
+  async () => {
+    const { caption } = await memory({
+      text: "எங்கள் வீட்டில் ஒரு முற்றம் இருந்தது.",
+      translate: "yes",
+      source: "ta",
+      target: "ur",
+    });
+    expect(caption).toMatch(/\p{Script=Arabic}/u);
+  },
+  25000,
+);
 function supabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;

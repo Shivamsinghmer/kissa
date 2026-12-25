@@ -3,15 +3,19 @@ import { X } from "lucide-react";
 import {
   type Home,
   describeHome,
+  firstFloor,
   roomType,
   rooms,
   wings,
 } from "../../../lib/placement/home";
+import { commandText, useStoryLanguage } from "../StoryLanguage";
 import { Voice } from "./Voice";
 import ui from "./walk.module.css";
 
 export function Builder({
   draft,
+  upstairs,
+  setUpstairs,
   update,
   keep,
   close,
@@ -19,107 +23,193 @@ export function Builder({
   live,
 }: {
   draft: Home;
+  upstairs: boolean;
+  setUpstairs: (value: boolean) => void;
   update: (home: Home) => void;
   keep: () => void;
   close: () => void;
   hi: boolean;
   live: boolean;
 }) {
+  const { lang, copy, sample } = useStoryLanguage();
+  const [busy, wait] = useState(false);
   const [text, write] = useState(""),
     [miss, failed] = useState(false);
   const labels = hi
     ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }
-    : { left: "Left wing", right: "Right wing", back: "Rear wing" };
+    : {
+        left: copy?.wingLeft ?? "Left wing",
+        right: copy?.wingRight ?? "Right wing",
+        back: copy?.wingRear ?? "Rear wing",
+      };
   return (
     <section
       className={ui.builder}
-      aria-label={hi ? "घर का नक्शा" : "House plan"}
+      aria-label={hi ? "घर का नक्शा" : (copy?.planTitle ?? "House plan")}
     >
       <div className={ui.row}>
-        <strong>{hi ? "घर का नक्शा" : "House plan"}</strong>
+        <strong>{hi ? "घर का नक्शा" : (copy?.planTitle ?? "House plan")}</strong>
         <button aria-label={hi ? "हटाएँ" : "Discard plan"} onClick={close}>
           <X />
         </button>
       </div>
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          const home = describeHome(text, draft);
+          if (busy) return;
+          wait(true);
+          let command;
+          try {
+            command = await commandText(text, lang, live);
+          } catch {
+            failed(true);
+            return;
+          } finally {
+            wait(false);
+          }
+          const home = describeHome(command, draft, upstairs);
           failed(!home);
-          if (home) update(home);
+          if (home) {
+            update(home);
+            setUpstairs(
+              !!home.upper &&
+                (/upstairs|upper|floor|store?y|ऊपर|मंज़?िल/i.test(command) ||
+                  upstairs),
+            );
+          }
         }}
       >
         <textarea
-          aria-label={hi ? "घर का वर्णन" : "Describe your house"}
+          dir="auto"
+          disabled={busy}
+          aria-label={
+            hi ? "घर का वर्णन" : (copy?.describe ?? "Describe your house")
+          }
           placeholder={
-            hi ? "नीला घर, दाईं तरफ रसोई" : "Blue house, kitchen on the right"
+            hi
+              ? "नीला घर, दाईं तरफ रसोई"
+              : copy
+                ? sample[2]
+                : "Two storeys, kitchen on the left, bedroom upstairs"
           }
           value={text}
           onChange={(e) => write(e.target.value)}
           maxLength={450}
         />
         <div className={ui.row}>
-          {live && <Voice hi={hi} onText={write} />}
-          <button type="submit" disabled={!text.trim()}>
-            {hi ? "नक्शा दिखाएँ" : "Preview description"}
+          {live && !busy && <Voice hi={hi} onText={write} />}
+          <button type="submit" disabled={busy || !text.trim()}>
+            {hi ? "नक्शा दिखाएँ" : (copy?.previewHouse ?? "Preview description")}
           </button>
         </div>
         <small>
           {miss
             ? hi
               ? "नीचे विकल्प चुनें।"
-              : "No matching change. Try the choices below."
+              : (copy?.missing ?? "No matching change. Try the choices below.")
             : hi
               ? "गाँव या शहर, रंग और कमरों की दिशा बताएँ।"
-              : "Specify village or city, colour and room directions."}{" "}
+              : (copy?.hintRooms ??
+                "Specify village or city, colour and room directions.")}{" "}
           {live &&
             (hi ? "आवाज़ Sarvam को भेजी जाएगी।" : "Mic sends audio to Sarvam.")}
         </small>
       </form>
       <label>
-        {hi ? "इलाका" : "Setting"}
+        {hi ? "इलाका" : (copy?.setting ?? "Setting")}
         <select
           value={draft.setting}
           onChange={(e) =>
             update({ ...draft, setting: e.target.value as Home["setting"] })
           }
         >
-          <option value="village">{hi ? "गाँव" : "Village"}</option>
-          <option value="city">{hi ? "शहर" : "City"}</option>
+          <option value="village">
+            {hi ? "गाँव" : (copy?.placeVillage ?? "Village")}
+          </option>
+          <option value="city">
+            {hi ? "शहर" : (copy?.placeCity ?? "City")}
+          </option>
         </select>
       </label>
       <label>
-        {hi ? "रंग" : "Exterior"}
+        {hi ? "रंग" : (copy?.exterior ?? "Exterior")}
         <select
           value={draft.finish}
           onChange={(e) =>
             update({ ...draft, finish: e.target.value as Home["finish"] })
           }
         >
-          <option value="ochre">{hi ? "पीला" : "Ochre"}</option>
-          <option value="rose">{hi ? "गुलाबी" : "Rose"}</option>
-          <option value="blue">{hi ? "नीला" : "Blue"}</option>
+          <option value="ochre">
+            {hi ? "पीला" : (copy?.ochre ?? "Ochre")}
+          </option>
+          <option value="rose">{hi ? "गुलाबी" : (copy?.rose ?? "Rose")}</option>
+          <option value="blue">{hi ? "नीला" : (copy?.blue ?? "Blue")}</option>
         </select>
       </label>
+      <label>
+        {hi ? "मंज़िलें" : (copy?.storeys ?? "Storeys")}
+        <select
+          value={draft.upper ? 2 : 1}
+          onChange={(e) => {
+            const next = { ...draft };
+            if (e.target.value === "2") next.upper = { ...firstFloor };
+            else delete next.upper;
+            update(next);
+            setUpstairs(!!next.upper);
+          }}
+        >
+          <option value="1">
+            {hi ? "केवल नीचे" : (copy?.only ?? "Ground only")}
+          </option>
+          <option value="2">
+            {hi ? "दो मंज़िलें" : (copy?.two ?? "Two storeys")}
+          </option>
+        </select>
+      </label>
+      {draft.upper && (
+        <div className={ui.row}>
+          <button aria-pressed={!upstairs} onClick={() => setUpstairs(false)}>
+            {hi ? "भूतल" : (copy?.ground ?? "Ground floor")}
+          </button>
+          <button aria-pressed={upstairs} onClick={() => setUpstairs(true)}>
+            {hi ? "पहली मंज़िल" : (copy?.upper ?? "Upstairs")}
+          </button>
+        </div>
+      )}
       {wings.map((side) => (
         <label key={side}>
           {labels[side]}
           <select
-            value={draft[side]}
-            onChange={(e) => update({ ...draft, [side]: e.target.value })}
+            value={(upstairs && draft.upper ? draft.upper : draft)[side]}
+            onChange={(e) =>
+              update(
+                upstairs && draft.upper
+                  ? {
+                      ...draft,
+                      upper: { ...draft.upper, [side]: e.target.value },
+                    }
+                  : { ...draft, [side]: e.target.value },
+              )
+            }
           >
             {roomType.options.map((room) => (
               <option key={room} value={room}>
-                {rooms[room][hi ? 1 : 0]}
+                {copy && room === "none"
+                  ? copy.wall
+                  : room !== "none" && copy
+                    ? copy[room]
+                    : rooms[room][hi ? 1 : 0]}
               </option>
             ))}
           </select>
         </label>
       ))}
       <div className={ui.row}>
-        <button onClick={close}>{hi ? "हटाएँ" : "Discard"}</button>
-        <button className={ui.green} onClick={keep}>
-          {hi ? "घर रखें" : "Keep house"}
+        <button onClick={close}>
+          {hi ? "हटाएँ" : (copy?.cancel ?? "Discard")}
+        </button>
+        <button className={ui.green} disabled={busy} onClick={keep}>
+          {hi ? "घर रखें" : (copy?.house ?? "Keep house")}
         </button>
       </div>
     </section>

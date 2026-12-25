@@ -1,0 +1,61 @@
+"use client";
+import { createContext, useContext } from "react";
+import { languages, names, type Language } from "../../lib/languages";
+import samples from "../../lib/samples.json";
+import walk from "../../messages/studio/walk.json";
+import strings from "../../messages/studio/indic.json";
+export const StoryLanguage = createContext<{
+  lang: Language;
+  target: Language;
+  auto: boolean;
+}>({ lang: "en", target: "hi", auto: true });
+export function useStoryLanguage() {
+  const prefs = useContext(StoryLanguage);
+  const copy =
+    prefs.lang === "en" || prefs.lang === "hi"
+      ? undefined
+      : { ...strings[prefs.lang], ...walk[prefs.lang] };
+  return { ...prefs, copy, sample: samples[prefs.lang] };
+}
+export function Options() {
+  return languages.map((lang) => (
+    <option key={lang} value={lang}>
+      {names[lang][1]}
+      {lang !== "en" && lang !== "hi" ? " · " + names[lang][0] : ""}
+    </option>
+  ));
+}
+export async function translate(
+  text: string,
+  source: Language,
+  target: Language,
+  live: boolean,
+  signal?: AbortSignal,
+): Promise<string> {
+  if (source === target) return text;
+  if (!live) {
+    const n = samples[source].indexOf(text.trim());
+    if (n < 0) throw Error("Select a sample to try captions offline.");
+    return samples[target][n];
+  }
+  const data = new FormData();
+  data.set("text", text);
+  data.set("source", source);
+  data.set("target", target);
+  data.set("translate", "yes");
+  const res = await fetch("/api/memory", {
+    method: "POST",
+    body: data,
+    signal,
+  });
+  if (!res.ok) throw Error("Translation unavailable. Please retry.");
+  return (await res.json()).caption;
+}
+export async function commandText(text: string, lang: Language, live: boolean) {
+  // Resolve the built-in examples deterministically, even when online.
+  const sample = samples[lang].indexOf(text.trim());
+  if (sample >= 0) return samples.en[sample];
+  if (lang === "en" || lang === "hi" || /^[\x00-\x7f]+$/.test(text))
+    return text;
+  return translate(text, lang, "en", live);
+}

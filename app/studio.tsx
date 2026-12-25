@@ -5,6 +5,15 @@ import {
   homeSchema,
   type Home,
 } from "../lib/placement/home";
+import {
+  StoryLanguage,
+  Options,
+  useStoryLanguage,
+  commandText,
+  translate as captionText,
+} from "../components/studio/StoryLanguage";
+import { type Language, names, languageSchema } from "../lib/languages";
+import indic from "../messages/studio/indic.json";
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
@@ -106,34 +115,76 @@ const messages = {
 };
 type Props = { live: boolean; auth: boolean };
 export default function Studio(props: Props) {
-  const [lang, set] = useState<"hi" | "en">("en");
+  const [lang, set] = useState<Language>("en");
+  const [output, read] = useState<Language | null>(null);
+  const [auto, detect] = useState(true);
+  const [locked, lock] = useState(false);
+  useEffect(() => {
+    try {
+      const stored = languageSchema.safeParse(
+        localStorage.getItem("kissa:language"),
+      );
+      if (stored.success) {
+        set(stored.data);
+        detect(false);
+      }
+      const target = languageSchema.safeParse(
+        localStorage.getItem("kissa:captions"),
+      );
+      if (target.success) read(target.data);
+    } catch {
+      /* session only */
+    }
+  }, []);
+  const target = output ?? (lang === "en" ? "hi" : "en");
+  const strings = lang === "hi" || lang === "en" ? messages[lang] : indic[lang];
   return (
     <NextIntlClientProvider
       locale={lang}
-      messages={messages[lang]}
+      messages={strings}
       timeZone="Asia/Kolkata"
     >
-      <main className="kissa-studio" lang={lang}>
-        <header className="studio-header">
-          <strong>
-            <Sun size={32} />
-            kissa
-          </strong>
-          <Badge tone="success" dot>
-            {props.live ? "Sarvam" : messages[lang].local}
-          </Badge>
-          <select
-            aria-label="Language"
-            value={lang}
-            onChange={(e) => set(e.target.value as typeof lang)}
-          >
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-          </select>
-          {props.auth && <Login />}
-        </header>
-        <Editor {...props} />
-      </main>
+      <StoryLanguage.Provider value={{ lang, target, auto }}>
+        <main className="kissa-studio" lang={lang}>
+          <header className="studio-header">
+            <strong>
+              <Sun size={32} />
+              kissa
+            </strong>
+            <Badge tone="success" dot>
+              {props.live ? "Sarvam" : strings.local}
+            </Badge>
+            <select
+              aria-label="Language"
+              value={lang}
+              disabled={locked}
+              onChange={(e) => {
+                const next = languageSchema.parse(e.target.value);
+                set(next);
+                detect(false);
+
+                try {
+                  localStorage.setItem("kissa:language", next);
+                } catch {}
+              }}
+            >
+              <Options />
+            </select>
+            {props.auth && <Login />}
+          </header>
+          <Editor
+            {...props}
+            autoCaption={output === null}
+            onCaption={(value) => {
+              read(value);
+              try {
+                localStorage.setItem("kissa:captions", value);
+              } catch {}
+            }}
+            lock={lock}
+          />
+        </main>
+      </StoryLanguage.Provider>
     </NextIntlClientProvider>
   );
 }
@@ -193,7 +244,21 @@ function VoiceCard({
   );
 }
 
-function Editor({ live, auth }: Props) {
+function Editor({
+  live,
+  auth,
+  autoCaption,
+  onCaption,
+  lock,
+}: Props & {
+  autoCaption: boolean;
+  onCaption: (code: Language) => void;
+  lock: (value: boolean) => void;
+}) {
+  const { lang, target, auto, copy, sample } = useStoryLanguage();
+  const [normalized, setNormalized] = useState("");
+  const [detected, heard] = useState<Language>();
+
   const t = useTranslations();
   const locale = useLocale();
   const [storage, setStorage] = useState<"loading" | "ready" | "failed">(
@@ -241,11 +306,11 @@ function Editor({ live, auth }: Props) {
   const voiceView = voices && !focusId && !!scene.length;
   const selected = visible.find((o) => o.id === selectedObjectId);
   const beds = scene.filter((o) => o.asset === "charpai");
-  function chooseBed(id: string) {
+  function chooseBed(id: string, command = normalized || text) {
     ask(false);
     focus(null);
     onSelect(id);
-    const direction = bedCommand(text)?.direction;
+    const direction = bedCommand(command)?.direction;
     if (!direction) {
       say(
         locale === "hi"
@@ -300,7 +365,21 @@ function Editor({ live, auth }: Props) {
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
     [reset, center] = useState(0);
-  function change(s: string) {
+  useEffect(() => {
+    lock(recording || busy);
+    return () => lock(false);
+  }, [recording, busy, lock]);
+  useEffect(() => {
+    say("");
+    ask(false);
+    setNormalized("");
+  }, [lang, target]);
+  useEffect(() => {
+    heard(undefined);
+  }, [lang]);
+  function change(s: string, language?: Language) {
+    heard(language);
+    setNormalized("");
     ask(false);
     edit(s);
     say("");
@@ -308,13 +387,43 @@ function Editor({ live, auth }: Props) {
   async function submit(file?: File, translate = false) {
     if (busy || recording) return;
     ask(false);
-    if (!file && !translate) {
-      if (bedCommand(text)) {
+    const source = auto
+      ? (detected ?? (/[\u0900-\u097f]/.test(text) ? "hi" : "en"))
+      : lang;
+    let command = text;
+    if (translate) {
+      wait(true);
+      try {
+        const to = auto && autoCaption && source === "hi" ? "en" : target;
+        say(await captionText(text, source, to, live));
+      } catch (e) {
+        say(e instanceof Error ? e.message : "Try again.");
+      } finally {
+        wait(false);
+      }
+      return;
+    }
+    if (!file) {
+      wait(true);
+      try {
+        command = await commandText(text, source, live);
+      } catch {
+        say(
+          live
+            ? "Translation failed. Please retry."
+            : "Try a language sample in the offline demo.",
+        );
+        return;
+      } finally {
+        wait(false);
+      }
+      setNormalized(command);
+      if (bedCommand(command)) {
         if (!beds.length)
           return say(
             locale === "hi" ? "पहले चारपाई जोड़ें।" : "Add a charpai first.",
           );
-        if (beds.length === 1) return chooseBed(beds[0].id);
+        if (beds.length === 1) return chooseBed(beds[0].id, command);
         focus(null);
         showVoices(false);
         onSelect(null);
@@ -322,11 +431,11 @@ function Editor({ live, auth }: Props) {
         say("");
         return;
       }
-      const draft = describeHome(text, plan);
+      const draft = describeHome(command, plan);
       if (
         draft &&
-        /city|town|sheher|shahar|शहर|village|gaon|gaav|गाँव|गांव|house|home|kitchen|bedroom|living|sitting|baithak|rasoi|घर|रसोई|शयन|बैठक/i.test(
-          text,
+        /city|town|sheher|shahar|शहर|village|gaon|gaav|गाँव|गांव|house|home|kitchen|bedroom|living|sitting|baithak|rasoi|घर|रसोई|शयन|बैठक|stor(?:ey|y|ies)|floors?|upstairs|upper level|on top|ऊपर|मंज़?िल/i.test(
+          command,
         )
       ) {
         tourMode({ setting: plan.setting, draft });
@@ -334,21 +443,18 @@ function Editor({ live, auth }: Props) {
       }
     }
     const data = new FormData();
-    data.set("text", text);
+    data.set("text", command);
+    if (!auto) data.set("source", lang);
     scene.forEach(({ asset }) => data.append("asset", asset));
     if (file) data.set("file", file);
-    if (translate) {
-      data.set("translate", "yes");
-      data.set("target", /[\u0900-\u097f]/.test(text) ? "en" : "hi");
-    }
+
     wait(true);
     say("");
     try {
       const res = await fetch("/api/memory", { method: "POST", body: data });
       const body = await res.json();
       if (!res.ok) return say(body.error);
-      if (file) return change(body.text);
-      if (translate) return say(body.caption);
+      if (file) return change(body.text, body.language);
       const next = propose(assetNames(scene), body.actions);
       if (next.length === scene.length) return say(t("empty"));
       focus(null);
@@ -435,10 +541,10 @@ function Editor({ live, auth }: Props) {
               {setting === "village"
                 ? locale === "hi"
                   ? "गाँव घूमें"
-                  : "Explore village"
+                  : (copy?.village ?? "Explore village")
                 : locale === "hi"
                   ? "शहर घूमें"
-                  : "Explore city"}
+                  : (copy?.city ?? "Explore city")}
             </button>
           ))}
           {!!scene.length && (
@@ -462,7 +568,7 @@ function Editor({ live, auth }: Props) {
             target="_blank"
             rel="noopener"
           >
-            {locale === "hi" ? "नक्शा" : "Room plan"} ↗
+            {locale === "hi" ? "नक्शा" : (copy?.plan ?? "Room plan")} ↗
           </a>
         )}
         <button
@@ -512,7 +618,7 @@ function Editor({ live, auth }: Props) {
           </div>
         ) : (
           <>
-            <p role="status">
+            <p role="status" dir="auto">
               {busy
                 ? "…"
                 : recording
@@ -557,12 +663,15 @@ function Editor({ live, auth }: Props) {
                 )}
                 {!recording && (
                   <>
-                    {[
-                      "Ek bada aangan tha",
-                      "तीन दीवारें",
-                      "Neem + two charpais",
-                      "Radio",
-                    ].map((s) => (
+                    {(copy
+                      ? sample.slice(0, 3)
+                      : [
+                          "Ek bada aangan tha",
+                          "तीन दीवारें",
+                          "Neem + two charpais",
+                          "Radio",
+                        ]
+                    ).map((s) => (
                       <button disabled={busy} key={s} onClick={() => change(s)}>
                         {s}
                       </button>
@@ -607,7 +716,8 @@ function Editor({ live, auth }: Props) {
                           disabled={scene.some((o) => o.asset === asset)}
                           value={asset}
                         >
-                          {catalogue[asset][locale === "hi" ? "hi" : "en"]}
+                          {copy?.[asset] ??
+                            catalogue[asset][locale === "hi" ? "hi" : "en"]}
                         </option>
                       ))}
                     </select>
@@ -638,17 +748,25 @@ function Editor({ live, auth }: Props) {
                       }}
                     />
                   </label>
-                  <button
-                    type="button"
-                    title="Translate Hindi / English"
-                    disabled={!text || busy}
-                    onClick={() => submit(undefined, true)}
-                  >
-                    <Languages />
-                  </button>
                 </>
               )}
+              {!recording && (
+                <button
+                  type="button"
+                  aria-label="Translate memory"
+                  title={
+                    auto && autoCaption
+                      ? "Translate Hindi / English"
+                      : "Translate to " + names[target][0]
+                  }
+                  disabled={!text.trim() || busy}
+                  onClick={() => submit(undefined, true)}
+                >
+                  <Languages />
+                </button>
+              )}
               <input
+                dir="auto"
                 aria-label={t("hint")}
                 disabled={busy || recording}
                 maxLength={500}
@@ -664,6 +782,27 @@ function Editor({ live, auth }: Props) {
                 <ArrowUp />
               </button>
             </form>
+            {!recording && (
+              <label className="caption-select">
+                {copy?.caption ?? (lang === "hi" ? "अनुवाद" : "Captions")}
+                <select
+                  aria-label="Read captions in"
+                  value={
+                    auto &&
+                    autoCaption &&
+                    (/[\u0900-\u097f]/.test(text) || detected === "hi")
+                      ? "en"
+                      : target
+                  }
+                  disabled={busy}
+                  onChange={(e) =>
+                    onCaption(languageSchema.parse(e.target.value))
+                  }
+                >
+                  <Options />
+                </select>
+              </label>
+            )}
             {live && (
               <small>
                 Text and selected audio go to Sarvam. Clips under 30 seconds

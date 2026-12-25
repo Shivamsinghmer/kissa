@@ -2,16 +2,22 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef, useMemo, type RefObject } from "react";
 import { MathUtils, PerspectiveCamera } from "three";
 import type { Encounter as PlacedObject } from "../../lib/placement/walk";
-import type { Home } from "../../lib/placement/home";
+import { type Home, rise, foot, landing } from "../../lib/placement/home";
 import {
   canStand,
   district,
+  terrace,
   pathTo,
   distance,
   type Spot,
 } from "../../lib/placement/walk";
 
-export type Journey = { to: Spot; object?: PlacedObject; room?: boolean };
+export type Journey = {
+  to: Spot;
+  stairs?: boolean;
+  object?: PlacedObject;
+  room?: boolean;
+};
 export type Controls = { keys: Set<string>; drag: boolean };
 export function WalkCamera({
   items,
@@ -21,9 +27,13 @@ export function WalkCamera({
   active,
   near,
   home,
+  upstairs,
+  changeFloor,
   overhead,
 }: {
   home: Home;
+  upstairs: boolean;
+  changeFloor: () => void;
   overhead: boolean;
   items: PlacedObject[];
   controls: RefObject<Controls>;
@@ -33,11 +43,19 @@ export function WalkCamera({
   near: (item?: PlacedObject) => void;
 }) {
   const { gl, camera } = useThree();
-  const inside = useMemo(() => district(home), [home]);
+  const inside = useMemo(
+    () => (upstairs ? terrace(home) : district(home)),
+    [home, upstairs],
+  );
   const motor = useRef({
-    pos: { x: 7, z: 9.25 },
-    yaw: gl.domElement.clientWidth < 600 ? 1.02 : 1.31,
-    pitch: 0.008,
+    pos: upstairs
+      ? { ...landing }
+      : home.upper
+        ? { x: 4.8, z: 10.9 }
+        : { x: 7, z: 9.25 },
+    flight: false,
+    yaw: home.upper ? 0.21 : gl.domElement.clientWidth < 600 ? 1.02 : 1.31,
+    pitch: home.upper ? 0.15 : 0.008,
     path: [] as Spot[],
     nearest: "",
     steps: 0,
@@ -45,10 +63,14 @@ export function WalkCamera({
   });
   useEffect(() => {
     const m = motor.current;
+    if (m.flight) {
+      m.pos = { ...(upstairs ? landing : foot) };
+      m.flight = false;
+    }
     m.path = journey
       ? pathTo(m.pos, journey.to, items, journey.object, inside)
       : [];
-  }, [items, journey, inside]);
+  }, [items, journey, inside, upstairs]);
   useEffect(() => {
     const canvas = gl.domElement;
     const m = motor.current;
@@ -109,12 +131,17 @@ export function WalkCamera({
         ),
         5,
       );
-      camera.lookAt(0, 0, -1.6);
+      camera.position.y += upstairs ? rise : 0;
+      camera.lookAt(0, upstairs ? rise : 0, -1.6);
       return;
     }
     const held = (key: string) => Number(controls.current.keys.has(key));
     let moved = false;
     if (journey) {
+      if (journey.stairs && !m.path.length && !m.flight) {
+        m.path = [upstairs ? foot : landing];
+        m.flight = true;
+      }
       // Follow every segment, even when a slow frame spans multiple grid cells.
       // Cap catch-up after returning from a background tab.
       let remaining = Math.min(delta, 0.35) * 2.7;
@@ -128,7 +155,16 @@ export function WalkCamera({
         remaining -= length;
         moved = true;
       }
-      if (!m.path.length) {
+      if (!m.path.length && journey.stairs) {
+        if (m.flight) {
+          m.flight = false;
+          m.pos = { ...(upstairs ? foot : landing) };
+          m.yaw = upstairs ? Math.PI : 0;
+          m.pitch = -0.13;
+          changeFloor();
+          return;
+        }
+      } else if (!m.path.length) {
         if (journey.room) {
           m.yaw = 0;
           m.pitch = -0.19;
@@ -166,7 +202,13 @@ export function WalkCamera({
           ? Math.min(1.55, active.size[1] + 0.46)
           : 1.47;
     m.height = MathUtils.damp(m.height, eye, 7, dt);
-    if (journey && !target && distance(pos, journey.to) > 0.45) {
+    if (m.flight) {
+      const yaw = upstairs ? -Math.PI / 2 : Math.PI / 2;
+      m.yaw +=
+        Math.atan2(Math.sin(yaw - m.yaw), Math.cos(yaw - m.yaw)) *
+        (1 - Math.exp(-dt * 9));
+      m.pitch = MathUtils.damp(m.pitch, upstairs ? -0.69 : 0.32, 7, dt);
+    } else if (journey && !target && distance(pos, journey.to) > 0.45) {
       const a = Math.atan2(pos.x - journey.to.x, pos.z - journey.to.z);
       m.yaw +=
         Math.atan2(Math.sin(a - m.yaw), Math.cos(a - m.yaw)) *
@@ -200,7 +242,13 @@ export function WalkCamera({
     if (moved) m.steps += dt * 10;
     camera.position.set(
       pos.x,
-      m.height + (moved ? 0.018 * Math.sin(m.steps) : 0),
+      (m.flight
+        ? rise * MathUtils.clamp((8 - pos.x) / 4.25, 0, 1)
+        : upstairs
+          ? rise
+          : 0) +
+        m.height +
+        (moved ? 0.018 * Math.sin(m.steps) : 0),
       pos.z,
     );
     camera.rotation.set(m.pitch, m.yaw, 0, "YXZ");

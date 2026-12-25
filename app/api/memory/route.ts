@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { schema, fixture, assets } from "../../../lib/scene";
+import {
+  languageSchema,
+  providerCode,
+  fromProvider,
+} from "../../../lib/languages";
+import { translateCaption } from "../../../lib/server/captions";
 export async function POST(req: Request) {
   const key =
     process.env.KISSA_FIXTURE_MODE === "1"
@@ -16,6 +22,14 @@ export async function POST(req: Request) {
   if (!scene.success) return fail("Invalid scene");
   const file = form.get("file");
   const translate = form.get("translate") === "yes";
+  const source = languageSchema
+    .optional()
+    .safeParse(form.get("source") ?? undefined);
+  const target = languageSchema
+    .optional()
+    .safeParse(form.get("target") ?? undefined);
+  if (!source.success || !target.success)
+    return fail("Choose a supported language");
   if (!key && (file || translate))
     return fail("Configure SARVAM_API_KEY in .env.local first", 503);
   async function call(path: string, data: object) {
@@ -38,27 +52,33 @@ export async function POST(req: Request) {
         return fail("Select a short audio clip");
       const body = new FormData();
       body.set("file", file);
-      body.set("model", "saaras:v3");
-      body.set("mode", "codemix");
+      body.set("model", "saaras:v4");
+      body.set("mode", source.data ? "transcribe" : "codemix");
+      body.set(
+        "language_code",
+        source.data ? providerCode(source.data) : "unknown",
+      );
+      const transcript = await call("speech-to-text", body);
       return Response.json({
-        text: z
-          .string()
-          .min(1)
-          .parse((await call("speech-to-text", body)).transcript),
+        text: z.string().trim().min(1).parse(transcript.transcript),
+        language: fromProvider(transcript.language_code),
       });
     }
     if (!input.success) return fail("Enter a description");
     const text = input.data;
     if (translate) {
-      const result = await call("translate", {
-        model: "sarvam-translate:v1",
-        input: text,
-        source_language_code: form.get("target") === "hi" ? "en-IN" : "hi-IN",
-        target_language_code: form.get("target") === "hi" ? "hi-IN" : "en-IN",
-      });
-      return Response.json({
-        caption: z.string().parse(result.translated_text),
-      });
+      const to = target.data ?? "en";
+      const from = source.data ?? (to === "hi" ? "en" : "hi");
+      const caption =
+        from === to
+          ? text
+          : await translateCaption({
+              key: key!,
+              text,
+              source: from,
+              target: to,
+            });
+      return Response.json({ caption });
     }
     if (!key) return Response.json({ actions: fixture(text) });
     const result = await call("v1/chat/completions", {

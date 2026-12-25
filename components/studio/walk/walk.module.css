@@ -163,6 +163,8 @@
   margin: 10px 0 15px;
   overflow-wrap: anywhere;
 }
+.dialog p.caption{color:#205247;font-size:16px;margin-top:-5px;}
+.builder button,.travel button{overflow-wrap:anywhere}
 .dialog details {
   font-size: 13px;
   cursor: pointer;

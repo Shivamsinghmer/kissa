@@ -7,7 +7,7 @@ import {
   translateCaption,
   type CaptionStore,
 } from "../../../../../lib/server/captions";
-import { parseBody } from "../../../../../lib/server/memories";
+import { parseBody,languageSchema } from "../../../../../lib/server/memories";
 
 /**
  * Caption one story, or any text, in the other language.
@@ -44,7 +44,7 @@ export async function POST(
       if (!row)
         throw new KissaError("not_found", "That story does not exist.");
       text = String(row.body);
-      source = row.language === "en" ? "en" : "hi";
+      source = languageSchema.parse(row.language);
       story = { id: String(row.id), version: Number(row.version ?? 1) };
     }
 

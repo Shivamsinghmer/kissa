@@ -33,6 +33,11 @@
     padding: 20px 4%;
     z-index: 2;
   }
+  & > .studio-header > select {max-width:min(200px,32vw);text-overflow:ellipsis}
+  & > .studio-header .badge {max-width:28vw;overflow:hidden;text-overflow:ellipsis}
+  & .caption-select {display:inline-flex;align-items:center;gap:8px;color:#7d422b;font-size:13px;margin:8px 6px 0;}
+  & .caption-select select{max-width:160px;border-radius:16px;padding:5px 10px;background:#fffcf4;border:1px solid #92462444;}
+  & > .studio-composer > p[dir] {max-height:18dvh;overflow:auto;overflow-wrap:anywhere}
   & > .studio-header > strong {
     font: bold italic 42px Georgia;
     letter-spacing: -2px;
@@ -168,7 +173,12 @@
     & > .studio-header {
       gap: 4px;
     }
-    & > .studio-header > strong {
+    & > .studio-header > select {max-width:min(200px,32vw);text-overflow:ellipsis}
+  & > .studio-header .badge {max-width:28vw;overflow:hidden;text-overflow:ellipsis}
+  & .caption-select {display:inline-flex;align-items:center;gap:8px;color:#7d422b;font-size:13px;margin:8px 6px 0;}
+  & .caption-select select{max-width:160px;border-radius:16px;padding:5px 10px;background:#fffcf4;border:1px solid #92462444;}
+  & > .studio-composer > p[dir] {max-height:18dvh;overflow:auto;overflow-wrap:anywhere}
+  & > .studio-header > strong {
       font-size: 30px;
     }
 

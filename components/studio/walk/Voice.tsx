@@ -1,3 +1,5 @@
+import { useStoryLanguage } from "../StoryLanguage";
+import type { Language } from "../../../lib/languages";
 import { Mic, Square, LoaderCircle, X } from "lucide-react";
 import { useRef, useEffect, useState } from "react";
 
@@ -9,10 +11,11 @@ export function Voice({
   onActive,
 }: {
   hi: boolean;
-  onText: (text: string) => void;
+  onText: (text: string, language?: Language) => void;
   command?: boolean;
   onActive?: (value: boolean) => void;
 }) {
+  const { lang, auto } = useStoryLanguage();
   const [phase, set] = useState<
     "idle" | "starting" | "recording" | "sending" | "error"
   >("idle");
@@ -45,6 +48,7 @@ export function Voice({
       if (!clip.size || clip.size > 3900000) throw Error();
       retry.current = clip;
       const body = new FormData();
+      if (!auto) body.set("source", lang);
       body.set(
         "file",
         clip,
@@ -60,10 +64,10 @@ export function Voice({
         signal: job.signal,
       });
       if (!res.ok) throw Error();
-      const { text } = await res.json();
+      const { text, language } = await res.json();
       if (typeof text !== "string" || !text.trim()) throw Error();
       if (!job.signal.aborted) {
-        onText(text.slice(0, 500));
+        onText(text.slice(0, 500), language);
         retry.current = null;
         set("idle");
       }

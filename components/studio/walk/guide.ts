@@ -1,4 +1,5 @@
 "use server";
+import { names, languageSchema } from "../../../lib/languages";
 import { z } from "zod";
 import { interiorAssets } from "../../../lib/placement/interiors";
 import { assets } from "../../../lib/scene";
@@ -7,6 +8,7 @@ import { assets } from "../../../lib/scene";
 const request = z.object({
   asset: z.enum([...assets, ...interiorAssets, "chai", "flowers"]),
   hi: z.boolean(),
+  language: languageSchema.optional(),
   turns: z
     .array(
       z.object({
@@ -48,7 +50,11 @@ export async function followUp(input: z.infer<typeof request>) {
                   : "You are Kissa, a warm oral history interviewer visiting a family home. Discuss the ") +
               asset +
               ". In " +
-              (hi ? "Hindi (Devanagari)" : "English") +
+              (parsed.data.language
+                ? names[parsed.data.language][0]
+                : hi
+                  ? "Hindi (Devanagari)"
+                  : "English") +
               ", respond to the visitor's actual words in one short sentence, then ask a gentle related question. Under 38 words. Never impersonate a relative, invent facts, or claim you saved anything. If you do not know an answer say so. Only discuss this memory. Do not ask for identifying details.",
           },
           ...turns.flatMap((t) => [

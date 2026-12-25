@@ -136,6 +136,10 @@ Next safe change:
 X draft or existing post covering this work, project update needed:
 ```
 
+## Two storeys and story languages
+
+The [shared handoff](../HANDOFF.md#two-storeys-and-story-languages) records the files, test evidence, draft and remaining checks for the two-storey walk and 23 story language options. Run [the house and captions scenarios](../e2e/storeys.spec.ts) after editing either flow. Check a phone with native fonts and a real microphone next. Coordinate the shared language migration before testing authenticated writes.
+
 ## House furniture handoff
 
 On `feat/courtyard-models`, start at **Explore village → Walk to**. Try the cooker in the kitchen, the lamp in the bedroom and the family album in the sitting room. Change a wing in **Build house**, keep it and reopen the walk. See the [Blender guide and preview](../components/scene/models/README.md) for the 12 new models and their controls.

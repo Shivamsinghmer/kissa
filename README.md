@@ -1,10 +1,24 @@
 # Kissa
 
-**BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in Hindi or English. The demo runs in one browser.
+**BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in one of India’s 22 scheduled languages or English. The demo runs in one browser.
 
 [Watch the Day 1 walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) · [See the Blender models](components/scene/models/README.md) · [Review the working branch](https://github.com/Shivamsinghmer/kissa/pull/11)
 
 Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. Start cooking, answer the memory prompt and visit the family album in the sitting room. Choose **Build house** to preview another layout. Replies last for the current walk.
+
+## Build a two-storey house
+
+In the studio, type **Two-storey house, kitchen on the left, upstairs bedroom at the back**. Or open **Explore village** or **Explore city**, then **Build house → Storeys → Two storeys**. Switch between **Ground floor** and **Upstairs** to choose the three wings on each level. **Wall** closes a wing. Discard to leave the house alone, or keep the house to store a local revision. Earlier one-storey saves still open.
+
+Use **Go upstairs** or tap the outside stairs. The camera walks to the steps and climbs to the gallery. **Walk to** and **Map** follow the current floor. Try the upstairs quilt, nightstand and wardrobe. **Go downstairs** returns to the lane. The house supports two levels. Its layout and undo history stay in this browser. Replies last for the current walk.
+
+## Tell a story in your language
+
+The header selector sets the story and prompt language. Pick a separate captions language under the composer. Enter a sentence and press the translation icon to read a caption without changing the words. With a key you can also record or upload a short clip, correct the transcript and preview the description. For example, choose Tamil, select Urdu captions and try **எங்கள் வீட்டில் ஒரு முற்றம் இருந்தது.** Review the result before keeping it.
+
+Speech and text use the 22 scheduled languages plus English listed in [the language registry](lib/languages.ts). Additional dialects are outside this set. The local demo has translated sample prompts for the additional languages, including an upstairs bedroom. Free-form translation and speech require Sarvam. Browser read-aloud depends on available device voices. New machine translations need fluent review and some secondary controls still use English.
+
+For authenticated memory storage, the [language migration](supabase/migrations/202612260100_story_languages.sql) must follow the existing memories migration. The local walk and studio work without a database migration.
 
 ## Sarvam integrations
 
@@ -12,7 +26,7 @@ The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). Se
 
 | Product | What to try with a configured key |
 |---|---|
-| Saaras | Upload a short fictional speech clip and check the editable transcript. |
+| Saaras v4 | Upload a short fictional speech clip and check the editable transcript. |
 | Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. |
 | Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. |
 

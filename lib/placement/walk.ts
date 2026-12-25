@@ -34,18 +34,46 @@ export function landmark(o: Encounter) {
   return !["floor", "left", "right", "back"].includes(o.asset);
 }
 import { type Home, type Block, inDistrict, houseWalls } from "./home";
+export function terrace(home: Home) {
+  const upper = home.upper;
+  if (!upper) return () => false;
+  const walls = houseWalls({ ...home, ...upper }).filter(
+    ([, z, w]) => z !== 3 || w !== 2.9,
+  );
+  return ({ x, z }: Spot) => {
+    const deck =
+      (Math.abs(x) <= 4 && z >= -0.63 && z <= 1.34) ||
+      (x >= -1.16 && x <= 0.38 && z >= -3.2 && z <= 0) ||
+      (x >= 2.3 && x <= 3.78 && z >= 1 && z <= 4.28);
+    const room =
+      (z < -3 && z >= -6.75 && Math.abs(x) < 3.75 && upper.back !== "none") ||
+      (Math.abs(z) < 2.74 &&
+        Math.abs(x) >= 4 &&
+        Math.abs(x) <= 7.75 &&
+        upper[x < 0 ? "left" : "right"] !== "none");
+    return (
+      (room || deck) &&
+      !walls.some(
+        ([cx, cz, w, d]) =>
+          Math.abs(x - cx) < w / 2 + 0.16 && Math.abs(z - cz) < d / 2 + 0.16,
+      )
+    );
+  };
+}
 export function district(home: Home) {
   const blocks: Block[] = [
     ...houseWalls(home),
     [0, 12.7, 60, 0.6],
-    ...Array.from(
-      { length: 8 },
-      (_, i): Block => [(i - 4) * 8 + 3.4, 4.05, 0.19, 0.19],
-    ),
+    ...Array.from({ length: 8 }, (_, i): Block => [
+      (i - 4) * 8 + 3.4,
+      4.05,
+      0.19,
+      0.19,
+    ]).filter((_, i) => !home.upper || (i !== 3 && i !== 4)),
     [-8.2, 5.05, 2.4, 1.23],
     [17.5, 5.05, 2.4, 1.23],
     [-6.7, 3.49, 1.25, 0.54],
-    [6.7, 3.49, 1.25, 0.54],
+    home.upper ? [5.8, 3.78, 4.56, 1.4] : [6.7, 3.49, 1.25, 0.54],
   ];
   return (p: Spot) =>
     inDistrict(p.x, p.z, home) &&

@@ -10,7 +10,8 @@ import { KissaError, type Answer, type Memories, type Question, type Story } fro
 
 export const idSchema = z.string().trim().min(1).max(64);
 export const objectIdSchema = idSchema;
-export const languageSchema = z.enum(["en", "hi"]);
+import {languageSchema} from "../languages";
+export {languageSchema};
 export const storyTextSchema = z.string().trim().min(1).max(2000);
 export const questionTextSchema = z.string().trim().min(1).max(300);
 export const answerTextSchema = z.string().trim().min(1).max(1000);
@@ -74,7 +75,7 @@ export function parseBody<S extends z.ZodTypeAny>(
 }
 
 function languageOf(value: unknown) {
-  return value === "hi" ? "hi" : "en";
+  return languageSchema.parse(value);
 }
 
 export function toStory(row: StoryRow): Story {

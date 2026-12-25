@@ -3,6 +3,7 @@ import * as T from "three";
 import {
   type Home,
   houseWalls,
+  rise,
   centers,
   wings,
   rooms,
@@ -18,7 +19,9 @@ const wood = "#753b25",
 type Kind = "cube" | "leaf" | "pole" | "roof";
 type Shape = [T.Matrix4, T.Color];
 // Static scenery is batched by geometry, including all trim and railings.
-function landscape(home: Home, map: boolean) {
+function landscape(base: Home, map: boolean, upstairs: boolean) {
+  let home = base,
+    elevation = 0;
   const groups: Record<Kind, Shape[]> = {
     cube: [],
     leaf: [],
@@ -43,7 +46,7 @@ function landscape(home: Home, map: boolean) {
     const q = new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, "YXZ"));
     groups[kind].push([
       new T.Matrix4().compose(
-        new T.Vector3(x, y, z),
+        new T.Vector3(x, y + elevation, z),
         q,
         new T.Vector3(w, h, d),
       ),
@@ -110,6 +113,7 @@ function landscape(home: Home, map: boolean) {
       );
   }
   for (const x of [-6.7, 6.7]) {
+    if (home.upper && x > 0) continue;
     for (const side of [-1, 1]) {
       pole(brick, x + side * 0.34, 0.24, 3.49, 0.236, 0.48);
       pole(wood, x + side * 0.34, 0.47, 3.49, 0.248, 0.08);
@@ -306,16 +310,19 @@ function landscape(home: Home, map: boolean) {
     if (!city || i % 2 === 0) tree(x + 3.56, 12.77, i);
     if (Math.abs(x) > 13) tree(x - 3.4, 3.21, i + 1);
   }
-  for (const x of [-8.35, 8.35, -5.8, 6.8])
+  for (const x of home.upper
+    ? [-9.1, 9.1, -7.1, 7.1]
+    : [-8.35, 8.35, -5.8, 6.8])
     tree(x, -5, Math.abs(Math.floor(x)));
   for (const x of [-5.64, 5.64]) {
-    if (home[x < 0 ? "left" : "right"] === "none") {
+    if (home[x < 0 ? "left" : "right"] === "none" && !home.upper) {
       tree(x, 0, 1);
       box("#789842", x, -0.03, 0, 3, 0.1, 6);
     }
   }
   for (let i = -4; i <= 4; i++) {
     const x = i * 8 + 3.4;
+    if (home.upper && (i === 0 || i === -1)) continue;
     pole("#615b51", x, 2.98, 4.05, 0.075, 5.96);
     box(wood, x, 5.63, 4.05, 0.19, 0.12, 1.25);
     for (const z of [3.64, 4.47])
@@ -334,107 +341,232 @@ function landscape(home: Home, map: boolean) {
         );
       }
   }
-  // Family compound. Openings, visible wall segments and collision all use one plan.
-  for (const [x, z, w, d] of houseWalls(home)) {
-    const h = map ? 0.58 : 3.15;
-    box(paint, x, h / 2, z, w, h, d);
-    box(brick, x, 0.19, z, w + 0.03, 0.38, d + 0.03);
-    box(trim, x, 0.42, z, w + 0.035, 0.043, d + 0.035);
-    box(brick, x, h, z, w + 0.1, 0.14, d + 0.1);
+  if (home.upper) {
+    // Keep the copper line above the flight and clear of the landing.
+    if (!map)
+      for (const z of [3.64, 4.47])
+        box("#292520", 3.4, 5.7, z, 16, 0.023, 0.023);
+    // The flight starts on the lane and arrives at the gallery.
+    for (let n = 0; n < 17; n++) {
+      const x = 7.875 - n * 0.25,
+        h = ((n + 1) * rise) / 17;
+      box(paint, x, h / 2, 3.8, 0.251, h, 1.18);
+      box(brick, x, h, 3.8, 0.27, 0.045, 1.23);
+      if (n % 2 === 0) box(teal, x, h + 0.46, 4.39, 0.058, 0.91, 0.058);
+    }
+    box(
+      wood,
+      5.88,
+      rise * 0.53 + 0.91,
+      4.39,
+      5.34,
+      0.08,
+      0.09,
+      -Math.atan(rise / 4.25),
+    );
+    for (const x of [-3.8, 3.8]) box(teal, x, rise / 2, 0.74, 0.14, rise, 0.14);
   }
-  for (const side of [-1, 1]) {
-    if (!map) {
-      windowAt(side * 2.65, 1.54, 3.09, 1);
-      windowAt(side * 2.65, 1.54, 2.91, -1);
-      if (home[side < 0 ? "left" : "right"] !== "none")
-        windowAt(side * 6, 1.54, 3.09, 1);
-      for (const dz of [-1.36, 1.36])
+  for (const high of base.upper ? [false, true] : [false]) {
+    if (map && high !== upstairs) continue;
+    elevation = high ? rise : 0;
+    home = high ? { ...base, ...base.upper } : base;
+    const cut = map && high === upstairs;
+    if (high) {
+      if (!map) {
+        // Open ground-floor wings need columns under an occupied floor.
+        for (const side of wings) {
+          if (base[side] !== "none" || home[side] === "none") continue;
+          const [x, z] = centers[side];
+          for (const a of [-1, 1])
+            for (const b of [-1, 1])
+              box(
+                teal,
+                x + a * (side === "back" ? 3.8 : 1.8),
+                -rise / 2,
+                z + b * (side === "back" ? 1.8 : 2.8),
+                0.18,
+                rise,
+                0.18,
+              );
+        }
+      }
+      const rail = (x: number, z: number, length: number, alongZ = false) => {
+        const h = cut ? 0.27 : 0.92;
         box(
-          wood,
-          side * 1.35,
-          1.38,
-          3 + dz * 0.07,
-          0.52,
-          2.76,
-          0.13,
-          0,
-          side * 1.25,
+          teal,
+          x,
+          h,
+          z,
+          alongZ ? 0.08 : length,
+          0.095,
+          alongZ ? length : 0.08,
         );
-      for (const x of [1.16, 3.93]) {
-        pole(teal, x * side, 1.48, 3.31, 0.14, 2.96);
-        for (const y of [0.16, 2.77])
-          pole(trim, x * side, y, 3.31, 0.215, 0.32);
+        for (let i = 0; i <= Math.ceil(length / 0.36); i++) {
+          const u = length * (i / Math.ceil(length / 0.36) - 0.5);
+          box(
+            wood,
+            x + (alongZ ? 0 : u),
+            h / 2,
+            z + (alongZ ? u : 0),
+            0.045,
+            h,
+            0.045,
+          );
+        }
+      };
+      box(trim, 0, -0.095, 0.35, 8, 0.19, 2.3);
+      box(trim, -0.39, -0.095, -1.9, 1.9, 0.19, 2.2);
+      box(trim, 3, -0.095, 2.97, 1.8, 0.19, 2.94);
+      rail(-0.95, 1.47, 6.1);
+      rail(2.13, 2.96, 2.96, true);
+      rail(3, 4.4, 1.8);
+      rail(3.85, 2.33, 1.68, true);
+      rail(-2.67, -0.77, 2.66);
+      rail(2.28, -0.77, 3.44);
+      rail(-1.31, -1.9, 2.2, true);
+      rail(0.53, -1.9, 2.2, true);
+      if (home.left === "none") rail(-3.97, 0.35, 2.3, true);
+      if (home.right === "none") rail(3.97, 0.35, 2.3, true);
+      if (home.back === "none") rail(-0.39, -2.96, 1.9);
+    }
+    // Family compound. Openings, visible wall segments and collision all use one plan.
+    for (const [x, z, w, d] of houseWalls(home)) {
+      if (high && z === 3 && w === 2.9) continue;
+      // A closed upstairs wing terminates in a gallery railing.
+      if (high && ((d === 6 && Math.abs(x) === 4) || (z === -3 && w === 8)))
+        continue;
+      const h = cut ? 0.58 : 3.15;
+      // A real opening above the rear room sill looks onto the courtyard.
+      if (high && !cut && z === -3 && x === -2.7) {
+        box(paint, x, 0.48, z, w, 0.96, d);
+        box(paint, x, 2.78, z, w, 0.74, d);
+        for (const a of [-3.82, -1.58]) box(paint, a, 1.69, z, 0.36, 1.46, d);
+        for (const y of [0.98, 2.41]) box(wood, x, y, z, 2.08, 0.08, 0.24);
+        for (const a of [-3.65, -2.7, -1.75])
+          box(teal, a, 1.68, z, 0.052, 1.47, 0.2);
+        continue;
+      }
+      box(paint, x, h / 2, z, w, h, d);
+      box(brick, x, 0.19, z, w + 0.03, 0.38, d + 0.03);
+      box(trim, x, 0.42, z, w + 0.035, 0.043, d + 0.035);
+      box(brick, x, h, z, w + 0.1, 0.14, d + 0.1);
+    }
+    for (const side of [-1, 1]) {
+      if (high && !map && home[side < 0 ? "left" : "right"] !== "none")
+        windowAt(side * 6, 1.54, 3.09, 1);
+      if (!high && !map) {
+        windowAt(side * 2.65, 1.54, 3.09, 1);
+        windowAt(side * 2.65, 1.54, 2.91, -1);
+        if (home[side < 0 ? "left" : "right"] !== "none")
+          windowAt(side * 6, 1.54, 3.09, 1);
+        for (const dz of [-1.36, 1.36])
+          box(
+            wood,
+            side * 1.35,
+            1.38,
+            3 + dz * 0.07,
+            0.52,
+            2.76,
+            0.13,
+            0,
+            side * 1.25,
+          );
+        for (const x of [1.16, 3.93]) {
+          pole(teal, x * side, 1.48, 3.31, 0.14, 2.96);
+          for (const y of [0.16, 2.77])
+            pole(trim, x * side, y, 3.31, 0.215, 0.32);
+        }
+      }
+    }
+    if (!high && !map) {
+      box(wood, 0, 2.85, 3, 2.35, 0.64, 0.24);
+      box(
+        trim,
+        home.upper ? -1 : 0,
+        3.05,
+        3.23,
+        home.upper ? 6 : 8.43,
+        0.18,
+        1.32,
+      );
+      box(
+        brick,
+        home.upper ? -1 : 0,
+        3.26,
+        3.35,
+        home.upper ? 6 : 8.6,
+        0.17,
+        1.51,
+        0,
+        0,
+        0.2,
+      );
+      for (let i = -12; i <= 12; i++)
+        shape(
+          "leaf",
+          i % 3 ? "#ff9617" : gold,
+          i * 0.088,
+          2.56 - 0.19 * Math.abs(Math.cos(i * 0.263)),
+          3.19,
+          0.061,
+          0.068,
+          0.07,
+        );
+    }
+    for (const side of wings) {
+      const type = home[side];
+      if (type === "none") continue;
+      const [x, z] = centers[side];
+      const back = side === "back";
+      const w = back ? 8 : 4,
+        d = back ? 4 : 6,
+        far = z - d / 2;
+      box("#d19e69", x, -0.048, z, w, 0.1, d);
+      if (!map) {
+        box(trim, x, 3.12, z, w + 0.3, 0.17, d + 0.3);
+        box(brick, x, 3.24, z, w + 0.44, 0.12, d + 0.44);
+        if (back) box(paint, -0.45, 2.77, -3, 2, 0.76, 0.18);
+        else box(paint, Math.sign(x) * 4, 2.77, 0, 0.18, 0.76, 2);
+        windowAt(x, 1.73, far + 0.09, 1);
+        pole(wood, x, 2.77, z, 0.038, 0.54);
+        for (let i = 0; i < 3; i++)
+          box(
+            "#584038",
+            x + 0.46 * Math.sin(i * 2.094),
+            2.48,
+            z + 0.46 * Math.cos(i * 2.094),
+            0.165,
+            0.047,
+            0.91,
+            0,
+            i * 2.094,
+          );
+      }
+      const rug =
+        type === "kitchen"
+          ? "#247c70"
+          : type === "bedroom"
+            ? "#26415b"
+            : "#af4931";
+      box(rug, x, 0.009, z + 0.37, 2.8, 0.012, 1.85);
+      for (const dz of [-0.79, 0.79]) {
+        box(trim, x, 0.016, z + 0.37 + dz, 2.74, 0.002, 0.046);
+        for (let j = -6; j <= 6; j++)
+          box(
+            gold,
+            x + j * 0.197,
+            0.016,
+            z + 0.37 + dz * 0.824,
+            0.083,
+            0.002,
+            0.083,
+            0,
+            Math.PI / 4,
+          );
       }
     }
   }
-  if (!map) {
-    box(wood, 0, 2.85, 3, 2.35, 0.64, 0.24);
-    box(trim, 0, 3.05, 3.23, 8.43, 0.18, 1.32);
-    box(brick, 0, 3.26, 3.35, 8.6, 0.17, 1.51, 0, 0, 0.2);
-    for (let i = -12; i <= 12; i++)
-      shape(
-        "leaf",
-        i % 3 ? "#ff9617" : gold,
-        i * 0.088,
-        2.56 - 0.19 * Math.abs(Math.cos(i * 0.263)),
-        3.19,
-        0.061,
-        0.068,
-        0.07,
-      );
-  }
-  for (const side of wings) {
-    const type = home[side];
-    if (type === "none") continue;
-    const [x, z] = centers[side];
-    const back = side === "back";
-    const w = back ? 8 : 4,
-      d = back ? 4 : 6,
-      far = z - d / 2;
-    box("#d19e69", x, -0.048, z, w, 0.1, d);
-    if (!map) {
-      box(trim, x, 3.12, z, w + 0.3, 0.17, d + 0.3);
-      box(brick, x, 3.24, z, w + 0.44, 0.12, d + 0.44);
-      if (back) box(paint, -0.45, 2.77, -3, 2, 0.76, 0.18);
-      else box(paint, Math.sign(x) * 4, 2.77, 0, 0.18, 0.76, 2);
-      windowAt(x, 1.73, far + 0.09, 1);
-      pole(wood, x, 2.77, z, 0.038, 0.54);
-      for (let i = 0; i < 3; i++)
-        box(
-          "#584038",
-          x + 0.46 * Math.sin(i * 2.094),
-          2.48,
-          z + 0.46 * Math.cos(i * 2.094),
-          0.165,
-          0.047,
-          0.91,
-          0,
-          i * 2.094,
-        );
-    }
-    const rug =
-      type === "kitchen"
-        ? "#247c70"
-        : type === "bedroom"
-          ? "#26415b"
-          : "#af4931";
-    box(rug, x, 0.009, z + 0.37, 2.8, 0.012, 1.85);
-    for (const dz of [-0.79, 0.79]) {
-      box(trim, x, 0.016, z + 0.37 + dz, 2.74, 0.002, 0.046);
-      for (let j = -6; j <= 6; j++)
-        box(
-          gold,
-          x + j * 0.197,
-          0.016,
-          z + 0.37 + dz * 0.824,
-          0.083,
-          0.002,
-          0.083,
-          0,
-          Math.PI / 4,
-        );
-    }
-  }
+  elevation = 0;
   if (!city) {
     for (let i = 0; i < 20; i++)
       shape(
@@ -559,14 +691,19 @@ function Sign({
 }
 export function District({
   home,
+  upstairs,
   map,
   hi,
 }: {
   home: Home;
+  upstairs: boolean;
   map: boolean;
   hi: boolean;
 }) {
-  const layout = useMemo(() => landscape(home, map), [home, map]);
+  const layout = useMemo(
+    () => landscape(home, map, upstairs),
+    [home, map, upstairs],
+  );
   return (
     <>
       {!map && (
@@ -588,26 +725,33 @@ export function District({
       {!map && (
         <>
           <Sign label={hi ? "अपना घर" : "Apna Ghar"} pos={[0, 2.84, 3.14]} />
-          {wings.map((side) =>
-            home[side] === "none" ? null : (
-              <Sign
-                key={side}
-                label={rooms[home[side]][hi ? 1 : 0]}
-                pos={
-                  side === "back"
-                    ? [-0.45, 2.75, -2.88]
-                    : [side === "left" ? -3.89 : 3.89, 2.75, 0]
-                }
-                yaw={
-                  side === "back"
-                    ? 0
-                    : side === "left"
-                      ? Math.PI / 2
-                      : -Math.PI / 2
-                }
-              />
-            ),
-          )}
+          <group position-y={upstairs ? rise : 0}>
+            {wings.map((side) =>
+              (upstairs && home.upper ? home.upper : home)[side] ===
+              "none" ? null : (
+                <Sign
+                  key={side}
+                  label={
+                    rooms[(upstairs && home.upper ? home.upper : home)[side]][
+                      hi ? 1 : 0
+                    ]
+                  }
+                  pos={
+                    side === "back"
+                      ? [-0.45, 2.75, -2.88]
+                      : [side === "left" ? -3.89 : 3.89, 2.75, 0]
+                  }
+                  yaw={
+                    side === "back"
+                      ? 0
+                      : side === "left"
+                        ? Math.PI / 2
+                        : -Math.PI / 2
+                  }
+                />
+              ),
+            )}
+          </group>
           {[
             "चाय • Chai",
             "फल • Fruit",

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useStoryLanguage, translate } from "../StoryLanguage";
 import { Send, Volume2, X } from "lucide-react";
 import type { Encounter as PlacedObject } from "../../../lib/placement/walk";
 import { interiors } from "../../../lib/placement/interiors";
@@ -13,10 +14,7 @@ const questions: Partial<Record<PlacedObject["asset"], Pair[]>> = {
       "Ginger or cardamom? How did your family make chai?",
       "अदरक या इलायची? आपके घर में चाय कैसे बनती थी?",
     ],
-    [
-      "Who would sit down for a cup with you?",
-      "आपके साथ बैठकर चाय कौन पीता था?",
-    ],
+    ["Who would sit down for a cup with you?", "आपके साथ बैठकर चाय कौन पीता था?"],
   ],
   flowers: [
     [
@@ -96,13 +94,15 @@ const questions: Partial<Record<PlacedObject["asset"], Pair[]>> = {
   ],
   tulsi: [
     ["Who took care of the tulsi plant?", "तुलसी की देखभाल कौन करता था?"],
-    [
-      "What else could you smell nearby?",
-      "पास में और किस चीज़ की खुशबू आती थी?",
-    ],
+    ["What else could you smell nearby?", "पास में और किस चीज़ की खुशबू आती थी?"],
   ],
 };
-export type Turn = { question: string; reply: string; next: string };
+export type Turn = {
+  question: string;
+  reply: string;
+  caption?: string;
+  next: string;
+};
 export function Conversation({
   hi,
   item,
@@ -140,7 +140,32 @@ export function Conversation({
   const furniture = "interior" in item ? interiors[item.asset] : null;
   const prompts = furniture?.questions ?? questions[item.asset]!;
   const latest = turns.at(-1);
-  const question = latest?.next ?? prompts[0][hi ? 1 : 0];
+  const { lang, target, copy, sample } = useStoryLanguage();
+  const [prompt, setPrompt] = useState<string>();
+  const [caption, setCaption] = useState("");
+  const question =
+    latest?.next ?? prompt ?? (copy ? sample[3] : prompts[0][hi ? 1 : 0]);
+  useEffect(() => {
+    if (!live || !copy || latest) return;
+    const ctrl = new AbortController();
+    translate(prompts[0][0], "en", lang, true, ctrl.signal)
+      .then((value) => {
+        if (!ctrl.signal.aborted) setPrompt(value);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [lang, live, copy, latest, item.asset]);
+  useEffect(() => {
+    setCaption("");
+    if (!live || lang === target) return;
+    const ctrl = new AbortController();
+    translate(question, lang, target, true, ctrl.signal)
+      .then((value) => {
+        if (!ctrl.signal.aborted) setCaption(value);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [question, lang, target, live]);
   function listen() {
     const synth = window.speechSynthesis;
     if (!synth) {
@@ -154,7 +179,7 @@ export function Conversation({
     }
     const voice = synth
       .getVoices()
-      .find((v) => v.localService && v.lang.startsWith(hi ? "hi" : "en"));
+      .find((v) => v.localService && v.lang.split("-")[0] === lang);
     if (!voice) {
       noVoice(true);
       return;
@@ -176,9 +201,14 @@ export function Conversation({
     if (!reply || busy) return;
     wait(true);
     fail(false);
+    const translated =
+      live && target !== lang
+        ? translate(reply, lang, target, true).catch(() => undefined)
+        : undefined;
     const response = live
       ? await followUp({
           asset: item.asset,
+          language: lang,
           hi,
           turns: [
             ...turns
@@ -188,6 +218,7 @@ export function Conversation({
           ],
         }).catch(() => null)
       : null;
+    const replyCaption = await translated;
     if (!alive.current) return;
     wait(false);
     if (live && !response) {
@@ -196,12 +227,16 @@ export function Conversation({
     }
     const next =
       response ??
-      (turns.length === 0
-        ? prompts[1][hi ? 1 : 0]
-        : hi
-          ? "इस याद की और कौन सी बात आप बताना चाहेंगे?"
-          : "What else would you like to remember about that moment?");
-    remember({ question, reply, next });
+      (copy
+        ? turns.length
+          ? copy.ask
+          : copy.follow
+        : turns.length === 0
+          ? prompts[1][hi ? 1 : 0]
+          : hi
+            ? "इस याद की और कौन सी बात आप बताना चाहेंगे?"
+            : "What else would you like to remember about that moment?");
+    remember({ question, reply, next, caption: replyCaption });
     write("");
   }
   return (
@@ -213,7 +248,9 @@ export function Conversation({
           type="button"
           onClick={toggle}
         >
-          {(switched ? furniture.stop : furniture.start)[hi ? 1 : 0]}
+          {copy && "interior" in item
+            ? copy[`${item.asset}${switched ? "stop" : "start"}`]
+            : (switched ? furniture.stop : furniture.start)[hi ? 1 : 0]}
         </button>
       )}
       <section className={ui.dialog} aria-label={name}>
@@ -238,19 +275,32 @@ export function Conversation({
         {latest && (
           <details>
             <summary>
-              {hi ? "आपकी बातें" : "Your replies"} ({turns.length}) ·{" "}
-              {latest.reply.slice(0, 52)}
+              {hi ? "आपकी बातें" : (copy?.inRoom ?? "Your replies")} (
+              {turns.length}) · {latest.reply.slice(0, 52)}
             </summary>
             {turns.map((turn, i) => (
               <p key={i}>
                 {turn.question}
                 <br />
-                <b>{turn.reply}</b>
+                <b dir="auto">{turn.reply}</b>
+                {turn.caption && (
+                  <span lang={target} dir="auto">
+                    <br />
+                    {turn.caption}
+                  </span>
+                )}
               </p>
             ))}
           </details>
         )}
-        <p aria-live="polite">{question}</p>
+        <p dir="auto" aria-live="polite">
+          {question}
+        </p>
+        {caption && (
+          <p dir="auto" lang={target} className={ui.caption}>
+            {caption}
+          </p>
+        )}
         <form
           className={ui.row}
           onSubmit={(e) => {
@@ -259,12 +309,13 @@ export function Conversation({
           }}
         >
           <input
+            dir="auto"
             value={text}
             disabled={busy}
             maxLength={500}
             onChange={(e) => write(e.target.value)}
-            aria-label={hi ? "आपका जवाब" : "Your reply"}
-            placeholder={hi ? "जवाब लिखें…" : "Tell Kissa…"}
+            aria-label={hi ? "आपका जवाब" : (copy?.reply ?? "Your reply")}
+            placeholder={copy?.reply ?? (hi ? "जवाब लिखें…" : "Tell Kissa…")}
           />
           {live && !busy && <Voice hi={hi} onText={write} />}
           <button

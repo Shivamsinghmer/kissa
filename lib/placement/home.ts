@@ -6,7 +6,19 @@ import type { PlacedObject } from "../contracts/scene";
 
 export const roomType = z.enum(["kitchen", "bedroom", "living", "none"]);
 export type Room = z.infer<typeof roomType>;
+const upperSchema = z
+  .object({ left: roomType, right: roomType, back: roomType })
+  .strict();
+export const firstFloor: z.infer<typeof upperSchema> = {
+  left: "none",
+  right: "living",
+  back: "bedroom",
+};
+export const rise = 3.32;
+export const foot = { x: 8.42, z: 3.8 },
+  landing = { x: 3.03, z: 3.8 };
 export const homeSchema = z.object({
+  upper: upperSchema.optional(),
   setting: z.enum(["village", "city"]),
   finish: z.enum(["ochre", "blue", "rose"]),
   left: roomType,
@@ -29,13 +41,30 @@ export const rooms = {
   bedroom: ["Bedroom", "शयनकक्ष"],
   none: ["Wall", "दीवार"],
 };
-export function describeHome(text: string, home: Home): Home | null {
+export function describeHome(
+  text: string,
+  home: Home,
+  editingUpper = false,
+): Home | null {
   const s = text.toLowerCase(),
     next = { ...home };
   if (/\b(no|not|without|nahi|remove|delete)\b|नहीं/.test(s)) return null;
-  let matched = /village|gaon|gaav|गाँव|गांव|city|town|sheher|shahar|शहर/.test(
-    s,
-  );
+  const downsize = /single[- ]store?y|one (?:floor|store?y)|एक मंज़?िल/i.test(s);
+  const multi =
+    /\b(?:2|two|double|multi)[ -]?(?:floors?|stor(?:ey|y|ie)s?(?:ed)?)\b|\b(?:upstairs|upper floor|first floor|second floor|top floor|upper level|on top)\b|ऊपर|दो मंज़?िल|पहली मंज़?िल|ऊपरी/i;
+  if (
+    /\b(?:[3-9]|\d{2,}|three|four|five|third|fourth)[ -]?(?:floors?|stor(?:ey|y|ie)s?(?:ed)?)\b/.test(
+      s,
+    ) ||
+    (downsize && multi.test(s))
+  )
+    return null;
+  if (downsize) delete next.upper;
+  else if (multi.test(s)) next.upper = { ...(home.upper ?? firstFloor) };
+  let matched =
+    downsize ||
+    multi.test(s) ||
+    /village|gaon|gaav|गाँव|गांव|city|town|sheher|shahar|शहर/.test(s);
   if (/village|gaon|gaav|गाँव|गांव/.test(s)) next.setting = "village";
   if (/city|town|sheher|shahar|शहर/.test(s)) next.setting = "city";
   if (/blue|neel|नील/.test(s)) next.finish = "blue";
@@ -58,7 +87,17 @@ export function describeHome(text: string, home: Home): Home | null {
           : /wall|दीवार/.test(part)
             ? "none"
             : null;
-    if (room && side) {
+    const upstairs =
+      (editingUpper &&
+        !!next.upper &&
+        !/ground floor|downstairs|नीचे|भूतल/.test(part)) ||
+      /upstairs|upper floor|first floor|second floor|top floor|upper level|on top|ऊपर|ऊपरी|पहली मंज़?िल/.test(
+        part,
+      );
+    if (room && upstairs && next.upper) {
+      next.upper = { ...next.upper, [side ?? "back"]: room };
+      matched = true;
+    } else if (room && side) {
       matched = true;
       next[side] = room;
     }
@@ -147,6 +186,12 @@ export function furnished(home: Home, scene: PlacedObject[]) {
     });
   }
   return items;
+}
+export function upperItems(home: Home) {
+  if (!home.upper) return [];
+  return furnished({ ...home, ...home.upper }, place(["floor"]))
+    .filter((o) => o.asset !== "floor")
+    .map((o) => ({ ...o, id: "upper-" + o.id }));
 }
 export type Block = [x: number, z: number, width: number, depth: number];
 export function houseWalls(home: Home) {
