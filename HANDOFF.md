@@ -10,9 +10,11 @@ Run `npm ci` after switching branches. Use the existing Kissa interview and arch
 
 **BRX Devs** builds **Kissa** for Call Family More. [#1](https://github.com/Shivamsinghmer/kissa/pull/1), [#2](https://github.com/Shivamsinghmer/kissa/pull/2), [#11](https://github.com/Shivamsinghmer/kissa/pull/11), [#20](https://github.com/Shivamsinghmer/kissa/pull/20) and [#21](https://github.com/Shivamsinghmer/kissa/pull/21) are merged. [Main verification passed](https://github.com/Shivamsinghmer/kissa/actions/runs/51830858706) at `68978dc`. Start fresh branches from main. See [the sprint board](TASKS.md#day-2--dec-26) for individual assignments.
 
-The public tour begins at `/`. Choose **Try a courtyard** for `/demo` or **Start a place** for the practice sign-in flow. The editor at `/room/demo-home` stores layouts locally. Shared editing is the next milestone.
+The public tour begins at `/`. Choose **Try a courtyard** for `/demo` or **Start a place** for the practice sign-in flow. The editor at `/room/demo-home` stores layouts locally. [Private shared editing passed on a laptop and physical phone](team/SHIVAM.md#two-device-check--dec-26) using the integration branch and development Supabase. The hosted build still needs review before rollout.
 
 ## Shared database · Dec 26
+
+[PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) adds an opt-in editor endpoint on top of #23 and main through #25. Nandi’s review was requested. The seventh migration, `202612261300_editor_layouts.sql`, was applied separately after the five listed below. The [editor rollback suite](supabase/tests/editor_layouts.sql) passed in isolated PostgreSQL and on shared Supabase. Anonymous execution was denied, row level security was enabled and the temporary identities rolled back. The integration build passed 153 unit tests and 39 browser cases. See [Shivam’s guide](team/SHIVAM.md) for device testing.
 
 The owner confirmed Kissa main is the shared development database. Before applying SQL, only the initial rooms table and its two policies were present. There was no Supabase migration ledger. **Do not replay these files.** Compare the live schema before any future CLI migration.
 
