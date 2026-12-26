@@ -21,6 +21,7 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
+| Practice room review and undo, df8d15d and handoff | Shivam | [Draft and test steps](team/SHIVAM.md#shared-room-editor--featshared-room-editor) | Unsent. Check social and project updates after public review. Use same-browser evidence only. | Unverified |
 | [Studio keyboard controls #22](https://github.com/Shivamsinghmer/kissa/pull/22) and Day 2 handoff | Shivam | “Press Space to hear a story in Kissa’s courtyard. Our next test is whether two people can reopen the same room and see the same charpai. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” | Draft only. Check keyboard playback before publication. Social and project updates unsent. | Unverified |
 | 2:16 illustrated film, 720p with Bulbul voices | Shivam | [The charpai by the kitchen](https://x.com/ShivamSinghMer/status/2136528289061847432) | Social receipt confirmed Dec 25 around 23:54 IST. Submitted once. Five approved posts per day count | Unverified |
 | [Courtyard integration #11](https://github.com/Shivamsinghmer/kissa/pull/11) and [entry flow #20](https://github.com/Shivamsinghmer/kissa/pull/20) | Shivam and Anshika | [Integration draft](HANDOFF.md#integration-checks-for-11-and-20) | Merged and covered by the project update. Separate draft unsent | Unverified |
@@ -64,7 +65,8 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 - [x] Shivam shipped snapped placement, walls, windows, doors, local undo, room navigation and the host invite dialog. Anshika connected account preferences, room creation and click-to-join screens. Nandi supplied route handlers, SQL and a Realtime adapter.
 - [ ] **Nandi** — Resolve the event revision collision in [membership SQL](supabase/migrations/202612251200_membership.sql). Verify access and single-use joins, then return stable object snapshots, implement shared proposal decisions and undo, and test Realtime reconnect.
-- [ ] **Shivam** — Agree on the snapshot format with Nandi. Connect the editor to confirmed revisions, recover from stale or interrupted saves, and test a discarded wall, an accepted wall and shared undo.
+- [x] **Shivam** — Added [practice review](team/SHIVAM.md#shared-room-editor--featshared-room-editor), confirmed-layout reads, stale preview handling and interrupted approval recovery. The editor exposes the confirmed object ID and label for Janvi.
+- [ ] **Shivam and Nandi** — Review the proposed versioned layout and wire up backend persistence. With Anshika, repeat the wall, reload and undo sequence on separate devices using a real invitation.
 - [ ] **Anshika** — Validate real sign-in, preferences, create and invite on two devices. Check used, expired, denied and revoked links. Verify both users reopen the same room and sign-out clears private data.
 - [ ] **Janvi** — Add write, ask and answer to the panel. Key state by room and object, guard unsaved drafts and stale reads, and test retry without duplicate writes. Coordinate the overlay with Shivam. Collect fictional two-device evidence and draft the next post.
 - [ ] **Together** — Reopen after a disconnect. Confirm the same revision, one copy of the accepted wall, no discarded wall and a bed-two story that follows its bed. Check that an unrelated account receives no room or events. Record the result, keep a public Day 2 commit and verify Building eligibility before making a new claim.
