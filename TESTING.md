@@ -2,6 +2,8 @@
 
 ## Private voice notes
 
+The [first review rerun](https://github.com/Shivamsinghmer/kissa/actions/runs/51943657142) timed out waiting for the second narration in the courtyard. The test now uses the same timing fix as `9d34b59` from #36. Chrome finishes the first clip naturally and holds the second on playback to check Escape. No product playback behavior changed.
+
 Local branch `feat/private-audio-ui` passed 181 unit tests, the production build, the scene microphone check and 63 Chrome tests including nine private audio cases.
 
 - Run `npm test`, `npm run build`, `node e2e/scene-voice.mjs` and `npm run test:e2e -- --workers=3`. [Route tests](lib/server/audioRoutes.test.ts) cover disabled or unavailable audio, caller-specific consent and withheld references. [Chrome tests](e2e/private-audio.spec.ts) use synthetic MediaStreams and the real MediaRecorder. They cover delayed and denied permissions, closing, cancellation, the one-minute cutoff, per-take consent, preview, text fallback, retry identity, playback, withdrawal and deletion confirmation. The author can still delete the written story after withdrawal and when the consent API is unavailable.
