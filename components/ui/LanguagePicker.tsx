@@ -39,31 +39,43 @@ export function LanguagePicker({
     if (!open) return;
     const anchor = trigger.current!,
       box = menu.current!;
+    const viewport = window.visualViewport;
     function position() {
       const rect = anchor.getBoundingClientRect();
       const margin = 12,
         gap = 8;
-      const above = rect.top - margin - gap;
-      const below = innerHeight - rect.bottom - margin - gap;
-      if (rect.bottom < 0 || rect.top > innerHeight) {
+      // A software keyboard or pinch zoom can leave the layout viewport intact.
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? innerHeight);
+      const start = viewport?.offsetLeft ?? 0;
+      const available = viewport?.width ?? innerWidth;
+      const above = rect.top - top - margin - gap;
+      const below = bottom - rect.bottom - margin - gap;
+      if (rect.bottom < top || rect.top > bottom) {
         setOpen(false);
         return;
       }
       const up = below < 340 && above > below;
+      box.style.maxWidth = Math.max(0, available - 2 * margin) + "px";
       const width = box.offsetWidth;
       const left = Math.max(
-        margin,
+        start + margin,
         Math.min(
-          innerWidth - width - margin,
+          start + available - width - margin,
           dir === "rtl" ? rect.right - width : rect.left,
         ),
       );
       box.dataset.side = up ? "above" : "below";
       box.style.left = left + "px";
-      box.style.maxHeight =
-        Math.max(88, Math.min(352, up ? above : below)) + "px";
-      box.style.top = up ? "auto" : rect.bottom + gap + "px";
-      box.style.bottom = up ? innerHeight - rect.top + gap + "px" : "auto";
+      const height = Math.min(
+        352,
+        Math.max(88, up ? above : below),
+        bottom - top - 2 * margin,
+      );
+      box.style.maxHeight = height + "px";
+      const y = up ? rect.top - gap - box.offsetHeight : rect.bottom + gap;
+      box.style.top =
+        Math.max(top + margin, Math.min(y, bottom - margin - box.offsetHeight)) + "px";
       box.style.transformOrigin =
         rect.left + rect.width / 2 - left + "px " + (up ? "bottom" : "top");
     }
@@ -79,12 +91,19 @@ export function LanguagePicker({
       if (event.target !== box) position();
     }
     position();
+    const observer = new ResizeObserver(() => revealActive(box));
+    observer.observe(box);
     window.addEventListener("resize", position);
+    viewport?.addEventListener("resize", position);
+    viewport?.addEventListener("scroll", position);
     window.addEventListener("scroll", reposition, true);
     document.addEventListener("pointerdown", dismiss, true);
     document.addEventListener("focusin", dismiss);
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", position);
+      viewport?.removeEventListener("resize", position);
+      viewport?.removeEventListener("scroll", position);
       window.removeEventListener("scroll", reposition, true);
       document.removeEventListener("pointerdown", dismiss, true);
       document.removeEventListener("focusin", dismiss);
@@ -92,15 +111,18 @@ export function LanguagePicker({
   }, [open, dir]);
 
   useLayoutEffect(() => {
-    const box = menu.current,
-      item = document.getElementById(optionId(active));
-    if (!open || !box || !item) return;
+    if (open && menu.current) revealActive(menu.current);
+  }, [active, open]);
+
+  function revealActive(box: HTMLDivElement) {
+    const item = box.querySelector<HTMLElement>('[data-active="true"]');
+    if (!item) return;
     const top = item.offsetTop - 6;
     const bottom = item.offsetTop + item.offsetHeight + 6;
     if (top < box.scrollTop) box.scrollTop = top;
     else if (bottom > box.scrollTop + box.clientHeight)
       box.scrollTop = bottom - box.clientHeight;
-  }, [active, open]);
+  }
 
   function show(code: Language) {
     setActive(code);

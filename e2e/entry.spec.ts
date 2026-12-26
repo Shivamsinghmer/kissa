@@ -247,13 +247,29 @@ test("RTL and long labels fit at narrow widths", async ({ page: p }) => {
   await p.setViewportSize({ width: 320, height: 640 });
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.goto("/");
-  for (const lang of ["hi", "ta", "ur"]) {
+  const picker = p.locator("header [role=combobox]");
+  await picker.click();
+  const languages = await p.getByRole("option").evaluateAll((options) =>
+    options.map((el) => el.getAttribute("data-lang")!),
+  );
+  await picker.press("Escape");
+  expect(languages).toHaveLength(23);
+  for (const lang of languages) {
     await p.locator("header [role=combobox]").click();
     await p.locator('[role=option][data-lang="' + lang + '"]').click();
     await expect(p.locator("main")).toHaveAttribute(
       "dir",
-      lang === "ur" ? "rtl" : "ltr",
+      ["ur", "sd", "ks"].includes(lang) ? "rtl" : "ltr",
     );
+    await expect(p.locator("main")).toHaveAttribute("lang", lang);
+    const small = await p.locator("main a, main button, main summary").evaluateAll(
+      (controls) => controls.filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.width && (rect.width < 44 || rect.height < 44 ||
+          rect.left < -1 || rect.right > innerWidth + 1);
+      }).map((el) => el.textContent?.trim()),
+    );
+    expect(small, lang).toEqual([]);
     expect(
       await p.evaluate(() => document.body.scrollWidth <= innerWidth),
     ).toBe(true);
@@ -634,4 +650,143 @@ test("memories advance silently every five seconds and can be paused", async ({
     "src",
     "/demo/papa-charpai.wav",
   );
+});
+
+test("short phone keeps slideshow controls separate and keyboard accessible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  const rotation = button(page, "Auto-advance memories");
+  const next = button(page, "Next story");
+  await rotation.scrollIntoViewIfNeeded();
+  await expect(rotation).toHaveAttribute("aria-pressed", "false");
+  for (const control of [rotation, next, page.locator("#listen button:has(svg circle)").first()]) {
+    const rect = (await control.boundingBox())!;
+    expect(rect.width).toBeGreaterThanOrEqual(44);
+    expect(rect.height).toBeGreaterThanOrEqual(44);
+    await control.click({ trial: true });
+  }
+  await rotation.click();
+  await expect(rotation).toHaveAttribute("aria-pressed", "true");
+  await rotation.press("Space");
+  await expect(rotation).toHaveAttribute("aria-pressed", "false");
+  await rotation.press("Tab");
+  await expect(page.locator("#listen button:has(svg circle)").first()).toBeFocused();
+});
+
+test("entry links resolve and private routes stay protected after sign-out and Back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const links = await page.locator("main a").evaluateAll((items) =>
+    Array.from(new Set(items.map((el) => el.getAttribute("href")))),
+  );
+  for (const href of links) {
+    expect(href).toBeTruthy();
+    if (href!.startsWith("#")) {
+      await expect(page.locator(href!)).toHaveCount(1);
+    } else {
+      expect(["/demo", "/login"]).toContain(href);
+      expect((await page.request.get(href!)).ok()).toBe(true);
+    }
+  }
+  await login(page);
+  await link(page, "Settings").click();
+  await expect(page.getByLabel("Display name")).toHaveValue("Riya");
+  await button(page, "Sign out").click();
+  await expect(page).toHaveURL(/\/(login)?$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/(login)?$/);
+  await expect(page.getByLabel("Display name")).toHaveCount(0);
+  for (const url of ["/create", "/settings", "/dashboard", "/onboarding"]) {
+    await page.goto(url);
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByLabel("Email address")).toBeVisible();
+  }
+});
+
+test("large dashboard keeps long and duplicate names reachable in RTL and at 200% reflow", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await login(page);
+  const title = "گھر".repeat(40);
+  await page.evaluate((name) => {
+    const rooms = Array.from({ length: 60 }, (_, i) => ({
+      id: "practice-00000000-0000-0000-0000-" + String(i).padStart(12, "0"),
+      title: i % 2 ? name : "बचपन का आँगन ".repeat(8),
+      role: "host", revision: i, updatedAt: "2026-12-26T00:00:00Z",
+    }));
+    localStorage.setItem("kissa:practice:rooms", JSON.stringify(rooms));
+  }, title);
+  await page.reload();
+  const cards = page.getByRole("listitem");
+  await expect(cards).toHaveCount(60);
+  // A 1280 x 720 display at 200% browser zoom has a 640 x 360 CSS viewport.
+  for (const [width, height, language] of [[640, 360, "hi"], [320, 568, "ur"]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.locator("header [role=combobox]").click();
+    await page.locator('[role=option][data-lang="' + language + '"]').click();
+    await expect(page.locator("main")).toHaveAttribute("dir", language === "ur" ? "rtl" : "ltr");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const last = cards.last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last.getByRole("link")).toContainText("000059");
+    await expect(last.getByRole("link")).toHaveAttribute("title", title);
+    const invite = last.getByRole("button");
+    await invite.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(invite).toBeFocused();
+    await expect(invite).toBeInViewport();
+  }
+});
+
+test("shortening the visible viewport preserves form input and keyboard language navigation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/login");
+  await expect(page).toHaveTitle("Sign in · Kissa");
+  const email = page.getByLabel("Email address");
+  await email.fill("fictional@example.invalid");
+  await page.setViewportSize({ width: 390, height: 340 });
+  await expect(email).toBeFocused();
+  await expect(email).toHaveValue("fictional@example.invalid");
+  await email.press("Tab");
+  await expect(button(page, "Send code")).toBeFocused();
+  await expect(button(page, "Send code")).toBeInViewport();
+  const picker = page.getByRole("combobox");
+  await picker.focus();
+  await picker.press("End");
+  await expect(page.locator('[role=option][data-lang=ur]')).toBeInViewport();
+  await picker.press("Escape");
+  await expect(picker).toBeFocused();
+  await expect(email).toHaveValue("fictional@example.invalid");
+});
+
+test("language list stays inside the visible viewport at 2x magnification", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/login");
+  const picker = page.getByRole("combobox");
+  await picker.press("End");
+  const list = page.getByRole("listbox");
+  await expect(list).toBeVisible();
+  const session = await page.context().newCDPSession(page);
+  try {
+    await session.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
+    await expect.poll(() => list.evaluate((el) => {
+      const bounds = el.getBoundingClientRect();
+      const viewport = window.visualViewport!;
+      const active = el.querySelector('[data-active="true"]')!.getBoundingClientRect();
+      return viewport.scale === 2 &&
+        bounds.left >= viewport.offsetLeft - 1 &&
+        bounds.right <= viewport.offsetLeft + viewport.width + 1 &&
+        bounds.top >= viewport.offsetTop - 1 &&
+        bounds.bottom <= viewport.offsetTop + viewport.height + 1 &&
+        active.top >= bounds.top - 1 && active.bottom <= bounds.bottom + 1;
+    })).toBe(true);
+    await picker.press("Escape");
+    await expect(picker).toBeFocused();
+  } finally {
+    await session.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
+    await session.detach();
+  }
 });

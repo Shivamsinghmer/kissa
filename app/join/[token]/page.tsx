@@ -1,5 +1,6 @@
 import { Join } from "../../../components/ui/Entry";
 export const metadata = {
+  title: "Join a place · Kissa",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
