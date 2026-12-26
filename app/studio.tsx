@@ -38,6 +38,7 @@ import {
   saveNotes,
 } from "../lib/placement/demo";
 import { momentLabel, moments } from "../lib/placement/moments";
+import { askRoom, type Answer } from "../lib/placement/answer";
 import {
   Play,
   Pause,
@@ -729,6 +730,12 @@ function Editor({
     [person, pickPerson] = useState<string | null>(null),
     [playing, setPlaying] = useState<number | null>(null);
 
+  // Ask the room: an answer only ever comes from a memory a person recorded.
+  const [askOpen, setAskOpen] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState<{ q: string; found: Answer | null } | null>(
+    null,
+  );
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [sampleEdits, setSampleEdits] = useState<VoiceMemory[]>([]);
   const voices = (sampling ? [...demoVoices, ...sampleEdits] : extra).filter(
@@ -1390,6 +1397,49 @@ function Editor({
           </div>
         ) : (
           <>
+                    {askOpen && (
+                      <form
+                        className="ask"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const q = question.trim();
+                          if (!q) return;
+                          const found = askRoom(q, voices);
+                          setAnswer({ q, found });
+                          // Show the object the answer came from, so the words and
+                          // the thing they describe are never separated.
+                          const id = found?.memory.objectId.replace(/^charpai-/, "bed-");
+                          if (id && visible.some((o) => o.id === id)) onSelect(id);
+                        }}
+                      >
+                        <input
+                          dir="auto"
+                          aria-label={
+                            locale === "hi"
+                              ? "इस आँगन के बारे में पूछें"
+                              : "Ask about this room"
+                          }
+                          placeholder={
+                            locale === "hi"
+                              ? "इस आँगन के बारे में पूछें…"
+                              : "Ask about this room…"
+                          }
+                          maxLength={200}
+                          value={question}
+                          onChange={(e) => setQuestion(e.target.value)}
+                        />
+                        <button className="accent" disabled={!question.trim()}>
+                          {locale === "hi" ? "पूछें" : "Ask"}
+                        </button>
+                      </form>
+                    )}
+                    {answer && (
+                      <p className="answer" role="status" dir="auto">
+                        {answer.found
+                          ? `${answer.found.memory.speaker}: ${answer.found.memory.original}`
+                          : t("undescribed")}
+                      </p>
+                    )}
             {voiceView && !recording && !busy && (
               <div className="memory-actions">
                 <button
@@ -1402,6 +1452,17 @@ function Editor({
                   <PenLine size={16} />
                   {t("addMemory")}
                 </button>
+                {sampling && (
+                  <button
+                    aria-expanded={askOpen}
+                    onClick={() => {
+                      setAnswer(null);
+                      setAskOpen(!askOpen);
+                    }}
+                  >
+                    {locale === "hi" ? "आँगन से पूछें" : "Ask the room"}
+                  </button>
+                )}
                 {sampling && (
                   <button onClick={() => toggleExample(false)}>
                     {t("exitSample")}
@@ -1475,6 +1536,16 @@ function Editor({
                     )}
                     {!recording && (
                       <>
+                        <button
+                          type="button"
+                          aria-expanded={askOpen}
+                          onClick={() => {
+                            setAnswer(null);
+                            setAskOpen(!askOpen);
+                          }}
+                        >
+                          {locale === "hi" ? "आँगन से पूछें" : "Ask the room"}
+                        </button>
                         <button
                           type="button"
                           aria-expanded={promptsOpen}
