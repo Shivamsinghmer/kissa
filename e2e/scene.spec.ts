@@ -20,6 +20,7 @@ test("a spoken or typed move waits for the right charpai", async ({ page }) => {
   await page.goto("/demo");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  await click("Examples");
   await click("Neem + two charpais");
   await click("Preview");
   await click("Keep changes");
@@ -339,13 +340,18 @@ test("voice view resolves the correct charpai after switching views", async ({
   page,
 }) => {
   await page.goto("/demo");
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
   await page.getByText("Neem + two charpais").click();
   await page.getByRole("button", { name: "Preview" }).click();
   await page.getByText("Keep changes").click();
   const picker = page.getByRole("combobox", { name: "Objects", exact: true });
   await picker.selectOption("bed-1");
   await page.getByRole("button", { name: "Voices" }).click();
-  await expect(page.getByText("Papa", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Nobody has described/)).toBeVisible();
+  await page.getByRole("button", { name: "Add a memory" }).click();
+  await page.getByLabel("Describe a detail").fill("First bed");
+  await page.getByRole("button", { name: "Save memory" }).click();
+  await expect(page.locator(".voice-card .original")).toHaveText("First bed");
   await expect(page.locator("canvas")).toBeVisible();
   await picker.selectOption("bed-2");
   await expect(page.getByText(/Nobody has described/)).toBeVisible();

@@ -39,7 +39,7 @@ for (const width of [390, 1280])
       );
       await link(p, "Try a courtyard").click();
       await expect(p).toHaveURL(/\/demo$/);
-      await expect(p.getByTitle("Play the room")).toBeVisible();
+      await expect(p.getByRole("button", { name: "Sample courtyard" })).toBeVisible();
       await login(p);
       await expect(p.getByText("Where would you like to begin?")).toBeVisible();
       await link(p, "Create a place").click();

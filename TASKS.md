@@ -4,6 +4,15 @@
 
 ## Start here
 
+### Courtyard sample review
+
+Dec 26 · `fix/demo-sample-isolation` · [Editor](app/studio.tsx) · [Regression checks](e2e/studio.spec.ts)
+
+- [x] Check a clean start, personal drafts, sample exit, layout copy and reload. Check that a story on the first charpai leaves the second empty.
+- [ ] X draft, unsent — “Your courtyard starts with your memories. In Kissa you can try a sample, borrow its layout and tell your own stories about the objects you keep. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social claim, unsent. Wait for approval and check the published URL for duplicates.
+- [ ] Project update, unsent. Verify the merged demo and public evidence first. No new Sarvam product or points claimed.
+
 ### Story tools review queue
 
 Dec 26 · `feat/sarvam-memory-tools` · [Setup](docs/story-tools.md) · [Testing](TESTING.md) · [Leaderboard checks](HACKATHON.md#product-evidence-for-shivams-next-update)

@@ -80,6 +80,7 @@ try {
   await expect(input).toHaveValue("आँगन में एक रेडियो था");
   expect(uploads).toBe(2);
   // Narration pauses on the highlighted object while the last clip is reviewed.
+  await press("Sample courtyard");
   await page.getByTitle("Play the room").click();
   const card = page.locator(".voice-card");
   await expect(card.getByText("Nani", { exact: true })).toBeVisible();
@@ -98,6 +99,7 @@ try {
   await press("Keep what I said");
   await expect(card.getByText("You", { exact: true })).toBeVisible();
   await card.getByRole("button", { name: "Close" }).click();
+  await press("Exit sample");
   await context.grantPermissions([], { origin });
   await press("Record scene command");
   await expect(page.getByText("Voice unavailable. Try typing.")).toBeVisible();
