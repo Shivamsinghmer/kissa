@@ -771,6 +771,42 @@ function Editor({
       openSheet(false);
     }
   }, [tour, pending, voiceView]);
+  // The room answers the keyboard too: space starts and stops the narration,
+  // escape closes what is open, innermost first. Anything typed in a field is
+  // left alone, so a memory can still contain a space.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === "Escape") {
+        if (sheet) {
+          openSheet(false);
+        } else if (playing !== null) {
+          setPlaying(null);
+        } else if (selectedObjectId) {
+          onSelect(null);
+        } else if (focusId) {
+          focus(null);
+        } else {
+          return;
+        }
+        event.preventDefault();
+        return;
+      }
+      if (event.code === "Space" && voiceView && !pending && !tour) {
+        event.preventDefault();
+        setPlaying(playing === null ? 0 : null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheet, playing, selectedObjectId, focusId, voiceView, pending, tour]);
   useEffect(() => {
     if (playing === null) return;
     const voice = voices[playing];
