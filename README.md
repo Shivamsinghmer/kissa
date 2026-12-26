@@ -94,7 +94,13 @@ This practice layout is shared by tabs on the same browser profile and origin. I
 
 For a practice place, keep the courtyard, select **Charpai 2** and choose **Open memories**. Add a fictional story or ask a question. Each reply has its own language. Reopen the same bed after a reload. Practice stories stay in this browser and require Web Locks for editing. Only the sample room starts with example stories.
 
-The shared database has all nine migrations. Production supports consent, private uploads and signed playback through the room API. The room panel currently supports text stories and replies. See [deployment checks](TESTING.md#production-verification) and [database setup](supabase/README.md).
+### Private voice notes
+
+In a shared room, select a saved neem tree or charpai, then **Open memories → Stories → Add a story**. Write a few words and choose the language. **Record a voice note** asks for microphone access. Stop within one minute, preview the take, then check consent and choose **Save with voice**. Remove the take to record again or save just the words. Recording requires HTTPS or localhost and a browser with MediaRecorder. Practice rooms keep the written flow.
+
+Only room members can request playback. **Voice privacy → Withdraw my consent** blocks new links to all your existing recordings in that room, including after you grant consent again. The text stays. An already issued link can work for up to a minute. The author can also delete an individual story with its voice note. These controls prevent new playback through Kissa. Storage cleanup is separate.
+
+The shared database has all nine migrations. Production supports consent, private uploads and signed playback through the room API. This branch adds voice notes to shared room stories. See [deployment checks](TESTING.md#production-verification) and [database setup](supabase/README.md).
 
 In the [main studio](http://127.0.0.1:3000), add **Neem + two charpais** and keep the preview. Type “Move the charpai right”, press Preview, and choose **Charpai 2**. With Sarvam enabled, **Record scene command** sends a short clip when you stop or after 24 seconds. Cancel before stopping to avoid sending. Correct the transcript before previewing. A failed clip can be retried without recording again.
 
