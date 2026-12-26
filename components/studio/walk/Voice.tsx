@@ -11,7 +11,7 @@ export function Voice({
   onActive,
 }: {
   hi: boolean;
-  onText: (text: string, language?: Language) => void;
+  onText: (text: string, language?: Language, engine?: string) => void;
   command?: boolean;
   onActive?: (value: boolean) => void;
 }) {
@@ -64,10 +64,10 @@ export function Voice({
         signal: job.signal,
       });
       if (!res.ok) throw Error();
-      const { text, language } = await res.json();
+      const { text, language, engine } = await res.json();
       if (typeof text !== "string" || !text.trim()) throw Error();
       if (!job.signal.aborted) {
-        onText(text.slice(0, 500), language);
+        onText(text.slice(0, 500), language, engine);
         retry.current = null;
         set("idle");
       }

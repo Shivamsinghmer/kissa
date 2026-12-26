@@ -44,6 +44,18 @@ it("covers all 22 scheduled languages and English, including the REST alias for 
   }
   expect(fetchMock).not.toHaveBeenCalled();
 });
+it("reports the caption engine only when the server translated the text", async () => {
+  const onEngine = vi.fn();
+  const fetchMock = vi.fn().mockResolvedValue(Response.json({ caption: "घर", engine: "translate" }));
+  vi.stubGlobal("fetch", fetchMock);
+  await translate("home", "en", "en", true, undefined, onEngine);
+  await translate(samples.en[0], "en", "hi", false, undefined, onEngine);
+  expect(onEngine).not.toHaveBeenCalled();
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(await translate("home", "en", "hi", true, undefined, onEngine)).toBe("घर");
+  expect(onEngine).toHaveBeenCalledWith("translate");
+});
+
 it("forwards the chosen speech and caption codes, rejecting unsupported languages", async () => {
   vi.stubEnv("KISSA_FIXTURE_MODE", "0");
   vi.stubEnv("SARVAM_API_KEY", "mock");

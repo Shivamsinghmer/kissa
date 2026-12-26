@@ -34,6 +34,7 @@ export async function translate(
   target: Language,
   live: boolean,
   signal?: AbortSignal,
+  onEngine?: (engine: string) => void,
 ): Promise<string> {
   if (source === target) return text;
   if (!live) {
@@ -52,7 +53,9 @@ export async function translate(
     signal,
   });
   if (!res.ok) throw Error("Translation unavailable. Please retry.");
-  return (await res.json()).caption;
+  const { caption, engine } = await res.json();
+  if (engine === "translate") onEngine?.(engine);
+  return caption;
 }
 export async function commandText(text: string, lang: Language, live: boolean, signal?: AbortSignal) {
   // Resolve the built-in examples deterministically, even when online.

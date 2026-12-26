@@ -70,15 +70,13 @@ export async function POST(req: Request) {
     if (translate) {
       const to = target.data ?? "en";
       const from = source.data ?? (to === "hi" ? "en" : "hi");
-      const caption =
-        from === to
-          ? text
-          : await translateCaption({
-              key: key!,
-              text,
-              source: from,
-              target: to,
-            });
+      if (from === to) return Response.json({ caption: text, engine: null });
+      const caption = await translateCaption({
+        key: key!,
+        text,
+        source: from,
+        target: to,
+      });
       return Response.json({ caption, engine: "translate" });
     }
     if (!key) return Response.json({ actions: fixture(text), engine: "parser" });

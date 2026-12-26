@@ -42,6 +42,21 @@ for (const [endpoint, payload, expected] of [
     else expect(response.status).toBe(502);
   });
 
+it("does not credit a provider for a same-language caption", async () => {
+  vi.stubEnv("SARVAM_API_KEY", "unused");
+  vi.stubEnv("KISSA_FIXTURE_MODE", "0");
+  const mock = vi.fn();
+  vi.stubGlobal("fetch", mock);
+  const body = new FormData();
+  body.set("text", "आँगन");
+  body.set("source", "hi");
+  body.set("target", "hi");
+  body.set("translate", "yes");
+  const response = await POST(new Request("http://localhost/api/memory", { method: "POST", body }));
+  expect(await response.json()).toEqual({ caption: "आँगन", engine: null });
+  expect(mock).not.toHaveBeenCalled();
+});
+
 it("keeps fixture requests offline even with provider credentials", async () => {
   vi.stubEnv("KISSA_FIXTURE_MODE", "1");
   vi.stubEnv("SARVAM_API_KEY", "unused");

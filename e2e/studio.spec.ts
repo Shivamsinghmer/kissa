@@ -36,7 +36,9 @@ for (const width of [390, 1280])
     await page.getByRole("button", { name: "Examples", exact: true }).click();
     await page.getByText("तीन दीवारें").click();
     await page.getByRole("button", { name: "Preview" }).click();
+    await expect(page.locator(".studio-composer .engine")).toHaveText("Local parser");
     await page.getByText("Discard").click();
+    await expect(page.locator(".studio-composer .engine")).toHaveCount(0);
 
     await page.getByLabel("Language").selectOption("hi");
     await expect(page.getByTitle("वापस लें")).toBeVisible();

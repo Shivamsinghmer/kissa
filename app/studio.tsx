@@ -265,10 +265,14 @@ export default function Studio(props: Props) {
 const ENGINE: Record<string, string> = {
   "105b": "Sarvam 105B",
   prism: "Sarvam Prism",
-  parser: "Local parser, no key",
+  parser: "Local parser",
   saaras: "Saaras v4",
   translate: "Sarvam Translate",
 };
+
+function engineLabel(key: unknown) {
+  return typeof key === "string" && Object.hasOwn(ENGINE, key) ? ENGINE[key] : "";
+}
 
 function voiceKey(id: string) {
   return id.replace(/^bed-/, "charpai-");
@@ -696,7 +700,7 @@ function Editor({
   const [selectedObjectId, onSelect] = useState<string | null>(null);
   const [choosing, ask] = useState(false);
   const [recording, setRecording] = useState(false);
-  const [pending, show] = useState<PlacedObject[] | null>(null);
+  const [pending, setPending] = useState<PlacedObject[] | null>(null);
   const scene = steps.at(-1)!;
   const moving = !!pending && pending.length === scene.length;
   // The example is temporary. A matching object name never imports a story.
@@ -741,6 +745,7 @@ function Editor({
   const selected = visible.find((o) => o.id === selectedObjectId);
   const beds = scene.filter((o) => o.asset === "charpai");
   function toggleExample(open: boolean) {
+    setEngine("");
     setPlaying(null);
     onSelect(null);
     pickPerson(null);
@@ -811,16 +816,19 @@ function Editor({
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
     [reset, center] = useState(0);
-  // Which engine answered the last command. The voice card has its own state
-  // for narration; this one names the Sarvam product so the call is visible on
-  // screen rather than only claimed in the README.
   const [engine, setEngine] = useState("");
+  // Only the response that created this preview can supply its attribution.
+  function show(next: PlacedObject[] | null, source?: string) {
+    setPending(next);
+    setEngine(engineLabel(source));
+  }
   useEffect(() => {
     lock(recording || busy);
     return () => lock(false);
   }, [recording, busy, lock]);
   useEffect(() => {
     say("");
+    setEngine("");
     ask(false);
     setNormalized("");
   }, [lang, target]);
@@ -924,7 +932,8 @@ function Editor({
     openSheet(false);
   }
 
-  function change(s: string, language?: Language) {
+  function change(s: string, language?: Language, engine?: string) {
+    setEngine(engineLabel(engine));
     heard(language);
     setNormalized("");
     ask(false);
@@ -937,12 +946,14 @@ function Editor({
   const captionTarget = auto && autoCaption && source === "hi" ? "en" : target;
   async function submit(file?: File, translate = false) {
     if (busy || recording) return;
+    setEngine("");
     ask(false);
     let command = text;
     if (translate) {
       wait(true);
       try {
-        say(await captionText(text, source, captionTarget, live));
+        say(await captionText(text, source, captionTarget, live, undefined,
+          (key) => setEngine(engineLabel(key))));
       } catch (e) {
         say(e instanceof Error ? e.message : "Try again.");
       } finally {
@@ -997,13 +1008,12 @@ function Editor({
 
     wait(true);
     say("");
-    setEngine("");
     try {
       const res = await fetch("/api/memory", { method: "POST", body: data });
       const body = await res.json();
       if (!res.ok) return say(body.error);
-      setEngine(ENGINE[body.engine] ?? "");
-      if (file) return change(body.text, body.language);
+      if (file) return change(body.text, body.language, body.engine);
+      setEngine(engineLabel(body.engine));
       if (body.clarification === "absence")
         return say(
           lang === "hi"
@@ -1013,8 +1023,9 @@ function Editor({
       const next = propose(assetNames(scene), body.actions);
       if (next.length === scene.length) return say(t("empty"));
       focus(null);
-      show(place(next, scene));
+      show(place(next, scene), body.engine);
     } catch {
+      setEngine("");
       say("Could not connect. Try again.");
     } finally {
       wait(false);
@@ -1377,7 +1388,10 @@ function Editor({
                         hi={locale === "hi"}
                         command
                         onText={change}
-                        onActive={setRecording}
+                        onActive={(active) => {
+                          if (active) setEngine("");
+                          setRecording(active);
+                        }}
                       />
                     )}
                     {!recording && (
