@@ -184,6 +184,7 @@ export function Login() {
     [error, say] = useState(""),
     [retry, attempt] = useState(0);
   const emailInput = useRef<HTMLInputElement>(null);
+  const awaitingSession = live && user === undefined;
   const remain = Math.max(0, 30 - Math.floor((now - sent) / 1000));
   useEffect(() => {
     if (!sent || !remain) return;
@@ -192,6 +193,10 @@ export function Login() {
   }, [sent, remain]);
   useEffect(() => {
     if (!user) return;
+    if (!api.canCreate(user)) {
+      router.replace("/dashboard");
+      return;
+    }
     let current = true;
     api.client
       .getProfile()
@@ -278,10 +283,10 @@ export function Login() {
           )}
         </div>
         <form
-          aria-busy={busy || !!user}
+          aria-busy={busy || !!user || awaitingSession}
           onSubmit={(e) => {
             e.preventDefault();
-            if (!user) void (sent ? verify() : send());
+            if (!user && !awaitingSession) void (sent ? verify() : send());
           }}
         >
           {!!sent && !live ? (
@@ -334,7 +339,10 @@ export function Login() {
                 : undefined
             }
           />
-          <button className={s.primary} disabled={busy || !!user}>
+          <button
+            className={s.primary}
+            disabled={busy || !!user || awaitingSession}
+          >
             {sent ? t.verify : t.send}
             {busy || user ? (
               <LoaderCircle className={s.spinner} size={19} />
@@ -543,28 +551,46 @@ export function Onboarding() {
 }
 
 function List() {
-  const { api, t, live, lang, dir, setLang } = useApp();
+  const { api, t, live, lang, dir, setLang, user } = useApp();
   const [rooms, set] = useState<RoomSummary[]>(),
     [error, say] = useState(""),
     [n, retry] = useState(0),
     [dialog, open] = useState("");
   useEffect(() => {
     let ok = true;
-    set(undefined);
-    say("");
-    api.client
-      .getMyRooms()
-      .then((list) => {
-        if (ok) set(list);
-      })
-      .catch((e) => {
-        if (ok) say(isKissaError(e, "denied") ? t.denied : t.failed);
-      });
+    let pending = false;
+    async function refresh() {
+      if (pending) return;
+      pending = true;
+      try {
+        const list = await api.client.getMyRooms();
+        if (!ok) return;
+        set(list);
+        say("");
+        open((id) =>
+          list.some((r) => r.id === id && r.role === "host") ? id : "",
+        );
+      } catch (e) {
+        if (!ok) return;
+        set(undefined);
+        open("");
+        say(isKissaError(e, "denied") ? t.denied : t.failed);
+      } finally {
+        pending = false;
+      }
+    }
+    void refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    const timer = live ? window.setInterval(refresh, 30000) : undefined;
     return () => {
       ok = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
     };
-  }, [api, n]);
-  const host = !api.isPracticeGuest();
+  }, [api, live, n, t.denied, t.failed]);
+  const host = api.canCreate(user);
   const counts = new Map<string, number>();
   rooms?.forEach((r) => counts.set(r.title, (counts.get(r.title) ?? 0) + 1));
   return (
@@ -789,9 +815,15 @@ function CreateForm() {
   );
 }
 export function Create() {
+  const { api, user } = useApp();
+  const router = useRouter();
+  const allowed = api.canCreate(user);
+  useEffect(() => {
+    if (user && !allowed) router.replace("/dashboard");
+  }, [user, allowed, router]);
   return (
     <Guard>
-      <CreateForm />
+      {allowed && <CreateForm />}
     </Guard>
   );
 }
@@ -812,17 +844,19 @@ export function Join({ token }: { token: string }) {
       router.replace("/room/" + encodeURIComponent(room.roomId));
     } catch (e) {
       say(
-        isKissaError(e, "invite_expired")
-          ? t.expired
-          : isKissaError(e, "invite_used")
-            ? t.used
-            : isKissaError(e, "denied")
-              ? t.denied
-              : isKissaError(e, "not_found")
-                ? t.missing
-                : isKissaError(e, "unavailable")
-                  ? t.liveInvite
-                  : t.failed,
+        e instanceof Error && "code" in e && e.code === "invite_revoked"
+          ? t.revoked
+          : isKissaError(e, "invite_expired")
+            ? t.expired
+            : isKissaError(e, "invite_used")
+              ? t.used
+              : isKissaError(e, "denied")
+                ? t.denied
+                : isKissaError(e, "not_found")
+                  ? t.missing
+                  : isKissaError(e, "unavailable")
+                    ? t.liveInvite
+                    : t.failed,
       );
       wait(false);
       locked.current = false;

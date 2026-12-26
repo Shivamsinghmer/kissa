@@ -45,6 +45,8 @@
   "join": "Join this place",
   "joinInfo": "You have a private invitation. Only join if you know who sent it.",
   "guest": "Join as a guest",
+  "revoke": "Revoke link",
+  "revoked": "The host revoked this invitation.",
   "used": "This link has already been used.",
   "expired": "This link has expired.",
   "denied": "Access is no longer available.",

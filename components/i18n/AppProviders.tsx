@@ -4,6 +4,7 @@ import {
   useState,
   useContext,
   useEffect,
+  useRef,
   type ReactNode,
 } from "react";
 import { entryClient } from "../../lib/i18n/entryClient";
@@ -20,6 +21,13 @@ type Ctx = {
   live: boolean;
 };
 const Context = createContext<Ctx | null>(null);
+function deviceLanguage(): Language {
+  try {
+    return languageSchema.catch("en").parse(localStorage.getItem("kissa:interface"));
+  } catch {
+    return "en";
+  }
+}
 export function AppProviders({
   live,
   children,
@@ -30,8 +38,11 @@ export function AppProviders({
   const [api] = useState(() => entryClient(live));
   const [user, setUser] = useState<SessionUser | null>();
   const [lang, choose] = useState<Language>("en");
+  const edits = useRef(0);
   function setLang(next: Language) {
+    edits.current++;
     choose(next);
+    if (live && user) return;
     try {
       localStorage.setItem("kissa:interface", next);
     } catch {}
@@ -39,13 +50,7 @@ export function AppProviders({
   useEffect(() => {
     let stopped = false;
     let stop: () => void = () => {};
-    try {
-      choose(
-        languageSchema
-          .catch("en")
-          .parse(localStorage.getItem("kissa:interface")),
-      );
-    } catch {}
+    choose(deviceLanguage());
     void api
       .restore()
       .catch(() => {})
@@ -60,6 +65,28 @@ export function AppProviders({
       stop();
     };
   }, [api]);
+  const account = user && user.id;
+  useEffect(() => {
+    if (!live || account === undefined) return;
+    let active = true;
+    const version = edits.current;
+    // A restored session can open a private page without visiting /login.
+    // Keep an account's interface choice out of shared device storage.
+    choose(deviceLanguage());
+    if (!account) return;
+    void api.client
+      .getProfile()
+      .then((profile) => {
+        if (active && version === edits.current && profile?.id === account)
+          choose(profile.preferences.interface);
+      })
+      .catch(() => {
+        // Keep the device language. The profile form provides retry controls.
+      });
+    return () => {
+      active = false;
+    };
+  }, [account, api, live]);
   return (
     <Context.Provider value={{ api, live, user, lang, setLang }}>
       {children}

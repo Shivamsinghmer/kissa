@@ -119,6 +119,39 @@ Other paths you can create are `components/ui/`, `components/onboarding/`, `comp
 
 ## December 26 · Create, revisit and invite
 
+### Entry follow-up · `feat/verify-live-entry`
+
+**Local verification, December 26** — 157 unit tests, the production build and 42 Chrome scenarios passed with Node 24. The first Playwright run waited for server shutdown on Windows. The expanded suite ran with the production server managed separately. Fresh browser contexts covered 390 px and 1280 px, guest logout, a revoked practice link and membership loss while an invitation was open.
+
+An additional local check exercised the live UI against simulated Auth and room responses in isolated Chrome contexts. It covered the /login callback, new and returning users, saved settings, reload, logout, loss of membership, anonymous sign-in, expired invitations and direct /create navigation. A duplicate Supabase client warning appeared once. Login now waits for session restoration before sending a code. The simulated rerun passed without the warning. This run sent no email and used no shared database or physical phone.
+
+The dashboard and /create use the email-host and anonymous-guest distinction exposed by the current session. Room invitations still depend on the role for each room. Changing accounts clears cached profile choices. On focus, page restore and every 30 seconds in live mode, the dashboard checks membership and closes an invitation if the host loses access. A failed refresh hides the list until a successful retry.
+
+In practice mode, create an invitation and choose **Revoke link** before closing the dialog. The same browser profile should reject this link in another tab. Revoking an unused link does not remove an existing member. The new wording in the language catalogues needs fluent review.
+
+**Pending integrations**
+
+- Nandi owns the live revoke operation, invitation identifier and `invite_revoked` mapping in the shared client. Keep the live button hidden until available. Check existing hosts and inactive members before redeeming a link. A room guest signed in by email and an anonymous visitor are different cases.
+- Shivam's [#26 device results](https://github.com/Shivamsinghmer/kissa/pull/26) cover two email accounts and room revisions. Repeat with an anonymous phone guest, check the saved preferences of the same email account on a second browser, then remove access with both the dashboard and room open. Verify the room title, invitation, layout and memories disappear. Repeat after a full disconnect.
+- For real email verification, use a clean desktop profile and a physical phone with a development account. Check the allowed /login return, first-time onboarding, refresh, settings, logout, Back, returning dashboard and a second open tab. Record outcomes without recording links, email addresses or codes.
+
+**Volunteer check**
+
+Ask permission to keep an anonymous description for language testing. Use a fictional place, skip names and addresses, and accept a refusal without saving anything. Suggested prompts for Hindi, English, Hinglish and Marathi follow. Let each person speak naturally without showing sample answers.
+
+| Language | Prompt |
+| --- | --- |
+| Hindi | एक काल्पनिक आँगन का वर्णन कीजिए। दरवाज़े से अंदर आते ही क्या दिखता है और दूसरी चारपाई कहाँ है? |
+| English | Imagine walking into a courtyard. What do you see first, and where is the second charpai? |
+| Hinglish | Ek imaginary aangan mein enter karte hi kya dikhta hai? Doosri charpai kahan hai? |
+| Marathi | एखाद्या काल्पनिक अंगणात शिरल्यावर सर्वप्रथम काय दिसते? दुसरी खाट कुठे आहे? |
+
+Keep responses outside Git. Record only the language, device type, whether the right object was selected and any correction needed in the test summary.
+
+**Unsent draft** “We tested what happens when an invitation changes hands in Kissa’s practice courtyard. A host can cancel an unused link, and a guest who signs out can no longer reopen the room. Next up is the live two-device check.” Project update and social update both pending. No submission made.
+
+### Checklist
+
 - [x] Wire `getProfile` and `updatePreferences` after sign-in. Use Nandi’s verified session and supported callback paths. Reject external return URLs. Clear private page state on logout and when membership is denied.
 - [x] Connect `getMyRooms`, `createRoom`, `createInvite` and `joinRoom` through [the shared client](../CONTRIBUTING.md#proposed-client-calls). Show live failures instead of seeded rooms. Keep fixture data clearly labelled. A guest should not have to sign up as a new host.
 - [x] Join must wait for a human click. Avoid automatic redemption during render, link previews, prefetch or refresh. On success use route replacement so the token leaves the visible address. Never put private links in analytics, screenshots or story content.
