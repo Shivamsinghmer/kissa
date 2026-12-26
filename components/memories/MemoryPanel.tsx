@@ -9,6 +9,7 @@ import { StoryCard } from "../stories/StoryCard";
 import type {
   MemoryPanelClient,
   ObjectMemories,
+  Story,
 } from "../../lib/memories/types";
 import { readMemories } from "../../lib/memories/load";
 import { languages, names, languageSchema, type Language } from "../../lib/languages";
@@ -173,20 +174,24 @@ export function MemoryPanel({
     }
   }
 
-  async function removeAccess(storyId?: string) {
-    if (saving.current || !client.setAudioConsent) return;
-    if (storyId && (!client.deleteStory || !window.confirm(
-      "Delete this written story and its voice note from the room? Existing playback links may work for up to a minute.",
-    ))) return;
+  async function removeAccess(story?: Story) {
+    if (saving.current) return;
+    if (story) {
+      if (!story.isMine || !client.deleteStory) return;
+      if (!window.confirm(story.audioRef
+        ? "Delete this written story and its voice note from the room? Existing playback links may work for up to a minute."
+        : "Delete this written story from the room? This cannot be undone.")) return;
+    }
     play(undefined);
     saving.current = true;
     wait(true);
     try {
-      if (storyId) {
-        if (!client.deleteStory) throw Error();
-        await client.deleteStory(roomId, storyId);
+      if (story) {
+        if (!client.deleteStory) return;
+        await client.deleteStory(roomId, story.id);
         announce("Story removed.");
       } else {
+        if (!client.setAudioConsent) return;
         const result = await client.setAudioConsent(roomId, false);
         if (result.consent) throw Error();
         announce("Voice sharing withdrawn. Your written stories are still here.");
@@ -195,7 +200,7 @@ export function MemoryPanel({
       retryMemories();
       onChanged(objectId);
     } catch {
-      announce(storyId ? "Couldn’t confirm deletion. Reopen the room to check." : "Couldn’t confirm withdrawal. Try again.");
+      announce(story ? "Couldn’t confirm deletion. Reopen the room to check." : "Couldn’t confirm withdrawal. Try again.");
     } finally {
       saving.current = false;
       wait(false);
@@ -417,9 +422,11 @@ export function MemoryPanel({
                           return (await client.getPlaybackUrl(roomId, story.id)).url;
                         }} />
                     )}
-                    {audio && story.audioRef && story.isMine && client.deleteStory && (
+                    {story.isMine && client.deleteStory && (
                       <button type="button" className={styles.remove} disabled={busy}
-                        onClick={() => removeAccess(story.id)}>Delete story and voice note</button>
+                        onClick={() => removeAccess(story)}>
+                        {story.audioRef ? "Delete story and voice note" : "Delete story"}
+                      </button>
                     )}
                   </StoryCard>
                 ))}

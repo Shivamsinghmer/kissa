@@ -62,6 +62,7 @@ async function mount(page: Page, mode = "ready") {
           },
           async deleteStory(room, id) { calls.push("delete " + id); stories = []; },
         };
+        if (mode === "off") delete client.setAudioConsent;
         const root = createRoot(document.querySelector("main"));
         root.render(<MemoryPanel roomId="home" objectId="bed" objectLabel="Charpai"
           client={client} onClose={() => root.unmount()} onChanged={() => {}} />);
@@ -123,7 +124,16 @@ test("a private take needs consent, retries reuse its upload, playback is on dem
   await expect(button(page, "Play voice note")).toHaveCount(0);
   await expect(page.getByText(/Dadi told us/)).toBeVisible();
   expect((await calls(page)).at(-1)).toBe("consent false");
+  await deleteWrittenStory(page);
 });
+
+async function deleteWrittenStory(page: Page) {
+  page.once("dialog", dialog => dialog.accept());
+  await button(page, "Delete story").click();
+  await expect(page.getByText("Story removed.")).toBeVisible();
+  await expect(page.getByText(/Dadi told us/)).toHaveCount(0);
+  expect((await calls(page)).at(-1)).toBe("delete story");
+}
 
 test("replacing a recording clears consent and removing it allows a text-only save", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -170,6 +180,7 @@ for (const mode of ["off", "denied", "pending", "cancel"]) {
     await button(page, "Save").click();
     await expect(page.getByText(/Dadi told us/)).toBeVisible();
     expect(await calls(page)).toEqual(mode === "off" ? ["text"] : ["mic", "text"]);
+    if (mode === "off") await deleteWrittenStory(page);
   });
 }
 

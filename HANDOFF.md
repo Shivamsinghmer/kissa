@@ -14,7 +14,7 @@ The separate simulated microphone test caught a narration pause unmounting the r
 
 Review follow-up covers uncertain joins, visitor preferences, drafts during previews, retry identity, cleanup reservations and recovery from older invalid layouts. Check [existing layouts](supabase/README.md#preflight-for-existing-layouts) on a development copy first.
 
-**Dec 26 rollout complete.** Migrations 8 and 9 are applied. The production server now has private recording APIs and live Sarvam credentials. See [verification](TESTING.md#production-verification) and [the database record](supabase/README.md#december-26-production-rollout). The UI described above is local to the feature branch. Public transcription, translation and narration use production credits. Monitor usage. The [outreach queue](TASKS.md#every-commit-or-important-change) is unsent.
+**Dec 26 rollout complete.** Migrations 8 and 9 are applied. The production server now has private recording APIs and live Sarvam credentials. See [verification](TESTING.md#production-verification) and [the database record](supabase/README.md#december-26-production-rollout). [PR #34](https://github.com/Shivamsinghmer/kissa/pull/34) adds the UI and keeps contributor deletion available after withdrawal. Public transcription, translation and narration use production credits. Monitor usage. The [outreach queue](TASKS.md#every-commit-or-important-change) is unsent.
 
 ### Shivam’s Day 2 review follow-up
 
