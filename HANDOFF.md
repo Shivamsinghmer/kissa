@@ -10,6 +10,14 @@ Review follow-up covers uncertain joins, visitor preferences, drafts during prev
 
 **Dec 26 rollout complete.** Migrations 8 and 9 are applied. The production server now has private recording APIs and live Sarvam credentials. See [verification](TESTING.md#production-verification) and [the database record](supabase/README.md#december-26-production-rollout). [PR #34](https://github.com/Shivamsinghmer/kissa/pull/34) adds the UI and keeps contributor deletion available after withdrawal. Public transcription, translation and narration use production credits. Monitor usage. The [outreach queue](TASKS.md#every-commit-or-important-change) is unsent.
 
+### Shivam’s Day 2 review follow-up
+
+On `feat/room-persistence-integration`, [the editor](components/studio/room/useRoom.ts) skips scheduled polls while the current read or save is outstanding. Explicit reconnect still refreshes immediately. Older replies cannot replace the new state. [The focused tests](lib/placement/roomRefresh.test.ts) cover a four-second response on the 3.5-second interval, a stale response after reconnect and denial after access loss. Verification passed 156 unit tests, the production build and 39 Chrome cases.
+
+The [two-device results](team/SHIVAM.md#two-device-check--dec-26) are from the earlier laptop and Android run. This follow-up used isolated PostgreSQL with Supabase-compatible fixtures. All seven migrations, the original SQL tests and the [additional room journey](docs/review/shivam/room-journey.sql) passed with the [proposed geometry guard](docs/review/shivam/layout-geometry.sql). A story stayed with bed two through movement. An unrelated account could not see the room, events or story. After revocation, the guest could no longer read, propose, approve, discard or undo.
+
+**Nandi** — Review the active-member decision policy and placement validation in [REVIEW](REVIEW.md#decision-for-nandi--pending). Deployment and test results are recorded above. **Janvi** — The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. New outreach remains unsent.
+
 ### Resend sign-in setup
 
 `feat/resend-auth-smtp` adds [SMTP setup](docs/resend.md), local environment placeholders, a [link and code template](supabase/templates/sign-in.html) and [offline tests](lib/resendSetup.test.mjs). On Dec 26, the shared Supabase project switched to Resend. The sender domain was verified, sending enabled and both tracking options disabled. The Auth settings readback confirmed the sender, signup and magic link templates, production login redirect and a limit of 30 emails per hour. Resend reported delivery of the phone account’s sign-in message at 15:13 IST. Delivery to a mail server alone does not prove a successful sign-in. [Outreach is queued](TASKS.md#resend-sign-in-delivery).
@@ -23,14 +31,6 @@ The local dry run with fictional values, 180 unit tests and production build pas
 The production build, 169 unit tests and 47 browser tests passed locally. In two Chrome tabs on one signed-in laptop account, an unshared wall stayed local. Sharing exposed it to the other tab. Comparing and discarding left revision 0 unchanged. Approving the furnished courtyard saved revision 1. After reload, the second charpai had zero stories. Undo restored an empty room at revision 2, including after reload.
 
 [Two-account production check](docs/day-2-live-check.md) · Both accounts passed sign-in, invite handling, shared editing, story and reply persistence, reconnect, undo and sign-out in isolated Chrome sessions. The mobile viewport ran on the laptop. A physical production test and Nandi’s review remain open. The branch passed 188 unit tests, the production build and 54 browser checks locally. After a hosted narration timing failure, the browser test now waits for the first recording to end naturally. Four focused local repeats passed.
-
-### Shivam’s Day 2 review follow-up
-
-On `feat/room-persistence-integration`, [the editor](components/studio/room/useRoom.ts) skips scheduled polls while the current read or save is outstanding. Explicit reconnect still refreshes immediately. Older replies cannot replace the new state. [The focused tests](lib/placement/roomRefresh.test.ts) cover a four-second response on the 3.5-second interval, a stale response after reconnect and denial after access loss. Verification passed 156 unit tests, the production build and 39 Chrome cases.
-
-The [two-device results](team/SHIVAM.md#two-device-check--dec-26) are from the earlier laptop and Android run. This follow-up used isolated PostgreSQL with Supabase-compatible fixtures. All seven migrations, the original SQL tests and the [additional room journey](docs/review/shivam/room-journey.sql) passed with the [proposed geometry guard](docs/review/shivam/layout-geometry.sql). A story stayed with bed two through movement. An unrelated account could not see the room, events or story. After revocation, the guest could no longer read, propose, approve, discard or undo.
-
-**Nandi** — Review the active-member decision policy and placement validation in [REVIEW](REVIEW.md#decision-for-nandi--pending). Deployment and test results are recorded above. **Janvi** — The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. New outreach remains unsent.
 
 ### Courtyard sample isolation · merged in #27
 
