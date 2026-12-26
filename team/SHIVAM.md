@@ -2,7 +2,8 @@
 
 **Day 1 implementation complete on [main](https://github.com/Shivamsinghmer/kissa/commit/68978dca24da7918249bd2f591f69aac5b887fbc).** The scene contracts, object selection, walkable homes and local editor merged through [#11](https://github.com/Shivamsinghmer/kissa/pull/11). Start Day 2 with the shared room contract below. Older branch notes are historical.
 
-- [ ] Check selection, movement and discard on a physical phone. Record the result and your architecture decision in [REVIEW.md](../REVIEW.md).
+- [x] Recorded the practice architecture decision in [REVIEW.md](../REVIEW.md). Requested Nandi’s review of [PR #23](https://github.com/Shivamsinghmer/kissa/pull/23).
+- [ ] Check selection, movement and discard on a physical phone.
 - [ ] With Janvi, check the project, post and feedback receipts against approvals. Keep the existing submission URLs in [TASKS.md](../TASKS.md).
 
 ## Paste this into your coding agent
@@ -117,7 +118,7 @@ Open `/room/demo-home` twice in the same browser profile. Add a wall in the firs
 
 **Checkpoints** — [Placement and connection tests](../lib/placement/sharedRoom.test.ts) exercise stale approval, lost replies, legacy reads and interrupted writes. All 139 unit tests, the production build and 37 Chrome scenarios passed. [The extended browser scenario](../e2e/scene.spec.ts) then passed with a practice host and invited guest at 390 × 844. It checks discard, comparison, a failed approval, retry, reload, selection and undo, plus isolation from the demo. A second physical device and a private Supabase guest session still need testing.
 
-**X draft, unsent** — “Was the wall beside the neem tree? In Kissa’s practice room you can now share a preview across tabs, compare it with the saved courtyard, then approve or discard it. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Both Sarvam updates are unsent. Check the published build before posting and verify approval before counting points.
+**Published** — [Day 2 practice room preview](https://x.com/ShivamSinghMer/status/2136708148409090551) links to [PR #23](https://github.com/Shivamsinghmer/kissa/pull/23). Sarvam acknowledged both submissions on Dec 26. See [the tracker](../TASKS.md) before counting points or sending another update.
 
 ## December 27 · Build from conversation
 

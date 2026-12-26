@@ -4,6 +4,17 @@
 
 The public tour begins at `/`. Choose **Try a courtyard** for `/demo` or **Start a place** for the practice sign-in flow. The editor at `/room/demo-home` stores layouts locally. Shared editing is the next milestone.
 
+## Shared database · Dec 26
+
+The owner confirmed Kissa main is the shared development database. Before applying SQL, only the initial rooms table and its two policies were present. There was no Supabase migration ledger. **Do not replay these files.** Compare the live schema before any future CLI migration.
+
+Shivam applied the five pending files from [PR #24 at 5b635f5](https://github.com/Shivamsinghmer/kissa/tree/5b635f5f027930df377b8573d980c6fc12f955e4/supabase/migrations) in one SQL Editor transaction, in timestamp order. Membership, scene objects and Realtime, memories, private audio and story languages are now installed. The original rooms table was preserved. Use the corrected SQL from that commit for fresh environments until the changes merge.
+
+- [rooms.sql](supabase/tests/rooms.sql) passed on the shared project. The owner could read the fictional room, an unrelated account could not and the test user was gone after rollback.
+- Verified the layout revision index, the three-argument decision function and removal of the two-argument version. All 13 public tables had row level security enabled. Realtime included room events. No room was missing an active host matching its owner.
+- The kissa-audio bucket was private and all three storage policies were present. Upload, consent and playback still need end-to-end testing. No feature flags changed.
+- Two guests joined at revision zero and replay was rejected in isolated PostgreSQL with simulated Auth and Storage. Repeat on two devices with real sessions. Check discard, accept, reload, interrupted saves and undo before enabling private editing.
+
 ## Public review
 
 The [2:16 illustrated film](https://x.com/ShivamSinghMer/status/2136528289061847432) was published with the AI voice disclosure. Sarvam acknowledged its social submission on Dec 25. Check the wall and leaderboard after review. Do not resubmit the URL. The daily cap is five approved posts.
@@ -22,7 +33,7 @@ For walk follow-ups, signed-out visitors get local questions. The server checks 
 
 The integration draft for Janvi is “Move the charpai and listen as the camera follows the story. We paired Kissa’s courtyard lighting with a smaller speaker card so you can see the room while you listen. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”. This draft remains unused. The merged build has a project receipt.
 
-Public main branch at https://github.com/Shivamsinghmer/kissa. Start with README.md. The original PLAN.md is the proposed sprint, not a completion report. Review ARCHITECTURE.md, FLOW.md, DESIGN.md and REVIEW.md. Every signoff is pending.
+Public main branch at https://github.com/Shivamsinghmer/kissa. Start with README.md. The original PLAN.md describes the proposed sprint. Review ARCHITECTURE.md, FLOW.md, DESIGN.md and [REVIEW.md](REVIEW.md). Shivam approved the practice editor architecture. Nandi’s review of [PR #23](https://github.com/Shivamsinghmer/kissa/pull/23) was requested.
 
 ## Two storeys and story languages
 
