@@ -4,10 +4,20 @@
 
 ## Start here
 
-### Live collaboration rollout · PRs #23 and #26
+### Resend sign-in delivery
+
+- [x] Add the [local setup command and verification steps](docs/resend.md) and [offline tests](lib/resendSetup.test.mjs).
+- [x] Verify the sending domain, configure Supabase SMTP and check the [Resend delivery event](HANDOFF.md#resend-sign-in-setup) for a real sign-in email.
+- [ ] Confirm the guest can sign in on the phone and join the private room.
+- [ ] X draft, unsent — “We hit an email limit while testing Kissa on a phone and laptop. We connected Supabase Auth to Resend and confirmed delivery of a Kissa sign-in email with both a link and a code. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social claim, unsent. Wait for an authorized, unique post URL.
+- [ ] Project update, unsent. Attach the public setup evidence once merged and report only verified delivery results.
+
+### Live collaboration rollout
 
 - [x] Reconcile main with the room persistence work and preserve the optional sample courtyard. Check production login settings and leave previews in fixture mode.
-- [ ] Verify a new private place on the production URL with two accounts. Confirm discard, approval, reload and undo.
+- [x] Deploy and [check the merged app](HANDOFF.md#production-check--dec-26) including #28–#32. Verify two-tab sync, comparison, discard, approval, empty memories, reload and undo on one laptop account.
+- [ ] Verify a private place on the production URL with two accounts. Join from the phone, share in both directions, discard, approve, reload and undo. Check that the phone is a guest.
 - [ ] X draft, unsent — “In Kissa, one person can suggest a change to a room and someone else can compare it with the saved layout before accepting it. We’re testing it across a phone and a laptop. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - [ ] Social claim, unsent. Check for a new approved post URL and duplicates.
 - [ ] Project update, unsent. Verify the two-device result and attach the public PRs. Never include an invite link.

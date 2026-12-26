@@ -10,6 +10,20 @@ Review follow-up covers uncertain joins, visitor preferences, drafts during prev
 
 **Database rollout is pending.** Inspect the shared schema and follow [migration order](supabase/README.md) before deploying. Migration 8 preserves active member roles, rejects revoked re-entry, checks consent and handles retried memory writes. Migration 9 guards placement. Keep hosted writes under review and private audio off. Repeat the phone and laptop test with a story, a move, disconnect, reconnect and undo. Verify guest upload removal and signed link expiry in development. [Outreach](TASKS.md#every-commit-or-important-change) remains unsent.
 
+### Resend sign-in setup
+
+`feat/resend-auth-smtp` adds [SMTP setup](docs/resend.md), local environment placeholders, a [link and code template](supabase/templates/sign-in.html) and [offline tests](lib/resendSetup.test.mjs). On Dec 26, the shared Supabase project switched to Resend. The sender domain was verified, sending enabled and both tracking options disabled. The Auth settings readback confirmed the sender, signup and magic link templates, production login redirect and a limit of 30 emails per hour. Resend reported delivery of the phone account’s sign-in message at 15:13 IST. Delivery to a mail server alone does not prove a successful sign-in. [Outreach is queued](TASKS.md#resend-sign-in-delivery).
+
+The local dry run with fictional values, 180 unit tests and production build passed. One mobile Story tools check timed out in the first browser run. It passed twice in isolation and all 47 cases passed together with three workers. The automated SMTP tests use a fake provider.
+
+### Production check · Dec 26
+
+[Main at 0ababe9](https://github.com/Shivamsinghmer/kissa/commit/0ababe9dc79770fb74a05900fb01e3ff8d8e6c40) was verified on [Kissa](https://kissa-sage.vercel.app). PRs #23, #26, #28, #29, #30, #31 and #32 merged. Production uses the team's existing Supabase database for signed-in rooms. Previews still use fixtures. The [public demo](https://kissa-sage.vercel.app/demo) works without signing in. `/studio` redirects there. An unauthenticated layout read returned JSON with HTTP 401.
+
+The production build, 169 unit tests and 47 browser tests passed locally. In two Chrome tabs on one signed-in laptop account, an unshared wall stayed local. Sharing exposed it to the other tab. Comparing and discarding left revision 0 unchanged. Approving the furnished courtyard saved revision 1. After reload, the second charpai had zero stories. Undo restored an empty room at revision 2, including after reload.
+
+The [production guest check](TASKS.md#live-collaboration-rollout) is still open. The earlier two-device result used localhost. Resume with a separate signed-in phone account and a fresh invitation to the fictional test room. Keep invite links out of reports.
+
 ### Shivam’s Day 2 review follow-up
 
 On `feat/room-persistence-integration`, [the editor](components/studio/room/useRoom.ts) skips scheduled polls while the current read or save is outstanding. Explicit reconnect still refreshes immediately. Older replies cannot replace the new state. [The focused tests](lib/placement/roomRefresh.test.ts) cover a four-second response on the 3.5-second interval, a stale response after reconnect and denial after access loss. Verification passed 156 unit tests, the production build and 39 Chrome cases.
