@@ -10,6 +10,7 @@ for (const width of [390, 1280])
     await expect(page.getByText("Local demo")).toBeVisible();
     await expect(page.getByText("Host sign in")).toHaveCount(0);
     await expect(page.locator("canvas")).toBeVisible();
+    await page.getByRole("button", { name: "Examples", exact: true }).click();
     await page.getByText("Ek bada aangan tha").click();
     const preview = page.getByRole("button", { name: "Preview" });
     await preview.click();
@@ -21,7 +22,7 @@ for (const width of [390, 1280])
       "Neem + two charpais",
       "Radio",
     ]) {
-      await page.getByText(label).click();
+      await page.getByRole("button", { name: label, exact: true }).click();
       await preview.click();
       await page.getByText("Keep changes").click();
     }
@@ -35,16 +36,18 @@ test("reload restores only accepted changes and remembers undo", async ({
   page,
 }) => {
   await page.goto("/demo");
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
   await page.getByText("Ek bada aangan tha").click();
   const preview = page.getByRole("button", { name: "Preview" });
   await preview.click();
   await page.getByText("Keep changes").click();
-  await page.getByText("Radio").click();
+  await page.getByRole("button", { name: "Radio", exact: true }).click();
   await preview.click();
   await expect(page.getByText("Discard")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Saved in this browser")).toBeVisible();
-  await page.getByText("Radio").click();
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
+  await page.getByRole("button", { name: "Radio", exact: true }).click();
   await preview.click();
   await page.getByText("Discard").click();
   await page.getByTitle("Undo").click();

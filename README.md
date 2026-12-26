@@ -6,7 +6,9 @@
 
 Start with the [illustrated tour](docs/review/entry/full.jpg) at `/`. Switch between the house, floor plan and bedroom. Choose one of the four Kissa screenshots in **Memories** to hear its Hindi sample. Switch between the village and city at the bottom of the page. The interactive 3D scene opens in `/demo`. **Languages** changes the captions independently. Choose **Start a place** to try sign-in and invitations.
 
-Choose **Try a courtyard** to open `/demo`. In the studio, choose **Play the room** to hear the four [generated family voices](public/demo/README.md), or **Add a memory** to attach text for this session. **Use this courtyard** previews the example as a starting layout. A new description starts your own scene. Only confirmed layouts enter the editor history. Open **Voices** on a saved scene to hear its stories.
+Choose **Try a courtyard** to open `/demo`. Start with a blank scene or continue a layout saved in this browser. Describe the place, open **Examples** for prompts or choose **Add objects**. Only confirmed layouts enter the history. **Add a memory** saves text for this tab until reload. With objects in the scene, open **Voices** to add or read a memory.
+
+From a blank scene, choose **Sample courtyard → Play the room** to hear four [generated family voices](public/demo/README.md). **Exit sample** returns to your own workspace. **Use this courtyard** previews the layout alone. The fictional stories and any edits inside the sample stay out of your workspace.
 
 Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. Start cooking, answer the memory prompt and visit the family album in the sitting room. Choose **Build house** to preview another layout. Replies last for the current walk.
 
@@ -88,7 +90,7 @@ Choose “Ek bada aangan tha”, press the arrow and keep the preview. Add three
 
 Open [Room plan](http://127.0.0.1:3000/room/demo-home) from the studio. Choose **Try a furnished courtyard → Keep changes**. Select **Back wall → Kitchen entrance** and review the opening in 3D. Choose **Floor plan** to drag a bed or use the arrows to move it by 25 cm. Select **Courtyard** to resize the floor. Each wall supports one centred opening. Select the active opening again to close it.
 
-This practice layout is shared by tabs on the same browser profile and origin. It has its own undo history, separate from the studio and the village walk. Use fictional layouts. Private room links require a signed-in member. Live rooms are read-only while shared editing is being connected.
+This practice layout is shared by tabs on the same browser profile and origin. It has its own undo history, separate from the studio and the village walk. Use fictional layouts. Private room links require a signed-in member. For a shared room, sign in, create a place and invite a second account. Share a preview and compare it on the second device. Members can discard, approve or undo. Older layouts without geometry remain read-only.
 
 In the [main studio](http://127.0.0.1:3000), add **Neem + two charpais** and keep the preview. Type “Move the charpai right”, press Preview, and choose **Charpai 2**. With Sarvam enabled, **Record scene command** sends a short clip when you stop or after 24 seconds. Cancel before stopping to avoid sending. Correct the transcript before previewing. A failed clip can be retried without recording again.
 
@@ -101,7 +103,8 @@ Run `npm run verify` with Google Chrome installed and port 3189 free. It runs Vi
 Copy .env.example to .env.local. Restart after changes. Use fictional inputs.
 
 - Set SARVAM_API_KEY server-side for [105B](https://docs.sarvam.ai/api/token-factory/chat-completions), [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) and [Translate](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate). Selecting audio sends it immediately. Live mode consumes credits. Keep it local until access and quota controls land.
-- For host login set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from a development project. Enable email OTP and include {{ .Token }} in the signup and login email templates. For a new project only, apply supabase/migrations/202612250001_rooms.sql once in the development SQL editor. The shared Kissa project already has this migration. For link-based sign-in, allow the local callback URL in Supabase. Login alone does not persist scenes. Never use a service role key in the browser.
+- For host login set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from a development project. Enable email OTP and include {{ .Token }} in the signup and login email templates. For a new project apply the SQL files in `supabase/migrations` in order. The shared project has already been migrated. Allow the exact `/login` URL on your app origin for magic links. Keep service role keys out of the browser.
+- Enable `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS=1` and `NEXT_PUBLIC_KISSA_REALTIME=1` at build and runtime on a migrated project. Set `KISSA_FIXTURE_MODE=0` there. The public courtyard and room plan remain practice areas.
 
 See [live testing](TESTING.md) for the opt-in provider checks. Use only synthetic inputs.
 

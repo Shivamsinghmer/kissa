@@ -4,6 +4,14 @@
 
 ## Start here
 
+### Live collaboration rollout · PRs #23 and #26
+
+- [x] Reconcile main with the room persistence work and preserve the optional sample courtyard. Check production login settings and leave previews in fixture mode.
+- [ ] Verify a new private place on the production URL with two accounts. Confirm discard, approval, reload and undo.
+- [ ] X draft, unsent — “In Kissa, one person can suggest a change to a room and someone else can compare it with the saved layout before accepting it. We’re testing it across a phone and a laptop. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social claim, unsent. Check for a new approved post URL and duplicates.
+- [ ] Project update, unsent. Verify the two-device result and attach the public PRs. Never include an invite link.
+
 ### Dec 26 receipt check
 
 At about 13:10 IST the [Sarvam leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) showed BRX Devs at **rank 51, 211 points**. Building 30, eight products 55, two build days 10, languages and links 45, project 37/50, six posts 24 and feedback 10. The credited products were 105B, Prism, Saaras, Bulbul, Translate, Voice Agents, Content Studio and Cowork. Dictate, Document AI and Token Factory were absent from the credited list.
@@ -16,6 +24,15 @@ The [public wall](https://www.sarvam.ai/year-end-hackathon/wall) did not establi
 - [ ] X draft, unsent — “Which charpai was Dadi’s? We moved the second bed in Kissa and checked that its story stayed with it. We also tested what happens when a room takes longer to load than the next refresh. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - [ ] Social check, unsent. Wait for authorization and a unique public post URL. No claim for this draft.
 - [ ] Project check, unsent. Review the public branch, database guard and approval policy before describing hosted editing. No new submission or points assumed.
+
+### Courtyard sample review
+
+Dec 26 · `fix/demo-sample-isolation` · [Editor](app/studio.tsx) · [Regression checks](e2e/studio.spec.ts)
+
+- [x] Check a clean start, personal drafts, sample exit, layout copy and reload. Check that a story on the first charpai leaves the second empty.
+- [ ] X draft, unsent — “Your courtyard starts with your memories. In Kissa you can try a sample, borrow its layout and tell your own stories about the objects you keep. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social claim, unsent. Wait for approval and check the published URL for duplicates.
+- [ ] Project update, unsent. Verify the merged demo and public evidence first. No new Sarvam product or points claimed.
 
 ### Story tools review queue
 

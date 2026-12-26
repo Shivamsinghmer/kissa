@@ -1185,3 +1185,48 @@
     bottom: 128px;
   }
 }
+
+main.kissa-studio:has(> .studio-header) {
+  & > .courtyard-start {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(620px, calc(100% - 140px));
+    text-align: center;
+    pointer-events: none;
+  }
+  & > .courtyard-start p {
+    margin: 0 0 22px;
+    font: 500 clamp(36px, 4.8vw, 68px)/1.08 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  & > .courtyard-start button {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    background: var(--surface);
+    color: var(--green);
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    box-shadow: 0 4px 14px #38251b10;
+    font: 600 15px var(--font-ui);
+  }
+  & > .courtyard-start button:hover {
+    background: var(--green);
+    color: var(--surface);
+  }
+  @media (max-width: 680px) {
+    & > .courtyard-start {
+      left: 46%;
+      width: calc(100% - 102px);
+    }
+    & .memory-actions {
+      flex-wrap: wrap;
+    }
+  }
+}

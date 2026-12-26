@@ -28,7 +28,7 @@ export type VoiceMemory = {
   kind: "demo-sarvam" | "browser";
 };
 
-/** The room a first-time visitor lands in: a courtyard that already has voices. */
+/** Opt-in example layout. Copying it never copies the sample stories. */
 export const demoRoom: Scene = ["floor", "neem", "charpai", "charpai", "radio"];
 
 export const demoVoices: VoiceMemory[] = [

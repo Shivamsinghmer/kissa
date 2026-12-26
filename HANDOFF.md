@@ -8,6 +8,12 @@ The [two-device results](team/SHIVAM.md#two-device-check--dec-26) are from the e
 
 **Nandi** — Review the active-member decision rules and candidate SQL in [REVIEW](REVIEW.md#decision-for-nandi--pending). No shared database change or hosted editing rollout. **Janvi** — The database story check is separate from the pending memory panel journey. The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. The new draft and both submission checks remain unsent.
 
+### Courtyard sample isolation · merged in #27
+
+On `fix/demo-sample-isolation`, [the studio](app/studio.tsx) opens blank or restores an accepted local layout. Open **Sample courtyard** for fictional speakers or **Examples** for command prompts. Copying a layout leaves sample stories behind. Personal notes still last only until reload. Private room storage is unchanged.
+
+The build, 146 unit tests, 39 browser tests and simulated microphone checks passed. After the final styling and draft check, the build and ten focused browser tests passed again. Production passed fresh, reload, exit and layout-copy checks at phone and desktop widths. [Outreach remains queued](TASKS.md#courtyard-sample-review).
+
 ### Local Sarvam work on `feat/sarvam-memory-tools`
 
 Verification passed for 144 unit tests, production build, 38 browser tests, 25 live checks and a separate fictional Cowork exchange. The final keyboard and contrast fixes passed the six focused editor tests and the isolated simulated microphone check. [Verification notes](TESTING.md) distinguish the stand-in family run from the untested two-account flow.
