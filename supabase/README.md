@@ -1,10 +1,10 @@
 # Kissa database: migrations, environment and rollback
 
-Four migrations are in this folder. **None of them has been applied to a Kissa database.** The team's Supabase project owner runs them; until then the routes that depend on them answer with a refusal and the fixture client is the only working path.
+Six migrations are checked in. [The test log](../TESTING.md#day-1-live-checks--dec-25) records application of the initial rooms migration and a rollback-based isolation check. Confirm the actual migration history of the target development project before applying pending files. Never replay the original migration on an existing rooms table.
 
 ## Migration order
 
-Run in this order. Each one only adds things, and the current studio keeps reading the `rooms.scene` array throughout.
+Review these files in order. Only the first has a recorded application on the shared project. The language extension has an isolated PostgreSQL test. Shared application of steps 2–6 remains unverified.
 
 | Order | File | Adds |
 |---|---|---|
@@ -13,10 +13,15 @@ Run in this order. Each one only adds things, and the current studio keeps readi
 | 3 | `202612251400_scene_objects_realtime.sql` | `room_scene_objects` (one row per object ID), `room_events` added to the `supabase_realtime` publication, and `kissa_decide_proposal` with an opt-in object write. |
 | 4 | `202612251600_memories.sql` | `room_stories`, `story_translations`, `room_questions`, `room_answers`, with membership-checked writes and contributor-only deletion. |
 | 5 | `202612251800_private_audio.sql` | Private `kissa-audio` bucket, `room_audio_consents`, `room_audio_objects`, storage policies and the abandoned-recording cleanup function. |
+| 6 | `202612260100_story_languages.sql` | Extends the language checks and guarded functions for stories, questions, replies and captions to 23 language codes. |
 
-After the migrations, run the isolation checks: paste `supabase/tests/rooms.sql` into the SQL editor. It wraps everything in a transaction and rolls back, so it leaves no rows behind.
+**Day 2 blockers before a shared trial**
 
-Then confirm the audio bucket exists and is **not** public: Storage, `kissa-audio`, settings, "Public bucket" off.
+- In [membership SQL](migrations/202612251200_membership.sql), a join inserts an event at the same revision used by creation or acceptance. The unique room and revision pair would reject that insert. Fix and test the event sequencing in isolation, including simultaneous joins and replay.
+- Check membership for pre-existing owners. Test a host, an invited guest and an unrelated account. Run [the rollback-based isolation checks](tests/rooms.sql) against a development database.
+- The live reader still uses the asset array. Object writes are optional, and the undo function advances the revision without restoring the previous geometry. Verify a full read, write, reopen and undo cycle before enabling shared editing. See [Nandi’s checklist](../team/NANDI.md#december-26--rooms-invitations-and-shared-approval).
+
+For later audio testing confirm that the storage bucket is private and the consent and playback policies work before enabling uploads.
 
 ## Environment variables
 
@@ -36,7 +41,7 @@ Order to switch things on: migrations, then `KISSA_AUDIO=1` last, because audio 
 
 ## Rollback
 
-Nothing here needs a rollback to keep the current studio working: the migrations are additive, `rooms.scene` is untouched, and the flags default off. If one has to come out, take it out in reverse order, after emptying the `kissa-audio` bucket (storage objects do not follow a table drop):
+The historical teardown below covers the first five migrations only. It is destructive and has not been validated for the six-file schema. For an existing project, preserve its baseline and use a reviewed restore plan. Disable the optional features before investigating a failed deployment.
 
 ```sql
 -- 5
@@ -72,11 +77,11 @@ Run the same `copy` for `room_members`, `room_stories`, `room_questions` and `ro
 
 ## What is verified and what is not
 
-Verified in this repo: the pure logic behind the client, the row mapping, the caption cache rule, the action rules, the audio rules and the realtime flag - all by `npm test` in CI, with no network and no database.
+[Main verification](https://github.com/Shivamsinghmer/kissa/actions/runs/51830858706) covers client and server logic with fixtures. The separate 19 live checks included Supabase email configuration and anonymous room read denial. The owner isolation check is documented in [TESTING.md](../TESTING.md).
 
-Not verified anywhere yet:
+Still awaiting evidence from the shared development project
 
-- No migration has been applied, so no route has answered against a real database.
+- Real OTP or link completion, session restoration, active membership and the post-migration room routes.
 - Two-browser join, one-time invite redemption, stale-revision refusal and reopening a room are unproven against a live project.
 - Realtime has never received a live event.
 - No recording has been stored, no signed playback link has been minted, and no storage policy has been exercised.

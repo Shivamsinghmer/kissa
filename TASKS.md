@@ -21,50 +21,61 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
-| [Courtyard integration #11](https://github.com/Shivamsinghmer/kissa/pull/11) and [entry flow #20](https://github.com/Shivamsinghmer/kissa/pull/20) | Shivam and Anshika | [Integration draft](HANDOFF.md#integration-checks-for-11-and-20) | X, social claim and project update pending | Unverified |
-| #20, [public demo](https://kissa-sage.vercel.app), Token Factory and Prism | Shivam | [Try the courtyard](https://x.com/ShivamSinghMer/status/2136518931741552923) | Social and product feedback receipts confirmed. Project update pending | Unverified |
-| [Caption tests](integration/live.test.ts) for ten Indian languages | Shivam | [Language update](https://x.com/ShivamSinghMer/status/2136515525794800029) | Social receipt confirmed, project pending | Unverified |
-| Main through #16, two-storey houses and 22 scheduled Indian languages plus English | Shivam | Draft in HANDOFF.md | Social post and claim pending. Project update reserved for Shivam. | Unverified |
+| [Studio keyboard controls #22](https://github.com/Shivamsinghmer/kissa/pull/22) and Day 2 handoff | Shivam | “Press Space to hear a story in Kissa’s courtyard. Our next test is whether two people can reopen the same room and see the same charpai. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” | Draft only. Check keyboard playback before publication. Social and project updates unsent. | Unverified |
+| 2:16 illustrated film, 720p with Bulbul voices | Shivam | [The charpai by the kitchen](https://x.com/ShivamSinghMer/status/2136528289061847432) | Social receipt confirmed Dec 25 around 23:54 IST. Submitted once. Five approved posts per day count | Unverified |
+| [Courtyard integration #11](https://github.com/Shivamsinghmer/kissa/pull/11) and [entry flow #20](https://github.com/Shivamsinghmer/kissa/pull/20) | Shivam and Anshika | [Integration draft](HANDOFF.md#integration-checks-for-11-and-20) | Merged and covered by the project update. Separate draft unsent | Unverified |
+| #20, [public demo](https://kissa-sage.vercel.app), Token Factory and Prism | Shivam | [Try the courtyard](https://x.com/ShivamSinghMer/status/2136518931741552923) | Social, product feedback and project receipts confirmed | Unverified |
+| [Caption tests](integration/live.test.ts) for ten Indian languages | Shivam | [Language update](https://x.com/ShivamSinghMer/status/2136515525794800029) | Social and project receipts confirmed | Unverified |
+| Main through #16, two-storey houses and 22 scheduled Indian languages plus English | Shivam | Draft in HANDOFF.md | Earlier draft only. Check the newer project receipt above. | Unverified |
 | Public foundation 8bce97e and local scene restoration | Janvi | [Draft 1](HACKATHON.md) | Draft unused. Day 1 project submitted | Unknown |
 | Team onboarding f704cc8 and Node 24 CI action updates | Janvi | [Day 1 alternative](HACKATHON.md#team-update) | Draft unused. Day 1 project submitted | Unknown |
 | Live Sarvam and Supabase checks | Janvi | [Live draft](HACKATHON.md#live-integrations) | Draft unused. Day 1 project submitted | Unknown |
 | Four daily guides, shared page map and handoffs | Janvi | Covered by the existing Day 1 announcement | Internal coordination only. No duplicate submission | Unknown |
 | Village, furnished house and 24 models through d0eacc8 | Shivam | [Walkthrough with Blender renders](https://x.com/ShivamSinghMer/status/2136420282776871073) | Social and project receipts confirmed. Review pending. | Pending |
 | Day 1 leaderboard snapshot | Shivam | [Rank card](https://x.com/ShivamSinghMer/status/2136420524511363306) | Separate social receipt confirmed. Review pending. | Pending |
-| Local room plans and scene commands | Shivam | [Unsent draft and tests](team/SHIVAM.md#room-plan-and-scene-commands) | New social and project updates queued. The two submitted links above cover the previous milestone. | Unclaimed |
-| Launch film | Shivam | Draft only · “Remember the neem tree in Dadi’s courtyard? Our Kissa film follows one memory from a spoken description to a walk home.” | Local film and captions. Shivam will handle the next form. [Product evidence](HACKATHON.md#product-evidence-for-shivams-next-update) | Unclaimed |
+| Local room plans and scene commands | Shivam | [Unsent draft and tests](team/SHIVAM.md#room-plan-and-scene-commands) | Earlier draft only. The merged project update covers the editor. | Unclaimed |
+| Earlier launch film draft | Shivam | Draft only · “Remember the neem tree in Dadi’s courtyard? Our Kissa film follows one memory from a spoken description to a walk home.” | See the published 2:16 film above. [Product evidence](HACKATHON.md#product-evidence-for-shivams-next-update) | Unclaimed |
 
 ## Day 1 · Dec 25
 
-- [x] [Announcement with poster](https://x.com/ShivamSinghMer/status/2136349460162871370) published. Sarvam wall confirmed receipt at approximately 2026-12-25 12:04 IST. The leaderboard confirmed one approved post worth 4 points. Do not resubmit this URL. The drafts above remain unused.
-- [x] Shivam · scaffold Next, responsive canvas, procedural assets, preview and undo
-- [x] Nandi · add validated server adapters, optional OTP UI, migration and two initial UI languages
-- [x] Nandi · configure credentials, run seven live checks, apply rooms schema and verify isolation
-- [ ] Confirm the email callback in the browser. Indus daily spend checked privately, hackathon credit conversion unknown.
-- [x] Shivam · register seven procedural assets with bilingual labels in lib/catalogue.ts
-- [x] Shivam · reviewed the [24 model sources](components/scene/models/README.md). All were generated for Kissa. No third-party model pack was supplied. Review any future imports before use.
-- [x] Add 24 synthetic Hindi, English and Hinglish cases
-- [ ] Anshika collects volunteer phrases and Janvi schedules family tests
-- [ ] All review [architecture](REVIEW.md), register individually and confirm Discord team instructions
-- [x] Publish public repo and verify main on GitHub
-- [x] Project update received by Sarvam at approximately 2026-12-25 12:07 IST with public GitHub repo, Sarvam 105B, Saaras and Mayura / Sarvam Translate. The leaderboard now credits all three.
-- [x] Refreshed project update after 6189e30 with Discord username and the three tested integrations. Receipt confirmed. No duplicate social submission.
-- [x] Verified the [84-point baseline](HACKATHON.md#day-1-baseline) including Started, three products, one commit day and one approved post.
-- [x] Published the [village walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) at 16:44 IST and the [rank card](https://x.com/ShivamSinghMer/status/2136420524511363306) at 16:45 IST. Both posts name BRX Devs. Sarvam confirmed both social submissions individually around 16:46 IST. Do not submit either URL again.
-- [x] Sarvam confirmed a fresh project update around 16:46 IST for BRX Devs with the public Kissa repository, Discord username, three tested products and the walkthrough as demo video. The live app field was left blank.
-- [ ] Check the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) and [wall](https://www.sarvam.ai/year-end-hackathon/wall) after review. Verify the team label, Building, demo credit and both new posts against the baseline. The displayed snapshot still showed Kissa, Started and one approved post at submission time.
+**Milestone met.** The hosted [demo](https://kissa-sage.vercel.app/demo) lets a visitor preview, accept and undo a room description locally. [Main at 68978dc](https://github.com/Shivamsinghmer/kissa/commit/68978dca24da7918249bd2f591f69aac5b887fbc) passed [GitHub verification](https://github.com/Shivamsinghmer/kissa/actions/runs/51830858706) with 132 unit tests, a production build and 36 Chrome tests. The same product code passed simulated microphone and [19 live checks](TESTING.md#ten-language-caption-check). The public demo uses fixtures.
+
+| Member | Verified in the repository | Remaining Day 1 checks |
+|---|---|---|
+| [Shivam](team/SHIVAM.md) | Stable object IDs, two selectable beds, scoped studio, 24 models, two-storey walk, local preview and undo. #1, #2 and #11 merged. | Verify both beds on a physical phone. Reconcile the submission receipts with Janvi. |
+| [Nandi](team/NANDI.md) | Typed client, isolated fixtures, authentication methods, room routes and the first database isolation check. The team tested live Sarvam calls and Supabase access. | Complete a real email link or OTP session with Anshika, reload and sign out. |
+| [Anshika](team/ANSHIKA.md) | #20 merged. Landing, demo, login, onboarding, dashboard, create, settings, join and invite UI passed browser checks. | Check a fresh browser and a physical phone. Collect volunteer phrases alongside the 24 synthetic cases. |
+| [Janvi](team/JANVI.md) | Shared fixtures supply a tree question and two separate bed IDs. The demo voice card is available. | No room-specific memory panel found on main. Prepare two rooms, a story on bed two and an empty bed one. Build and hand off the accessible panel, story and question cards. Schedule the family test. |
+
+- [ ] Everyone records a decision in [REVIEW.md](REVIEW.md), confirms individual Luma registration and checks the Discord team instructions. Agree who can approve an edit and what happens to discarded previews.
+- [x] Published the [announcement](https://x.com/ShivamSinghMer/status/2136349460162871370), opened the public repository and submitted project and social updates. The announcement earned four points. The original project entry credited 105B, Saaras and Translate. See the receipts above.
+- [ ] Verify BRX Devs, Building status, live link, film, product, language and post approvals on the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) and [wall](https://www.sarvam.ai/year-end-hackathon/wall). The [recorded snapshots](HACKATHON.md#language-and-house-demos) of 84 and 129 points are historical. Do not resubmit existing links.
+
+### Day 1 record
+
+- The foundation included the responsive canvas, [seven bilingual assets](lib/catalogue.ts), initial Hindi and English controls, server validation and the first seven live checks. The team reviewed [24 original models](components/scene/models/README.md). Check the provenance of any later additions.
+- **12:04 and 12:07 IST** — Sarvam acknowledged the announcement and first project update respectively. The refresh after `6189e30` added the Discord username. The [84-point baseline](HACKATHON.md#day-1-baseline) showed Started, three products, one commit day and one approved post.
+- **16:44 to 16:46 IST** — The walkthrough and rank card went live one minute apart. Both social submissions and the BRX Devs project update received acknowledgements around 16:46. That update used the walkthrough as its demo and left the live link blank. The later project receipt covers the hosted build.
+- The team checked Indus spend privately. Conversion to hackathon credit remains unverified.
 
 ## Day 2 · Dec 26
-- [x] Shivam · local openings, placement, mobile controls and manual corrections in [Room plan](http://127.0.0.1:3000/room/demo-home). Browser tests cover two tabs on one origin.
-- [ ] Shivam · connect shared approval and undo after live client support. Verify a second device with the dashboard and invite dialog.
-- [ ] Nandi · membership, single-use invites, revisions, Realtime and persistence
-- [ ] Anshika · dashboard, create and join. Janvi · object panel, two-device evidence and draft the two-device update. Confirm Building eligibility.
+
+**Goal** — Two people on separate devices open one private room, agree on a change and reopen the same saved layout. Practice tabs alone cannot establish this.
+
+- [x] Shivam shipped snapped placement, walls, windows, doors, local undo, room navigation and the host invite dialog. Anshika connected account preferences, room creation and click-to-join screens. Nandi supplied route handlers, SQL and a Realtime adapter.
+- [ ] **Nandi** — Resolve the event revision collision in [membership SQL](supabase/migrations/202612251200_membership.sql). Verify access and single-use joins, then return stable object snapshots, implement shared proposal decisions and undo, and test Realtime reconnect.
+- [ ] **Shivam** — Agree on the snapshot format with Nandi. Connect the editor to confirmed revisions, recover from stale or interrupted saves, and test a discarded wall, an accepted wall and shared undo.
+- [ ] **Anshika** — Validate real sign-in, preferences, create and invite on two devices. Check used, expired, denied and revoked links. Verify both users reopen the same room and sign-out clears private data.
+- [ ] **Janvi** — Add write, ask and answer to the panel. Key state by room and object, guard unsaved drafts and stale reads, and test retry without duplicate writes. Coordinate the overlay with Shivam. Collect fictional two-device evidence and draft the next post.
+- [ ] **Together** — Reopen after a disconnect. Confirm the same revision, one copy of the accepted wall, no discarded wall and a bed-two story that follows its bed. Check that an unrelated account receives no room or events. Record the result, keep a public Day 2 commit and verify Building eligibility before making a new claim.
 
 ## Day 3 · Dec 27
 - [x] Shivam · scene microphone, editable transcript and charpai clarification. Microphone tests use synthetic input and mocked replies.
 - [ ] Shivam · named placeholders and object panel integration when Janvi’s export lands
-- [ ] Nandi · caption APIs, contextual actions, questions and story persistence
-- [ ] Anshika · language catalogues and conversation tests. Janvi · connect stories and answers, verify evidence and draft the language update
+- [x] Nandi · memory, question, caption and contextual action routes added.
+- [ ] Nandi · verify object ownership, durable stories, answers and caption caching on an authorized development database.
+- [x] Anshika · language registry, shell candidates and separate language controls.
+- [ ] Anshika · fluent review and conversation checks. Janvi · verify saved stories and answers, then collect evidence for the next update.
 
 ## Day 4 · Dec 28
 - [ ] Shivam and Anshika · mobile and accessibility checks. Nandi and Janvi · consent and private audio after text works. Bulbul if ready.

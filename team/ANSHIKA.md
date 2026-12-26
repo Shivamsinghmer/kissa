@@ -4,9 +4,9 @@
 
 ## Entry flow handoff · feat/anshika-studio-ui
 
-PR #20 integrates [#11 at 5a3ab58](https://github.com/Shivamsinghmer/kissa/commit/5a3ab58a56394d19e76e47b458d4e6b37df4a539) including Nandi’s work through #19. The compact narration card keeps the microphone available. Both caption controls use the detected source, and read-aloud keeps the preferred prompt language. Saving and undo use the room-specific Web Lock. Discard still works without a lock.
+[PR #20](https://github.com/Shivamsinghmer/kissa/pull/20) merged through #11 into main. The compact narration card keeps the microphone available. Caption selection follows the detected source, and read-aloud keeps the preferred prompt language. Saving and undo use a per-room Web Lock. Discard still works without one.
 
-The base passed 126 unit tests, 24 browser tests, the simulated microphone check and eight live integration tests. The merged UI passed the build and 129 unit tests. Check the final browser run under [PR #20 checks](https://github.com/Shivamsinghmer/kissa/pull/20/checks) and the [shared integration notes](../HANDOFF.md#integration-checks-for-11-and-20) for follow-up limits and the unsent outreach draft.
+The [final main run](https://github.com/Shivamsinghmer/kissa/actions/runs/51830858706) passed 132 unit tests, the production build and 36 browser tests. The earlier numbers below describe individual development runs. Start with the December 26 live checks.
 
 ### How to review
 
@@ -18,7 +18,7 @@ The base passed 126 unit tests, 24 browser tests, the simulated microphone check
 
 ### Courtyard studio and room editor
 
-- The production build and all 125 unit tests passed. The full fixture run passed 34 of 35 browser checks. The gallery test intermittently missed a slide change with the simulated clock. It now measures the five-second intervals during real browser playback. All eight focused checks then passed, including the gallery, both entry journeys, mobile floor-plan editing and the four studio checks. The simulated microphone check passed. Live service and physical phone checks remain open.
+- The gallery test now waits for the entrance animation before measuring the four five-second slides and the pause during audio. The complete 36-test suite passed. Physical phones and live two-account checks remain open.
 
 - Open [the demo](http://127.0.0.1:3225/demo). In the [desktop layout](../docs/review/entry/studio.jpg), choose someone in the speaker panel, play the room and open a memory. In the [phone layout](../docs/review/entry/studio-phone.jpg), the speakers scroll horizontally. Try the village and city, then add a fictional memory. The studio styles live in `components/ui/studioTheme.css`, scoped to the courtyard. `app/studio.tsx` renders the controls. The walk controls use `components/studio/walk/walk.module.css`.
 - Open [the room editor](http://127.0.0.1:3225/room/demo-home). Start with [an empty place](../docs/review/entry/room-empty.jpg), try a furnished courtyard and review the [3D preview](../docs/review/entry/room-preview.jpg). Keep it, open [Floor plan](../docs/review/entry/room-plan.jpg), drag a bed, preview and discard. Check undo and the Hindi controls. Personal rooms use their own layouts. Room actions still depend on membership and live rooms remain read-only.
@@ -54,7 +54,7 @@ The base passed 126 unit tests, 24 browser tests, the simulated microphone check
 - `lib/i18n/entryClient.ts` extends the existing client for these screens. It uses the verified Supabase user’s metadata for display name and language preferences. The live adapter calls the existing membership, creation, invitation and redemption endpoints with the client’s access token. No service key or schema change was added. Supabase needs the deployment’s `/login` redirect allowed and anonymous sign-in enabled for guest access. The live room editor is read-only. Do not treat fixture success as confirmation of live delivery or membership.
 - Local verification passed on the staged changes against `30bdf42` with fixture mode and one browser worker. `npm run verify` passed 125 unit tests, the production build and 28 Chrome tests. After replacing the landing canvas with product captures and redesigning the FAQ and footer, the 125 unit tests, production build and seven focused Chrome tests in `e2e/entry.spec.ts` passed again, including hero bounds, picture and voice selection, the street switcher, scroll-linked motion and reduced motion. See the [memory gallery](../docs/review/entry/memories.jpg) and [footer](../docs/review/entry/footer.jpg). `node e2e/scene-voice.mjs` passed the simulated microphone scenarios.
 - Test evidence is in `e2e/entry.spec.ts`, `lib/i18n/*.test.ts` and the studio, walk and room suites. Additional local checks covered pause and resume without reloading, voice switching, reduced motion, expired practice code, resend, long dashboard scrolling, retry and settings. The 640 × 410 viewport approximates a zoomed desktop. Physical devices, real two-account acceptance, an independent usability session and the timed release checks remain open. No invitations or outreach were sent.
-- Outreach draft for Anshika and Janvi to review — “Where did Dadi keep the radio? In Kissa, pick a family voice, hear the story and put the radio back where you remember it. Our new courtyard editor lets you move between the 3D view and the floor plan. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Social claim and Shivam’s project update remain unsent.
+- The merged demo is covered by the [project update](../TASKS.md). The integration draft is still unused. Janvi can collect approval evidence without resubmitting the published links.
 
 ## Paste this into your coding agent
 
@@ -62,7 +62,7 @@ The base passed 126 unit tests, 24 browser tests, the simulated microphone check
 I am Anshika. Read AGENTS.md, HANDOFF.md, CONTRIBUTING.md and team/ANSHIKA.md.
 Check git status, current branch, recent commits and actual exports first.
 Work on my next unfinished task for the requested day. Respect the paths in my guide.
-Build the entry pages and navigation. Preserve the existing studio at /demo in the same PR as the root change.
+Preserve the merged entry flow and /demo. Verify real sessions, invitations and room reopening with Nandi and Shivam.
 Use scoped CSS, accessible forms and the agreed client. Do not implement database logic or edit the canvas.
 Use a small local fixture when a dependency is missing. Do not invent a live success.
 Keep main buildable. No unmerged imports, unrelated formatting or edits in another person's files.
@@ -78,8 +78,9 @@ Read the [story](../KISSA-STORY.md), [current status](../HANDOFF.md) and [page a
 ```sh
 git status -sb
 git fetch origin
-git switch feat/anshika-studio-ui
-git pull --ff-only origin feat/anshika-studio-ui
+git switch main
+git pull --ff-only origin main
+git switch -c feat/verify-live-entry
 npm ci
 npm run dev
 ```
@@ -88,7 +89,7 @@ Work at [127.0.0.1:3000](http://127.0.0.1:3000). With no keys, use fixtures. If 
 
 ## Pages and files
 
-You edit existing `app/page.tsx`, `app/layout.tsx`, `app/login.tsx`, `app/Badge.tsx`, `app/Badge.css` and `e2e/studio.spec.ts`. The following routes are new. Use the listed page files with sibling CSS modules, loading and error states.
+You edit existing `app/page.tsx`, `app/layout.tsx`, `app/login.tsx`, `app/Badge.tsx`, `app/Badge.css` and `e2e/studio.spec.ts`. The following routes are on main. Use the listed page files with sibling CSS modules, loading and error states.
 
 | Page and file | What someone sees and what happens next |
 |---|---|
@@ -107,7 +108,9 @@ Other paths you can create are `components/ui/`, `components/onboarding/`, `comp
 ## December 25 · Preserve the current demo and build the front door
 
 - [x] Open the current `/` first. Read the original browser tests. Ask Shivam when the global CSS scoping change is merging. Build your landing component with its own CSS module so it can be reviewed independently.
-- [ ] Review the entry and editor changes on `feat/anshika-studio-ui` before merging. Check both desktop and phone with a fresh browser profile.
+- [x] Merge the redesigned entry flow and room editor. Automated checks cover desktop and mobile layouts in fresh browser contexts.
+- [ ] Repeat on a physical phone and a fresh desktop profile. Check focus, clipping, language selection and the transition from **Start a place** to login.
+- [ ] Collect consented volunteer descriptions alongside the synthetic cases. Include Hindi, English, Hinglish and another language with a fluent speaker. Keep private input out of Git. Record your [review](../REVIEW.md).
 - [x] Move today’s root rendering to `/demo`, make `/` the landing page and update every navigation in `e2e/studio.spec.ts` from `/` to `/demo`. Preserve all assertions. Do not duplicate the root with `app/(marketing)/page.tsx`. Keep the existing `Studio` props until a coordinated change lands.
 - [x] Build login and onboarding using a fixture adapter in your own folder while waiting for Nandi. Distinguish “email sent” from “session verified”. Support pasting a code, resend cooldown and expired-code recovery. Preserve the default export used by the current studio and keep imports that need keys out of the fixture render.
 - [x] Sketch dashboard states with fictional data. Use a loading state, no places, two places with similar names, and a retry state. Keep incomplete destinations disabled with a clear reason until their PR merges.
@@ -121,13 +124,20 @@ Other paths you can create are `components/ui/`, `components/onboarding/`, `comp
 - [x] Join must wait for a human click. Avoid automatic redemption during render, link previews, prefetch or refresh. On success use route replacement so the token leaves the visible address. Never put private links in analytics, screenshots or story content.
 - [x] Give Shivam the invite dialog import and props. Test keyboard focus, Escape, click outside, returning focus to the opener and a failed copy action. Do not regenerate links every time the overlay opens.
 
-**Pass** when a person can create a room, reach its ID-based route and invite someone who sees the same place. Check the used-link and access-denied paths separately.
+The four items above are implemented. Practice invitations work within the same browser profile. The [entry adapter](../lib/i18n/entryClient.ts) calls the live routes separately from the base client.
+
+- [ ] With Nandi, verify the allowed `/login` redirect, a real code or link, session restoration, sign-out and guest sign-in. Check onboarding for a new host and the dashboard for a returning one.
+- [ ] With Shivam, open a one-use invitation on a second device. Verify explicit redemption, removal of the token from the address bar, the same room after reload and separate used, expired, denied and revoked states.
+- [ ] Test the mobile storyteller and desktop helper together. Record whether preferences persist and private state clears after sign-out or loss of access.
+
+**Pass** when the second device reopens only its authorized room and sees the same confirmed revision as the host.
 
 ## December 27 · Make language choices independent
 
 - [x] Introduce `AppProviders` from `components/i18n/AppProviders.tsx` in the layout. Move your own visible copy to stable `shell` keys. Register `studio` and `memories` only after their files land. Keep English defaults. Coordinate removal of the nested studio provider with Shivam.
 - [x] Maintain a language registry for English and the 22 scheduled languages in [the plan](../PLAN.md). Track interface, speaking, caption and spoken prompt preferences separately. Include auto-detect for speech where supported. Show unavailable features honestly. Changing the interface must not change object IDs or overwrite original captions.
-- [ ] Import candidate translations from Nandi. Validate placeholders and missing keys. Mark unreviewed translations, use script-appropriate fonts and RTL direction for relevant scripts. Test long names, Hindi, one other volunteer language and RTL navigation.
+- [x] Add English defaults and 22 candidate catalogues. [Shell tests](../lib/i18n/shell.test.ts) cover language keys and interpolation fields.
+- [ ] Have fluent speakers check wording, fonts, long names and RTL navigation on real devices.
 - [x] Add browser cases for landing, authentication errors, dashboard creation and invalid join. Keep mock-only tests separate from any real account flow.
 
 **Pass** when changing caption language leaves the interface intact and a missing translation falls back predictably.

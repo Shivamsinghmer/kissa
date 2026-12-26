@@ -2,7 +2,7 @@
 
 **BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in one of India’s 22 scheduled languages or English. The demo runs in one browser.
 
-[Try Kissa](https://kissa-sage.vercel.app) · [Watch the Day 1 walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) · [See the Blender models](components/scene/models/README.md) · [Review the working branch](https://github.com/Shivamsinghmer/kissa/pull/11)
+[Try Kissa](https://kissa-sage.vercel.app) · [Watch the Day 1 walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) · [See the Blender models](components/scene/models/README.md) · [Merged studio](https://github.com/Shivamsinghmer/kissa/pull/11) · [Day 2 tasks](TASKS.md#day-2--dec-26)
 
 Start with the [illustrated tour](docs/review/entry/full.jpg) at `/`. Switch between the house, floor plan and bedroom. Choose one of the four Kissa screenshots in **Memories** to hear its Hindi sample. Switch between the village and city at the bottom of the page. The interactive 3D scene opens in `/demo`. **Languages** changes the captions independently. Choose **Start a place** to try sign-in and invitations.
 
@@ -12,7 +12,7 @@ Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. St
 
 ## Start here
 
-Open **Try a courtyard** from the landing page to reach [the studio](http://127.0.0.1:3000/demo). For the separate practice account flow, choose **Start a place**. Use fictional details only. Practice rooms and one-use practice invitations work within one browser profile. See [the entry handoff](team/ANSHIKA.md#entry-flow-handoff--featfrontend-entry) for sign-in, settings and invite checks.
+Open **Try a courtyard** from the landing page to reach [the studio](http://127.0.0.1:3000/demo). For the separate practice account flow, choose **Start a place**. Use fictional details only. Practice rooms and one-use practice invitations work within one browser profile. See [the entry handoff](team/ANSHIKA.md#entry-flow-handoff--featanshika-studio-ui) for sign-in, settings and invite checks.
 
 ## Build a two-storey house
 

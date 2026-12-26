@@ -1,6 +1,6 @@
 # Nandi · Kissa · December 25–29, 2026
 
-**First outcome.** Give everyone the same typed client and a working fixture implementation. Two devices should eventually open one private room, agree on a change and see the same saved revision.
+**Day 1 foundation merged.** The fixture client works offline. The live room reader still uses legacy asset names. Day 2 starts with invitation redemption, then confirmed object snapshots and undo. See [the database checklist](../supabase/README.md) before testing on a development project.
 
 ## Paste this into your coding agent
 
@@ -25,7 +25,7 @@ Read the [story](../KISSA-STORY.md), [current status](../HANDOFF.md) and [page a
 git status -sb
 git switch main
 git pull --ff-only origin main
-git switch -c feat/backend-contracts
+git switch -c feat/shared-room-persistence
 npm ci
 npm run dev
 ```
@@ -34,11 +34,11 @@ Work at [127.0.0.1:3000](http://127.0.0.1:3000). With no keys, use fixtures. If 
 
 ## Files and page connections
 
-You do not need to create a browser page. Return predictable data and errors to each of these screens. The paths in the right column are your proposed files.
+You do not need to create a browser page. Return predictable data and errors to each of these screens. Use the merged paths below. Coordinate changes to the entry adapter with Anshika.
 
 | Screen or interaction | Contract and your files |
 |---|---|
-| Login, onboarding, settings | `lib/supabase/browser.ts`, `lib/supabase/server.ts`, `lib/auth/`, `app/api/profile/route.ts`. Expose email request, verification, session changes, sign-out and preference reads/writes. Anshika edits `app/login.tsx`. |
+| Login, onboarding, settings | `lib/client/kissa.ts` and `lib/server/session.ts` handle session and identity. Anshika’s `lib/i18n/entryClient.ts` handles profile preferences and entry routes. |
 | Dashboard and create | `app/api/rooms/route.ts` lists permitted rooms and creates a titled room in a transaction. |
 | Invite and join | `app/api/rooms/[roomId]/invites/route.ts` issues links. `app/api/invitations/redeem/route.ts` accepts a token in a POST body. |
 | Studio | `app/api/rooms/[roomId]/scene/route.ts`, `app/api/rooms/[roomId]/proposals/`, `lib/realtime/`. Publish snapshots and validate decisions for Shivam. |
@@ -50,27 +50,41 @@ Read Shivam’s scene schema. Ask him for additions. Anshika and Janvi own their
 
 ## December 25 · Let the other three start immediately
 
-- [ ] Review the existing email login and the applied `202612250001_rooms.sql`. It permits authenticated non-anonymous creation and owner reads. There are no shared rooms yet. Do not rerun or rewrite that migration. The seven opt-in live checks passed already. A real email callback remains to be verified with the participant.
-- [ ] Publish `KissaClient` and the methods in [the common contract](../CONTRIBUTING.md#proposed-client-calls). Keep the client factory synchronous. Use `getClient("fixture")` without keys. Never create a Supabase client during fixture imports. Add `requestSignIn(email)`, `verifyCode(email,code)`, `signOut()` and a session observer that returns cleanup. Explain how a magic-link callback and code verification reach the same application session.
-- [ ] Support a blank room and a seeded test room with `neem-1`, `bed-1`, `bed-2`. Return a question on the tree, none on the beds. Exercise loading, expired invite, denied, stale and network failures deterministically. Keep test objects isolated between tests. Return explicit unavailable errors for incomplete live methods.
-- [ ] Send the import paths, a one-call example and error codes to all three people. If the scene type has not landed, merge auth, profile and room summaries first. Add the scene import after Shivam’s PR. Keep credentials out of samples.
+- [x] The initial rooms migration and owner isolation check are recorded in [TESTING.md](../TESTING.md). The team ran 19 live checks including auth configuration, anonymous read denial and Sarvam integrations. Email delivery was confirmed separately.
+- [ ] With Anshika, verify an actual browser callback or OTP, reload the session and sign out. Confirm an invalid or expired code cannot create a session. Record your architecture decision in [REVIEW.md](../REVIEW.md).
+- [x] Publish [KissaClient](../lib/contracts/rooms.ts), the synchronous [factory](../lib/client/index.ts), sign-in, verification, session observation and logout. Email links return to `/login`. Code entry uses `verifyOtp`. Both paths depend on the same Supabase session listener.
+- [x] [Fixture tests](../lib/client/fixture.test.ts) cover empty room creation, room listing, stable object IDs, one-use invitations, revisions and failure paths. Use `getClient("fixture")` for an isolated store with no keys.
+- [x] Example for all three teammates with imports from the repository root
 
-**Pass** when one fixture client can create an empty room, list it and look up objects by ID offline. Demonstrate what is still fake.
+```ts
+import { getClient } from "./lib/client";
+import { FIXTURE_ROOM_ID, FIXTURE_OBJECTS } from "./lib/contracts/rooms";
+
+const client = getClient("fixture");
+const tree = await client.getMemories(FIXTURE_ROOM_ID, FIXTURE_OBJECTS.neem);
+```
+
+The tree has “Who planted it?” and both beds start empty. Janvi should add the bed-two example in her own test data. See `ErrorCode` in the contract for `invite_used`, `invite_expired`, `denied`, `stale_revision`, `network` and `unavailable`.
+
+**Verified offline.** The [entry adapter](../lib/i18n/entryClient.ts) supplies profile and invitation behavior that the base live client still marks unavailable. Keep the two paths distinct.
 
 ## December 26 · Rooms, invitations and shared approval
 
-- [ ] Add timestamped migrations for preferences, membership, invitations, proposals and events. Include active membership and revocation, unique room/user pairs, revision constraints and essential indexes. Backfill existing owners safely. Update policies and grants together. Test against an isolated development project before requesting a shared migration.
-- [ ] Verify identity server-side for every request. Never accept an asserted user ID from the browser. Room creation must include the creator’s membership atomically. List only readable rooms. Keep one-time token digests server-side, expire after 24 hours and restrict creation to authorized hosts.
-- [ ] On explicit join, reuse or create the permitted guest session and redeem the token once in a transaction. Return the room ID. Handle simultaneous redemptions, expired links, existing membership and revocation. Strip tokens from logs and analytics. A sign-in link preview must not consume an invitation.
-- [ ] Validate scene changes with Shivam’s schema. On acceptance recheck membership and policy, lock the room, compare revision, store the event and snapshot, then increment once. Duplicate accepts must not duplicate objects. Return a conflict on stale writes. For undo append a compensating event. Make pending proposals visible separately from the confirmed scene.
-- [ ] Subscribe only authorized members. Reconnect by fetching a fresh snapshot. Stop subscriptions on logout or revoked access. Run two browser contexts plus an unrelated account. Send Anshika and Shivam a fixture-to-live checklist.
+- [x] Added migration files for profiles, membership, invitations, proposals, events and scene objects. Added the [server routes](../app/api/rooms), membership checks and the [Realtime adapter](../lib/realtime/room.ts). Deployment and end-to-end validation are separate.
+- [ ] Check the development database migration history. Preserve the existing rooms table. Backfill existing hosts, verify grants and room access policies, then test the outstanding membership and object migrations in isolation.
+- [ ] Fix the [membership migration](../supabase/migrations/202612251200_membership.sql) before testing a real join. Creation logs revision 0. Redemption logs the current revision again, but `room_events` requires unique `(room_id, revision)`. Separate membership events from scene revisions or allocate a unique revision atomically. Test a join before any edit and after an accepted edit.
+- [ ] Verify host-only, 24-hour invitations and explicit guest redemption with Anshika. Test two simultaneous redemptions, replay, expiry, link previews, existing members, revocation and an unrelated third account. Confirm only the intended room is visible.
+- [ ] Agree with Shivam on [scene changes](../lib/contracts/scene.ts). Implement live `proposeScene`, `reviewProposal` and `undoScene` in [the client](../lib/client/kissa.ts). Validate identity, access, geometry and revision. Keep pending edits separate. Duplicate acceptance must not create a second object.
+- [ ] Read back the same confirmed objects the server writes, including dimensions and openings. The current `getScene` reads `rooms.scene`, while optional writes go to `room_scene_objects`. The existing undo function records an event and advances the revision without restoring the layout. Implement restoration and verify by reloading both devices.
+- [ ] Enable Realtime in a development environment after access and snapshot checks. Refetch after a revision gap, clean up on logout or revocation and test reconnect. Use [the family script](../scripts/family-test.mjs) with two test accounts. Its self-check only exercises a stand-in server. All nine steps exited cleanly on Windows with Node 24.22.3. Node 24.15.0 and 24.14.1 reported all steps passed and then hit a libuv assertion during shutdown.
 
 **Pass** when a second user can join once, read the same confirmed revision and reopen the room. An unrelated account gets no scene or event data. Record failures even if the happy path works.
 
 ## December 27 · Make stories and conversation durable
 
-- [ ] Add stories, questions, answers and translation records in a new migration. Validate every object ID against the room and actor. Store original text and language separately from translations. Cache captions by content version and target language. Refuse cross-room references.
-- [ ] Implement Janvi’s read, add, reply and delete calls. Return stable IDs and timestamps. Deduplicate retried submissions. Notify subscribers of the affected object only. On missing objects return a specific safe error so the panel can refresh.
+- [x] Added the memory schema, story, question and reply routes and versioned caption cache.
+- [ ] Apply the required migrations in development and verify room membership, object identity and original text retention with separate users.
+- [ ] Exercise the existing memory client with Janvi. Verify stable IDs, contributor deletion, retry deduplication, object-specific refresh and missing-object handling after reconnect.
 - [ ] Extend the existing Sarvam route with a versioned path for context, selected IDs and clarification. Continue returning the current response shape to old clients. Validate outputs, time out failed requests and enforce session, membership, body limits and per-user usage budgets before public deployment.
 - [ ] Coordinate language codes with Anshika. Generate catalogue candidates into a private staging location for her review. Never write directly into her message files. Use fictional samples and record provider usage without recording transcripts.
 
@@ -78,9 +92,10 @@ Read Shivam’s scene schema. Ask him for additions. Anshika and Janvi own their
 
 ## December 28 · Privacy and failure testing
 
-- [ ] After text persistence passes, add private audio paths, explicit storage consent, short-lived playback links, contributor deletion and cleanup of abandoned uploads. Test denied playback after revocation and expiry. Never expose privileged keys or use public storage.
+- [x] Added consent, private upload, signed playback and cleanup code behind the audio flag.
+- [ ] After durable text works, verify the private bucket, revocation, playback expiry, deletion and abandoned upload cleanup on the test deployment.
 - [ ] Run the [SQL isolation checks](../supabase/tests/rooms.sql) and extend them for revoked guests, simultaneous accepts, replayed invites and unauthorized deletes. Test quota errors with mocks. Report the results and deployment blockers to Shivam.
-- [ ] If time remains, connect Bulbul for user-requested prompts with text fallback. Verify the actual supported languages. Leave phone agents and document ingestion for later.
+- [ ] Four prerecorded Bulbul samples are in [the demo](../public/demo/README.md). If time remains, add on-demand prompts with text fallback. Verify the actual supported languages. Leave phone agents and document ingestion for later.
 
 ## December 29 · Validate production readiness
 
@@ -108,17 +123,17 @@ X draft or existing post covering this work, project update needed:
 
 ## Day 2 note · object IDs, events and the switch
 
-`rooms.scene` is still the array of asset names `app/world.tsx` renders, and nothing in this branch changes it. Accepted proposals also record their changes in `room_events`, and with `KISSA_SCENE_EVENTS=1` they additionally write `room_scene_objects` (one row per object ID, metres on X/Z, radians around Y). The switch is off by default, so today's renderer keeps reading the array and nothing regresses.
+The [room reader](../components/studio/room/useRoom.ts) currently reconstructs positions from the legacy scene. The event and object migrations are in Git. The object write path is guarded by `KISSA_SCENE_EVENTS=1`.
 
-When to flip it: once Shivam's scene contract returns objects with stable IDs, the renderer should read `room_scene_objects` for the confirmed state and treat `rooms.scene` as a derived cache. Then the array is a projection of the object table, the flag becomes the only path, and `rooms.scene` can be dropped in a later migration. Until then the array can be one decision behind the object table, which is why the flag defaults off.
+Keep object writes off until the confirmed read and undo paths agree. The typed [scene contract](../lib/contracts/scene.ts) is on main. Test migration of legacy layouts and retain a rollback path before retiring the array.
 
 Realtime is also behind a flag (`NEXT_PUBLIC_KISSA_REALTIME=1`). The channel only listens to `room_events`, the one table published to `supabase_realtime`; member-only RLS applies to it, so a non-member receives nothing. A revision gap still needs a fresh snapshot, and none of this is verified against a live project yet.
 
-## Day 3 note · stories, questions and captions (schema unapplied)
+## Day 3 note · stories, questions and captions
 
 Stories, questions, answers and cached captions are written: `supabase/migrations/202612251600_memories.sql`, the memories and caption routes, the per-object actions route, and the live client methods behind them. The original text is stored once and each caption is a separate row keyed by story, version and language, so a translation never replaces what a relative actually said.
 
-**The schema is not applied to any database.** Nobody should treat stories or questions as live. Whoever owns the Kissa Supabase project needs to run, in order: `202612250001_rooms.sql`, `202612251200_membership.sql`, `202612251400_scene_objects_realtime.sql`, then `202612251600_memories.sql`, and re-run `supabase/tests/rooms.sql` afterwards. Until then the routes exist and refuse, and the fixture client is the only working path for Janvi's panel.
+Only the original rooms migration has recorded application evidence on the shared project. Check [migration order and status](../supabase/README.md#migration-order) before applying anything. Janvi can develop against the fixture now. Verify the 23-language constraints before claiming multilingual cloud storage.
 
 Two decisions worth knowing. Deleting a memory is the contributor's own act; a host cannot delete a relative's words. And while `room_scene_objects` is empty the server cannot check an object ID, so the actions route reports `checkedAgainst: "legacy_scene"` instead of claiming the ID was verified.
 

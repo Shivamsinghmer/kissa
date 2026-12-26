@@ -1,6 +1,9 @@
 # Shivam · Kissa · December 25–29, 2026
 
-**First outcome.** Tap either of two charpais and see which one is selected. Move one, cancel the preview and confirm that both beds stay in their original places.
+**Day 1 implementation complete on [main](https://github.com/Shivamsinghmer/kissa/commit/68978dca24da7918249bd2f591f69aac5b887fbc).** The scene contracts, object selection, walkable homes and local editor merged through [#11](https://github.com/Shivamsinghmer/kissa/pull/11). Start Day 2 with the shared room contract below. Older branch notes are historical.
+
+- [ ] Check selection, movement and discard on a physical phone. Record the result and your architecture decision in [REVIEW.md](../REVIEW.md).
+- [ ] With Janvi, check the project, post and feedback receipts against approvals. Keep the existing submission URLs in [TASKS.md](../TASKS.md).
 
 ## Paste this into your coding agent
 
@@ -25,7 +28,7 @@ Read the [story](../KISSA-STORY.md), [current status](../HANDOFF.md) and [page a
 git status -sb
 git switch main
 git pull --ff-only origin main
-git switch -c feat/scene-selection
+git switch -c feat/shared-room-editor
 npm ci
 npm run dev
 ```
@@ -55,26 +58,26 @@ Anshika edits `app/page.tsx`, `app/demo/page.tsx`, layout, routing and the exist
 
 ### Day 1 handoff · `feat/scene-selection`
 
-Test the local demo at `/` with `KISSA_FIXTURE_MODE=1`. Keep each of the four prompts above. Tap either bed or use the **Objects** dropdown and arrow keys. The coloured outline and label follow your selection. Use the movement buttons to preview 25 cm steps. **Discard** restores both positions. **Keep changes** then reload and **Undo** to reverse the move. Click clear ground to deselect.
+Test the local studio at `/demo` with `KISSA_FIXTURE_MODE=1`. Keep the four prompts above. Pick each bed with the keyboard and by tapping. Preview a 25 cm move. Discard, then keep another move, reload and undo. Verify that only the selected bed moved.
 
-- **Nandi** can review [the shared types PR](https://github.com/Shivamsinghmer/kissa/pull/1). Import `sceneChangeSchema` and `sceneObjectsSchema` from [the contract](../lib/contracts/scene.ts) after merge. Example for the second bed in `demo-home`, with X/Y/Z dimensions in metres and rotation in radians around Y.
+- **Nandi** can review [the shared types PR](https://github.com/Shivamsinghmer/kissa/pull/1). Import `sceneChangeSchema` and `sceneObjectsSchema` from [the merged contract](../lib/contracts/scene.ts). Example for the second bed in `demo-home`, with X/Y/Z dimensions in metres and rotation in radians around Y.
 
   `{"id":"bed-2","asset":"charpai","x":-1.5,"z":1.75,"rotation":0,"size":[2,0.56,0.94]}`
 
   A right step proposes `{"type":"MOVE_OBJECT","id":"bed-2","x":-1.25,"z":1.75}`. Real room writes still need UUIDs, authorization, revision and layout checks.
 - **Janvi** can exercise `const onSelect: SelectionHandler = (id) => setSelectedObjectId(id)` with `onSelect("bed-1")`, `onSelect("bed-2")` and `onSelect(null)`. The [studio](../app/studio.tsx) supplies the ID. [ObjectPicker](../components/studio/ObjectPicker.tsx) supplies `objectLabel(item, locale)` pending `MemoryPanel`. Keep stories keyed by object ID across moves and language changes.
-- **Anshika** can mount other panels alongside the scoped `.kissa-studio` controls. When moving the demo to `/demo`, coordinate an update to my [scene tests](../e2e/scene.spec.ts) with the route change.
+- **Anshika** can mount other panels alongside the scoped `.kissa-studio` controls. The [scene tests](../e2e/scene.spec.ts) already use `/demo`.
 - **Evidence** — [placement](../lib/placement/demo.ts) migrates `kissa:demo:v1` to `kissa:demo:v2` and retains up to 32 confirmed snapshots. The API still receives repeated asset names. `npm run verify` passed with 100 unit tests, a production build and six Chrome tests, including touch emulation at 390 px and mouse input at 1280 px. These checks used fixtures. Physical devices and shared rooms remain unverified.
-- **Next** — Nandi’s [room client](../lib/client/index.ts) is on main. The fixture test checks that IDs and asset names agree across both demos. For Day 2, map the [room snapshot](../lib/contracts/rooms.ts) to catalogue sizes and coordinate changes with Nandi. Room proposals currently take `{id, x?, z?, rotation?}`. Keep the five tagged changes out of live requests until the server supports them. The local demo supports bed movement. Rotation, resize and wall openings currently have validation contracts only.
-- **Outreach queued** — The same draft covers the sync with main and the shared ID check. “Which charpai was Dadi’s? In Kissa you can now pick either bed, move it a little, then keep or discard the change. Even after a reload, the demo remembers which bed moved.” Project update pending. Publish after approval, submit the post URL once and verify both Sarvam entries. No points claimed here.
+- **Current status** — The IDs agree across the local fixtures. Rotation, resizing and openings work in the practice editor. The private editor still needs confirmed object snapshots and a live write path.
+- **Outreach queued** — The same draft covers the sync with main and the shared ID check. “Which charpai was Dadi’s? In Kissa you can now pick either bed, move it a little, then keep or discard the change. Even after a reload, the demo remembers which bed moved.” The merged project has a receipt. This earlier draft remains unused.
 
 ### Courtyard model pack · `feat/courtyard-models`
 
 - This follow-up branch starts at `41babd1` on `feat/scene-selection`. It adds [nine self-contained models and their source recipes](../components/scene/models/README.md). In the demo, select **Add objects → Furnished courtyard → Keep changes**, then select a prop and press **View up close**. Press it again to zoom out.
 - `app/world.tsx` and `components/scene/Artifact.tsx` share loaded assets. `app/studio.tsx`, `app/style.css` and `components/studio/ObjectPicker.tsx` provide preview and inspection. `lib/scene.ts`, `lib/catalogue.ts` and `lib/placement/demo.ts` recognise the new props and support 12 objects. No room schema changes. The local placement helper is for the fixed courtyard layout.
 - Check `lib/placement/demo.test.ts` and `e2e/scene.spec.ts` for offline placement, full scene reload and camera tests. Re-run `npm run verify` before review. The Khronos validator reported zero errors and zero warnings on all nine files. Desktop Chrome and mobile emulation cover the fixture, not live room storage or physical phone performance.
-- Next, agree with Nandi on the shared room representation of the new assets before sending them to live rooms. Keep the model pack separate from the two Day 1 reviews.
-- X draft, unsent — “What made Dadi’s courtyard hers? The weave of the charpai, a little radio and the matka beside the hand pump. We’ve added nine original 3D models to Kissa’s courtyard demo. Now you can zoom in on the details.” Queue the project update after public review. Submit a social link only after approved publication. Both Sarvam checks are pending.
+- Next, agree with Nandi on the shared room representation of the new assets before sending them to live rooms. Use the merged catalogue for the shared room contract.
+- X draft, unsent — “What made Dadi’s courtyard hers? The weave of the charpai, a little radio and the matka beside the hand pump. We’ve added nine original 3D models to Kissa’s courtyard demo. Now you can zoom in on the details.” The published walkthrough and project update cover this milestone. See the [submission record](../TASKS.md#day-1-record).
 
 ### Neighborhood walk · `feat/courtyard-models`
 
@@ -91,8 +94,11 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 
 - [x] Add `/room/[roomId]`. The demo keeps its separate state. In a real room, use Nandi’s `getScene` and `subscribeToRoom`. Show loading, denied, offline and retry states. Reset selection and unsubscribe on room change. Ignore late responses from the previous room. Live member verification remains pending.
 - [x] Use a 24 × 24 m working area with 0.25 m snapping. Clamp floor dimensions, anchor walls to the resized edges and reject intersecting furniture and unsupported openings. Add a doorway, window and labelled kitchen entrance. Keep the old seven assets working without GLB files.
-- [ ] Use a temporary transform while dragging or rotating. Send `proposeScene` with the current revision. Draw pending objects in a visually distinct preview with an accessible text summary. On keep or discard send `reviewProposal`. Only replace the saved snapshot from the server result. For stale changes refetch and re-preview. Use `undoScene` for a shared undo.
-- [ ] Mount Anshika’s `InviteDialog` from the toolbar and her navigation back to `/dashboard`. Test empty → create → join on a second device → accept → reload. If the client is absent, test the same transitions with fake revisions in your test file.
+- [x] Show a local preview and accessible summary. Practice approvals and undo use a per-room Web Lock. Tests cover interrupted writes and stale tabs.
+- [x] Mount [RoomNavigation](../components/invites/RoomNavigation.tsx) and the host invite dialog in [RoomEditor](../components/studio/room/RoomEditor.tsx).
+- [ ] Agree with Nandi on the shared object IDs, dimensions, wall openings, transforms, revision and undo semantics. Replace legacy coordinate reconstruction in [useRoom](../components/studio/room/useRoom.ts) only when the server returns the confirmed layout.
+- [ ] Connect `proposeScene`, `reviewProposal` and `undoScene`. Keep private edits read-only until these calls work. On conflict reload the saved revision and ask the user to preview again.
+- [ ] With Anshika, create a private room, join from a second device, discard one wall, accept another, reload both devices and undo. Interrupt an approval and check that neither device reports a false save. Provide Janvi a stable selected ID and label for the panel.
 
 **Pass** when a discarded wall never becomes saved and refreshing after acceptance shows a single wall. Test a connection loss during approval.
 
@@ -100,7 +106,8 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 
 - [x] Add an explicit microphone control for a scene command, distinct from Janvi’s stored story recorder. Show recording state, stop/cancel, handle denial or a busy phone mic, release tracks and keep typing available. Use short clips within the existing route limits.
 - [x] Submit the clip for transcription. Let the person fix names before interpretation. Preserve original text beside an optional translated caption. Disable duplicate sends and let the person retry failures.
-- [ ] Resolve “move the charpai” against two beds by highlighting candidates and waiting for a choice. Use the selected ID for the proposal. Put unknown items into a named placeholder only after approval. Avoid treating empty model output as a request to erase anything.
+- [x] Ask which charpai to move and keep its ID through preview and acceptance.
+- [ ] Offer a named placeholder for unknown items after approval. Keep the previous scene on empty output.
 - [ ] Mount Janvi’s `MemoryPanel` on a deliberate object action. Pass `roomId, objectId, objectLabel, client, onClose, onChanged`. Refresh that object’s marker on write. Return focus on close. Keep orbit gestures out of the panel. Hand `messages/studio/` to Anshika before removing the nested language provider.
 
 **Pass** when a question attached to bed two stays on that bed after it moves. Document any unavailable live functionality.
@@ -142,7 +149,7 @@ The [shared handoff](../HANDOFF.md#two-storeys-and-story-languages) records the 
 
 ## House furniture handoff
 
-On `feat/courtyard-models`, start at **Explore village → Walk to**. Try the cooker in the kitchen, the lamp in the bedroom and the family album in the sitting room. Change a wing in **Build house**, keep it and reopen the walk. See the [Blender guide and preview](../components/scene/models/README.md) for the 12 new models and their controls.
+On `main`, start at **Explore village → Walk to**. Try the cooker in the kitchen, the lamp in the bedroom and the family album in the sitting room. Change a wing in **Build house**, keep it and reopen the walk. See the [Blender guide and preview](../components/scene/models/README.md) for the 12 new models and their controls.
 
 - `lib/placement/interiors.ts` holds sizes, questions and action labels. `home.ts` and `walk.ts` place the two room shapes and find clear approaches. Room furniture stays separate from the courtyard data sent to shared rooms.
 - `components/scene/RoomAction.tsx` and `Artifact.tsx` animate named model parts. `components/studio/walk` handles action state, prompts and follow-ups. Preserve Blender pivot names when changing a mesh.
@@ -152,11 +159,11 @@ BRX Devs published the [walkthrough](https://x.com/ShivamSinghMer/status/2136420
 
 ## Room plan and scene commands
 
-On `feat/courtyard-models`, start with [the local room](http://127.0.0.1:3000/room/demo-home). Add a back wall, discard and reload. Repeat and keep it. Select the wall, add a kitchen entrance, select **Keep changes**, then undo. In a furnished layout use **Floor plan** to drag Charpai 2 and **3D** to inspect the change. The [geometry](../lib/placement/room.ts) and [history](../lib/placement/roomStore.ts) belong to this room only. [RoomEditor](../components/studio/room/RoomEditor.tsx) and [useRoom](../components/studio/room/useRoom.ts) keep local and private data separate.
+On `main`, start with [the local room](http://127.0.0.1:3000/room/demo-home). Add a back wall, discard and reload. Repeat and keep it. Select the wall, add a kitchen entrance, select **Keep changes**, then undo. In a furnished layout use **Floor plan** to drag Charpai 2 and **3D** to inspect the change. The [geometry](../lib/placement/room.ts) and [history](../lib/placement/roomStore.ts) belong to this room only. [RoomEditor](../components/studio/room/RoomEditor.tsx) and [useRoom](../components/studio/room/useRoom.ts) keep local and private data separate.
 
-At `/`, keep both beds, then preview “Move the charpai right”. Select bed two. With Sarvam enabled, record the command, stop, correct the transcript and preview. [Voice](../components/studio/walk/Voice.tsx) releases the mic and keeps a failed clip in memory for retry. [The command test](../e2e/scene-voice.mjs) exercises this using a synthetic device.
+At `/demo`, keep both beds, then preview “Move the charpai right”. Select bed two. With Sarvam enabled, record the command, stop, correct the transcript and preview. [Voice](../components/studio/walk/Voice.tsx) releases the mic and keeps a failed clip in memory for retry. [The command test](../e2e/scene-voice.mjs) exercises this using a synthetic device.
 
 - The production build, 117 unit tests, 17 Chrome tests and separate simulated microphone check passed locally. The browser tests cover a denied private link, disrupted storage, two tabs, reload, opening undo, rotation and Hindi at 390 px. Physical devices and private room reads still need verification.
-- Live proposal, review and undo are unavailable in the shared client. Ask Nandi for a snapshot with stable IDs, dimensions, openings and committed transforms. Recheck acceptance and undo after a fresh read. Wait for Anshika’s dashboard and invite dialog and Janvi’s object panel before mounting. Named placeholders remain open.
+- Live proposal, review and undo remain open. The dashboard and invite dialog shipped in #20. Coordinate the object panel with Janvi. See the December 26 checklist above.
 - X draft, unsent — “Was the charpai closer to the neem tree? Kissa now asks which bed you mean. Move it on the floor plan, check it in 3D and keep the change when it feels right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
-- Shivam is handling the next project form himself. No new social link or project submission for this milestone.
+- See [the tracker](../TASKS.md) for the project receipt and unused drafts. Check approvals before claiming points.
