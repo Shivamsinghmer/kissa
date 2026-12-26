@@ -49,12 +49,23 @@ For independent development, create `app/dev/memories/page.tsx` if you need a vi
 
 ## December 25 · Design the story interaction
 
-- [ ] Read [the charpai story](../KISSA-STORY.md). Seed room `demo-home` with `neem-1`, `bed-1` and `bed-2`. Put “Who planted it?” on the neem and a fictional first-hot-roti story on bed two. Bed one starts empty. Add another room to check isolation.
-- [ ] Create a local fixture adapter implementing the subset of [client methods](../CONTRIBUTING.md#proposed-client-calls) you need. Do not edit Nandi’s client files. Import the actual type after it lands. Return fresh copies of fixtures for each test.
-- [ ] Build the panel, story card and question card with scoped CSS modules. Include loading, empty, error, retry and populated examples. Keep text selectable and controls usable by keyboard. Escape and a visible close button should return focus to the original object control.
-- [ ] Send Shivam the export and example invocation. Confirm that the panel receives `roomId, objectId, objectLabel, client, onClose, onChanged`. The label can change language. The object ID stays constant. Report changes through `onChanged(objectId)` after successful writes.
+- [x] Read [the charpai story](../KISSA-STORY.md). Seed room `demo-home` with `neem-1`, `bed-1` and `bed-2`. Put “Who planted it?” on the neem and a fictional first-hot-roti story on bed two. Bed one starts empty. Add another room to check isolation.
+- [x] Create a local fixture adapter implementing the subset of [client methods](../CONTRIBUTING.md#proposed-client-calls) you need. Do not edit Nandi’s client files. Import the actual type after it lands. Return fresh copies of fixtures for each test.
+- [x] Build the panel, story card and question card with scoped CSS modules. Include loading, empty, error, retry and populated examples. Keep text selectable and controls usable by keyboard. Escape and a visible close button should return focus to the original object control.
+- [x] Confirm that the panel receives `roomId, objectId, objectLabel, client, onClose, onChanged`. The label can change language. The object ID stays constant. Call `onChanged(objectId)` after successful writes when the write flows are added.
+- [ ] Send Shivam the export and example invocation. The working invocation is linked below for PR review. A separate message was skipped.
 
 **Pass** when the panel displays different content for each bed even though they have identical asset names. Show the mobile and desktop versions.
+
+### Day 1 PR notes · `feat/memories-panel`
+
+- Open `/room/demo-home`. If the room is empty, choose **Try a furnished courtyard** and **Keep changes**. Select a saved neem tree or charpai, then choose **Open memories**. The neem shows its question, Charpai 1 is empty, and Charpai 2 shows the fictional first hot roti story. Janvi manually confirmed that selecting a charpai directly in the 3D scene lets her open its memories.
+- [MemoryPanel](../components/memories/MemoryPanel.tsx) is the named export. [RoomEditor](../components/studio/room/RoomEditor.tsx) shows the working invocation and [the room stylesheet](../components/studio/room/room.module.css) styles the opener. The panel uses [StoryCard](../components/stories/StoryCard.tsx), [QuestionCard](../components/questions/QuestionCard.tsx), and the [fixture adapter](../lib/memories/fixture.ts).
+- The latest run passed 152 unit tests, the production build, and all three [focused Chrome tests](../e2e/memories-room.spec.ts). The browser tests cover the empty and populated states, both close controls, focus return, desktop and phone layouts, and a late neem response after switching to a charpai. The unit tests cover fixture isolation, fresh copies, loading markup, and read failure and retry.
+- The full suite passed 41 browser tests before the final cleanup with a separately started fixture server. The standard `npm run verify` run stalled during Playwright shutdown. These results use fictional fixtures. Live room reads and writes still need separate verification.
+- The next milestone is story and question writing. The Day 1 panel reads only, so `onChanged` has no successful write to report yet.
+- X draft, unsent — “Two charpais, two different memories. In Kissa’s local courtyard, open one charpai for a fictional family story about the first hot roti. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- Sarvam social claim and project update are both unsent. Wait for a public post URL before the social claim and verified public demo evidence before the project update.
 
 ## December 26 · Write, ask and answer
 

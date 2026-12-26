@@ -3,7 +3,7 @@ import { Wordmark } from "../../ui/Wordmark";
 import { RoomNavigation } from "../../invites/RoomNavigation";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Box,
   PanelsTopLeft,
@@ -16,6 +16,7 @@ import {
   RotateCw,
   Undo2,
   RotateCcw,
+  BookOpen,
 } from "lucide-react";
 import { Badge } from "../../../app/Badge";
 import { catalogue } from "../../../lib/catalogue";
@@ -36,6 +37,9 @@ import {
   type Draft,
 } from "../../../lib/placement/roomStore";
 import { objectLabel } from "../ObjectPicker";
+import { MemoryPanel } from "../../memories/MemoryPanel";
+import { createMemoryFixtureClient } from "../../../lib/memories/fixture";
+import { getClient } from "../../../lib/client";
 import { useRoom, type Mode } from "./useRoom";
 import { Plan } from "./Plan";
 import styles from "./room.module.css";
@@ -69,6 +73,13 @@ export default function RoomEditor({
   const lang = hi ? "hi" : "en";
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const [id, select] = useState<string | null>(null);
+  const [memoryObjectId, setMemoryObjectId] = useState<string | null>(null);
+  const [memoryRefresh, refreshMemories] = useState(0);
+  const memoryClient = useMemo(
+    () =>
+      mode === "live" ? getClient("live") : createMemoryFixtureClient(),
+    [mode],
+  );
   const [draft, stage] = useState<Draft | null>(null);
   const [map, toggle] = useState(false);
   const [reset, center] = useState(0);
@@ -82,6 +93,17 @@ export default function RoomEditor({
   const objects = solids(items),
     ports = items.filter(isOpening);
   const selected = objects.find((o) => o.id === id);
+  const memoryObject = objects.find(
+    (object) =>
+      object.id === memoryObjectId &&
+      (object.asset === "neem" || object.asset === "charpai") &&
+      room?.objects.some((saved) => saved.id === object.id),
+  );
+  const canOpenMemories =
+    !!selected &&
+    !draft &&
+    (selected.asset === "neem" || selected.asset === "charpai") &&
+    room?.objects.some((object) => object.id === selected.id);
   const floor = objects.find((o) => o.asset === "floor");
   const [width, , depth] = floor?.size ?? [8, 0, 6];
   const opening = ports.find((o) => o.wallId === id);
@@ -381,6 +403,17 @@ export default function RoomEditor({
                 ))}
               </select>
             )}
+            {canOpenMemories && selected && (
+              <button
+                className={styles.memoriesButton}
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setMemoryObjectId(selected.id)}
+              >
+                <BookOpen size={18} aria-hidden="true" />
+                {t("Open memories", "यादें पढ़ें")}
+              </button>
+            )}
             {local && !draft && !selected && (
               <p>
                 {floor
@@ -530,6 +563,21 @@ export default function RoomEditor({
               </p>
             )}
           </aside>
+          {memoryObject && (
+            <MemoryPanel
+              key={`${roomId}:${memoryObject.id}:${memoryRefresh}`}
+              roomId={roomId}
+              objectId={memoryObject.id}
+              objectLabel={label(memoryObject)}
+              client={memoryClient}
+              onClose={() => setMemoryObjectId(null)}
+              onChanged={(changedObjectId) => {
+                if (changedObjectId === memoryObject.id) {
+                  refreshMemories((current) => current + 1);
+                }
+              }}
+            />
+          )}
         </>
       )}
     </main>

@@ -294,6 +294,21 @@
   font-size: 12px;
   white-space: nowrap;
 }
+.room .memoriesButton {
+  justify-content: flex-start;
+  min-height: 48px;
+  padding: 11px 15px;
+  border-radius: 14px;
+  border-color: #c8b49a;
+  color: var(--green);
+  background: #f2eddf;
+  font-weight: 650;
+}
+.room .memoriesButton:enabled:hover {
+  border-color: var(--rust);
+  color: var(--rust);
+  background: #f6e8d6;
+}
 .room fieldset,
 .review {
   display: grid;

@@ -1,0 +1,135 @@
+.card {
+  position: relative;
+  padding: 18px;
+  border: 1px solid var(--line, #80573d38);
+  border-radius: 14px;
+  color: var(--ink, #38251b);
+  background: #fffdf8;
+  box-shadow: 0 2px 10px rgb(96 64 36 / 7%);
+  font-family: var(--sans, "Nirmala UI"), sans-serif;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.card::before {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.9rem;
+  color: var(--green, #25483f);
+  font: 1.1rem Georgia, serif;
+  content: "❧";
+}
+
+.card:hover {
+  box-shadow: 0 5px 18px rgb(96 64 36 / 11%);
+  transform: translateY(-1px);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-right: 1.4rem;
+  color: #6f6154;
+  font-size: 0.75rem;
+}
+
+.heading time {
+  font-variant-numeric: oldstyle-nums;
+}
+
+.status {
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.open {
+  border: 1px solid #d9b7a0;
+  color: #98472e;
+  background: #fbf0e6;
+}
+
+.answered {
+  border: 1px solid #bdc9ad;
+  color: #445339;
+  background: #e8ecdf;
+}
+
+.card h3 {
+  margin: 0.9rem 0 0;
+  padding-right: 0.5rem;
+  color: var(--ink, #38251b);
+  font: 500 1.18rem/1.48 var(--book, Georgia), Georgia, serif;
+  user-select: text;
+}
+
+.responseMeta {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  margin: 0.6rem 0 0;
+  color: #6f6154;
+  font-size: 0.75rem;
+}
+
+.card .responseMeta {
+  display: block;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.answer {
+  position: relative;
+  margin-top: 1rem;
+  padding: 0.8rem 0.9rem 0.85rem;
+  border-left: 2px solid var(--green, #25483f);
+  border-radius: 0 10px 10px 0;
+  background: #f4ecdd;
+}
+
+.answer::before {
+  position: absolute;
+  top: 0.8rem;
+  left: -0.32rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--green, #25483f);
+  content: "";
+}
+
+.answer p:first-child {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  color: var(--ink, #45352a);
+  background: transparent;
+  font-family: var(--book, Georgia), Georgia, serif;
+  line-height: 1.65;
+  user-select: text;
+}
+
+@media (max-width: 24rem) {
+  .card {
+    padding: 1rem;
+  }
+
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
