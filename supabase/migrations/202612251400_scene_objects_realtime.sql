@@ -38,6 +38,12 @@ end $$;
 
 -- Accepting a proposal can now also write the object rows. The flag defaults
 -- to false, so existing callers keep the old behaviour exactly.
+--
+-- The two-argument version from 1200 is dropped first. Left in place it wins an
+-- exact-match call, because Postgres prefers the function that needs no default,
+-- so this version would never run and no object row would ever be written.
+drop function if exists public.kissa_decide_proposal(uuid, text);
+
 create or replace function public.kissa_decide_proposal(
   p_proposal uuid,
   p_decision text,
