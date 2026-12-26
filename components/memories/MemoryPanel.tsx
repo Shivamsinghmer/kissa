@@ -44,6 +44,7 @@ export function MemoryPanel({
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const tabListRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     returnFocusRef.current =
@@ -84,6 +85,11 @@ export function MemoryPanel({
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
   }, [onClose]);
+
+  function retryMemories() {
+    contentRef.current?.focus();
+    setAttempt((current) => current + 1);
+  }
 
   function moveTab(event: ReactKeyboardEvent<HTMLButtonElement>) {
     const tabButtons = Array.from(
@@ -198,6 +204,7 @@ export function MemoryPanel({
 
         <div
           className={styles.content}
+          ref={contentRef}
           id="memory-tab-panel"
           role="tabpanel"
           aria-labelledby={
@@ -216,7 +223,7 @@ export function MemoryPanel({
               <button
                 className={styles.retry}
                 type="button"
-                onClick={() => setAttempt((current) => current + 1)}
+                onClick={retryMemories}
               >
                 Try again
               </button>
