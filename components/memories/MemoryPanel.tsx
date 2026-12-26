@@ -8,10 +8,13 @@ import { QuestionCard } from "../questions/QuestionCard";
 import { StoryCard } from "../stories/StoryCard";
 import type {
   MemoryPanelClient,
-  ObjectMemories,
   Story,
 } from "../../lib/memories/types";
-import { readMemories } from "../../lib/memories/load";
+import {
+  isMemoryAccessError,
+  readMemories,
+  type MemoryLoadResult,
+} from "../../lib/memories/load";
 import { languages, names, languageSchema, type Language } from "../../lib/languages";
 import styles from "./MemoryPanel.module.css";
 
@@ -28,10 +31,10 @@ export type MemoryPanelProps = {
   onChanged: (objectId: string) => void;
 };
 
-type PanelState =
-  | { status: "loading"; scopeKey: string }
-  | { status: "error"; scopeKey: string }
-  | { status: "ready"; scopeKey: string; memories: ObjectMemories };
+type PanelState = (MemoryLoadResult | { status: "loading" }) & {
+  scopeKey: string;
+  client: MemoryPanelClient;
+};
 
 export function MemoryPanel({
   roomId,
@@ -44,6 +47,7 @@ export function MemoryPanel({
   const [state, setState] = useState<PanelState>({
     status: "loading",
     scopeKey,
+    client,
   });
   const [tab, setTab] = useState<MemoryTab>("stories");
   const [attempt, setAttempt] = useState(0);
@@ -58,6 +62,7 @@ export function MemoryPanel({
   const [withdraw, confirmWithdrawal] = useState(false);
   const [notice, announce] = useState("");
   const saving = useRef(false);
+  const writeVersion = useRef(0);
   const afterSave = useRef<MemoryTab | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -74,15 +79,23 @@ export function MemoryPanel({
   }, []);
 
   useEffect(() => {
+    announce("");
+    afterSave.current = null;
+  }, [client, scopeKey]);
+
+  useEffect(() => {
     let active = true;
     edit(undefined);
     fail(false);
+    saving.current = false;
+    wait(false);
     play(undefined);
     confirmWithdrawal(false);
-    setState({ status: "loading", scopeKey });
+    setState({ status: "loading", scopeKey, client });
     readMemories(client, roomId, objectId).then((result) => {
       if (active) {
-        setState({ ...result, scopeKey });
+        setState({ ...result, scopeKey, client });
+        if (result.status === "inaccessible") closeRef.current?.focus();
         const preferred = afterSave.current;
         afterSave.current = null;
         setTab(preferred ?? (
@@ -96,6 +109,7 @@ export function MemoryPanel({
     });
     return () => {
       active = false;
+      writeVersion.current += 1;
     };
   }, [attempt, client, objectId, roomId, scopeKey]);
 
@@ -131,10 +145,21 @@ export function MemoryPanel({
     confirmWithdrawal(false);
     edit({ kind, question, scope: scopeKey, text: "", id: crypto.randomUUID(), language: initialLanguage });
   }
+  function hideMemories() {
+    edit(undefined);
+    fail(false);
+    play(undefined);
+    confirmWithdrawal(false);
+    announce("");
+    setState({ status: "inaccessible", scopeKey, client });
+    contentRef.current?.focus();
+  }
+
   async function submit() {
     if (!draft || draft.scope !== scopeKey || !draft.text.trim() || saving.current) return;
     if (draft.recording || (draft.take && !draft.take.allowed)) return;
     saving.current = true;
+    const version = ++writeVersion.current;
     wait(true);
     fail(false);
     const { language, id, kind, question } = draft;
@@ -147,12 +172,13 @@ export function MemoryPanel({
           if (!audio || !client.uploadRecording || !client.setAudioConsent) throw Error();
           if (!audio.consent) {
             const grant = await client.setAudioConsent(roomId, true);
-            if (!grant.consent || !contentRef.current) throw Error();
+            if (version !== writeVersion.current) return;
+            if (!grant.consent) throw Error();
             setState((current) => current.status === "ready"
               ? { ...current, memories: { ...current.memories, audio: grant } } : current);
           }
           ({ audioRef } = await client.uploadRecording(roomId, objectId, take.blob, take.allowed));
-          if (!contentRef.current) return;
+          if (version !== writeVersion.current) return;
           // Retry a lost story response with this same upload and request ID.
           edit({ ...draft, take: { ...take, audioRef } });
         }
@@ -162,15 +188,20 @@ export function MemoryPanel({
       } else if (kind === "answer" && question && client.answerQuestion) {
         await client.answerQuestion(roomId, question, text, language, id);
       } else throw Error("Writing is unavailable.");
+      if (version !== writeVersion.current) return;
       afterSave.current = kind === "story" ? "stories" : "questions";
       contentRef.current?.focus();
       setAttempt((n) => n + 1);
       onChanged(objectId);
-    } catch {
-      fail(true);
+    } catch (error) {
+      if (version !== writeVersion.current) return;
+      if (isMemoryAccessError(error)) hideMemories();
+      else fail(true);
     } finally {
-      saving.current = false;
-      wait(false);
+      if (version === writeVersion.current) {
+        saving.current = false;
+        wait(false);
+      }
     }
   }
 
@@ -184,26 +215,33 @@ export function MemoryPanel({
     }
     play(undefined);
     saving.current = true;
+    const version = ++writeVersion.current;
     wait(true);
     try {
       if (story) {
         if (!client.deleteStory) return;
         await client.deleteStory(roomId, story.id);
+        if (version !== writeVersion.current) return;
         announce("Story removed.");
       } else {
         if (!client.setAudioConsent) return;
         const result = await client.setAudioConsent(roomId, false);
+        if (version !== writeVersion.current) return;
         if (result.consent) throw Error();
         announce("Voice sharing withdrawn. Your written stories are still here.");
       }
       afterSave.current = "stories";
       retryMemories();
       onChanged(objectId);
-    } catch {
-      announce(story ? "Couldn’t confirm deletion. Reopen the room to check." : "Couldn’t confirm withdrawal. Try again.");
+    } catch (error) {
+      if (version !== writeVersion.current) return;
+      if (isMemoryAccessError(error)) hideMemories();
+      else announce(story ? "Couldn’t confirm deletion. Reopen the room to check." : "Couldn’t confirm withdrawal. Try again.");
     } finally {
-      saving.current = false;
-      wait(false);
+      if (version === writeVersion.current) {
+        saving.current = false;
+        wait(false);
+      }
     }
   }
 
@@ -252,7 +290,9 @@ export function MemoryPanel({
   }
 
   const viewState: PanelState =
-    state.scopeKey === scopeKey ? state : { status: "loading", scopeKey };
+    state.scopeKey === scopeKey && state.client === client
+      ? state
+      : { status: "loading", scopeKey, client };
   const audio = !practice && viewState.status === "ready" && client.setAudioConsent &&
     client.uploadRecording && client.getPlaybackUrl ? viewState.memories.audio : undefined;
   const stories = viewState.status === "ready" ? viewState.memories.stories : [];
@@ -353,6 +393,11 @@ export function MemoryPanel({
                 Try again
               </button>
             </div>
+          )}
+          {viewState.status === "inaccessible" && (
+            <p className={styles.notice} role="alert">
+              You no longer have access to these memories.
+            </p>
           )}
           {viewState.status === "ready" && draft?.scope === scopeKey && (
           <form className={styles.compose} onSubmit={(event) => { event.preventDefault(); void submit(); }}>

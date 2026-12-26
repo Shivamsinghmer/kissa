@@ -91,9 +91,12 @@ async function mountMemoryPanel(page: Page, failFirstRead = false) {
         import { createElement, useState } from "react";
         import { createRoot } from "react-dom/client";
         import { MemoryPanel } from ${JSON.stringify(entryPoint)};
+        import { KissaError } from ${JSON.stringify(resolve("lib/contracts/rooms.ts"))};
         window.memoryResolvers = {};
         let shouldFail = ${failFirstRead};
         const client = {
+          async addStory() {},
+          async addQuestion() {},
           async getMemories(_roomId, requestedObjectId) {
             if (shouldFail) {
               shouldFail = false;
@@ -104,18 +107,26 @@ async function mountMemoryPanel(page: Page, failFirstRead = false) {
             });
           },
         };
+        const deniedClient = {
+          async getMemories() {
+            throw new KissaError("denied", "Fixture access revoked");
+          },
+        };
         function Harness() {
           const [objectId, setObjectId] = useState("neem-1");
+          const [access, setAccess] = useState("active");
           return createElement("main", null,
             createElement("button", {
               type: "button",
               onClick: () => setObjectId("bed-2"),
             }, "Select bed two"),
-            createElement(MemoryPanel, {
+            createElement("button", { type: "button", onClick: () => setAccess("denied") }, "Revoke access"),
+            createElement("button", { type: "button", onClick: () => setAccess("signed-out") }, "Sign out"),
+            access !== "signed-out" && createElement(MemoryPanel, {
               roomId: "demo-home",
               objectId,
               objectLabel: objectId === "neem-1" ? "Neem tree" : "Charpai 2",
-              client,
+              client: access === "denied" ? deniedClient : client,
               onClose: () => undefined,
               onChanged: () => undefined,
             }),
@@ -145,9 +156,76 @@ async function mountMemoryPanel(page: Page, failFirstRead = false) {
     ],
   });
 
-  await page.setContent('<div id="root"></div>');
+  await page.route("**/memories-panel-test", (route) =>
+    route.fulfill({ contentType: "text/html", body: '<div id="root"></div>' }),
+  );
+  await page.goto("/memories-panel-test");
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
 }
+
+test("clears the draft and previously loaded story when room access is revoked", async ({ page }) => {
+  await mountMemoryPanel(page);
+  await page.waitForFunction(() => Boolean((window as MemoryWindow).memoryResolvers?.["neem-1"]));
+  await page.evaluate(() => {
+    (window as MemoryWindow).memoryResolvers?.["neem-1"]?.({
+      stories: [{
+        id: "private-story",
+        roomId: "demo-home",
+        objectId: "neem-1",
+        text: "A story for current room members",
+        language: "en",
+        audioRef: null,
+        createdAt: "2026-12-26T12:00:00.000Z",
+      }],
+      questions: [],
+    });
+  });
+  await expect(page.getByText("A story for current room members")).toBeVisible();
+  await page.getByRole("button", { name: "Add a story" }).click();
+  await page.getByLabel("Your story").fill("A draft for the same room");
+  await page.getByRole("button", { name: "Revoke access" }).click();
+  await expect(page.getByRole("alert")).toHaveText("You no longer have access to these memories.");
+  await expect(page.getByText("A story for current room members")).toHaveCount(0);
+  await expect(page.getByLabel("Your story")).toHaveCount(0);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("keeps taps and scrolling off the room canvas while a draft is open", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 440 }, hasTouch: true });
+  try {
+    await page.goto("/room/demo-home");
+    await page.getByRole("button", { name: "Try a furnished courtyard" }).tap();
+    await page.getByRole("button", { name: "Keep changes" }).tap();
+    await page.getByLabel("Select object").selectOption("bed-2");
+    const scene = page.locator(".scene-viewport");
+    await expect(scene).toBeVisible();
+    await scene.evaluate((element) => {
+      element.dataset.overlayInput = "0";
+      for (const event of ["pointerdown", "wheel"]) {
+        element.addEventListener(event, () => { element.dataset.overlayInput = "1"; }, true);
+      }
+    });
+    await page.getByRole("button", { name: "Open memories" }).tap();
+    const dialog = page.getByRole("dialog", { name: "Charpai 2" });
+    await dialog.getByRole("button", { name: "Add a story" }).tap();
+    await dialog.getByLabel("Your story").fill("A draft from bed two.");
+    const content = dialog.getByRole("tabpanel");
+    const bounds = await content.boundingBox();
+    if (!bounds) throw new Error("Memory content is not visible.");
+    await content.evaluate((element) => { element.scrollTop = 0; });
+    await page.mouse.move(bounds.x + bounds.width - 5, bounds.y + 20);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+
+    page.once("dialog", (confirmation) => confirmation.dismiss());
+    await page.touchscreen.tap(15, 30);
+    await expect(dialog.getByLabel("Your story")).toHaveValue("A draft from bed two.");
+    await expect(scene).toHaveAttribute("data-overlay-input", "0");
+  } finally {
+    await page.close();
+  }
+});
 
 test("keeps keyboard focus inside the memories dialog during retry", async ({
   page,
@@ -170,8 +248,10 @@ test("keeps keyboard focus inside the memories dialog during retry", async ({
     if (!resolveMemory) throw new Error("The retry did not start.");
     resolveMemory({ stories: [], questions: [] });
   });
-  await expect(content).toHaveText("No stories for this object yet.");
+  await expect(content.getByText("No stories for this object yet.")).toBeVisible();
   await expect(content).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(content.getByRole("button", { name: "Add a story" })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(close).toBeFocused();
 });
