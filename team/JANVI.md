@@ -86,6 +86,8 @@ The implementation merged in [PR #33](https://github.com/Shivamsinghmer/kissa/pu
 - [Browser regressions](../e2e/memories-room.spec.ts) cover simulated revocation and sign-out, late reads, and touch and scroll isolation from the 3D canvas. Physical-phone review with Shivam and live account verification are pending.
 - Local checks passed 181 unit tests, the production build, and 22 browser tests across Memories, family integrity, and private audio. The browser tests used a separately started fixture server.
 - Outreach note. This follow-up covers access handling and regression tests for the existing Memories feature. A separate post, social claim and project update remain unsent.
+- Review follow-up for [#42](https://github.com/Shivamsinghmer/kissa/pull/42). [PrivateAudio](../components/memories/PrivateAudio.tsx) now tells the panel when playback reports lost room access. Three simulated browser cases passed for denied access, expired sessions and missing recordings. Repeat with live membership withdrawal when a second device is available.
+- Unsent X draft — “In Kissa, losing room access should hide a story even if you find out by tapping Play. If only the recording is gone, you can still read the story. We tested both cases in Chrome. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Social and project checks remain queued. Five post links have already been submitted for Dec 26.
 
 ## December 27 · Connect saved stories and languages
 

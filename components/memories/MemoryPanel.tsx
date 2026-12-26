@@ -461,6 +461,7 @@ export function MemoryPanel({
                   <StoryCard key={story.id} story={story}>
                     {audio && story.audioRef && client.getPlaybackUrl && (
                       <VoicePlayer active={playing === story.id} activate={() => play(story.id)}
+                        onAccessLost={hideMemories}
                         disabled={busy} source={async () => {
                           if (!client.getPlaybackUrl) throw Error();
                           return (await client.getPlaybackUrl(roomId, story.id)).url;

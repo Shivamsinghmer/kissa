@@ -83,7 +83,7 @@ test("uses a bottom sheet on mobile", async ({ page }) => {
   expect(bounds.y + bounds.height).toBeCloseTo(844, 0);
 });
 
-async function mountMemoryPanel(page: Page, failFirstRead = false) {
+async function mountMemoryPanel(page: Page, failFirstRead = false, playbackError = "") {
   const entryPoint = resolve("components/memories/MemoryPanel.tsx");
   const bundle = await build({
     stdin: {
@@ -97,6 +97,11 @@ async function mountMemoryPanel(page: Page, failFirstRead = false) {
         const client = {
           async addStory() {},
           async addQuestion() {},
+          async setAudioConsent() {},
+          async uploadRecording() {},
+          async getPlaybackUrl() {
+            throw new KissaError(${JSON.stringify(playbackError)}, "Fixture playback failed");
+          },
           async getMemories(_roomId, requestedObjectId) {
             if (shouldFail) {
               shouldFail = false;
@@ -161,6 +166,36 @@ async function mountMemoryPanel(page: Page, failFirstRead = false) {
   );
   await page.goto("/memories-panel-test");
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
+}
+
+for (const code of ["denied", "unauthenticated", "not_found"]) {
+  test(`voice playback distinguishes room access loss from a missing recording (${code})`, async ({ page }) => {
+    await mountMemoryPanel(page, false, code);
+    await page.waitForFunction(() => Boolean((window as MemoryWindow).memoryResolvers?.["neem-1"]));
+    await page.evaluate(() => {
+      (window as MemoryWindow).memoryResolvers?.["neem-1"]?.({
+        stories: [{
+          id: "voice-story", roomId: "demo-home", objectId: "neem-1",
+          text: "A written story with a voice note", language: "en",
+          audioRef: "fixture", createdAt: "2026-12-26T12:00:00.000Z",
+        }],
+        questions: [], audio: { consent: true },
+      });
+    });
+    const story = page.getByText("A written story with a voice note");
+    const play = page.getByRole("button", { name: "Play voice note" });
+    await expect(story).toBeVisible();
+    await play.click();
+    if (code === "not_found") {
+      await expect(page.getByRole("alert")).toContainText("Couldn’t play this note");
+      await expect(story).toBeVisible();
+    } else {
+      await expect(page.getByRole("alert")).toHaveText("You no longer have access to these memories.");
+      await expect(story).toHaveCount(0);
+      await expect(play).toHaveCount(0);
+      await expect(page.getByRole("tabpanel")).toBeFocused();
+    }
+  });
 }
 
 test("clears the draft and previously loaded story when room access is revoked", async ({ page }) => {

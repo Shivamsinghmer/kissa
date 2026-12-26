@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isMemoryAccessError } from "../../lib/memories/load";
 import { CircleAlert, LoaderCircle, LockKeyhole, Mic, Pause, Play, Square, Trash2, X } from "lucide-react";
 import styles from "./PrivateAudio.module.css";
 
@@ -146,12 +147,13 @@ function Capture({ finish }: { finish: (take?: Take, error?: string) => void }) 
   </div>;
 }
 
-export function VoicePlayer({ source, active, activate, disabled, remove }: {
+export function VoicePlayer({ source, active, activate, disabled, remove, onAccessLost }: {
   source: Take | (() => Promise<string>);
   active: boolean;
   activate: () => void;
   disabled: boolean;
   remove?: () => void;
+  onAccessLost?: () => void;
 }) {
   const local = typeof source !== "function";
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "error">("idle");
@@ -226,7 +228,14 @@ export function VoicePlayer({ source, active, activate, disabled, remove }: {
       if (position && (!length || position < length)) player.currentTime = position;
       await player.play();
       if (playing.current === player) setStatus("playing");
-    } catch { fail(); }
+    } catch (error) {
+      // A response for a cancelled play or a previous object must not close the current panel.
+      if (playing.current !== player) return;
+      if (onAccessLost && isMemoryAccessError(error)) {
+        reset();
+        onAccessLost();
+      } else fail();
+    }
   }
 
   const name = local ? "preview" : "voice note";
