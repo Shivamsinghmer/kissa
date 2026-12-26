@@ -132,6 +132,27 @@ export function loadDemo(cache: Cache): PlacedObject[][] {
   return migrated;
 }
 
+const notesKey = "kissa:demo:notes:v1";
+// The sentence behind each step rides in its own key, so the history format
+// above stays exactly what older builds wrote.
+export function saveNotes(cache: Cache, notes: string[]) {
+  if (notes.length <= 1) cache.removeItem(notesKey);
+  else cache.setItem(notesKey, JSON.stringify(notes.slice(0, maxSteps)));
+}
+export function loadNotes(cache: Cache): string[] {
+  try {
+    const raw = cache.getItem(notesKey);
+    const parsed = raw === null ? null : JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed
+          .slice(0, maxSteps)
+          .map((note) => (typeof note === "string" ? note : ""))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export const directions = {
   left: [-0.25, 0],
   right: [0.25, 0],

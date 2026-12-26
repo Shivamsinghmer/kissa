@@ -1230,3 +1230,77 @@ main.kissa-studio:has(> .studio-header) {
     }
   }
 }
+
+/* How the room was remembered: the steps that changed it, with the words
+   behind them. Absolute so the room, the tools and the composer keep their
+   geometry exactly as they were. */
+.kissa-studio > .moments {
+  position: absolute;
+  left: 4%;
+  bottom: 108px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  max-width: min(52%, 640px);
+  overflow-x: auto;
+  padding: 6px;
+  margin: 0;
+  list-style: none;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px #38251b12;
+  scrollbar-width: none;
+}
+.kissa-studio > .moments::-webkit-scrollbar {
+  display: none;
+}
+.kissa-studio > .moments > li {
+  flex: 0 0 auto;
+}
+.kissa-studio > .moments button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  max-width: 200px;
+  padding: 6px 10px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  font: 600 12px var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+.kissa-studio > .moments button:hover {
+  background: #efe3d0;
+}
+.kissa-studio > .moments .moment-n {
+  font: 700 10px var(--font-ui);
+  color: var(--green);
+  opacity: 0.75;
+}
+.kissa-studio > .moments .moment-said {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kissa-studio > .moments .moment-what {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  font-size: 11px;
+  color: #7a6a5c;
+}
+@media (max-width: 680px) {
+  .kissa-studio > .moments {
+    left: 12px;
+    right: 12px;
+    bottom: 180px;
+    max-width: none;
+  }
+}

@@ -32,9 +32,12 @@ import {
   bedCommand,
   nudge,
   loadDemo,
+  loadNotes,
   place,
   saveDemo,
+  saveNotes,
 } from "../lib/placement/demo";
+import { momentLabel, moments } from "../lib/placement/moments";
 import {
   Play,
   Pause,
@@ -701,6 +704,9 @@ function Editor({
   const [choosing, ask] = useState(false);
   const [recording, setRecording] = useState(false);
   const [pending, setPending] = useState<PlacedObject[] | null>(null);
+  // The sentence behind each step, kept beside the history rather than in it.
+  const [notes, setNotes] = useState<string[]>([]);
+  const [scrub, setScrub] = useState<number | null>(null);
   const scene = steps.at(-1)!;
   const moving = !!pending && pending.length === scene.length;
   // The example is temporary. A matching object name never imports a story.
@@ -708,7 +714,13 @@ function Editor({
   const [promptsOpen, setPromptsOpen] = useState(false);
   const welcome = !scene.length && !pending;
   const sampling = welcome && exampleOpen;
-  const visible = sampling ? place(demoRoom) : (pending ?? scene);
+  const visible = sampling
+    ? place(demoRoom)
+    : scrub !== null
+      ? steps[scrub]
+      : (pending ?? scene);
+  // What the room remembers: each step that changed it, and the words behind it.
+  const remembered = moments(steps, notes);
   // The voice fixtures use charpai-N. The room client and demo cache use bed-N.
   const voiceId = selectedObjectId?.replace(/^bed-/, "charpai-") ?? null;
   const voiceView = !focusId && !pending && (welcome || voiceMode);
@@ -795,18 +807,33 @@ function Editor({
     }
     try {
       setSteps(loadDemo(localStorage));
+      setNotes(loadNotes(localStorage));
       setStorage("ready");
     } catch {
       setStorage("failed");
     }
   }, [auth]);
-  function commit(steps: PlacedObject[][]) {
-    setSteps(steps);
-    if (!steps.at(-1)!.some((o) => o.id === focusId)) focus(null);
-    if (!steps.at(-1)!.some((o) => o.id === selectedObjectId)) onSelect(null);
+  // A step keeps the sentence that made it, so the history can quote the
+  // person instead of only listing furniture.
+  function withNote(length: number, note?: string) {
+    // Notes stay one per step, even for a history loaded before they existed.
+    const kept = notes.slice(0, steps.length);
+    while (kept.length < steps.length) kept.push("");
+    if (length === steps.length + 1) kept.push(note ?? "");
+    else if (length < steps.length) kept.length = length;
+    return kept;
+  }
+  function commit(next: PlacedObject[][], note?: string) {
+    setSteps(next);
+    setScrub(null);
+    if (!next.at(-1)!.some((o) => o.id === focusId)) focus(null);
+    if (!next.at(-1)!.some((o) => o.id === selectedObjectId)) onSelect(null);
+    const kept = withNote(next.length, note);
+    if (kept !== notes) setNotes(kept);
     if (auth) return;
     try {
-      saveDemo(localStorage, steps);
+      saveDemo(localStorage, next);
+      saveNotes(localStorage, kept);
       setStorage("ready");
     } catch {
       setStorage("failed");
@@ -1221,6 +1248,45 @@ function Editor({
           )}
         </div>
       )}
+      {!pending && !sampling && scrub === null && remembered.length > 0 && (
+        <ol
+          className="moments"
+          aria-label={
+            locale === "hi"
+              ? "यह आँगन कैसे याद हुआ"
+              : "How this room was remembered"
+          }
+        >
+          {remembered.map((moment, index) => (
+            <li key={moment.at}>
+              <button
+                onClick={() => {
+                  setPlaying(null);
+                  openSheet(false);
+                  onSelect(null);
+                  setScrub(moment.at);
+                }}
+              >
+                <span className="moment-n">{index + 1}</span>
+                {moment.note ? (
+                  <>
+                    <span className="moment-said" dir="auto">
+                      {moment.note}
+                    </span>
+                    <span className="moment-what">
+                      {momentLabel(moment, locale)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="moment-what">
+                    {momentLabel(moment, locale)}
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
       <aside className="studio-tools">
         {voiceView && !!voices.length && (
           <button
@@ -1267,7 +1333,9 @@ function Editor({
         </button>
         <button
           title={t("undo")}
-          disabled={steps.length === 1 || !!pending || busy || choosing}
+          disabled={
+            steps.length === 1 || !!pending || busy || choosing || scrub !== null
+          }
           onClick={() => commit(steps.slice(0, -1))}
         >
           <Undo2 size={19} />
@@ -1275,9 +1343,20 @@ function Editor({
       </aside>
       <section
         className="studio-composer t-panel-slide"
-        key={pending ? "review" : "describe"}
+        key={scrub !== null ? "moment" : pending ? "review" : "describe"}
       >
-        {pending ? (
+        {scrub !== null ? (
+          <div className="row">
+            <b>
+              {locale === "hi"
+                ? `पल ${remembered.findIndex((m) => m.at === scrub) + 1} / ${remembered.length}`
+                : `Moment ${remembered.findIndex((m) => m.at === scrub) + 1} of ${remembered.length}`}
+            </b>
+            <button className="accent" onClick={() => setScrub(null)}>
+              {locale === "hi" ? "अभी पर लौटें" : "Back to now"}
+            </button>
+          </div>
+        ) : pending ? (
           <div className="row">
             <b>
               {t("preview")} ·{" "}
@@ -1301,7 +1380,7 @@ function Editor({
             <button
               className="accent"
               onClick={() => {
-                commit(appendStep(steps, pending));
+                commit(appendStep(steps, pending), text);
                 show(null);
                 if (!moving) change("");
               }}
