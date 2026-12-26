@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { resolve } from "node:path";
 import { build } from "esbuild";
 
@@ -83,9 +83,7 @@ test("uses a bottom sheet on mobile", async ({ page }) => {
   expect(bounds.y + bounds.height).toBeCloseTo(844, 0);
 });
 
-test("ignores an older read after the mounted panel changes objects", async ({
-  page,
-}) => {
+async function mountMemoryPanel(page: Page, failFirstRead = false) {
   const entryPoint = resolve("components/memories/MemoryPanel.tsx");
   const bundle = await build({
     stdin: {
@@ -94,10 +92,17 @@ test("ignores an older read after the mounted panel changes objects", async ({
         import { createRoot } from "react-dom/client";
         import { MemoryPanel } from ${JSON.stringify(entryPoint)};
         window.memoryResolvers = {};
+        let shouldFail = ${failFirstRead};
         const client = {
-          getMemories: (_roomId, requestedObjectId) => new Promise((resolve) => {
-            window.memoryResolvers[requestedObjectId] = resolve;
-          }),
+          async getMemories(_roomId, requestedObjectId) {
+            if (shouldFail) {
+              shouldFail = false;
+              throw new Error("Fixture read failed");
+            }
+            return new Promise((resolve) => {
+              window.memoryResolvers[requestedObjectId] = resolve;
+            });
+          },
         };
         function Harness() {
           const [objectId, setObjectId] = useState("neem-1");
@@ -120,7 +125,7 @@ test("ignores an older read after the mounted panel changes objects", async ({
       `,
       loader: "tsx",
       resolveDir: process.cwd(),
-      sourcefile: "memory-panel-race.tsx",
+      sourcefile: "memory-panel-harness.tsx",
     },
     bundle: true,
     format: "iife",
@@ -142,6 +147,39 @@ test("ignores an older read after the mounted panel changes objects", async ({
 
   await page.setContent('<div id="root"></div>');
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
+}
+
+test("keeps keyboard focus inside the memories dialog during retry", async ({
+  page,
+}) => {
+  await mountMemoryPanel(page, true);
+  const dialog = page.getByRole("dialog", { name: "Neem tree" });
+  const content = dialog.getByRole("tabpanel");
+  const close = dialog.getByRole("button", { name: "Close memories for Neem tree" });
+
+  await dialog.getByRole("button", { name: "Try again" }).press("Enter");
+  await expect(dialog.getByRole("status")).toHaveText("Loading memories…");
+  await expect(content).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(content).toBeFocused();
+
+  await page.evaluate(() => {
+    const resolveMemory = (window as MemoryWindow).memoryResolvers?.["neem-1"];
+    if (!resolveMemory) throw new Error("The retry did not start.");
+    resolveMemory({ stories: [], questions: [] });
+  });
+  await expect(content).toHaveText("No stories for this object yet.");
+  await expect(content).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(close).toBeFocused();
+});
+
+test("ignores an older read after the mounted panel changes objects", async ({
+  page,
+}) => {
+  await mountMemoryPanel(page);
   await page.waitForFunction(() =>
     Boolean((window as MemoryWindow).memoryResolvers?.["neem-1"]),
   );
