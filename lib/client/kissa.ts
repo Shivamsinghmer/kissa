@@ -23,7 +23,7 @@ import {
   type StoryDraft,
 } from "../contracts/rooms";
 import { subscribeToRoomEvents } from "../realtime/room";
-import type { ConfirmedLayout } from "../placement/sharedRoom";
+import { legacyLayout, parseLayout, parseProposal } from "../placement/layoutPort";
 
 type SupabaseBundle = Awaited<ReturnType<typeof loadSupabase>>;
 
@@ -153,7 +153,7 @@ function fromLegacyScene(scene: unknown): SceneObject[] {
 function layout(id: string, body: Record<string, unknown>) {
   if (process.env.NEXT_PUBLIC_KISSA_SHARED_LAYOUTS !== "1")
     return unavailable("Shared layouts");
-  return routeCall<ConfirmedLayout>(
+  return routeCall<unknown>(
     "/api/rooms/" + encodeURIComponent(id) + "/layout",
     { method: "POST", body },
   );
@@ -251,9 +251,10 @@ export function createLiveClient(): KissaClient {
     async getScene(roomId: string) {
       if (process.env.NEXT_PUBLIC_KISSA_SHARED_LAYOUTS === "1") {
         const data = await layout(roomId, { action: "read" });
-        if ("legacy" in data)
-          return { roomId: data.roomId, revision: data.revision, objects: fromLegacyScene(data.legacy) };
-        return data;
+        const old = legacyLayout(data);
+        if (old)
+          return { roomId: old.roomId, revision: old.revision, objects: fromLegacyScene(old.legacy) };
+        return parseLayout(data);
       }
       const client = await supabase();
       const { data, error } = await client
@@ -270,21 +271,20 @@ export function createLiveClient(): KissaClient {
     },
 
     async proposeScene(roomId, baseRevision, changes) {
-      const saved = await layout(roomId, { action: "share", baseRevision, objects: changes });
-      if (saved.roomId !== roomId || !saved.pending)
+      const saved = parseLayout(
+        await layout(roomId, { action: "share", baseRevision, objects: changes }),
+      );
+      if (saved.roomId !== roomId)
         throw new KissaError("stale_revision", "Check the room again.");
-      return {
-        id: saved.pending.id, roomId, changes: saved.pending.objects,
-        baseRevision: saved.pending.baseRevision, status: "pending" as const,
-      };
+      return parseProposal(roomId, saved);
     },
 
-    reviewProposal(roomId, id, decision) {
-      return layout(roomId, { action: decision, id });
+    async reviewProposal(roomId, id, decision) {
+      return parseLayout(await layout(roomId, { action: decision, id }));
     },
 
-    undoScene(roomId, baseRevision) {
-      return layout(roomId, { action: "undo", baseRevision });
+    async undoScene(roomId, baseRevision) {
+      return parseLayout(await layout(roomId, { action: "undo", baseRevision }));
     },
 
     subscribeToRoom(roomId: string, onEvent: (event: RoomEvent) => void) {

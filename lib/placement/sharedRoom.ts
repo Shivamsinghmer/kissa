@@ -26,7 +26,7 @@ export type RoomAction =
 
 // This is an opt-in contract. The current asset-only API never advertises it.
 // Version 1 proposals replace an ordered layout, including removal of openings.
-const confirmed = z.object({
+export const confirmed = z.object({
   layoutVersion: z.literal(1),
   roomId: z.string(),
   revision: z.number().int().nonnegative(),
