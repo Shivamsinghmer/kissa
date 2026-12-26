@@ -34,7 +34,7 @@ export function propose(scene: Scene, actions: Scene) {
 export function fixture(input: string) {
   const s = input.toLowerCase();
   const result: Scene = [];
-  if (/remove|move|delete|undo|\b(no|not|without)\b|नहीं|nahi|don't/.test(s))
+  if (/remove|move|delete|undo|\b(no|not|without)\b|नहीं|नही|nahi|don't|(?:^|[\s\p{P}])मत(?=$|[\s\p{P}])/u.test(s))
     return result;
   if (/floor|courtyard|a+ngan|आँगन|आंगन|फ़र्श/.test(s)) result.push("floor");
   if (/wall|de+wa+r|दीवार/.test(s)) {

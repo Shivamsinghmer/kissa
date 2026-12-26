@@ -33,19 +33,21 @@ export async function POST(
     const stale = abandonedAudio(rows, new Date());
     if (!stale.length) return Response.json({ removed: 0 });
 
-    const { error: removeError } = await client.storage
+    const { data: deleted, error: removeError } = await client.storage
       .from(AUDIO_BUCKET)
       .remove(stale.map((row) => row.storagePath));
     if (removeError) throw removeError;
 
+    const confirmed = new Set((deleted ?? []).map((file) => file.name));
     let removed = 0;
     for (const row of stale) {
-      const { error: markError } = await client.rpc("kissa_mark_audio_deleted", {
+      if (!confirmed.has(row.storagePath)) continue;
+      const { data: marked, error: markError } = await client.rpc("kissa_mark_audio_deleted", {
         p_path: row.storagePath,
       });
-      if (!markError) removed += 1;
+      if (!markError && marked === true) removed += 1;
     }
-    return Response.json({ removed });
+    return Response.json({ removed, pending: stale.length - removed });
   } catch (error) {
     return toResponse(error);
   }

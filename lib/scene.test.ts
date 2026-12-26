@@ -21,3 +21,9 @@ it("caps duplicate furniture", () =>
 it("rejects unexpected actions", () =>
   expect(schema.safeParse(["DELETE"]).success).toBe(false));
 it("ignores unsupported memories", () => expect(fixture("a lake")).toEqual([]));
+
+it("respects Hindi, Hinglish and English negation before adding objects", () => {
+  for (const command of ["चारपाई मत जोड़ो", "रेडियो, मत", "charpai nahi", "no bed"])
+    expect(fixture(command)).toEqual([]);
+  expect(fixture("चारपाई जोड़ो")).toEqual(["charpai"]);
+});

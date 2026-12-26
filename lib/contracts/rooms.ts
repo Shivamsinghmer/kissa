@@ -100,6 +100,9 @@ export type Question = {
   roomId: string;
   objectId: string;
   text: string;
+  language?: Language;
+  answers?: Answer[];
+  /** Latest reply for older cards. */
   answer: Answer | null;
   createdAt: string;
 };
@@ -110,6 +113,7 @@ export type Memories = {
 };
 
 export type StoryDraft = {
+  requestId?: string;
   text: string;
   language: Language;
   audioRef?: string | null;
@@ -193,11 +197,13 @@ export type KissaClient = {
   // Memories
   getMemories(roomId: string, objectId: string): Promise<Memories>;
   addStory(roomId: string, objectId: string, draft: StoryDraft): Promise<Story>;
-  addQuestion(roomId: string, objectId: string, text: string): Promise<Question>;
+  addQuestion(roomId: string, objectId: string, text: string, language?: Language, requestId?: string): Promise<Question>;
   answerQuestion(
     roomId: string,
     questionId: string,
     text: string,
+    language?: Language,
+    requestId?: string,
   ): Promise<Question>;
   deleteStory(roomId: string, storyId: string): Promise<{ deleted: true }>;
 

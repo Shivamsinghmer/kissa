@@ -840,11 +840,14 @@ export function Join({ token }: { token: string }) {
     locked.current = true;
     wait(true);
     say("");
+    let release: (() => Promise<void>) | undefined;
     try {
-      if (!user) await api.guest();
+      if (!user) release = await api.guest();
       const room = await api.client.joinRoom(token);
       router.replace("/room/" + encodeURIComponent(room.roomId));
     } catch (e) {
+      // A rejected invitation must not strand a new visitor on a guest dashboard.
+      await release?.().catch(() => {});
       say(
         e instanceof Error && "code" in e && e.code === "invite_revoked"
           ? t.revoked

@@ -1,6 +1,6 @@
 # Kissa database: migrations, environment and rollback
 
-Seven migrations are checked in. The shared development database already has all seven. The SQL Editor applied these changes without a CLI migration ledger. Check the schema before running any migration. Never replay them on an existing installation.
+Nine migrations are checked in. The shared development database was last reported at seven, applied through the SQL Editor without a CLI ledger. Inspect the schema and back up before rollout. On that baseline, apply only 8 and 9 in order, before deploying the new app. On failure keep the previous build and restore the development snapshot. Never replay migrations on an existing installation.
 
 ## Migration order
 
@@ -15,8 +15,12 @@ For an empty development project, apply these files in timestamp order.
 | 5 | `202612251800_private_audio.sql` | Private `kissa-audio` bucket, `room_audio_consents`, `room_audio_objects`, storage policies and the abandoned-recording cleanup function. |
 | 6 | `202612260100_story_languages.sql` | Extends the language checks and guarded functions for stories, questions, replies and captions to 23 language codes. |
 | 7 | `202612261300_editor_layouts.sql` | Complete layouts, pending preview, bounded undo, revision guard and proposal events. |
+| 8 | `202612261500_family_integrity.sql` | Preserve active membership on join, reject withdrawn members, check recording access, scope cleanup and deduplicate story, question and reply submissions. |
+| 9 | `202612261510_layout_geometry.sql` | Validate confirmed and pending footprints, openings and clearance on write. No backfill. |
 
 ## Shared trial
+
+Run [family integrity](tests/family_integrity.sql) and [the room journey](../docs/review/shivam/room-journey.sql) after migration 9 in an isolated database. Both roll back. The geometry trigger is included in 9. Skip the previous review copy.
 
 Run [room isolation](tests/rooms.sql) and [editor integration](tests/editor_layouts.sql) on development only. Both scripts roll back. The second exercises guest membership, single-use joins, access denials, competing previews, decisions, revision checks and undo. It passed on the shared database on Dec 26.
 
@@ -34,16 +38,16 @@ Server-side unless marked public. Nothing here is a service-role key, and no rou
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | both | Publishable (anon) key. Every query carries the caller's own token, so row level security applies. | none |
 | `SARVAM_API_KEY` | server | Scene extraction, transcription and captions. Never in browser code. | none |
 | `KISSA_FIXTURE_MODE` | server | `1` answers scene extraction offline with the fixture parser. | off |
-| `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS` | both | Set to `1` at build and runtime after migration 7 for the versioned editor. | off |
+| `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS` | both | Set to `1` at build and runtime after migration 9 and review for the versioned editor. | off |
 | `KISSA_SCENE_EVENTS` | server | `1` makes an accepted proposal also write `room_scene_objects`. Leave off while the renderer reads the array. | off |
 | `NEXT_PUBLIC_KISSA_REALTIME` | public | `1` opens the `room_events` subscription. Off means polling and refetch only. | off |
 | `KISSA_AUDIO` | server | `1` switches on consent, upload and signed playback. Requires the audio migration and the private bucket. | off |
 
-Order to switch things on: migrations, then `KISSA_AUDIO=1` last, because audio is the only feature that writes to storage.
+Keep `KISSA_AUDIO` off until testing with fictional recordings in development. Check that only a matching, consented recording can receive a signed URL. Withdrawal blocks new links even after re-consent. A URL already issued can still work for up to 60 seconds. Verify expiry and confirm that cleanup removes a guest's unattached file older than 24 hours, leaves attached files intact and reports partial removal. Withdrawal marks metadata deleted. It does not purge stored bytes.
 
 ## Rollback
 
-The historical teardown below covers the first five migrations only. It is destructive and has not been validated for the seven-file schema. For an existing project, preserve its baseline and use a reviewed restore plan. Disable the optional features before investigating a failed deployment.
+The historical teardown below covers the first five migrations only. It is destructive and has not been validated for the nine-file schema. For an existing project, preserve its baseline and use a reviewed restore plan. Disable the optional features before investigating a failed deployment.
 
 ```sql
 -- 5
@@ -81,11 +85,12 @@ Run the same `copy` for `room_members`, `room_stories`, `room_questions` and `ro
 
 [Main verification](https://github.com/Shivamsinghmer/kissa/actions/runs/51830858706) covers client and server logic with fixtures. The separate 19 live checks included Supabase email configuration and anonymous room read denial. The owner isolation check is documented in [TESTING.md](../TESTING.md).
 
-Still awaiting evidence from the shared development project
+The [earlier two-device trial](../team/SHIVAM.md#two-device-check--dec-26) covered separate email sessions, invite redemption and replay, preview, approval, reload and undo before migrations 8 and 9.
 
-- Real OTP or link completion, session restoration, active membership and the post-migration room routes.
-- Two-browser join, one-time invite redemption, stale-revision refusal and reopening a room are unproven against a live project.
-- Realtime has never received a live event.
+Still awaiting evidence for this revision
+
+- Repeat the two-account trial after migrations 8 and 9. Include concurrent redemption, stale revision refusal and guest stories after moving the second bed.
+- Confirm Realtime delivery separately from polling.
 - No recording has been stored, no signed playback link has been minted, and no storage policy has been exercised.
 - Caption caching has only been proven against a fake store and a fake provider.
 

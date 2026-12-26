@@ -206,3 +206,7 @@ Dependency needed from whom:
 Next safe change:
 X draft or existing post covering this work, project update needed:
 ```
+
+### Merged review follow-up · December 26
+
+[Entry](../components/ui/Entry.tsx) releases only a new temporary guest session on failed redemption. The studio and editor now use the interface preference separately from the speaking language. [Browser checks](../e2e/family-integrity.spec.ts) cover returning to sign-in and mixed preferences. Repeat failed redemption and account switching with real test sessions after the database rollout. Check fallback text on a phone. Some room controls still use English outside Hindi.

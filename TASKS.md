@@ -76,6 +76,7 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
+| Merged review fixes after `0ababe9` · room access, memories, language, narration, placement and family checks | Shivam | Unsent draft — “Whose charpai was it? In our local Kissa build, save a story on the second bed, ask in Hindi and read replies in Marathi and English. We tested a lost save confirmation, retried and found one copy. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” | [Evidence](TESTING.md#merged-review-regressions). Social claim unsent, awaiting an authorized post URL. Project update unsent, awaiting public evidence and deployment checks. | Unverified |
 | [Editor persistence #26](https://github.com/Shivamsinghmer/kissa/pull/26), including main through #25 and device checks | Shivam | Unsent draft — “Two devices, one courtyard. We interrupted a wall approval on the phone. The laptop still showed a preview. We retried, reloaded both screens and saw exactly one wall. Then we undid it. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” | [Device results](team/SHIVAM.md#two-device-check--dec-26) and [rollback test](supabase/tests/editor_layouts.sql). Social claim and project update unsent. Await authorization and group with the database milestone. | Unverified |
 | [Shared database verification](HANDOFF.md#shared-database--dec-26) and handoff | Shivam | Unsent draft — “Who can see a family room? We checked that its owner could open it and an unrelated account couldn’t. Kissa’s audio bucket is private. Next up, two devices and one invitation. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” | Social and project updates queued for review with two-device evidence. No new submissions. | Unverified |
 | [Practice room review #23](https://github.com/Shivamsinghmer/kissa/pull/23), df8d15d and handoff | Shivam | [Day 2 practice preview](https://x.com/ShivamSinghMer/status/2136708148409090551) | Sarvam acknowledged the social and project updates Dec 26 around 11:49 IST. Do not resubmit. | Pending review |
@@ -150,4 +151,3 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [ ] 08:00 return visit, 10:00 fixes, noon setup and final post, 13:00 two-minute video
 - [ ] Submit via Discord instructions by 16:00 IST, then update Shipped separately
 - [ ] Verify approvals and demo access by 20:00 before midnight deadline
-

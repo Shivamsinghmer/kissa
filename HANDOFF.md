@@ -1,5 +1,11 @@
 # Kissa handoff · Dec 26 · Day 2
 
+### Merged PRs 1–32 · local fixes on `fix/merged-review`
+
+Based on `0ababe9`. [Verification](TESTING.md#merged-review-regressions) maps the twelve findings to checks. Studio drafts stay on the selected object. Confirmed practice objects support stories and multilingual questions and replies. The demo waits for playback, shows personal text and offers Next. Entry releases a new guest session after a failed join. The interface and spoken language are independent. The family script compares saved layouts and undo.
+
+**Rollout is pending.** Inspect the shared schema and follow [migration order](supabase/README.md) before deploying. Migration 8 preserves active member roles, rejects revoked re-entry, checks consent and handles retried memory writes. Migration 9 guards placement. Keep hosted writes under review and private audio off. Repeat the phone and laptop test with a story, a move, disconnect, reconnect and undo. Verify guest upload removal and signed link expiry in development. [Outreach](TASKS.md#every-commit-or-important-change) remains unsent.
+
 ### Shivam’s Day 2 review follow-up
 
 On `feat/room-persistence-integration`, [the editor](components/studio/room/useRoom.ts) skips scheduled polls while the current read or save is outstanding. Explicit reconnect still refreshes immediately. Older replies cannot replace the new state. [The focused tests](lib/placement/roomRefresh.test.ts) cover a four-second response on the 3.5-second interval, a stale response after reconnect and denial after access loss. Verification passed 156 unit tests, the production build and 39 Chrome cases.

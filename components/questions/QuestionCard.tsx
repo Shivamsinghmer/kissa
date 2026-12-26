@@ -4,7 +4,7 @@ import styles from "./QuestionCard.module.css";
 export function QuestionCard({ question }: { question: Question }) {
   const status = question.answer ? "Answered" : "Open question";
   const askedDate = question.createdAt.slice(0, 10);
-  const answeredDate = question.answer?.createdAt.slice(0, 10);
+  const replies = question.answers ?? (question.answer ? [question.answer] : []);
 
   return (
     <article
@@ -21,15 +21,15 @@ export function QuestionCard({ question }: { question: Question }) {
         </span>
         <time dateTime={question.createdAt}>{askedDate}</time>
       </div>
-      <h3 id={`question-${question.id}`}>{question.text}</h3>
-      {question.answer && (
-        <div className={styles.answer} aria-label="Answer">
-          <p>{question.answer.text}</p>
+      <h3 lang={question.language} dir="auto" id={`question-${question.id}`}>{question.text}</h3>
+      {replies.map((reply) => (
+        <div key={reply.id} className={styles.answer} aria-label="Answer">
+          <p lang={reply.language} dir="auto">{reply.text}</p>
           <p className={styles.responseMeta}>
-            Answered · {answeredDate}
+            Answered · {reply.createdAt.slice(0, 10)}
           </p>
         </div>
-      )}
+      ))}
     </article>
   );
 }

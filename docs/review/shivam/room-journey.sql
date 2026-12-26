@@ -1,4 +1,4 @@
--- Run after layout-geometry.sql in an isolated database with all migrations.
+-- Run after migration 202612261510_layout_geometry.sql in an isolated database.
 -- All account, invitation, story and layout changes roll back.
 begin;
 insert into auth.users(id) values

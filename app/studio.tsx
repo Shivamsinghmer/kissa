@@ -114,6 +114,7 @@ const messages = {
     of: "of",
     addMemory: "Add a memory",
     describe: "Describe a detail",
+    skip: "Next",
     playRoom: "Play the room",
     stop: "Stop",
     notYet: "not yet remembered",
@@ -170,6 +171,7 @@ const messages = {
     of: "में से",
     addMemory: "याद जोड़ें",
     describe: "कोई ब्यौरा लिखें",
+    skip: "आगे",
     playRoom: "पूरा कमरा सुनें",
     stop: "रोकें",
     notYet: "अभी याद नहीं",
@@ -188,77 +190,63 @@ const messages = {
 };
 type Props = { live: boolean; auth: boolean };
 export default function Studio(props: Props) {
-  const { api, user, lang: interfaceLanguage } = useApp();
+  const { api, user, lang: interfaceLanguage, setLang: setInterface } = useApp();
+  // Keep a pending session distinct from a confirmed signed-out visitor.
+  const account = user && user.id;
   const [promptLanguage, readPrompts] = useState<Language>();
   const [lang, set] = useState<Language>("en");
   const [output, read] = useState<Language | null>(null);
   const [auto, detect] = useState(true);
   const [locked, lock] = useState(false);
   useEffect(() => {
-    try {
-      const stored = languageSchema.safeParse(
-        localStorage.getItem("kissa:language"),
-      );
-      if (stored.success) {
-        set(stored.data);
-        detect(false);
-      }
-      const target = languageSchema.safeParse(
-        localStorage.getItem("kissa:captions"),
-      );
-      if (target.success) read(target.data);
-    } catch {
-      /* session only */
-    }
-  }, []);
-  useEffect(() => {
     let active = true;
-    if (user)
-      api.client
-        .getProfile()
-        .then((profile) => {
-          if (!active || !profile) return;
-          set(profile.preferences.speech);
-          detect(api.choices().auto);
-          read(profile.preferences.captions);
-          readPrompts(profile.preferences.prompt);
-        })
-        .catch(() => {});
-    else if (user === null) {
-      readPrompts(undefined);
+    readPrompts(undefined);
+    set("en");
+    detect(true);
+    read(null);
+    if (account) {
+      api.client.getProfile().then((profile) => {
+        if (!active || !profile) return;
+        set(profile.preferences.speech);
+        detect(api.choices().auto);
+        read(profile.preferences.captions);
+        readPrompts(profile.preferences.prompt);
+      }).catch(() => {});
+    } else if (account === null) {
       try {
-        if (
-          !localStorage.getItem("kissa:language") &&
-          interfaceLanguage !== "en"
-        ) {
-          set(interfaceLanguage);
+        const stored = languageSchema.safeParse(localStorage.getItem("kissa:language"));
+        const captions = languageSchema.safeParse(localStorage.getItem("kissa:captions"));
+        const device = languageSchema.safeParse(localStorage.getItem("kissa:interface"));
+        if (stored.success || device.success) {
+          set(stored.data ?? device.data ?? "en");
           detect(false);
         }
-      } catch {}
+        if (captions.success) read(captions.data);
+      } catch { /* Device storage is optional. */ }
     }
-    return () => {
-      active = false;
-    };
-  }, [api, user?.id, interfaceLanguage]);
+    return () => { active = false; };
+  }, [api, account]);
   const target = output ?? (lang === "en" ? "hi" : "en");
-  const strings =
-    lang === "hi" || lang === "en"
-      ? messages[lang]
-      : { ...messages.en, ...indic[lang], room: indic[lang].title };
+  const ui = interfaceLanguage;
+  const strings = ui === "hi" || ui === "en"
+    ? messages[ui]
+    : { ...messages.en, ...indic[ui], room: indic[ui].title };
   return (
     <NextIntlClientProvider
-      locale={lang}
+      locale={ui}
       messages={strings}
       timeZone="Asia/Kolkata"
     >
       <StoryLanguage.Provider
-        value={{ lang, target, auto, prompt: promptLanguage }}
+        value={{ lang, ui, target, auto, prompt: promptLanguage }}
       >
-        <main className="kissa-studio" lang={lang}>
+        <main className="kissa-studio" lang={ui}>
           <Editor
             key={user?.id ?? "visitor"}
             {...props}
             langChange={(next: Language) => {
+              setInterface(next);
+              if (user) return;
               set(next);
               detect(false);
               try {
@@ -269,6 +257,7 @@ export default function Studio(props: Props) {
             autoCaption={output === null}
             onCaption={(value) => {
               read(value);
+              if (user) return;
               try {
                 localStorage.setItem("kissa:captions", value);
               } catch {}
@@ -297,7 +286,9 @@ function VoiceCard({
   remember,
   pause,
   compact,
+  advance,
 }: {
+  advance: () => void;
   compact: boolean;
   scene: ReturnType<typeof assetNames>;
   pause: () => void;
@@ -457,10 +448,12 @@ function VoiceCard({
     setListening(false);
   };
 
+  const [silent, showText] = useState(false);
   const play = () => {
+    showText(false);
     if (voice?.audio && audioRef.current) {
       audioRef.current.currentTime = 0;
-      void audioRef.current.play().catch(() => {});
+      void audioRef.current.play().catch(() => showText(true));
       return;
     }
     void speak();
@@ -491,7 +484,11 @@ function VoiceCard({
           const url = URL.createObjectURL(blob);
           const audio = new Audio(url);
           sound.current = audio;
-          audio.onended = () => URL.revokeObjectURL(url);
+          audio.onended = () => {
+            URL.revokeObjectURL(url);
+            if (compact && !controller.signal.aborted) advance();
+          };
+          audio.onerror = () => { if (!controller.signal.aborted) showText(true); };
           await audio.play();
           setEngine("sarvam");
           return;
@@ -502,25 +499,49 @@ function VoiceCard({
     if (
       controller.signal.aborted ||
       typeof window === "undefined" ||
-      !("speechSynthesis" in window)
-    )
+      !window.speechSynthesis || !window.SpeechSynthesisUtterance
+    ) {
+      if (!controller.signal.aborted) showText(true);
       return;
+    }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(voice.original);
     utterance.lang = voice.language + "-IN";
     utterance.rate = 0.92;
-    window.speechSynthesis.speak(utterance);
-    setEngine("browser");
+    utterance.onend = () => { if (compact && !controller.signal.aborted) advance(); };
+    utterance.onerror = () => { if (!controller.signal.aborted) showText(true); };
+    try {
+      window.speechSynthesis.speak(utterance);
+      setEngine("browser");
+    } catch {
+      showText(true);
+    }
   };
+
+  // Each automatic turn has its own card key. Completion or an explicit
+  // skip advances it. Changing selection unmounts and cancels playback.
+  useEffect(() => {
+    if (compact) play();
+    const audio = audioRef.current;
+    return () => audio?.pause();
+  }, []);
 
   const caption = line || voice?.translation;
   return (
     <section className={compact ? "voice-card compact" : "voice-card"} aria-live="polite">
+      {voice?.audio && (
+        <audio ref={audioRef} src={voice.audio} preload="none"
+          onEnded={compact ? advance : undefined} onError={() => showText(true)} />
+      )}
       {compact && voice ? (
-        <div className="row">
-          <b>{voice.speaker}</b>
-          <small>{voice.relation} · {voice.when}</small>
-        </div>
+        <>
+          <div className="row">
+            <b>{voice.speaker}</b>
+            <small>{voice.relation} · {voice.when}</small>
+            <button onClick={advance}>{t("skip")}</button>
+          </div>
+          {(silent || !voice.audio) && <p className="original" dir="auto" lang={voice.language}>{voice.original}</p>}
+        </>
       ) : voice ? (
         <>
           <div className="row">
@@ -543,9 +564,6 @@ function VoiceCard({
               <small>{names[line ? to : defaultTarget][1]}</small>{" "}
               <span dir="auto">{caption}</span>
             </p>
-          )}
-          {voice.audio && (
-            <audio ref={audioRef} src={voice.audio} preload="none" />
           )}
           {/* Say which voice actually played. None of these is a relative. */}
           {(voice.audio || engine === "sarvam") && (
@@ -687,12 +705,10 @@ function Editor({
   const voiceView = !focusId && !pending && (welcome || voiceMode);
   const [extra, keep] = useState<VoiceMemory[]>([]),
     [sheet, openSheet] = useState(false),
-    personalDraft = useState(""),
-    sampleDraft = useState(""),
     [person, pickPerson] = useState<string | null>(null),
     [playing, setPlaying] = useState<number | null>(null);
 
-  const [draft, write] = sampling ? sampleDraft : personalDraft;
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [sampleEdits, setSampleEdits] = useState<VoiceMemory[]>([]);
   const voices = (sampling ? [...demoVoices, ...sampleEdits] : extra).filter(
     (v) =>
@@ -706,6 +722,11 @@ function Editor({
     available.find((o) => !known.has(o.id))?.id ??
     available[0]?.id ??
     "courtyard";
+  const draftKey = (sampling ? "sample:" : "personal:") + memoryTarget;
+  const draft = drafts[draftKey] ?? "";
+  function write(text: string) {
+    setDrafts((previous) => ({ ...previous, [draftKey]: text }));
+  }
   const targetItem = visible.find((o) => voiceKey(o.id) === memoryTarget);
   const roster = people(voices);
   const highlighted = person
@@ -721,7 +742,9 @@ function Editor({
     setSampleEdits([]);
     setExample(open);
     openSheet(false);
-    if (!open) write("");
+    if (!open) setDrafts((all) =>
+      Object.fromEntries(Object.entries(all).filter(([key]) => !key.startsWith("sample:"))),
+    );
   }
   function chooseBed(id: string, command = normalized || text) {
     ask(false);
@@ -865,17 +888,6 @@ function Editor({
       return;
     }
     onSelect(sceneKey(voice.objectId));
-    const audio = voice.audio ? new Audio(voice.audio) : null;
-    if (audio) void audio.play().catch(() => {});
-    const timer = setTimeout(
-      () => setPlaying((n) => (n === null ? null : n + 1)),
-      6500,
-    );
-    return () => {
-      clearTimeout(timer);
-      audio?.pause();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
   function remember(target: string, text: string, language?: Language) {
     const add = sampling ? setSampleEdits : keep;
@@ -1045,7 +1057,7 @@ function Editor({
         </Badge>
         <select
           aria-label="Language"
-          value={lang}
+          value={locale}
           disabled={locked}
           onChange={(e) => langChange(languageSchema.parse(e.target.value))}
         >
@@ -1091,9 +1103,10 @@ function Editor({
           </button>
         </div>
       )}
-      {voiceView && voiceId && !pending && (
+      {voiceView && voiceId && !pending && (playing === null || voices[playing]?.objectId === voiceId) && (
         <VoiceCard
-          key={[voiceId, voices.length, target].join(":")}
+          key={[voiceId, voices.length, target, playing].join(":")}
+          advance={() => setPlaying((n) => n !== null && n === playing ? n + 1 : n)}
           scene={assetNames(visible)}
           remember={remember}
           compact={playing !== null}
@@ -1293,7 +1306,7 @@ function Editor({
                     }}
                   >
                     <House size={16} />
-                    {lang === "hi" ? "यह आँगन चुनें" : "Use this courtyard"}
+                    {locale === "hi" ? "यह आँगन चुनें" : "Use this courtyard"}
                   </button>
                 )}
               </div>
@@ -1353,7 +1366,7 @@ function Editor({
                           {t("prompts")}
                         </button>
                         {promptsOpen &&
-                          (copy
+                          (lang !== "en" && lang !== "hi"
                             ? sample.slice(0, 3)
                             : [
                                 "Ek bada aangan tha",
@@ -1477,7 +1490,7 @@ function Editor({
                 </form>
                 {!recording && (
                   <label className="caption-select">
-                    {copy?.caption ?? (lang === "hi" ? "अनुवाद" : "Captions")}
+                    {copy?.caption ?? (locale === "hi" ? "अनुवाद" : "Captions")}
                     <select
                       aria-label="Read captions in"
                       value={captionTarget}

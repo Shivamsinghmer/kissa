@@ -28,29 +28,19 @@ export async function GET(
     if (storyError) throw storyError;
 
     const audioRef = story?.audio_ref ? String(story.audio_ref) : null;
-    let deleted = false;
-    if (audioRef) {
-      const { data: row, error: audioError } = await client
-        .from("room_audio_objects")
-        .select("storage_path,deleted_at")
-        .eq("storage_path", audioRef)
-        .maybeSingle();
-      if (audioError) throw audioError;
-      deleted = Boolean(row?.deleted_at);
-    }
-
-    // A withdrawn consent marks the recording deleted, which is why one flag
-    // answers both "gone" and "no longer permitted".
+    if (!audioRef) throw new KissaError("not_found", "No recording.");
+    const { data: allowed, error } = await client.rpc("kissa_recording_available", {
+      p_room: roomId, p_path: audioRef, p_story: storyId,
+    });
+    if (error) throw error;
     playbackAllowed({
-      member: true,
-      consent: !deleted,
-      hasAudio: Boolean(audioRef),
-      audioDeleted: deleted,
+      member: true, consent: allowed === true,
+      hasAudio: true, audioDeleted: allowed !== true,
     });
 
     const { data: signed, error: signError } = await client.storage
       .from(AUDIO_BUCKET)
-      .createSignedUrl(audioRef as string, PLAYBACK_SECONDS);
+      .createSignedUrl(audioRef, PLAYBACK_SECONDS);
     if (signError) throw signError;
     if (!signed?.signedUrl)
       throw new KissaError("unavailable", "Could not prepare playback.");

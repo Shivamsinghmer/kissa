@@ -1,13 +1,13 @@
 const { chromium } = require("playwright-core");
 const fs = require("fs");
-const OUT = "/tmp/frames5";
+const OUT = `private/captures/frames5-${Date.now()}`;
 (async () => {
-  fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--enable-unsafe-swiftshader", "--no-sandbox"] });
+  const browser = await chromium.launch({ channel: "chrome", args: ["--enable-unsafe-swiftshader"] });
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const p = await phone.newPage();
-  await p.goto("http://127.0.0.1:3199/", { waitUntil: "networkidle" });
+  await p.goto("http://127.0.0.1:3199/demo", { waitUntil: "networkidle" });
+  await p.getByRole("button", {name: /Sample courtyard/i}).click();
   await p.waitForTimeout(12000);
   let i = 0;
   const snap = async () => { await p.screenshot({ path: `${OUT}/seq-${String(i).padStart(2, "0")}.png` }); i += 1; };

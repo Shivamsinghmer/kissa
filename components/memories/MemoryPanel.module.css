@@ -267,6 +267,29 @@
   }
 }
 
+.compose {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: var(--ink, #38251b);
+}
+.compose label { display: grid; gap: 6px; font-weight: 600; }
+.compose select, .compose textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fffcf6;
+  border: 1px solid #80573d70;
+  border-radius: 12px;
+}
+.compose textarea { min-height: 96px; resize: vertical; }
+.compose div { display: flex; gap: 12px; }
+.compose small { color: #73523e; }
+.compose button { min-height: 44px; }
+.compose [role="alert"] { color: #932906; }
+
 @media (max-width: 40rem) {
   .backdrop {
     align-items: flex-end;

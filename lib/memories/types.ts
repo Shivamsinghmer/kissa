@@ -7,7 +7,8 @@ import type {
 
 export type { Question, Story };
 export type { ObjectMemories };
-export type MemoryPanelClient = Pick<KissaClient, "getMemories">;
+export type MemoryPanelClient = Pick<KissaClient, "getMemories"> &
+  Partial<Pick<KissaClient, "addStory" | "addQuestion" | "answerQuestion">>;
 
 export type MemorySceneObject = Readonly<{
   id: string;

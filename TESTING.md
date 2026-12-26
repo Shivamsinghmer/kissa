@@ -1,8 +1,28 @@
 # Verification
 
+## Merged review regressions
+
+Branch `fix/merged-review` is based on `0ababe9`. Run `npm run verify` with `KISSA_FIXTURE_MODE=1`. Run `node scripts/family-test.mjs --self-check` separately. It checks eleven steps against a stand-in HTTP server.
+
+| Finding | Check and remaining verification |
+|---|---|
+| 1. Recording consent | [Route tests](lib/server/audioRoutes.test.ts) require explicit permission and count confirmed removals. [SQL cases](supabase/tests/family_integrity.sql) check withdrawal, re-consent and abandoned guest upload eligibility. Verify actual deletion and the 60-second link lifetime in development. |
+| 2. Existing members | The same SQL script opens a link as the host, joins as a guest, opens a fresh link as the existing guest, joins a third user and refuses re-entry after revocation. Repeat with simultaneous real sessions. |
+| 3–5. Drafts, new rooms and entry | [Chrome tests](e2e/family-integrity.spec.ts) cover independent drafts on two beds, an empty personal room, a lost save acknowledgement, reload, multilingual replies and recovery after a failed invitation. |
+| 6. Preferences | The same file separates interface and speech. [Storeys](e2e/storeys.spec.ts) checks Tamil with Urdu captions after reload. |
+| 7–8. Negative commands and narration | [Parser cases](lib/scene.test.ts) include Hindi negation. Chrome checks readable personal text, skipping, completion of a sample clip and Escape. |
+| 9. Shared replies | [Fixture cases](lib/client/fixture.test.ts) and SQL check language, retry identity and changed payloads. Confirm two accounts see both answers after a move. |
+| 10. Automatic speech | The [walk](components/studio/walk/Conversation.tsx) keeps the detected source until an edit. Repeat with a microphone, auto detection, a different prompt language and a manually corrected transcript. Check the caption source on each turn. |
+| 11. Placement | Apply [all migrations](supabase/README.md) to an isolated database. Run all three [rollback scripts](supabase/tests) and [the journey](docs/review/shivam/room-journey.sql). Check edge bounds, rotated collisions, door clearance and undo. |
+| 12. Collaboration | The [family script](scripts/family-test.mjs) compares pending and confirmed objects, IDs, positions and rotations before and after undo. For a live development trial use two test sessions via local environment variables and the development base URL. It creates a room and consumes an invitation. |
+
+Local results on December 26 were 176 passing unit tests, a successful production build and 52 passing Chrome tests. A hover color assertion timed out once at default concurrency. The full browser rerun with `npm run test:e2e -- --workers=3` passed without changing that assertion. All eleven family self-check steps passed. The twelve capture scripts passed syntax checks only. They now open the sample courtyard on `/demo` and write under ignored `private/captures/`.
+
+The SQL scripts passed in PGlite with simulated Supabase roles, authentication and storage schema. No shared migration, hosted Storage operation, microphone session or live two-account trial was performed for this branch. Use only fictional data. Keep tokens out of logs.
+
 ## Story tools · Dec 26
 
-`npm run verify` passed 144 unit tests, the production build and 38 browser tests. Use `node e2e/scene-voice.mjs` after the build to check the microphone separately. Run `node scripts/family-test.mjs --self-check` to exercise the nine stand-in invitation and revision checks. The runner now lets Node close the HTTP handles before exiting on Windows.
+`npm run verify` passed 144 unit tests, the production build and 38 browser tests. Use `node e2e/scene-voice.mjs` after the build to check the microphone separately. Run `node scripts/family-test.mjs --self-check` to exercise the stand-in invitation and revision checks. The runner now lets Node close the HTTP handles before exiting on Windows.
 
 The stand-in test does not exercise database policies. The two-account live test requires two independent user sessions. The separate SQL rollback test requires a development database. Neither was rerun in this worktree.
 

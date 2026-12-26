@@ -15,6 +15,7 @@ import {
   type Invite,
   type KissaClient,
   type Memories,
+  type Language,
   type Preferences,
   type Profile,
   type Proposal,
@@ -368,7 +369,7 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
       const text = draft.text.trim();
       if (!text) throw new KissaError("invalid", "Write the memory first.");
       const story: Story = {
-        id: nextId("story"),
+        id: draft.requestId ?? nextId("story"),
         roomId,
         objectId,
         text,
@@ -376,43 +377,68 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
         audioRef: draft.audioRef ?? null,
         createdAt: stamp(),
       };
+      const previous = stories.get(story.id);
+      if (previous) {
+        if (previous.roomId !== roomId || previous.objectId !== objectId ||
+            previous.text !== text || previous.language !== story.language ||
+            previous.audioRef !== story.audioRef)
+          throw new KissaError("invalid", "This submission has changed.");
+        return clone(previous);
+      }
       stories.set(story.id, story);
       emit("memories", roomId, room.revision);
       return clone(story);
     },
 
-    async addQuestion(roomId: string, objectId: string, text: string) {
+    async addQuestion(roomId: string, objectId: string, text: string, language: Language = "en", requestId?: string) {
       const room = requireRoom(roomId);
       requireObject(room, objectId);
       const trimmed = text.trim();
       if (!trimmed) throw new KissaError("invalid", "Write the question first.");
       const question: Question = {
-        id: nextId("question"),
+        id: requestId ?? nextId("question"),
+        language,
+        answers: [],
         roomId,
         objectId,
         text: trimmed,
         answer: null,
         createdAt: stamp(),
       };
+      const previous = questions.get(question.id);
+      if (previous) {
+        if (previous.roomId !== roomId || previous.objectId !== objectId ||
+            previous.text !== trimmed || previous.language !== language)
+          throw new KissaError("invalid", "This submission has changed.");
+        return clone(previous);
+      }
       questions.set(question.id, question);
       emit("memories", roomId, room.revision);
       return clone(question);
     },
 
-    async answerQuestion(roomId: string, questionId: string, text: string) {
+    async answerQuestion(roomId: string, questionId: string, text: string, language: Language = "en", requestId?: string) {
       const room = requireRoom(roomId);
       const question = questions.get(questionId);
       if (!question || question.roomId !== roomId)
         throw new KissaError("not_found", "That question does not exist.");
       const trimmed = text.trim();
       if (!trimmed) throw new KissaError("invalid", "Write the answer first.");
+      const previous = question.answers?.find((a) => a.id === requestId);
+      if (previous) {
+        if (previous.text !== trimmed || previous.language !== language)
+          throw new KissaError("invalid", "This submission has changed.");
+        return clone(question);
+      }
+      const history = question.answers ?? (question.answer ? [question.answer] : []);
       question.answer = {
-        id: nextId("answer"),
+        id: requestId ?? nextId("answer"),
         questionId,
         text: trimmed,
-        language: "en",
+        language,
         createdAt: stamp(),
       };
+      question.answers = [...history, question.answer];
       emit("memories", roomId, room.revision);
       return clone(question);
     },

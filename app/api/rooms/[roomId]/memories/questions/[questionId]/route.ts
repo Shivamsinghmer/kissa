@@ -21,8 +21,11 @@ export async function POST(
       await request.json().catch(() => null),
       "Write the answer first.",
     );
-    const { error: answerError } = await client.rpc("kissa_answer_question", {
-      p_question: questionId,
+    const { error: answerError } = await client.rpc("kissa_submit_memory", {
+      p_room: roomId,
+      p_request: draft.requestId ?? crypto.randomUUID(),
+      p_kind: "answer",
+      p_target: questionId,
       p_text: draft.text,
       p_language: draft.language,
     });
