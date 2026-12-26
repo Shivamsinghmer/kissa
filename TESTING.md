@@ -1,5 +1,18 @@
 # Verification
 
+## Production verification
+
+Dec 26 · [Kissa](https://kissa-sage.vercel.app) · [814a9aa](https://github.com/Shivamsinghmer/kissa/commit/814a9aa) · [database record](supabase/README.md#december-26-production-rollout)
+
+- All 25 live integration tests passed with fictional inputs. The live family script passed all 11 steps against the deployed version with separate test sessions. A third account could not read the room. Expired, repeated, concurrent and revoked invitations behaved as expected. One-time codes were generated for a temporary account without sending email. An incorrect code failed. The correct code restored the expected membership and local sign-out cleared the session.
+- A Realtime listener received room events. After movement and undo, the question and both replies stayed on the second bed. A request retried with a differently capitalized question UUID produced one answer. Real-device reconnect and anonymous sign-in were outside this run. Supabase anonymous sign-in was off.
+- The production room API refused anonymous requests, outsider playback, unconsented recording, a mismatched author or object, and deletion by another member. A signed link returned the exact synthetic audio. Withdrawing consent prevented new links even after re-consent. The previously issued link stopped working after its one-minute lifetime. Physical deletion is separate from withdrawal.
+- Host cleanup left new uploads and attached recordings alone. It removed an aged, unattached guest recording from the private bucket and acknowledged one deletion. The age adjustment was restricted to newly generated test files.
+- On the final production deployment, verified public transcription, translation, Hindi scene extraction and negation, narration, a private caption cache hit from a second account, and outsider denial. Authenticated search, archive, dictation, document reading, dubbing and interview session creation passed. Tool permissions remain in place. Public voice and memory routes spend production credits.
+- Repeat these checks using temporary test accounts and synthetic files only. Never print a sign-in code, session token, invitation, audio URL or API key. Remove only the test fixtures created by the run. The private recording endpoints are active. The shared room panel still needs the controls to use them.
+
+Final checks on the hosted deployment confirmed that deleting one recording story preserved another story on that bed and that replay could not recreate the deleted story. The first assertion incorrectly expected an empty bed. The rerun compared the two story IDs. All test accounts and recordings were removed. The two original layouts, revisions, history and pending preview still matched the backup. The production build, separate simulated microphone check, 177 unit cases and 54 Chrome cases passed locally.
+
 ## Merged review regressions
 
 Branch `fix/merged-review` is based on `0ababe9`. Run `npm run verify` with `KISSA_FIXTURE_MODE=1`. Run `node scripts/family-test.mjs --self-check` separately. It checks eleven steps against a stand-in HTTP server.

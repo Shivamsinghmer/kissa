@@ -94,7 +94,7 @@ This practice layout is shared by tabs on the same browser profile and origin. I
 
 For a practice place, keep the courtyard, select **Charpai 2** and choose **Open memories**. Add a fictional story or ask a question. Each reply has its own language. Reopen the same bed after a reload. Practice stories stay in this browser and require Web Locks for editing. Only the sample room starts with example stories.
 
-Before connecting the updated app to Supabase, follow the [database rollout](supabase/README.md). New shared writes require migration 8 and layout validation requires migration 9. Keep private audio disabled during rollout.
+The shared database has all nine migrations. Production supports consent, private uploads and signed playback through the room API. The room panel currently supports text stories and replies. See [deployment checks](TESTING.md#production-verification) and [database setup](supabase/README.md).
 
 In the [main studio](http://127.0.0.1:3000), add **Neem + two charpais** and keep the preview. Type “Move the charpai right”, press Preview, and choose **Charpai 2**. With Sarvam enabled, **Record scene command** sends a short clip when you stop or after 24 seconds. Cancel before stopping to avoid sending. Correct the transcript before previewing. A failed clip can be retried without recording again.
 

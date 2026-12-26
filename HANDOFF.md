@@ -8,7 +8,7 @@ The separate simulated microphone test caught a narration pause unmounting the r
 
 Review follow-up covers uncertain joins, visitor preferences, drafts during previews, retry identity, cleanup reservations and recovery from older invalid layouts. Check [existing layouts](supabase/README.md#preflight-for-existing-layouts) on a development copy first.
 
-**Database rollout is pending.** Inspect the shared schema and follow [migration order](supabase/README.md) before deploying. Migration 8 preserves active member roles, rejects revoked re-entry, checks consent and handles retried memory writes. Migration 9 guards placement. Keep hosted writes under review and private audio off. Repeat the phone and laptop test with a story, a move, disconnect, reconnect and undo. Verify guest upload removal and signed link expiry in development. [Outreach](TASKS.md#every-commit-or-important-change) remains unsent.
+**Dec 26 rollout complete.** Migrations 8 and 9 are applied. The production server now has private recording APIs and live Sarvam credentials. See [verification](TESTING.md#production-verification) and [the database record](supabase/README.md#december-26-production-rollout). The memory panel still needs consent, recording, playback and withdrawal controls. Public transcription, translation and narration use production credits. Monitor usage. The [outreach queue](TASKS.md#every-commit-or-important-change) is unsent.
 
 ### Shivam’s Day 2 review follow-up
 
