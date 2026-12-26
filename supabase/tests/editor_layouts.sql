@@ -69,5 +69,31 @@ begin
   saved := public.kissa_editor(room,'undo','{"baseRevision":3}');
   if saved->>'revision'<>'4' or saved->'objects'<>'[]'::jsonb or saved->>'canUndo'<>'false'
     then raise exception 'undo did not restore empty room'; end if;
+  -- A member can call kissa_editor directly, so the boundary itself must reject
+  -- a shape-valid layout that does not fit: outside the floor, overlapping, or
+  -- blocking a doorway. Nothing may be left pending. Passes with the geometry
+  -- check inside kissa_editor or with Shivam's trigger on room_layouts.
+  begin
+    perform public.kissa_editor(room,'share',jsonb_build_object('baseRevision',4,'objects',
+      floor || '[{"id":"d1111111-1111-4111-8111-111111111111","asset":"chair","x":12,"z":0,"rotation":0,"size":[1,1,1]}]'::jsonb));
+    raise exception 'chair outside the floor succeeded';
+  exception when sqlstate '22023' then if sqlerrm not in ('invalid layout','invalid layout geometry') then raise; end if; end;
+  begin
+    perform public.kissa_editor(room,'share',jsonb_build_object('baseRevision',4,'objects',
+      floor || '[{"id":"d1111111-1111-4111-8111-111111111111","asset":"chair","x":0,"z":0,"rotation":0,"size":[1,1,1]},
+        {"id":"e1111111-1111-4111-8111-111111111111","asset":"trunk","x":0.25,"z":0,"rotation":0,"size":[1,1,1]}]'::jsonb));
+    raise exception 'overlapping pieces succeeded';
+  exception when sqlstate '22023' then if sqlerrm not in ('invalid layout','invalid layout geometry') then raise; end if; end;
+  begin
+    perform public.kissa_editor(room,'share',jsonb_build_object('baseRevision',4,'objects',
+      doorway || '[{"id":"d1111111-1111-4111-8111-111111111111","asset":"chair","x":0,"z":-2.3,"rotation":0,"size":[1,1,1]}]'::jsonb));
+    raise exception 'chair in the doorway succeeded';
+  exception when sqlstate '22023' then if sqlerrm not in ('invalid layout','invalid layout geometry') then raise; end if; end;
+  if public.kissa_editor(room,'read','{}')->'pending' is distinct from 'null'::jsonb
+    then raise exception 'refused proposal left pending state'; end if;
+  proposal := public.kissa_editor(room,'share',jsonb_build_object('baseRevision',4,'objects',
+    doorway || '[{"id":"d1111111-1111-4111-8111-111111111111","asset":"chair","x":2,"z":1,"rotation":0,"size":[1,1,1]}]'::jsonb))->'pending';
+  saved := public.kissa_editor(room,'discard',proposal);
+  if saved->>'revision'<>'4' then raise exception 'a layout that fits was refused'; end if;
 end $$;
 rollback;
