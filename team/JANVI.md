@@ -85,14 +85,16 @@ Local implementation on `fix/merged-review` covers [the panel](../components/mem
 - [ ] Replace the temporary adapter with Nandi’s `getMemories`, `addStory`, `addQuestion` and `answerQuestion` calls. Keep the fictional harness isolated. Show refresh or reconnect if a remote update arrives during editing. Avoid overwriting a draft.
 - [ ] Show the original first and add a language-labelled caption when available. Translation failure must leave the original readable. Supply English and Hindi `memories` keys to Anshika. Ask for the selected caption preference from her provider.
 - [ ] Have device A ask a question on the tree. Device B answers. Reload A, check the answer, switch to another object and verify it is absent. Report the exact missing step if the backend is incomplete.
-- [ ] Prepare the audio controls independently with a fake recorder and no permission request on mount. Coordinate microphone use with Shivam so a scene command and story recording cannot run together.
+- [x] Prepare the audio controls independently with a fake recorder and no permission request on mount. Coordinate microphone use with Shivam so a scene command and story recording cannot run together.
 
 **Pass** when a persisted answer is visible after reopening and unauthorized users see no story content. Keep failed live checks separate from fixture results.
 
 ## December 28 · Record with consent and run the family test
 
-- [ ] Request microphone access only on **Record**. Show a timer and **Stop**. Let the person listen locally, re-record or discard. Stop all tracks on cancel, close and unmount. Release temporary object URLs. Offer a written story when recording is unavailable.
-- [ ] Ask separately before uploading audio. If consent is declined, allow text only. Use `uploadRecording` and the returned private reference, then request short-lived playback access. Confirm deletion with the contributor and let Nandi handle removal. Disable recording persistence if the private path is not ready.
+Implemented locally on `feat/private-audio-ui` in [PrivateAudio](../components/memories/PrivateAudio.tsx), [MemoryPanel](../components/memories/MemoryPanel.tsx), their CSS modules and StoryCard. The shared client, contracts and memories read supply consent status and available playback. Scene commands run in a separate view. See [tests](../TESTING.md#private-voice-notes). Physical phones and an observed participant session remain open.
+
+- [x] Request microphone access only on **Record**. Show a timer and **Stop**. Let the person listen locally, re-record or discard. Stop all tracks on cancel, close and unmount. Release temporary object URLs. Offer a written story when recording is unavailable.
+- [x] Ask separately before uploading audio. If consent is declined, allow text only. Use `uploadRecording` and the returned private reference, then request short-lived playback access. Confirm deletion with the contributor and let Nandi handle removal. Disable recording persistence if the private path is not ready.
 - [ ] Observe a consenting participant create, correct, attach, ask and leave. Record anonymous task completion, hesitation, unexpected behavior and a retest in `tests/usability/`. Never publish family content. Prepare feedback from observed Sarvam issues and a draft for the day’s post. Freeze features at 20:00.
 
 ## December 29 · Return visit and demonstration

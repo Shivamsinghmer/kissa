@@ -8,7 +8,8 @@ import type {
 export type { Question, Story };
 export type { ObjectMemories };
 export type MemoryPanelClient = Pick<KissaClient, "getMemories"> &
-  Partial<Pick<KissaClient, "addStory" | "addQuestion" | "answerQuestion">>;
+  Partial<Pick<KissaClient, "addStory" | "addQuestion" | "answerQuestion" |
+    "setAudioConsent" | "uploadRecording" | "getPlaybackUrl" | "deleteStory">>;
 
 export type MemorySceneObject = Readonly<{
   id: string;

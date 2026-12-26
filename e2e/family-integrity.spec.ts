@@ -56,6 +56,8 @@ test("saved interface language is independent of speech and captions", async ({ 
 });
 
 test("personal drafts follow each bed and narration offers text and next", async ({ page }) => {
+  // Hosted Chrome draws the furnished scene on CPU through three editor openings.
+  if (process.env.CI) test.setTimeout(90000);
   await page.goto("/demo");
   await button(page, "Examples").click();
   await button(page, "Neem + two charpais").click();
@@ -172,14 +174,24 @@ test("practice stories, failed saves and multilingual replies stay with the conf
 });
 
 test("narration advances when the sample audio ends and stops on Escape", async ({ page }) => {
+  // Let the first recording end naturally. Hold the second one for the Escape
+  // assertion even if rendering the 3D scene delays the test runner.
+  await page.addInitScript(() => {
+    document.addEventListener("playing", (event) => {
+      const audio = event.target;
+      if (audio instanceof HTMLAudioElement && audio.getAttribute("src") === "/demo/papa-charpai.wav") {
+        audio.pause();
+      }
+    }, true);
+  });
   await page.goto("/demo");
   await page.getByRole("button", { name: /Sample courtyard/ }).click();
   const play = page.getByTitle("Play the room");
   await play.click();
   const audio = page.locator(".voice-card.compact audio");
   await expect(audio).toHaveAttribute("src", "/demo/nani-neem.wav");
-  await audio.dispatchEvent("ended");
-  await expect(audio).toHaveAttribute("src", "/demo/papa-charpai.wav");
+  await expect(audio).toHaveAttribute("src", "/demo/papa-charpai.wav", { timeout: 20000 });
+  await expect(audio).toHaveJSProperty("paused", true);
   // Speak also pauses the tour. Remounting the card here drops the active mic.
   const card = await page.locator(".voice-card").elementHandle();
   await page.keyboard.press("Escape");

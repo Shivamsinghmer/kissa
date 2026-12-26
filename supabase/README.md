@@ -1,6 +1,6 @@
 # Kissa database: migrations, environment and rollback
 
-Nine migrations are checked in. The shared development database was last reported at seven, applied through the SQL Editor without a CLI ledger. Inspect the schema and back up before rollout. On that baseline, apply only 8 and 9 in order, before deploying the new app. On failure keep the previous build and restore the development snapshot. Never replay migrations on an existing installation.
+The shared Kissa project has all nine migrations as of Dec 26. The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
 
 ## Migration order
 
@@ -106,14 +106,11 @@ Run the same `copy` for `room_members`, `room_stories`, `room_questions` and `ro
 
 The [earlier two-device trial](../team/SHIVAM.md#two-device-check--dec-26) covered separate email sessions, invite redemption and replay, preview, approval, reload and undo before migrations 8 and 9.
 
-Still awaiting evidence for this revision
+### December 26 production rollout
 
-- Repeat the two-account trial after migrations 8 and 9. Include concurrent redemption, stale revision refusal and guest stories after moving the second bed.
-- Confirm Realtime delivery separately from polling.
-- No recording has been stored, no signed playback link has been minted, and no storage policy has been exercised.
-- Caption caching has only been proven against a fake store and a fake provider.
+The encrypted backup covered existing layouts, stories, recording metadata, function definitions, grants and Storage policies. Both prior layouts passed a preflight on an isolated copy. A transactional rehearsal rolled back cleanly before the live commit. The two original layouts, revisions, history and one pending preview matched the backup after rollout. The audio bucket remains private.
 
-A deploy is not "done" on the strength of CI. The four room flows have to be clicked through on the deployed preview, and this file should be corrected the moment one of them fails.
+The production server has `KISSA_AUDIO=1`. Only enable it on another environment after repeating the [live checks](../TESTING.md#production-verification). To suspend the API, turn off the flag and redeploy that environment. Existing signed links expire separately. The UI still needs the private recording consent and playback controls. Keep test identities and recording links out of public evidence.
 
 ## Failed checks so far
 

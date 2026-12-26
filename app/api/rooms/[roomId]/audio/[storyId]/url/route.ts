@@ -48,7 +48,7 @@ export async function GET(
     return Response.json({
       url: signed.signedUrl,
       expiresIn: PLAYBACK_SECONDS,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return toResponse(error);
   }
