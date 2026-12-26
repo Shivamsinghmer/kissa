@@ -19,6 +19,7 @@
 - [x] Deploy and [check the merged app](HANDOFF.md#production-check--dec-26) including #28–#32. Verify two-tab sync, comparison, discard, approval, empty memories, reload and undo on one laptop account.
 - [x] [Two live accounts](docs/day-2-live-check.md) verified invitation redemption, guest restrictions, proposal review, reload, undo, and reconnect. The guest viewport ran on the laptop.
 - [ ] Repeat on physical Android against production. Check actual membership removal across open screens with Nandi.
+- [ ] X draft, unsent — “Two charpais, two different memories. We’re testing that Kissa keeps each draft on the right bed and reads back the one you saved. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Check the social claim and project update against [#36](https://github.com/Shivamsinghmer/kissa/pull/36) once CI passes. Both unsent.
 - [ ] X draft, unsent — “In Kissa, we moved the second charpai and undid the move while a guest was offline. When they reconnected, the story, question and Marathi reply were still on that bed. Tested with two live accounts. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - [ ] Social claim, unsent. Check for a new approved post URL and duplicates.
 - [ ] Project update, unsent. Verify the two-device result and attach the public PRs. Never include an invite link.

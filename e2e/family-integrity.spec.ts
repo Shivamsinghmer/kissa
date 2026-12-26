@@ -56,6 +56,8 @@ test("saved interface language is independent of speech and captions", async ({ 
 });
 
 test("personal drafts follow each bed and narration offers text and next", async ({ page }) => {
+  // Hosted Chrome draws the furnished scene on CPU through three editor openings.
+  if (process.env.CI) test.setTimeout(90000);
   await page.goto("/demo");
   await button(page, "Examples").click();
   await button(page, "Neem + two charpais").click();
