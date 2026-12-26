@@ -71,7 +71,7 @@ For independent development, create `app/dev/memories/page.tsx` if you need a vi
 
 ## December 26 · Write, ask and answer
 
-Local implementation on `fix/merged-review` covers [the panel](../components/memories/MemoryPanel.tsx), [practice storage](../lib/memories/practice.ts) and multilingual reply history. [Browser tests](../e2e/family-integrity.spec.ts) simulate a lost acknowledgement, retry and reload. Verify shared writes on two real accounts after [migration 8](../supabase/README.md). Use fictional stories only.
+The implementation merged in [PR #33](https://github.com/Shivamsinghmer/kissa/pull/33) covers [the panel](../components/memories/MemoryPanel.tsx), [practice storage](../lib/memories/practice.ts) and multilingual reply history. [Browser tests](../e2e/family-integrity.spec.ts) simulate a lost acknowledgement, retry and reload. Verify shared writes on two real accounts after [migration 8](../supabase/README.md). Use fictional stories only.
 
 - [x] Build **Add a story** with original text, language and save/cancel. Reject blank text, prevent duplicate submits and retain unsaved edits after a network failure. Ask before discarding a dirty draft on close or object switch.
 - [x] Build **Ask a question** and **Answer**. Keep the original question visible with its replies. Mark it answered only after a successful save. Use stable record IDs so a retry cannot append duplicate copies.
@@ -79,6 +79,15 @@ Local implementation on `fix/merged-review` covers [the panel](../components/mem
 - [ ] Verify the overlay with Shivam. It should receive taps and scroll gestures without moving the camera. Never offer story editing on an unaccepted object preview.
 
 **Pass** when cancel makes no write, a failed write offers retry and the original story stays on the correct bed after a move.
+
+### Day 2 follow-up · `feat/memories-answers`
+
+- [MemoryPanel](../components/memories/MemoryPanel.tsx) clears displayed memories, drafts and playback on an access denial and ignores late write results after the room, object, or client changes.
+- [Browser regressions](../e2e/memories-room.spec.ts) cover simulated revocation and sign-out, late reads, and touch and scroll isolation from the 3D canvas. Physical-phone review with Shivam and live account verification are pending.
+- Local checks passed 181 unit tests, the production build, and 22 browser tests across Memories, family integrity, and private audio. The browser tests used a separately started fixture server.
+- Outreach note. This follow-up covers access handling and regression tests for the existing Memories feature. A separate post, social claim and project update remain unsent.
+- Review follow-up for [#42](https://github.com/Shivamsinghmer/kissa/pull/42). [PrivateAudio](../components/memories/PrivateAudio.tsx) now tells the panel when playback reports lost room access. Three simulated browser cases passed for denied access, expired sessions and missing recordings. Repeat with live membership withdrawal when a second device is available.
+- Unsent X draft — “In Kissa, losing room access should hide a story even if you find out by tapping Play. If only the recording is gone, you can still read the story. We tested both cases in Chrome. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Social and project checks remain queued. Five post links have already been submitted for Dec 26.
 
 ## December 27 · Connect saved stories and languages
 
