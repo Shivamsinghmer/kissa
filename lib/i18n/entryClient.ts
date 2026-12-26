@@ -9,6 +9,7 @@ import {
   type CreatedRoom,
   type Preferences,
   type KissaClient,
+  type SessionUser,
 } from "../contracts/rooms";
 import { languageSchema } from "../languages";
 import { z } from "zod";
@@ -34,6 +35,15 @@ function guestIds(): string[] {
   return JSON.parse(sessionStorage.getItem(guestRooms) ?? "[]");
 }
 export const isDemoId = (id: string) => /^practice-[a-f0-9-]{36}$/.test(id);
+class RevokedInvitation extends Error {
+  readonly code = "invite_revoked";
+}
+
+function withInviteLock<T>(action: () => T) {
+  return navigator.locks
+    ? navigator.locks.request(prefix + "redeem", action)
+    : action();
+}
 const empty: Choices = {
   displayName: "",
   auto: true,
@@ -50,16 +60,33 @@ export function entryClient(live: boolean) {
   const shared = getClient(live ? "live" : "fixture", { signedIn: false });
   // One fictional user per browser. Demo state never enters the private client.
   let current = empty;
+  let identity: string | null | undefined;
+  let generation = 0;
+  let pendingProfile: Promise<Profile | null> | undefined;
+  function reset(id: string | null) {
+    identity = id;
+    generation++;
+    pendingProfile = undefined;
+    current = empty;
+  }
+  function checkAccount(start: number, id: string) {
+    if (start !== generation || (identity !== undefined && identity !== id))
+      throw new KissaError("unauthenticated", "Account changed.");
+  }
   async function profile(): Promise<Profile | null> {
+    const start = generation;
     if (live) {
       const { data, error } = await (await supabase()).auth.getUser();
       if (error || !data.user)
         throw new KissaError("unauthenticated", "Sign in again.");
+      checkAccount(start, data.user.id);
       const found = schema.safeParse(data.user.user_metadata?.kissa);
       current = found.success ? found.data : empty;
       return found.success ? { id: data.user.id, ...current } : null;
     }
     const p = await shared.getProfile();
+    if (!p) return null;
+    checkAccount(start, p.id);
     const found = schema.safeParse(
       JSON.parse(
         (visiting()
@@ -68,9 +95,10 @@ export function entryClient(live: boolean) {
       ),
     );
     current = found.success ? found.data : empty;
-    return found.success && p ? { ...p, ...current } : null;
+    return found.success ? { ...p, ...current } : null;
   }
   async function save(choices: Choices) {
+    const start = generation;
     const parsed = schema.parse(choices);
     if (live) {
       const { data, error } = await (
@@ -78,17 +106,34 @@ export function entryClient(live: boolean) {
       ).auth.updateUser({ data: { kissa: parsed } });
       if (error || !data.user)
         throw new KissaError("network", "Preferences unavailable.");
+      checkAccount(start, data.user.id);
       current = parsed;
       return { id: data.user.id, ...parsed };
     }
     const p = await shared.updatePreferences(parsed.preferences);
+    checkAccount(start, p.id);
     remember(parsed);
     current = parsed;
     return { ...p, ...parsed };
   }
   const client: KissaClient = {
     ...shared,
-    getProfile: profile,
+    onSessionChange(observer) {
+      return shared.onSessionChange((user) => {
+        const id = user?.id ?? null;
+        if (id !== identity) reset(id);
+        observer(user);
+      });
+    },
+    getProfile() {
+      // The provider and the page may both need the same restored profile.
+      if (pendingProfile) return pendingProfile;
+      const request = profile().finally(() => {
+        if (pendingProfile === request) pendingProfile = undefined;
+      });
+      pendingProfile = request;
+      return request;
+    },
     async updatePreferences(p: Partial<Preferences>) {
       return save({
         ...current,
@@ -158,6 +203,7 @@ export function entryClient(live: boolean) {
         const key = prefix + token;
         const info = JSON.parse(localStorage.getItem(key) ?? "null");
         if (!info) throw new KissaError("not_found", "Invalid");
+        if (info.revoked) throw new RevokedInvitation();
         if (info.used) throw new KissaError("invite_used", "Already used");
         if (Date.parse(info.expiresAt) <= Date.now())
           throw new KissaError("invite_expired", "Expired");
@@ -171,9 +217,7 @@ export function entryClient(live: boolean) {
         localStorage.setItem(key, JSON.stringify({ ...info, used: true }));
         return { roomId: info.id as string };
       }
-      return navigator.locks
-        ? navigator.locks.request(prefix + "redeem", redeem)
-        : redeem();
+      return withInviteLock(redeem);
     },
     async verifyCode(email, code) {
       const user = await shared.verifyCode(email, code);
@@ -187,14 +231,32 @@ export function entryClient(live: boolean) {
         sessionStorage.removeItem(guestSettings);
       }
       await shared.signOut();
-      current = empty;
+      reset(null);
     },
   };
   return {
     client,
+    async revokePracticeInvite(roomId: string, token: string) {
+      if (live || !isDemoId(token))
+        throw new KissaError("unavailable", "Practice invitations only.");
+      const rooms = await client.getMyRooms();
+      if (!rooms.some((r) => r.id === roomId && r.role === "host"))
+        throw new KissaError("denied", "Host required.");
+      return withInviteLock(() => {
+        const key = prefix + token;
+        const info = JSON.parse(localStorage.getItem(key) ?? "null");
+        if (info?.id !== roomId) throw new KissaError("not_found", "Invalid");
+        if (info.used) throw new KissaError("invite_used", "Already used");
+        localStorage.setItem(key, JSON.stringify({ ...info, revoked: true }));
+      });
+    },
     save,
     choices: () => current,
-    isPracticeGuest: () => !live && typeof window !== "undefined" && visiting(),
+    // The shared client exposes email for OTP hosts and no email for anonymous
+    // sessions. Practice guests have a synthetic email, so use their tab role.
+    canCreate(user: SessionUser | null | undefined) {
+      return !!user && (live ? !!user.email?.trim() : !visiting());
+    },
     async restore() {
       if (
         !live &&

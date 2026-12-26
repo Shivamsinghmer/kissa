@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Invite, KissaClient } from "../../lib/contracts/rooms";
+import { isKissaError, type Invite, type KissaClient } from "../../lib/contracts/rooms";
 import { useApp } from "../i18n/AppProviders";
 import s from "../ui/entry.module.css";
 export function InviteDialog({
@@ -12,7 +12,7 @@ export function InviteDialog({
   client: KissaClient;
   onClose: () => void;
 }) {
-  const { t, lang, dir } = useApp();
+  const { api, t, lang, dir } = useApp();
   const dialog = useRef<HTMLDialogElement>(null),
     field = useRef<HTMLInputElement>(null);
   const [link, set] = useState<Invite>(),
@@ -33,8 +33,21 @@ export function InviteDialog({
     say("");
     try {
       set(await client.createInvite(roomId));
-    } catch {
-      say(t.failed);
+    } catch (e) {
+      say(isKissaError(e, "denied") ? t.denied : t.failed);
+    } finally {
+      wait(false);
+    }
+  }
+  async function revoke() {
+    if (!link || busy) return;
+    wait(true);
+    try {
+      await api.revokePracticeInvite(roomId, link.token);
+      set(undefined);
+      say(t.revoked);
+    } catch (e) {
+      say(isKissaError(e, "invite_used") ? t.used : t.failed);
     } finally {
       wait(false);
     }
@@ -81,9 +94,12 @@ export function InviteDialog({
             <small>
               {t.expires} · {new Date(link.expiresAt).toLocaleString(lang)}
             </small>
-            <button className={s.primary} onClick={copy}>
+            <button className={s.primary} onClick={copy} disabled={busy}>
               {t.copy}
             </button>
+            {client.mode === "fixture" && (
+              <button disabled={busy} onClick={revoke}>{t.revoke}</button>
+            )}
           </>
         ) : (
           <button disabled={busy} className={s.primary} onClick={generate}>
