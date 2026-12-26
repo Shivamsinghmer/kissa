@@ -97,18 +97,40 @@ export function entryClient(live: boolean) {
     current = found.success ? found.data : empty;
     return found.success ? { ...p, ...current } : null;
   }
-  async function save(choices: Choices) {
+  async function save(choices: Choices, owner = identity) {
     const start = generation;
     const parsed = schema.parse(choices);
     if (live) {
-      const { data, error } = await (
-        await supabase()
-      ).auth.updateUser({ data: { kissa: parsed } });
-      if (error || !data.user)
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      if (!url || !key || !owner)
+        throw new KissaError("unauthenticated", "Sign in again.");
+      const { auth } = await supabase();
+      const { data: { session } } = await auth.getSession();
+      if (!session || session.user.id !== owner)
+        throw new KissaError("unauthenticated", "Account changed.");
+      // Verify the exact bearer used by the PUT. SDK updateUser would read
+      // the active session again and could pick up another tab's account.
+      const token = session.access_token;
+      const { data, error } = await auth.getUser(token);
+      if (error || data.user?.id !== owner)
+        throw new KissaError("unauthenticated", "Account changed.");
+      checkAccount(start, owner);
+      const response = await fetch(url.replace(/\/+$/, "") + "/auth/v1/user", {
+        method: "PUT",
+        redirect: "error",
+        headers: {
+          apikey: key,
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ data: { kissa: parsed } }),
+      });
+      if (!response.ok || (await response.json()).id !== owner)
         throw new KissaError("network", "Preferences unavailable.");
-      checkAccount(start, data.user.id);
+      checkAccount(start, owner);
       current = parsed;
-      return { id: data.user.id, ...parsed };
+      return { id: owner, ...parsed };
     }
     const p = await shared.updatePreferences(parsed.preferences);
     checkAccount(start, p.id);
@@ -209,12 +231,20 @@ export function entryClient(live: boolean) {
           throw new KissaError("invite_expired", "Expired");
         if (!readPracticeRooms().some((r) => r.id === info.id))
           throw new KissaError("denied", "No access");
-        if (visiting())
-          sessionStorage.setItem(
-            guestRooms,
-            JSON.stringify([...new Set([...guestIds(), info.id])]),
-          );
+        const membership = visiting()
+          ? JSON.stringify([...new Set([...guestIds(), info.id])])
+          : null;
+        // Consume before granting access. Roll back a failed tab write while
+        // still holding the lock, never undo a competing tab's redemption.
         localStorage.setItem(key, JSON.stringify({ ...info, used: true }));
+        if (membership) {
+          try {
+            sessionStorage.setItem(guestRooms, membership);
+          } catch (error) {
+            if (navigator.locks) localStorage.setItem(key, JSON.stringify(info));
+            throw error;
+          }
+        }
         return { roomId: info.id as string };
       }
       return withInviteLock(redeem);
@@ -237,7 +267,7 @@ export function entryClient(live: boolean) {
   return {
     client,
     async revokePracticeInvite(roomId: string, token: string) {
-      if (live || !isDemoId(token))
+      if (live || !isDemoId(token) || !navigator.locks)
         throw new KissaError("unavailable", "Practice invitations only.");
       const rooms = await client.getMyRooms();
       if (!rooms.some((r) => r.id === roomId && r.role === "host"))
@@ -247,7 +277,8 @@ export function entryClient(live: boolean) {
         const info = JSON.parse(localStorage.getItem(key) ?? "null");
         if (info?.id !== roomId) throw new KissaError("not_found", "Invalid");
         if (info.used) throw new KissaError("invite_used", "Already used");
-        localStorage.setItem(key, JSON.stringify({ ...info, revoked: true }));
+        // Older tabs know only the used flag. They must also refuse this link.
+        localStorage.setItem(key, JSON.stringify({ ...info, revoked: true, used: true }));
       });
     },
     save,

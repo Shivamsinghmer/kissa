@@ -174,7 +174,7 @@ function Guard({
   );
 }
 export function Login() {
-  const { api, live, user, t, setLang, lang } = useApp(),
+  const { api, live, user, t, setLang, lang, languageVersion } = useApp(),
     router = useRouter();
   const [email, setEmail] = useState(""),
     [code, setCode] = useState(""),
@@ -197,12 +197,13 @@ export function Login() {
       router.replace("/dashboard");
       return;
     }
+    const version = languageVersion();
     let current = true;
     api.client
       .getProfile()
       .then((p) => {
         if (!current) return;
-        if (p) setLang(p.preferences.interface);
+        if (p && languageVersion() === version) setLang(p.preferences.interface);
         router.replace(p ? "/dashboard" : "/onboarding");
       })
       .catch(() => {
@@ -384,7 +385,7 @@ export function Login() {
   );
 }
 function PreferencesForm({ first }: { first: boolean }) {
-  const { api, t, setLang, lang } = useApp(),
+  const { api, t, setLang, lang, user } = useApp(),
     router = useRouter();
   const [name, write] = useState(""),
     [prefs, change] = useState({ ...DEFAULT_PREFERENCES, interface: lang }),
@@ -418,7 +419,7 @@ function PreferencesForm({ first }: { first: boolean }) {
     wait(true);
     say("");
     try {
-      await api.save({ displayName: name.trim(), preferences: prefs, auto });
+      await api.save({ displayName: name.trim(), preferences: prefs, auto }, user?.id);
       setLang(prefs.interface);
       router.replace("/dashboard");
     } catch {
@@ -573,8 +574,9 @@ function List() {
       } catch (e) {
         if (!ok) return;
         set(undefined);
-        open("");
-        say(isKissaError(e, "denied") ? t.denied : t.failed);
+        const lost = isKissaError(e, "denied") || isKissaError(e, "unauthenticated");
+        if (lost) open("");
+        say(lost ? t.denied : t.failed);
       } finally {
         pending = false;
       }
