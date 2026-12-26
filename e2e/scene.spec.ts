@@ -16,10 +16,94 @@ async function saved(page: Page) {
 }
 
 test.use({ hasTouch: true });
+test("a practice host and invited guest compare, discard and approve after an interrupted write", async ({
+  page, context,
+}) => {
+  test.setTimeout(120000);
+  const other = await context.newPage();
+  const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
+  await other.setViewportSize({width:390,height:844});
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("editor@example.invalid");
+  await button(page,"Send code").click();
+  await expect(page.getByText(/Practice code/)).toBeVisible();
+  await page.getByLabel("Email code").fill("123456");
+  await button(page,"Verify code").click();
+  await page.getByLabel("Display name").fill("Meera");
+  await button(page,"Continue").click();
+  await page.getByRole("link",{name:"Create a place",exact:true}).click();
+  await page.getByLabel("Place name").fill("Dadi’s courtyard");
+  await button(page,"Create a place").click();
+  await expect(page).toHaveURL(/\/room\/practice-/);
+  await button(page,"Invite").click();
+  await button(page,"Create invitation").click();
+  const invitation = await page.getByRole("dialog").locator("input").inputValue();
+  await button(page,"Close").click();
+  await other.goto(invitation);
+  await button(other,"Join as a guest").click();
+  await expect(other).toHaveURL(page.url());
+  await expect(button(other,"Invite")).toHaveCount(0);
+  await expect(other.getByText("Revision 0")).toBeVisible();
+  const share = async (asset: string) => {
+    await page.getByLabel("Add to room").selectOption(asset);
+    await button(page, "Share preview across tabs").click();
+    await expect(button(other, "Approve")).toBeVisible();
+    await expect(other.getByText("Revision 0")).toBeVisible();
+  };
+  await share("left");
+  await button(other, "Compare with saved room").click();
+  await expect(other.getByLabel("Select object")).toHaveCount(0);
+  await expect(button(other,"Approve")).toHaveCount(0);
+  await button(other, "View preview").click();
+  await button(other, "Discard").click();
+  await expect(page.getByLabel("Add to room")).toBeVisible();
+  await share("back");
+  await other.reload();
+  await expect(other.getByText(/Shared preview/)).toBeVisible();
+  await button(other,"Floor plan").click();
+  await expect(button(other, "Approve")).toBeInViewport();
+  await other.screenshot({path:"test-results/shared-preview.png", animations:"disabled"});
+  await other.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith("kissa:floor-plan:v1:practice-")) {
+        Storage.prototype.setItem = write;
+        throw new DOMException("Interrupted", "QuotaExceededError");
+      }
+      return write.call(this, key, value);
+    };
+  });
+  await button(other,"Approve").click();
+  await expect(other.getByRole("main").getByRole("alert")).toContainText("Couldn’t save");
+  for (const p of [page, other]) {
+    await expect(p.getByText("Revision 0")).toBeVisible();
+    await expect(button(p,"Approve")).toBeVisible();
+  }
+  await button(other,"Approve").click();
+  await expect(page.getByText("Revision 1")).toBeVisible();
+  for (const p of [page, other]) {
+    await p.reload();
+    await expect(p.getByText("Revision 1")).toBeVisible();
+    const list = p.getByLabel("Select object");
+    await expect(list.locator("option[value=left-1]")).toHaveCount(0);
+    await expect(list.locator("option[value=back-1]")).toHaveCount(1);
+    await list.selectOption("back-1");
+    await expect(p.locator("aside")).toHaveAttribute("data-object-id","back-1");
+    await expect(p.locator("aside")).toHaveAttribute("data-object-label","Back wall");
+  }
+  await button(page,"Undo").click();
+  await expect(other.getByText("Revision 2")).toBeVisible();
+  await expect(other.getByLabel("Select object")).toHaveCount(0);
+  await expect(other.locator("aside")).not.toHaveAttribute("data-object-id","back-1");
+  await page.goto("/room/demo-home");
+  await expect(page.getByText("Revision 0")).toBeVisible();
+});
+
 test("a spoken or typed move waits for the right charpai", async ({ page }) => {
   await page.goto("/demo");
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  await click("Examples");
   await click("Neem + two charpais");
   await click("Preview");
   await click("Keep changes");
@@ -339,13 +423,18 @@ test("voice view resolves the correct charpai after switching views", async ({
   page,
 }) => {
   await page.goto("/demo");
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
   await page.getByText("Neem + two charpais").click();
   await page.getByRole("button", { name: "Preview" }).click();
   await page.getByText("Keep changes").click();
   const picker = page.getByRole("combobox", { name: "Objects", exact: true });
   await picker.selectOption("bed-1");
   await page.getByRole("button", { name: "Voices" }).click();
-  await expect(page.getByText("Papa", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Nobody has described/)).toBeVisible();
+  await page.getByRole("button", { name: "Add a memory" }).click();
+  await page.getByLabel("Describe a detail").fill("First bed");
+  await page.getByRole("button", { name: "Save memory" }).click();
+  await expect(page.locator(".voice-card .original")).toHaveText("First bed");
   await expect(page.locator("canvas")).toBeVisible();
   await picker.selectOption("bed-2");
   await expect(page.getByText(/Nobody has described/)).toBeVisible();

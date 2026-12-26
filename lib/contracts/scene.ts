@@ -21,6 +21,8 @@ const openingSchema = z
   .strictObject({
     ...transform,
     asset: z.enum(["door", "window"]),
+    // Older layouts encode this in the opening ID. New opaque IDs cannot.
+    kitchen: z.literal(true).optional(),
     wallId: id,
     // Distance from the start of the wall to the centre of the opening.
     offset: z.number().min(0).max(24),

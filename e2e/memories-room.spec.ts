@@ -19,6 +19,11 @@ test("opens object memories from the saved room scene with scoped IDs", async ({
   await objectPicker.selectOption("neem-1");
   const memoriesButton = page.getByRole("button", { name: "Open memories" });
   await expect(memoriesButton).toBeVisible();
+  await page.getByRole("button", { name: "Right 25 cm" }).click();
+  await expect(page.getByRole("button", { name: "Keep changes" })).toBeVisible();
+  await expect(memoriesButton).toHaveCount(0);
+  await page.getByRole("button", { name: "Discard", exact: true }).click();
+  await expect(memoriesButton).toBeVisible();
   await memoriesButton.click();
 
   const neemPanel = page.getByRole("dialog", { name: "Neem tree" });

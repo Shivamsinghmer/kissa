@@ -1,5 +1,11 @@
 # Kissa handoff · Dec 26 · Day 2
 
+### Courtyard sample isolation · awaiting review
+
+On `fix/demo-sample-isolation`, [the studio](app/studio.tsx) opens blank or restores an accepted local layout. Open **Sample courtyard** for fictional speakers or **Examples** for command prompts. Copying a layout leaves sample stories behind. Personal notes still last only until reload. Private room storage is unchanged.
+
+The build, 146 unit tests, 39 browser tests and simulated microphone checks passed. After the final styling and draft check, the build and ten focused browser tests passed again. Review the preview on phone and desktop before rollout. [Outreach remains queued](TASKS.md#courtyard-sample-review).
+
 ### Local Sarvam work on `feat/sarvam-memory-tools`
 
 Verification passed for 144 unit tests, production build, 38 browser tests, 25 live checks and a separate fictional Cowork exchange. The final keyboard and contrast fixes passed the six focused editor tests and the isolated simulated microphone check. [Verification notes](TESTING.md) distinguish the stand-in family run from the untested two-account flow.
@@ -11,6 +17,17 @@ Run `npm ci` after switching branches. Use the existing Kissa interview and arch
 **BRX Devs** builds **Kissa** for Call Family More. [#1](https://github.com/Shivamsinghmer/kissa/pull/1), [#2](https://github.com/Shivamsinghmer/kissa/pull/2), [#11](https://github.com/Shivamsinghmer/kissa/pull/11), [#20](https://github.com/Shivamsinghmer/kissa/pull/20) and [#21](https://github.com/Shivamsinghmer/kissa/pull/21) are merged. [Main verification passed](https://github.com/Shivamsinghmer/kissa/actions/runs/51830858706) at `68978dc`. Start fresh branches from main. See [the sprint board](TASKS.md#day-2--dec-26) for individual assignments.
 
 The public tour begins at `/`. Choose **Try a courtyard** for `/demo` or **Start a place** for the practice sign-in flow. The editor at `/room/demo-home` stores layouts locally. Shared editing is the next milestone.
+
+## Shared database · Dec 26
+
+The owner confirmed Kissa main is the shared development database. Before applying SQL, only the initial rooms table and its two policies were present. There was no Supabase migration ledger. **Do not replay these files.** Compare the live schema before any future CLI migration.
+
+Shivam applied the five pending files from [PR #24 at 5b635f5](https://github.com/Shivamsinghmer/kissa/tree/5b635f5f027930df377b8573d980c6fc12f955e4/supabase/migrations) in one SQL Editor transaction, in timestamp order. Membership, scene objects and Realtime, memories, private audio and story languages are now installed. The original rooms table was preserved. Use the corrected SQL from that commit for fresh environments until the changes merge.
+
+- [rooms.sql](supabase/tests/rooms.sql) passed on the shared project. The owner could read the fictional room, an unrelated account could not and the test user was gone after rollback.
+- Verified the layout revision index, the three-argument decision function and removal of the two-argument version. All 13 public tables had row level security enabled. Realtime included room events. No room was missing an active host matching its owner.
+- The kissa-audio bucket was private and all three storage policies were present. Upload, consent and playback still need end-to-end testing. No feature flags changed.
+- Two guests joined at revision zero and replay was rejected in isolated PostgreSQL with simulated Auth and Storage. Repeat on two devices with real sessions. Check discard, accept, reload, interrupted saves and undo before enabling private editing.
 
 ## Public review
 
@@ -30,7 +47,7 @@ For walk follow-ups, signed-out visitors get local questions. The server checks 
 
 The integration draft for Janvi is “Move the charpai and listen as the camera follows the story. We paired Kissa’s courtyard lighting with a smaller speaker card so you can see the room while you listen. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”. This draft remains unused. The merged build has a project receipt.
 
-Public main branch at https://github.com/Shivamsinghmer/kissa. Start with README.md. The original PLAN.md is the proposed sprint, not a completion report. Review ARCHITECTURE.md, FLOW.md, DESIGN.md and REVIEW.md. Every signoff is pending.
+Public main branch at https://github.com/Shivamsinghmer/kissa. Start with README.md. The original PLAN.md describes the proposed sprint. Review ARCHITECTURE.md, FLOW.md, DESIGN.md and [REVIEW.md](REVIEW.md). Shivam approved the practice editor architecture. Nandi’s review of [PR #23](https://github.com/Shivamsinghmer/kissa/pull/23) was requested.
 
 ## Two storeys and story languages
 
@@ -60,7 +77,7 @@ Node 24 on Windows. The baseline includes mocked provider checks, mobile and des
 
 1. Review [open decisions](REVIEW.md) together. Check individual registration and team instructions. Anshika collects volunteer phrases and Janvi schedules a family session.
 2. Nandi and Anshika verify email sign-in, reload and logout. See [database status](supabase/README.md#migration-order). Verify the migration history before making changes. Resolve the create/join revision collision documented in [Nandi’s guide](team/NANDI.md#december-26--rooms-invitations-and-shared-approval).
-3. Shivam and Nandi agree on stored object IDs, geometry, revision checks and undo. The read path reconstructs the old asset list. The base live client still declines proposals, decisions and undo. Keep private editing disabled until a confirmed transform survives a fresh read.
+3. Try **Share preview across tabs** in `/room/demo-home`. Shivam’s [editor notes](team/SHIVAM.md#shared-room-editor--featshared-room-editor) cover the versioned layout, object selection and paired review test. The practice store uses a single browser profile. The base live client still returns an asset list and declines proposals, decisions and undo. Review the contract with Nandi before enabling private edits.
 4. Anshika’s dashboard and host invite dialog are merged. Verify the explicit join on two devices and check guest access after reopening. Practice tabs share a browser profile.
 5. Janvi builds the object-specific panel from [the fixture contract](lib/contracts/rooms.ts). Shivam supplies the selection callback. Test the two beds, stale loads and a failed save. The demo card and temporary walk replies do not provide saved room stories.
 6. Test both charpais on a physical phone, then record the two-device acceptance result and review the already submitted claims. Use [the checklist](TASKS.md) before new outreach.

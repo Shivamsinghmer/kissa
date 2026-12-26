@@ -6,7 +6,9 @@
 
 Start with the [illustrated tour](docs/review/entry/full.jpg) at `/`. Switch between the house, floor plan and bedroom. Choose one of the four Kissa screenshots in **Memories** to hear its Hindi sample. Switch between the village and city at the bottom of the page. The interactive 3D scene opens in `/demo`. **Languages** changes the captions independently. Choose **Start a place** to try sign-in and invitations.
 
-Choose **Try a courtyard** to open `/demo`. In the studio, choose **Play the room** to hear the four [generated family voices](public/demo/README.md), or **Add a memory** to attach text for this session. **Use this courtyard** previews the example as a starting layout. A new description starts your own scene. Only confirmed layouts enter the editor history. Open **Voices** on a saved scene to hear its stories.
+Choose **Try a courtyard** to open `/demo`. Start with a blank scene or continue a layout saved in this browser. Describe the place, open **Examples** for prompts or choose **Add objects**. Only confirmed layouts enter the history. **Add a memory** saves text for this tab until reload. With objects in the scene, open **Voices** to add or read a memory.
+
+From a blank scene, choose **Sample courtyard → Play the room** to hear four [generated family voices](public/demo/README.md). **Exit sample** returns to your own workspace. **Use this courtyard** previews the layout alone. The fictional stories and any edits inside the sample stay out of your workspace.
 
 Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. Start cooking, answer the memory prompt and visit the family album in the sitting room. Choose **Build house** to preview another layout. Replies last for the current walk.
 

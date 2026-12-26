@@ -4,6 +4,15 @@
 
 ## Start here
 
+### Courtyard sample review
+
+Dec 26 · `fix/demo-sample-isolation` · [Editor](app/studio.tsx) · [Regression checks](e2e/studio.spec.ts)
+
+- [x] Check a clean start, personal drafts, sample exit, layout copy and reload. Check that a story on the first charpai leaves the second empty.
+- [ ] X draft, unsent — “Your courtyard starts with your memories. In Kissa you can try a sample, borrow its layout and tell your own stories about the objects you keep. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social claim, unsent. Wait for approval and check the published URL for duplicates.
+- [ ] Project update, unsent. Verify the merged demo and public evidence first. No new Sarvam product or points claimed.
+
 ### Story tools review queue
 
 Dec 26 · `feat/sarvam-memory-tools` · [Setup](docs/story-tools.md) · [Testing](TESTING.md) · [Leaderboard checks](HACKATHON.md#product-evidence-for-shivams-next-update)
@@ -32,6 +41,8 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 | Change | Owner | X draft / URL | Social / project review | Verified points |
 |---|---|---|---|---|
+| [Shared database verification](HANDOFF.md#shared-database--dec-26) and handoff | Shivam | Unsent draft — “Who can see a family room? We checked that its owner could open it and an unrelated account couldn’t. Kissa’s audio bucket is private. Next up, two devices and one invitation. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” | Social and project updates queued for review with two-device evidence. No new submissions. | Unverified |
+| [Practice room review #23](https://github.com/Shivamsinghmer/kissa/pull/23), df8d15d and handoff | Shivam | [Day 2 practice preview](https://x.com/ShivamSinghMer/status/2136708148409090551) | Sarvam acknowledged the social and project updates Dec 26 around 11:49 IST. Do not resubmit. | Pending review |
 | [Studio keyboard controls #22](https://github.com/Shivamsinghmer/kissa/pull/22) and Day 2 handoff | Shivam | “Press Space to hear a story in Kissa’s courtyard. Our next test is whether two people can reopen the same room and see the same charpai. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” | Draft only. Check keyboard playback before publication. Social and project updates unsent. | Unverified |
 | 2:16 illustrated film, 720p with Bulbul voices | Shivam | [The charpai by the kitchen](https://x.com/ShivamSinghMer/status/2136528289061847432) | Social receipt confirmed Dec 25 around 23:54 IST. Submitted once. Five approved posts per day count | Unverified |
 | [Courtyard integration #11](https://github.com/Shivamsinghmer/kissa/pull/11) and [entry flow #20](https://github.com/Shivamsinghmer/kissa/pull/20) | Shivam and Anshika | [Integration draft](HANDOFF.md#integration-checks-for-11-and-20) | Merged and covered by the project update. Separate draft unsent | Unverified |
@@ -60,7 +71,9 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 - [ ] Everyone records a decision in [REVIEW.md](REVIEW.md), confirms individual Luma registration and checks the Discord team instructions. Agree who can approve an edit and what happens to discarded previews.
 - [x] Published the [announcement](https://x.com/ShivamSinghMer/status/2136349460162871370), opened the public repository and submitted project and social updates. The announcement earned four points. The original project entry credited 105B, Saaras and Translate. See the receipts above.
-- [ ] Verify BRX Devs, Building status, live link, film, product, language and post approvals on the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) and [wall](https://www.sarvam.ai/year-end-hackathon/wall). The [recorded snapshots](HACKATHON.md#language-and-house-demos) of 84 and 129 points are historical. Do not resubmit existing links.
+- [x] Verified BRX Devs on the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) on Dec 26 around 11:38 IST, before the Day 2 post. Building, rank 85, 189 points across two build days. The [84 and 129 point snapshots](HACKATHON.md#language-and-house-demos) are historical.
+- [ ] Check the [wall](https://www.sarvam.ai/year-end-hackathon/wall) and leaderboard after review. Five posts earned 20 points in total. Individual approvals for all prior URLs could not be established. Do not resubmit existing links.
+- Checkpoint 1 was reported submitted by Shivam. The [Tally form](https://tally.so/r/M15ypk) is closed. No independent receipt was located. Verification only.
 
 ### Day 1 record
 
@@ -73,9 +86,13 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 **Goal** — Two people on separate devices open one private room, agree on a change and reopen the same saved layout. Practice tabs alone cannot establish this.
 
+The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 combined for languages, live link, demo and README, 34/50 for the project, 10 for feedback and 20 for posts. Sarvam listed 10 Indian languages and five products (105B, Prism, Saaras, Bulbul and Mayura / Sarvam Translate). No separate Token Factory credit was visible.
+
 - [x] Shivam shipped snapped placement, walls, windows, doors, local undo, room navigation and the host invite dialog. Anshika connected account preferences, room creation and click-to-join screens. Nandi supplied route handlers, SQL and a Realtime adapter.
-- [ ] **Nandi** — Resolve the event revision collision in [membership SQL](supabase/migrations/202612251200_membership.sql). Verify access and single-use joins, then return stable object snapshots, implement shared proposal decisions and undo, and test Realtime reconnect.
-- [ ] **Shivam** — Agree on the snapshot format with Nandi. Connect the editor to confirmed revisions, recover from stale or interrupted saves, and test a discarded wall, an accepted wall and shared undo.
+- [x] **Nandi and Shivam** — [PR #24](https://github.com/Shivamsinghmer/kissa/pull/24) fixes the join collision and the duplicate decision function. The [development database](HANDOFF.md#shared-database--dec-26) now has all five pending migrations. The rollback isolation test passed and the audio bucket is private.
+- [ ] **Nandi** — Verify access and single-use joins with real sessions, then return stable object snapshots, implement shared proposal decisions and undo, and test Realtime reconnect.
+- [x] **Shivam** — Added [practice review](team/SHIVAM.md#shared-room-editor--featshared-room-editor), confirmed-layout reads, stale preview handling and interrupted approval recovery. The editor exposes the confirmed object ID and label for Janvi.
+- [ ] **Shivam and Nandi** — Review the proposed versioned layout and wire up backend persistence. With Anshika, repeat the wall, reload and undo sequence on separate devices using a real invitation.
 - [ ] **Anshika** — Validate real sign-in, preferences, create and invite on two devices. Check used, expired, denied and revoked links. Verify both users reopen the same room and sign-out clears private data.
 - [ ] **Janvi** — Add write, ask and answer to the panel. Key state by room and object, guard unsaved drafts and stale reads, and test retry without duplicate writes. Coordinate the overlay with Shivam. Collect fictional two-device evidence and draft the next post.
 - [ ] **Together** — Reopen after a disconnect. Confirm the same revision, one copy of the accepted wall, no discarded wall and a bed-two story that follows its bed. Check that an unrelated account receives no room or events. Record the result, keep a public Day 2 commit and verify Building eligibility before making a new claim.

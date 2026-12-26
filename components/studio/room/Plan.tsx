@@ -131,7 +131,7 @@ export function Plan({
                 strokeWidth=".07"
                 paintOrder="stroke"
               >
-                {objectLabel(o, hi ? "hi" : "en")}
+                {objectLabel(o, hi ? "hi" : "en", objects)}
               </text>
             )}
           </g>

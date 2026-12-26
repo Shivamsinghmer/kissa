@@ -3,7 +3,7 @@ import { Wordmark } from "../../ui/Wordmark";
 import { RoomNavigation } from "../../invites/RoomNavigation";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   PanelsTopLeft,
@@ -69,6 +69,26 @@ export default function RoomEditor({
   roomId: string;
   mode: Mode;
 }) {
+  const state = useRoom(roomId, mode);
+  return (
+    <Editor
+      key={roomId + ":" + state.epoch}
+      roomId={roomId}
+      mode={mode}
+      state={state}
+    />
+  );
+}
+
+function Editor({
+  roomId,
+  mode,
+  state,
+}: {
+  roomId: string;
+  mode: Mode;
+  state: ReturnType<typeof useRoom>;
+}) {
   const [hi, language] = useState(false);
   const lang = hi ? "hi" : "en";
   const t = (en: string, hindi: string) => (hi ? hindi : en);
@@ -81,29 +101,35 @@ export default function RoomEditor({
     [mode],
   );
   const [draft, stage] = useState<Draft | null>(null);
+  const [compare, setCompare] = useState<string | null>(null);
   const [map, toggle] = useState(false);
   const [reset, center] = useState(0);
   const [busy, wait] = useState(false);
-  const [error, warn] = useState<"fit" | "save" | "refresh" | null>(null);
-  const { room, status, setRoom, reload } = useRoom(roomId, mode);
+  const saving = useRef(false);
+  const [error, warn] = useState<"fit" | "save" | "refresh" | "check" | null>(
+    null,
+  );
+  const { room, status, setLocal, reload, commit } = state;
   const local = mode === "local";
-  const stale = !!draft && draft.baseRevision !== room?.revision;
+  const editable = !!room?.canEdit;
+  const pending = room?.pending;
+  const stale = !!draft && (!!pending || draft.baseRevision !== room?.revision);
   const current = stale ? null : draft;
-  const items = current?.objects ?? room?.objects ?? [];
+  const reviewing = !draft && pending && editable ? pending : null;
+  const comparing = !!reviewing && compare === reviewing.id;
+  const items =
+    current?.objects ??
+    (comparing ? null : reviewing?.objects) ??
+    room?.objects ??
+    [];
+  useEffect(() => {
+    if (!room) return;
+    if (!room.canEdit) stage(null);
+    if (id && !room.objects.some((o) => o.id === id)) select(null);
+  }, [room, id]);
   const objects = solids(items),
     ports = items.filter(isOpening);
   const selected = objects.find((o) => o.id === id);
-  const memoryObject = objects.find(
-    (object) =>
-      object.id === memoryObjectId &&
-      (object.asset === "neem" || object.asset === "charpai") &&
-      room?.objects.some((saved) => saved.id === object.id),
-  );
-  const canOpenMemories =
-    !!selected &&
-    !draft &&
-    (selected.asset === "neem" || selected.asset === "charpai") &&
-    room?.objects.some((object) => object.id === selected.id);
   const floor = objects.find((o) => o.asset === "floor");
   const [width, , depth] = floor?.size ?? [8, 0, 6];
   const opening = ports.find((o) => o.wallId === id);
@@ -118,10 +144,31 @@ export default function RoomEditor({
     (o) =>
       JSON.stringify(o) !==
         JSON.stringify(room?.objects.find((p) => p.id === o.id)) ||
-      (edit?.type === "opening" && edit.wallId === o.id),
+      JSON.stringify(ports.find((p) => p.wallId === o.id)) !==
+        JSON.stringify(
+          room?.objects.filter(isOpening).find((p) => p.wallId === o.id),
+        ),
   );
-  const locked = busy || !!draft;
-  const label = (o: (typeof objects)[number]) => objectLabel(o, lang);
+  const locked = busy || !!draft || !!reviewing;
+  const label = (o: (typeof objects)[number]) => objectLabel(o, lang, objects);
+  // The memory panel may only target a confirmed selection. Labels can
+  // change with the locale, while the room and object keys stay constant.
+  const memoryTarget =
+    !locked && selected && status === "ready"
+      ? { roomId, objectId: selected.id, objectLabel: label(selected) }
+      : null;
+  const eligibleMemoryTarget =
+    selected?.asset === "neem" || selected?.asset === "charpai"
+      ? memoryTarget
+      : null;
+  const eligibleMemoryObjectId = eligibleMemoryTarget?.objectId;
+  const openMemoryTarget =
+    eligibleMemoryObjectId === memoryObjectId ? eligibleMemoryTarget : null;
+  useEffect(() => {
+    setMemoryObjectId((openId) =>
+      openId === eligibleMemoryObjectId ? openId : null,
+    );
+  }, [eligibleMemoryObjectId]);
   function choose(value: string | null) {
     if (!locked) {
       select(value);
@@ -129,7 +176,7 @@ export default function RoomEditor({
     }
   }
   function preview(edit: Edit) {
-    if (!room || !local || busy) return;
+    if (!room || !editable || pending || busy) return;
     const proposal = proposeScene(room, edit);
     if (!proposal) {
       const old = room.objects.find((o) => o.id === id);
@@ -146,9 +193,16 @@ export default function RoomEditor({
         (edit.type === "opening" &&
           draft &&
           !stale &&
-          (room.objects.filter(isOpening).find((p) => p.wallId === edit.wallId)
-            ?.id ?? null) ===
-            (edit.kind ? edit.kind + "-" + edit.wallId : null))
+          (() => {
+            const saved = room.objects
+              .filter(isOpening)
+              .find((p) => p.wallId === edit.wallId);
+            return (
+              (saved && isKitchen(saved)
+                ? "kitchen"
+                : (saved?.asset ?? null)) === edit.kind
+            );
+          })())
       ) {
         stage(null);
         warn(null);
@@ -160,35 +214,41 @@ export default function RoomEditor({
     warn(null);
     stage(proposal);
   }
-  async function decide(action: "accept" | "discard" | "undo") {
-    if (!room || busy || !local) return;
+  async function decide(action: "accept" | "discard" | "undo" | "share") {
+    if (!room || saving.current || !editable) return;
+    if (action === "discard" && draft) {
+      stage(null);
+      warn(null);
+      return;
+    }
+    saving.current = true;
     wait(true);
     warn(null);
     try {
-      const apply = () => {
-        const store = roomStore(localStorage, layoutKey(roomId));
-        return action === "undo"
-          ? store.undoScene(room.revision)
-          : store.reviewProposal(draft!, action);
-      };
-      // A discard only reads. Never commit a revision without a cross-tab lock.
-      if (action !== "discard" && !navigator.locks) {
-        warn("save");
-        return;
-      }
-      const next = action === "discard"
-        ? apply()
-        : await navigator.locks.request(layoutKey(roomId), apply);
-      setRoom(next);
+      if (action === "share" && current) {
+        await commit({ type: "share", draft: current });
+      } else if (action === "undo") {
+        await commit({ type: "undo" });
+      } else if (action === "accept" || action === "discard") {
+        if (reviewing) await commit({ type: action, id: reviewing.id });
+        else if (local && current && action === "accept") {
+          const key = layoutKey(roomId);
+          const saved = await navigator.locks.request(key, () =>
+            roomStore(localStorage, key).reviewProposal(current, "accept"),
+          );
+          setLocal(saved);
+        } else return;
+      } else return;
       if (action === "accept" && edit?.type === "add")
         select(changed[0]?.id ?? null);
       stage(null);
     } catch (e) {
       if (isKissaError(e, "stale_revision")) {
-        setRoom(roomStore(localStorage, layoutKey(roomId)).getScene());
+        reload();
         warn("refresh");
-      } else warn("save");
+      } else warn(local ? "save" : "check");
     } finally {
+      saving.current = false;
       wait(false);
     }
   }
@@ -207,7 +267,33 @@ export default function RoomEditor({
             " m · " +
             Math.round((selected.rotation * 180) / Math.PI) +
             "°"
-          : changed.map(label).join(", ");
+          : changed
+              .map((o) => {
+                const port = ports.find((p) => p.wallId === o.id);
+                const feature =
+                  port && (isKitchen(port) ? "kitchen" : port.asset);
+                if (feature)
+                  return (
+                    label(o) +
+                    " · " +
+                    portals.find(([key]) => key === feature)?.[1]
+                  );
+                if (o.asset === "floor")
+                  return label(o) + " " + width + " × " + depth + " m";
+                if (reviewing && movable(o))
+                  return (
+                    label(o) +
+                    " (" +
+                    o.x +
+                    ", " +
+                    o.z +
+                    " m · " +
+                    Math.round((o.rotation * 180) / Math.PI) +
+                    "°)"
+                  );
+                return label(o);
+              })
+              .join(", ");
   return (
     <main className={styles.room} lang={lang}>
       <header>
@@ -223,7 +309,9 @@ export default function RoomEditor({
         <Badge dot tone={local ? "warning" : "neutral"}>
           {local
             ? t("This browser only", "सिर्फ़ इस ब्राउज़र में")
-            : t("Read only", "केवल देखें")}
+            : editable
+              ? t("Shared room", "साझा कमरा")
+              : t("Read only", "केवल देखें")}
         </Badge>
         <button onClick={() => language(!hi)}>
           <Languages size={17} />
@@ -312,7 +400,7 @@ export default function RoomEditor({
                 previewIds={changed.map((o) => o.id)}
               />
             )}
-            {!!floor && local && (
+            {!!floor && (editable || map) && (
               <div className={styles.toggle}>
                 <button aria-pressed={!map} onClick={() => toggle(false)}>
                   <Box size={17} />
@@ -333,13 +421,17 @@ export default function RoomEditor({
               </div>
             )}
           </section>
-          <aside>
+          <aside
+            data-room-id={memoryTarget?.roomId}
+            data-object-id={memoryTarget?.objectId}
+            data-object-label={memoryTarget?.objectLabel}
+          >
             <div className={styles.line}>
               <h2>{t("Courtyard", "आँगन")}</h2>
               <small>
                 {t("Revision", "संस्करण")} {room.revision}
               </small>
-              {local && (
+              {editable && (
                 <button
                   disabled={locked || !room.canUndo}
                   aria-label={t("Undo", "वापस लें")}
@@ -349,7 +441,7 @@ export default function RoomEditor({
                 </button>
               )}
             </div>
-            {local && !locked && (
+            {editable && !locked && (
               <>
                 {!floor && (
                   <button
@@ -403,18 +495,18 @@ export default function RoomEditor({
                 ))}
               </select>
             )}
-            {canOpenMemories && selected && (
+            {eligibleMemoryTarget && (
               <button
                 className={styles.memoriesButton}
                 type="button"
                 aria-haspopup="dialog"
-                onClick={() => setMemoryObjectId(selected.id)}
+                onClick={() => setMemoryObjectId(eligibleMemoryTarget.objectId)}
               >
                 <BookOpen size={18} aria-hidden="true" />
                 {t("Open memories", "यादें पढ़ें")}
               </button>
             )}
-            {local && !draft && !selected && (
+            {editable && !locked && !selected && (
               <p>
                 {floor
                   ? t(
@@ -427,108 +519,159 @@ export default function RoomEditor({
                     )}
               </p>
             )}
-            {local && selected && !stale && edit?.type !== "add" && (
-              <fieldset disabled={busy} key={id}>
-                {movable(selected) ? (
-                  <>
-                    <output aria-label={t("Position", "स्थान")}>
-                      X {selected.x.toFixed(2)} · Z {selected.z.toFixed(2)} m ·{" "}
-                      {Math.round((selected.rotation * 180) / Math.PI)}°
-                    </output>
-                    <div className={styles.line}>
-                      {nudges.map(([dx, dz, Icon, en, hindi]) => (
+            {editable &&
+              selected &&
+              !reviewing &&
+              !stale &&
+              edit?.type !== "add" && (
+                <fieldset disabled={busy} key={id}>
+                  {movable(selected) ? (
+                    <>
+                      <output aria-label={t("Position", "स्थान")}>
+                        X {selected.x.toFixed(2)} · Z {selected.z.toFixed(2)} m
+                        · {Math.round((selected.rotation * 180) / Math.PI)}°
+                      </output>
+                      <div className={styles.line}>
+                        {nudges.map(([dx, dz, Icon, en, hindi]) => (
+                          <button
+                            key={en}
+                            aria-label={t(en, hindi) + " 25 cm"}
+                            onClick={() =>
+                              preview({
+                                type: "move",
+                                id: selected.id,
+                                x: selected.x + dx,
+                                z: selected.z + dz,
+                                rotation: selected.rotation,
+                              })
+                            }
+                          >
+                            <Icon size={18} />
+                          </button>
+                        ))}
                         <button
-                          key={en}
-                          aria-label={t(en, hindi) + " 25 cm"}
+                          aria-label={t("Rotate 90°", "90° घुमाएँ")}
                           onClick={() =>
                             preview({
                               type: "move",
                               id: selected.id,
-                              x: selected.x + dx,
-                              z: selected.z + dz,
-                              rotation: selected.rotation,
+                              x: selected.x,
+                              z: selected.z,
+                              rotation: selected.rotation + Math.PI / 2,
                             })
                           }
                         >
-                          <Icon size={18} />
+                          <RotateCw size={18} />
+                        </button>
+                      </div>
+                    </>
+                  ) : selected.asset === "floor" ? (
+                    <>
+                      {[t("Width", "चौड़ाई"), t("Depth", "गहराई")].map(
+                        (axis, i) => (
+                          <label key={axis}>
+                            {axis} · {i ? depth : width} m
+                            <input
+                              type="range"
+                              min="4"
+                              max="24"
+                              step=".5"
+                              value={i ? depth : width}
+                              onChange={(e) =>
+                                preview({
+                                  type: "resize",
+                                  width: i ? width : +e.target.value,
+                                  depth: i ? +e.target.value : depth,
+                                })
+                              }
+                            />
+                          </label>
+                        ),
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      {portals.map(([key, title]) => (
+                        <button
+                          key={key}
+                          aria-pressed={key === kind}
+                          onClick={() =>
+                            preview({
+                              type: "opening",
+                              wallId: selected.id,
+                              kind: key === kind ? null : key,
+                            })
+                          }
+                        >
+                          {title}
                         </button>
                       ))}
-                      <button
-                        aria-label={t("Rotate 90°", "90° घुमाएँ")}
-                        onClick={() =>
-                          preview({
-                            type: "move",
-                            id: selected.id,
-                            x: selected.x,
-                            z: selected.z,
-                            rotation: selected.rotation + Math.PI / 2,
-                          })
-                        }
-                      >
-                        <RotateCw size={18} />
-                      </button>
-                    </div>
-                  </>
-                ) : selected.asset === "floor" ? (
-                  <>
-                    {[t("Width", "चौड़ाई"), t("Depth", "गहराई")].map(
-                      (axis, i) => (
-                        <label key={axis}>
-                          {axis} · {i ? depth : width} m
-                          <input
-                            type="range"
-                            min="4"
-                            max="24"
-                            step=".5"
-                            value={i ? depth : width}
-                            onChange={(e) =>
-                              preview({
-                                type: "resize",
-                                width: i ? width : +e.target.value,
-                                depth: i ? +e.target.value : depth,
-                              })
-                            }
-                          />
-                        </label>
-                      ),
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {portals.map(([key, title]) => (
-                      <button
-                        key={key}
-                        aria-pressed={key === kind}
-                        onClick={() =>
-                          preview({
-                            type: "opening",
-                            wallId: selected.id,
-                            kind: key === kind ? null : key,
-                          })
-                        }
-                      >
-                        {title}
-                      </button>
-                    ))}
-                  </>
+                    </>
+                  )}
+                </fieldset>
+              )}
+            {reviewing && (
+              <section className={styles.review} aria-busy={busy}>
+                <p role="status">
+                  {comparing
+                    ? t("Saved layout", "सहेजा हुआ नक्शा")
+                    : t("Shared preview", "साझा झलक") + " · " + summary}
+                </p>
+                <small>
+                  {local
+                    ? t(
+                        "Open this room in another tab to review together. Only this browser can see the preview.",
+                        "साथ में जाँचने के लिए इसी ब्राउज़र के दूसरे टैब में यह कमरा खोलें।",
+                      )
+                    : t(
+                        "The saved room stays the same until approval.",
+                        "मंज़ूरी तक सहेजा कमरा वैसा ही रहेगा।",
+                      )}
+                </small>
+                <button
+                  disabled={busy}
+                  onClick={() => setCompare(comparing ? null : reviewing.id)}
+                >
+                  {comparing
+                    ? t("View preview", "झलक देखें")
+                    : t("Compare with saved room", "सहेजे कमरे से तुलना करें")}
+                </button>
+                {!comparing && (
+                  <div className={styles.line}>
+                    <button disabled={busy} onClick={() => decide("discard")}>
+                      {t("Discard", "हटाएँ")}
+                    </button>
+                    <button
+                      disabled={busy}
+                      className={styles.primary}
+                      onClick={() => decide("accept")}
+                    >
+                      {t("Approve", "मंज़ूर करें")}
+                    </button>
+                  </div>
                 )}
-              </fieldset>
+              </section>
             )}
-            {draft && (
+            {draft && editable && (
               <section className={styles.review}>
                 <p role="status">
-                  {stale
+                  {pending
                     ? t(
-                        "Another tab changed this room. Check your edit again.",
-                        "दूसरे टैब में कमरा बदला। बदलाव फिर जाँचें।",
+                        "A shared preview is waiting. Discard your draft to review it.",
+                        "साझा झलक देखने के लिए अपना बदलाव हटाएँ।",
                       )
-                    : t("Preview", "झलक") + " · " + summary}
+                    : stale
+                      ? t(
+                          "The room changed. Check your edit again.",
+                          "कमरा बदला। बदलाव फिर जाँचें।",
+                        )
+                      : t("Preview", "झलक") + " · " + summary}
                 </p>
                 <div className={styles.line}>
                   <button disabled={busy} onClick={() => decide("discard")}>
                     {t("Discard", "हटाएँ")}
                   </button>
-                  {stale ? (
+                  {pending ? null : stale ? (
                     <button disabled={busy} onClick={() => preview(draft.edit)}>
                       {t("Preview again", "फिर देखें")}
                     </button>
@@ -536,13 +679,25 @@ export default function RoomEditor({
                     <button
                       className={styles.primary}
                       disabled={busy}
-                      onClick={() => decide("accept")}
+                      onClick={() => decide(local ? "accept" : "share")}
                     >
-                      {t("Keep changes", "बदलाव रखें")}
+                      {local
+                        ? t("Keep changes", "बदलाव रखें")
+                        : t("Share preview", "झलक साझा करें")}
                     </button>
                   )}
                 </div>
+                {local && !stale && (
+                  <button disabled={busy} onClick={() => decide("share")}>
+                    {t("Share preview across tabs", "दूसरे टैब में झलक दिखाएँ")}
+                  </button>
+                )}
               </section>
+            )}
+            {busy && (
+              <small role="status">
+                {t("Checking the room…", "कमरा जाँच रहे हैं…")}
+              </small>
             )}
             {error && (
               <p role="alert">
@@ -551,28 +706,36 @@ export default function RoomEditor({
                       "That change doesn’t fit. Try a clear space or a larger floor.",
                       "जगह खाली करें या आँगन बड़ा करें।",
                     )
-                  : error === "refresh"
+                  : error === "check"
                     ? t(
-                        "Room refreshed. Review it again.",
-                        "कमरा बदला है। फिर जाँचें।",
+                        "Couldn’t confirm the change. Check the latest room before trying again.",
+                        "बदलाव की पुष्टि नहीं हुई। दोबारा कोशिश से पहले कमरा जाँचें।",
                       )
-                    : t(
-                        "Couldn’t save in this browser. Check storage and retry.",
-                        "सहेज नहीं पाए। स्टोरेज जाँचकर फिर कोशिश करें।",
-                      )}
+                    : error === "refresh"
+                      ? t(
+                          "Room refreshed. Review it again.",
+                          "कमरा बदला है। फिर जाँचें।",
+                        )
+                      : t(
+                          "Couldn’t save in this browser. Check storage and retry.",
+                          "सहेज नहीं पाए। स्टोरेज जाँचकर फिर कोशिश करें।",
+                        )}
               </p>
             )}
+            {error === "check" && (
+              <button onClick={reload}>
+                {t("Reload room", "कमरा फिर खोलें")}
+              </button>
+            )}
           </aside>
-          {memoryObject && (
+          {openMemoryTarget && (
             <MemoryPanel
-              key={`${roomId}:${memoryObject.id}:${memoryRefresh}`}
-              roomId={roomId}
-              objectId={memoryObject.id}
-              objectLabel={label(memoryObject)}
+              key={`${openMemoryTarget.roomId}:${openMemoryTarget.objectId}:${memoryRefresh}`}
+              {...openMemoryTarget}
               client={memoryClient}
               onClose={() => setMemoryObjectId(null)}
               onChanged={(changedObjectId) => {
-                if (changedObjectId === memoryObject.id) {
+                if (changedObjectId === openMemoryTarget.objectId) {
                   refreshMemories((current) => current + 1);
                 }
               }}
