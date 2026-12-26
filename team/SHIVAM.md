@@ -10,7 +10,7 @@ PR #25 passed 144 unit tests, the production build, 38 browser cases and 25 live
 
 - [x] Recorded the practice architecture decision in [REVIEW.md](../REVIEW.md). Requested Nandi’s review of [PR #23](https://github.com/Shivamsinghmer/kissa/pull/23).
 - [x] Verified selection, movement and discard on a physical Motorola Edge 70 Fusion in Chrome. See the [device check](#two-device-check--dec-26).
-- [ ] With Janvi, check the project, post and feedback receipts against approvals. Keep the existing submission URLs in [TASKS.md](../TASKS.md).
+- [x] Checked the [receipt ledger](../TASKS.md#dec-26-receipt-check) against the public totals. Six posts and feedback are credited. Keep individual links unverified unless Janvi has a matching approval.
 
 ## Paste this into your coding agent
 
@@ -107,10 +107,13 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 - [x] Wire `proposeScene`, `reviewProposal` and `undoScene` to a versioned editor contract. Compare pending and confirmed layouts, verify decisions with a fresh read and reload after a conflict. Exercise this with practice clients.
 - [x] Provide Janvi a confirmed selection in [RoomEditor](../components/studio/room/RoomEditor.tsx). `memoryTarget` contains `roomId`, `objectId` and localized `objectLabel`. It clears while previewing, saving or reviewing. Mount her React panel when its export lands.
 - [x] Connected the [live client](../lib/client/kissa.ts) and [versioned route](../app/api/rooms/%5BroomId%5D/layout/route.ts) on a separate integration branch. The development project passed the [SQL rollback suite](../supabase/tests/editor_layouts.sql).
-- [ ] Nandi’s review of [PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) is requested. Confirm approval rights and reconnect behavior before enabling edits on the hosted build.
+- [x] Verified current decision rights and reconnect behavior locally. [Refresh tests](../lib/placement/roomRefresh.test.ts) cover slow reads, reconnect with an outstanding request and membership loss. [Database checks](../docs/review/shivam/room-journey.sql) include guest approval and undo, guest invite refusal, revoked access, an unrelated account and a story following the second bed.
+- [ ] Nandi’s review of [PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) remains requested. Confirm the active-member policy and review the [geometry guard](../docs/review/shivam/layout-geometry.sql) before enabling private edits on the hosted build. This SQL has only run in an isolated database.
 - [x] Tested the private room, invitation, discard, approval, reload, interrupted save, retry and undo on two devices using Anshika’s entry screens. Verified Janvi’s confirmed ID and label for both beds. Teammate review remains separate.
 
 **Pass** when a discarded wall never becomes saved and refreshing after acceptance shows a single wall. Test a connection loss during approval.
+
+**Review follow-up** · `feat/room-persistence-integration` after `6292969`. The production build, 156 unit cases and 39 Chrome cases passed. [useRoom.ts](../components/studio/room/useRoom.ts) no longer replaces a slow request on every polling interval. The two original SQL rollback tests and the proposed journey test passed in isolated PostgreSQL with simulated identities. The [review notes](../REVIEW.md#decision-for-nandi--pending) describe the tested policy and candidate SQL. [Outreach](../TASKS.md#room-review-follow-up) is queued. The shared database and hosted flags are unchanged.
 
 ### Shared room editor · `feat/shared-room-editor`
 

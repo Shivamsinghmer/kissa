@@ -4,6 +4,19 @@
 
 ## Start here
 
+### Dec 26 receipt check
+
+At about 13:10 IST the [Sarvam leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) showed BRX Devs at **rank 51, 211 points**. Building 30, eight products 55, two build days 10, languages and links 45, project 37/50, six posts 24 and feedback 10. The credited products were 105B, Prism, Saaras, Bulbul, Translate, Voice Agents, Content Studio and Cowork. Dictate, Document AI and Token Factory were absent from the credited list.
+
+The [public wall](https://www.sarvam.ai/year-end-hackathon/wall) did not establish a one-to-one match for the seven recorded links. Keep their individual receipt states and never submit a duplicate. Janvi can add exact matches only with evidence. The totals do not identify which specific project submission was reviewed.
+
+### Room review follow-up
+
+- [x] Checked slow polling, reconnect, membership denial, the bed-two story and invalid geometry on the integration branch. See [review notes](REVIEW.md#decision-for-nandi--pending).
+- [ ] X draft, unsent — “Which charpai was Dadi’s? We moved the second bed in Kissa and checked that its story stayed with it. We also tested what happens when a room takes longer to load than the next refresh. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social check, unsent. Wait for authorization and a unique public post URL. No claim for this draft.
+- [ ] Project check, unsent. Review the public branch, database guard and approval policy before describing hosted editing. No new submission or points assumed.
+
 ### Story tools review queue
 
 Dec 26 · `feat/sarvam-memory-tools` · [Setup](docs/story-tools.md) · [Testing](TESTING.md) · [Leaderboard checks](HACKATHON.md#product-evidence-for-shivams-next-update)
@@ -56,7 +69,7 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 | Member | Verified in the repository | Remaining Day 1 checks |
 |---|---|---|
-| [Shivam](team/SHIVAM.md) | Stable object IDs, two selectable beds, scoped studio, 24 models, two-storey walk, local preview and undo. #1, #2 and #11 merged. Verified both beds on a physical phone Dec 26. | Reconcile the submission receipts with Janvi. |
+| [Shivam](team/SHIVAM.md) | Stable object IDs, two selectable beds, scoped studio, 24 models, two-storey walk, local preview and undo. #1, #2 and #11 merged. Verified both beds on a physical phone Dec 26. | [Aggregate credit verified](#dec-26-receipt-check). Individual post matching remains open. |
 | [Nandi](team/NANDI.md) | Typed client, isolated fixtures, authentication methods, room routes and the first database isolation check. The team tested live Sarvam calls and Supabase access. | Complete a real email link or OTP session with Anshika, reload and sign out. |
 | [Anshika](team/ANSHIKA.md) | #20 merged. Landing, demo, login, onboarding, dashboard, create, settings, join and invite UI passed browser checks. | Check a fresh browser and a physical phone. Collect volunteer phrases alongside the 24 synthetic cases. |
 | [Janvi](team/JANVI.md) | Shared fixtures supply a tree question and two separate bed IDs. The demo voice card is available. | No room-specific memory panel found on main. Prepare two rooms, a story on bed two and an empty bed one. Build and hand off the accessible panel, story and question cards. Schedule the family test. |
@@ -64,7 +77,7 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 - [ ] Everyone records a decision in [REVIEW.md](REVIEW.md), confirms individual Luma registration and checks the Discord team instructions. Agree who can approve an edit and what happens to discarded previews.
 - [x] Published the [announcement](https://x.com/ShivamSinghMer/status/2136349460162871370), opened the public repository and submitted project and social updates. The announcement earned four points. The original project entry credited 105B, Saaras and Translate. See the receipts above.
 - [x] Verified BRX Devs on the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) on Dec 26 around 11:38 IST, before the Day 2 post. Building, rank 85, 189 points across two build days. The [84 and 129 point snapshots](HACKATHON.md#language-and-house-demos) are historical.
-- [ ] Check the [wall](https://www.sarvam.ai/year-end-hackathon/wall) and leaderboard after review. Five posts earned 20 points in total. Individual approvals for all prior URLs could not be established. Do not resubmit existing links.
+- [x] Checked the wall and leaderboard. [Six posts earned 24 points](#dec-26-receipt-check). Individual approvals for all prior URLs could not be established. Do not resubmit existing links.
 - Checkpoint 1 was reported submitted by Shivam. The [Tally form](https://tally.so/r/M15ypk) is closed. No independent receipt was located. Verification only.
 
 ### Day 1 record
@@ -87,7 +100,8 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [x] **Shivam** — [Tested the integration branch on two devices](team/SHIVAM.md#two-device-check--dec-26). A real invite was redeemed once. Verified discard, interrupted approval, retry, reload, shared undo and distinct bed IDs. Nandi’s review remains open.
 - [ ] **Anshika** — Validate real sign-in, preferences, create and invite on two devices. Check used, expired, denied and revoked links. Verify both users reopen the same room and sign-out clears private data.
 - [ ] **Janvi** — Add write, ask and answer to the panel. Key state by room and object, guard unsaved drafts and stale reads, and test retry without duplicate writes. Coordinate the overlay with Shivam. Collect fictional two-device evidence and draft the next post.
-- [ ] **Together** — Reopen after a disconnect. Confirm the same revision, one copy of the accepted wall, no discarded wall and a bed-two story that follows its bed. Check that an unrelated account receives no room or events. Record the result, keep a public Day 2 commit and verify Building eligibility before making a new claim.
+- [x] **Shivam** — Confirmed a single accepted wall and no discarded wall on reload in the two-device run. Verified slow reads and reconnect in the client tests. In isolated PostgreSQL a story followed bed two and an unrelated account saw no room, events or stories. The public leaderboard confirms Building and two build days.
+- [ ] **Together** — Repeat the bed-two story journey through Janvi’s shared memory panel when it lands. Confirm matching revisions on two devices after a disconnect. Do not resubmit existing evidence.
 
 ## Day 3 · Dec 27
 - [x] Shivam · scene microphone, editable transcript and charpai clarification. Microphone tests use synthetic input and mocked replies.

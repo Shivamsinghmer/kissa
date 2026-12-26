@@ -1,5 +1,13 @@
 # Kissa handoff · Dec 26 · Day 2
 
+### Shivam’s Day 2 review follow-up
+
+On `feat/room-persistence-integration`, [the editor](components/studio/room/useRoom.ts) skips scheduled polls while the current read or save is outstanding. Explicit reconnect still refreshes immediately. Older replies cannot replace the new state. [The focused tests](lib/placement/roomRefresh.test.ts) cover a four-second response on the 3.5-second interval, a stale response after reconnect and denial after access loss. Verification passed 156 unit tests, the production build and 39 Chrome cases.
+
+The [two-device results](team/SHIVAM.md#two-device-check--dec-26) are from the earlier laptop and Android run. This follow-up used isolated PostgreSQL with Supabase-compatible fixtures. All seven migrations, the original SQL tests and the [additional room journey](docs/review/shivam/room-journey.sql) passed with the [proposed geometry guard](docs/review/shivam/layout-geometry.sql). A story stayed with bed two through movement. An unrelated account could not see the room, events or story. After revocation, the guest could no longer read, propose, approve, discard or undo.
+
+**Nandi** — Review the active-member decision rules and candidate SQL in [REVIEW](REVIEW.md#decision-for-nandi--pending). No shared database change or hosted editing rollout. **Janvi** — The database story check is separate from the pending memory panel journey. The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. The new draft and both submission checks remain unsent.
+
 ### Local Sarvam work on `feat/sarvam-memory-tools`
 
 Verification passed for 144 unit tests, production build, 38 browser tests, 25 live checks and a separate fictional Cowork exchange. The final keyboard and contrast fixes passed the six focused editor tests and the isolated simulated microphone check. [Verification notes](TESTING.md) distinguish the stand-in family run from the untested two-account flow.
