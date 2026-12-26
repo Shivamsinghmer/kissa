@@ -16,6 +16,16 @@ Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. St
 
 Open **Try a courtyard** from the landing page to reach [the studio](http://127.0.0.1:3000/demo). For the separate practice account flow, choose **Start a place**. Use fictional details only. Practice rooms and one-use practice invitations work within one browser profile. See [the entry handoff](team/ANSHIKA.md#entry-flow-handoff--featanshika-studio-ui) for sign-in, settings and invite checks.
 
+## Sixty seconds
+
+1. Open [the demo](https://kissa-sage.vercel.app/demo) and choose **Try a courtyard**.
+2. Type `Neem ke ped ke neeche do charpai thi` and send it.
+3. Read the sheet header before you keep anything: it names the engine that answered, **Sarvam 105B** or **Sarvam Prism** with a key, **Local parser** without one.
+4. Choose **Keep changes**, then undo, and watch the room go back.
+5. Open **Voices** on an object to hear its memory, and switch the language in the header.
+
+The full script for a recorded demo is in [docs/demo-script.md](docs/demo-script.md).
+
 ## Build a two-storey house
 
 In the studio, type **Two-storey house, kitchen on the left, upstairs bedroom at the back**. Or open **Explore village** or **Explore city**, then **Build house → Storeys → Two storeys**. Switch between **Ground floor** and **Upstairs** to choose the three wings on each level. **Wall** closes a wing. Discard to leave the house alone, or keep the house to store a local revision. Earlier one-storey saves still open.
