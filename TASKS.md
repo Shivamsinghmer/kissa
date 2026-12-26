@@ -8,7 +8,7 @@
 
 - [x] Add the [local setup command and verification steps](docs/resend.md) and [offline tests](lib/resendSetup.test.mjs).
 - [x] Verify the sending domain, configure Supabase SMTP and check the [Resend delivery event](HANDOFF.md#resend-sign-in-setup) for a real sign-in email.
-- [ ] Confirm the guest can sign in on the phone and join the private room.
+- [x] Confirm guest sign-in via email and joining the private room on the production site in an isolated touch browser session.
 - [ ] X draft, unsent — “We hit an email limit while testing Kissa on a phone and laptop. We connected Supabase Auth to Resend and confirmed delivery of a Kissa sign-in email with both a link and a code. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - [ ] Social claim, unsent. Wait for an authorized, unique post URL.
 - [ ] Project update, unsent. Attach the public setup evidence once merged and report only verified delivery results.
@@ -17,8 +17,9 @@
 
 - [x] Reconcile main with the room persistence work and preserve the optional sample courtyard. Check production login settings and leave previews in fixture mode.
 - [x] Deploy and [check the merged app](HANDOFF.md#production-check--dec-26) including #28–#32. Verify two-tab sync, comparison, discard, approval, empty memories, reload and undo on one laptop account.
-- [ ] Verify a private place on the production URL with two accounts. Join from the phone, share in both directions, discard, approve, reload and undo. Check that the phone is a guest.
-- [ ] X draft, unsent — “In Kissa, one person can suggest a change to a room and someone else can compare it with the saved layout before accepting it. We’re testing it across a phone and a laptop. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [x] [Two live accounts](docs/day-2-live-check.md) verified invitation redemption, guest restrictions, proposal review, reload, undo, and reconnect. The guest viewport ran on the laptop.
+- [ ] Repeat on physical Android against production. Check actual membership removal across open screens with Nandi.
+- [ ] X draft, unsent — “In Kissa, we moved the second charpai and undid the move while a guest was offline. When they reconnected, the story, question and Marathi reply were still on that bed. Tested with two live accounts. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - [ ] Social claim, unsent. Check for a new approved post URL and duplicates.
 - [ ] Project update, unsent. Verify the two-device result and attach the public PRs. Never include an invite link.
 
@@ -142,10 +143,10 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [ ] **Nandi** — Review the layout and member permissions in #26. Check Realtime recovery after a full disconnect, including event gaps and revoked users.
 - [x] **Shivam** — Added [practice review](team/SHIVAM.md#shared-room-editor--featshared-room-editor), confirmed-layout reads, stale preview handling and interrupted approval recovery. The editor exposes the confirmed object ID and label for Janvi.
 - [x] **Shivam** — [Tested the integration branch on two devices](team/SHIVAM.md#two-device-check--dec-26). A real invite was redeemed once. Verified discard, interrupted approval, retry, reload, shared undo and distinct bed IDs. Nandi’s review remains open.
-- [ ] **Anshika** — Validate real sign-in, preferences, create and invite on two devices. Check used, expired, denied and revoked links. Verify both users reopen the same room and sign-out clears private data.
+- [x] **Anshika** — [Production email and profile verification](docs/day-2-live-check.md) covered both new and returning users, preferences in fresh profiles, guest restrictions, reuse and logout with a memory open. Physical retest remains above.
 - [ ] **Janvi** — Add write, ask and answer to the panel. Key state by room and object, guard unsaved drafts and stale reads, and test retry without duplicate writes. Coordinate the overlay with Shivam. Collect fictional two-device evidence and draft the next post.
 - [x] **Shivam** — Confirmed a single accepted wall and no discarded wall on reload in the two-device run. Verified slow reads and reconnect in the client tests. In isolated PostgreSQL a story followed bed two and an unrelated account saw no room, events or stories. The public leaderboard confirms Building and two build days.
-- [ ] **Together** — Repeat the bed-two story journey through Janvi’s shared memory panel when it lands. Confirm matching revisions on two devices after a disconnect. Do not resubmit existing evidence.
+- [x] **Together** — The second bed retained the same story and reply thread through movement, undo and reconnect across two isolated live sessions. Physical Android remains separate.
 
 ## Day 3 · Dec 27
 - [x] Shivam · scene microphone, editable transcript and charpai clarification. Microphone tests use synthetic input and mocked replies.

@@ -161,9 +161,9 @@ Keep responses outside Git. Record only the language, device type, whether the r
 
 The four items above are implemented. Practice invitations work within the same browser profile. The [entry adapter](../lib/i18n/entryClient.ts) calls the live routes separately from the base client.
 
-- [ ] With Nandi, verify the allowed `/login` redirect, a real code or link, session restoration, sign-out and guest sign-in. Check onboarding for a new host and the dashboard for a returning one.
-- [ ] With Shivam, open a one-use invitation on a second device. Verify explicit redemption, removal of the token from the address bar, the same room after reload and separate used, expired, denied and revoked states.
-- [ ] Test the mobile storyteller and desktop helper together. Record whether preferences persist and private state clears after sign-out or loss of access.
+- [x] [Production entry checks](../docs/day-2-live-check.md) used real email codes, new host and guest onboarding, session restoration, returning dashboards, persisted preferences and sign-out.
+- [ ] Repeat on physical Android. Independent live browser sessions passed click-to-join, token removal, matching revisions, denied access and used-link handling. Expiry and revocation have separate service and practice coverage.
+- [x] Test the mobile storyteller and desktop helper in isolated touch and desktop Chrome sessions. Both retained preferences. Signing out in a second tab hid the guest’s private room and memories. Membership withdrawal still needs a live retest with Nandi.
 
 **Pass** when the second device reopens only its authorized room and sees the same confirmed revision as the host.
 

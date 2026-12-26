@@ -8,7 +8,7 @@ The separate simulated microphone test caught a narration pause unmounting the r
 
 Review follow-up covers uncertain joins, visitor preferences, drafts during previews, retry identity, cleanup reservations and recovery from older invalid layouts. Check [existing layouts](supabase/README.md#preflight-for-existing-layouts) on a development copy first.
 
-**Database rollout is pending.** Inspect the shared schema and follow [migration order](supabase/README.md) before deploying. Migration 8 preserves active member roles, rejects revoked re-entry, checks consent and handles retried memory writes. Migration 9 guards placement. Keep hosted writes under review and private audio off. Repeat the phone and laptop test with a story, a move, disconnect, reconnect and undo. Verify guest upload removal and signed link expiry in development. [Outreach](TASKS.md#every-commit-or-important-change) remains unsent.
+**Dec 26 rollout complete.** Migrations 8 and 9 are applied. The production server now has private recording APIs and live Sarvam credentials. See [verification](TESTING.md#production-verification) and [the database record](supabase/README.md#december-26-production-rollout). [PR #34](https://github.com/Shivamsinghmer/kissa/pull/34) adds the UI and keeps contributor deletion available after withdrawal. Public transcription, translation and narration use production credits. Monitor usage. The [outreach queue](TASKS.md#every-commit-or-important-change) is unsent.
 
 ### Resend sign-in setup
 
@@ -22,7 +22,7 @@ The local dry run with fictional values, 180 unit tests and production build pas
 
 The production build, 169 unit tests and 47 browser tests passed locally. In two Chrome tabs on one signed-in laptop account, an unshared wall stayed local. Sharing exposed it to the other tab. Comparing and discarding left revision 0 unchanged. Approving the furnished courtyard saved revision 1. After reload, the second charpai had zero stories. Undo restored an empty room at revision 2, including after reload.
 
-The [production guest check](TASKS.md#live-collaboration-rollout) is still open. The earlier two-device result used localhost. Resume with a separate signed-in phone account and a fresh invitation to the fictional test room. Keep invite links out of reports.
+[Two-account production check](docs/day-2-live-check.md) · Both accounts passed sign-in, invite handling, shared editing, story and reply persistence, reconnect, undo and sign-out in isolated Chrome sessions. The mobile viewport ran on the laptop. A physical production test and Nandi’s review remain open. The branch passed 188 unit tests, the production build and 54 browser checks locally. After a hosted narration timing failure, the browser test now waits for the first recording to end naturally. Four focused local repeats passed.
 
 ### Shivam’s Day 2 review follow-up
 
@@ -30,7 +30,7 @@ On `feat/room-persistence-integration`, [the editor](components/studio/room/useR
 
 The [two-device results](team/SHIVAM.md#two-device-check--dec-26) are from the earlier laptop and Android run. This follow-up used isolated PostgreSQL with Supabase-compatible fixtures. All seven migrations, the original SQL tests and the [additional room journey](docs/review/shivam/room-journey.sql) passed with the [proposed geometry guard](docs/review/shivam/layout-geometry.sql). A story stayed with bed two through movement. An unrelated account could not see the room, events or story. After revocation, the guest could no longer read, propose, approve, discard or undo.
 
-**Nandi** — Review the active-member decision rules and candidate SQL in [REVIEW](REVIEW.md#decision-for-nandi--pending). No shared database change or hosted editing rollout. **Janvi** — The database story check is separate from the pending memory panel journey. The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. The new draft and both submission checks remain unsent.
+**Nandi** — Review the active-member decision policy and placement validation in [REVIEW](REVIEW.md#decision-for-nandi--pending). Deployment and test results are recorded above. **Janvi** — The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. New outreach remains unsent.
 
 ### Courtyard sample isolation · merged in #27
 

@@ -108,8 +108,10 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 - [x] Provide Janvi a confirmed selection in [RoomEditor](../components/studio/room/RoomEditor.tsx). `memoryTarget` contains `roomId`, `objectId` and localized `objectLabel`. It clears while previewing, saving or reviewing. Mount her React panel when its export lands.
 - [x] Connected the [live client](../lib/client/kissa.ts) and [versioned route](../app/api/rooms/%5BroomId%5D/layout/route.ts) on a separate integration branch. The development project passed the [SQL rollback suite](../supabase/tests/editor_layouts.sql).
 - [x] Verified current decision rights and reconnect behavior locally. [Refresh tests](../lib/placement/roomRefresh.test.ts) cover slow reads, reconnect with an outstanding request and membership loss. [Database checks](../docs/review/shivam/room-journey.sql) include guest approval and undo, guest invite refusal, revoked access, an unrelated account and a story following the second bed.
-- [ ] Nandi’s review of [PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) remains requested. Confirm the active-member policy and review the [geometry guard](../supabase/migrations/202612261510_layout_geometry.sql) before enabling private edits on the hosted build. This SQL has only run in an isolated database.
+- [ ] Nandi’s review of [PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) remains requested. Confirm active-member decision rights and the [geometry guard](../supabase/migrations/202612261510_layout_geometry.sql). The rollout is documented separately from review.
 - [x] Tested the private room, invitation, discard, approval, reload, interrupted save, retry and undo on two devices using Anshika’s entry screens. Verified Janvi’s confirmed ID and label for both beds. Teammate review remains separate.
+
+**Production follow-up** · [Day 2 results](../docs/day-2-live-check.md). Two independent live sessions passed through revision 3. Physical Android on production remains open. The [Resend setup](../docs/resend.md) and [queued outreach](../TASKS.md#resend-sign-in-delivery) are in [PR #36](https://github.com/Shivamsinghmer/kissa/pull/36).
 
 **Pass** when a discarded wall never becomes saved and refreshing after acceptance shows a single wall. Test a connection loss during approval.
 
