@@ -1,5 +1,14 @@
 # End-to-end flow
 
+## From a remembered object to a family conversation
+
+1. Enter the courtyard at `/demo`, choose an object and open **Add a memory → Story tools**. In an edited scene, turn on **Voices** first.
+2. Choose **Dictate**, **Read a note** or **Interview**. Review the words and correct details before using them as a draft. Close without saving to leave the scene unchanged. Save adds a memory to this tab.
+3. Choose **Find a story** to visit an object by meaning. Check which stories are selected before sending excerpts. **Follow up** suggests a question or accepts a structured reply from a manual Cowork session.
+4. **Dub a clip** creates a translated audio download with a preset voice. The original stays on the storyteller’s device and a copy goes to Sarvam for processing.
+
+Sample mode uses local examples. Connected actions require permission and sign-in. See the [setup and privacy guide](docs/story-tools.md).
+
 ## Available now on the room branch
 
 ```mermaid

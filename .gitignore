@@ -11,3 +11,4 @@ playwright-report/
 private/
 supabase/.temp/
 supabase/.branches/
+components/studio/interview.generated.js

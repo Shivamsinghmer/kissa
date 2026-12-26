@@ -28,16 +28,45 @@ The [room page](app/room/%5BroomId%5D/page.tsx) reserves `demo-home` for a local
 
 For a UUID, [useRoom](components/studio/room/useRoom.ts) waits for a session and a successful room read under Supabase access policies. It subscribes after the read and invalidates stale responses on sign-out, offline, retry or unmount. Legacy snapshots only supply asset names and generated IDs. The client’s live proposal, review and undo methods still return unavailable. Do not enable writes until a reread returns the accepted transforms and undo restores them.
 
+## Story tools in the courtyard
+
+The [editor](components/studio/MemoryTools.tsx) reads capabilities from `GET /api/story-tools`. The server disables live tools when fixture mode is on or Supabase is missing. Live requests use the caller’s Supabase bearer token. [Access checks](lib/server/memoryAccess.ts) enforce a worker-local request budget. This is not a distributed spending limit.
+
+```mermaid
+flowchart TD
+  A[Selected courtyard object] --> B[Add a memory]
+  B --> C[Story tools]
+  C --> D[Local samples]
+  C --> E[Consent and authenticated POST]
+  E --> F[Dictate or Document AI]
+  E --> G[Token Factory embeddings]
+  E --> H[Content Studio job]
+  E --> I[Managed Agents session]
+  C --> J[Interview consent and authenticated signing route]
+  J --> K[Browser audio over signed WebSocket]
+  C --> L[Copy selected stories into Cowork manually]
+  L --> M[Validate imported question and story index]
+  M --> N[Follow-up question]
+  I --> N
+  G --> O[Visit matching object]
+  H --> P[Play or download preset dub]
+  F --> Q[Review words]
+  K --> Q
+  Q --> R[Use as draft then save in current tab]
+```
+
+The [provider adapter](lib/sarvamTools.server.ts) sends credentials only to the matching service. Storage requests use signed URLs without API headers. The [interview route](app/api/interview) checks the configured app before requesting a session. The browser opens the socket. The SDK build removes console logging of signed URLs. No new database tables or shared-room writes. See [limits and verification](docs/story-tools.md).
+
 ## Proposed Sarvam extensions
 
-These are ideas for team review. Only the three products in the README have live tests today.
+The following ideas extend the [current integrations](README.md#sarvam-integrations).
 
 | Priority | Capability | First acceptance check |
 |---|---|---|
 | Next | Bulbul spoken prompts | A relative taps a question on the neem tree and hears it in Hindi. Written prompts remain available. |
 | Next | Transliteration | A reader can switch between the original script, Romanized text and an English translation without losing the original. |
-| After core collaboration | Document AI | With consent, extract a passage from a fictional handwritten letter and let the family correct it before attaching it to a scene object. |
-| Stretch | Voice Agents | Pilot a web storytelling session with opt-in participation and a preview before changes. Evaluate telephony costs separately. |
+| After core collaboration | Shared attachments | Save a reviewed document excerpt with room membership and consent checks. |
+| Stretch | Interview review | Check the web interview on a physical phone and review transcripts with fluent speakers. |
 | Stretch | Saaras speaker diarization | Separate speakers in a consented recording. Ask people to confirm labels before attribution. |
 
 For the first return-visit test, leave “Who planted this tree?” on the neem. A second relative opens the room, listens to the prompt, corrects their transcript and approves the answer. This depends on room membership, shared persistence and object IDs.

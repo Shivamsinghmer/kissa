@@ -4,6 +4,17 @@
 
 ## Start here
 
+### Story tools review queue
+
+Dec 26 · `feat/sarvam-memory-tools` · [Setup](docs/story-tools.md) · [Testing](TESTING.md) · [Leaderboard checks](HACKATHON.md#product-evidence-for-shivams-next-update)
+
+- [x] Verify Token Factory retrieval, Dictate cleanup, Document AI extraction, the web interview, Content Studio dubbing and a Managed Agents follow-up with fictional material. Check one Cowork exchange separately.
+- [x] Record the 144 unit, 38 browser and 25 live checks in [TESTING](TESTING.md). The family script now exits cleanly on Windows after its nine stand-in checks.
+- [ ] Review and merge before describing these changes as publicly available. Check microphone release on a physical phone.
+- [ ] X draft, unsent — “What did the family listen to on that old radio? In Kissa, we’re testing a way to find a memory by meaning, hear a follow-up question and turn a spoken answer into words you can correct. We also tried a photographed note and a translated audio clip. #SarvamHackathon”
+- [ ] Social claim, unsent. Wait for publication approval and a real post URL. Check for duplicate links.
+- [ ] Project update, unsent. Verify public evidence and Cowork eligibility with Shivam. No new points recorded.
+
 [Shivam](team/SHIVAM.md) · [Nandi](team/NANDI.md) · [Anshika](team/ANSHIKA.md) · [Janvi](team/JANVI.md)
 
 Use your own checklist and [the shared contracts](CONTRIBUTING.md). Record progress in your PR. Shivam maintains this summary. Keep personal details out of public issues.
