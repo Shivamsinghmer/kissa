@@ -71,6 +71,18 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
   const proposals = new Map<string, Proposal>();
   const stories = new Map<string, Story>();
   const questions = new Map<string, Question>();
+  // Keep a receipt even after deleting the content, as in the shared room.
+  const receipts = new Map<string, { kind: string; roomId: string; target: string; id: string }>();
+  function submission(request: string | undefined, kind: string, roomId: string, target: string) {
+    const key = request && JSON.stringify([requireUser().id, request]);
+    const prior = key ? receipts.get(key) : undefined;
+    if (prior && (prior.kind !== kind || prior.roomId !== roomId || prior.target !== target))
+      throw new KissaError("invalid", "This submission has changed.");
+    if (prior) return { id: prior.id, retry: true };
+    const id = nextId(kind);
+    if (key) receipts.set(key, { kind, roomId, target, id });
+    return { id, retry: false };
+  }
   const roomListeners = new Set<(event: RoomEvent) => void>();
   const sessionListeners = new Set<(value: SessionUser | null) => void>();
   let counter = 0;
@@ -368,8 +380,9 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
       requireObject(room, objectId);
       const text = draft.text.trim();
       if (!text) throw new KissaError("invalid", "Write the memory first.");
+      const receipt = submission(draft.requestId, "story", roomId, objectId);
       const story: Story = {
-        id: draft.requestId ?? nextId("story"),
+        id: receipt.id,
         roomId,
         objectId,
         text,
@@ -378,8 +391,8 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
         createdAt: stamp(),
       };
       const previous = stories.get(story.id);
-      if (previous) {
-        if (previous.roomId !== roomId || previous.objectId !== objectId ||
+      if (receipt.retry) {
+        if (!previous || previous.roomId !== roomId || previous.objectId !== objectId ||
             previous.text !== text || previous.language !== story.language ||
             previous.audioRef !== story.audioRef)
           throw new KissaError("invalid", "This submission has changed.");
@@ -395,8 +408,9 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
       requireObject(room, objectId);
       const trimmed = text.trim();
       if (!trimmed) throw new KissaError("invalid", "Write the question first.");
+      const receipt = submission(requestId, "question", roomId, objectId);
       const question: Question = {
-        id: requestId ?? nextId("question"),
+        id: receipt.id,
         language,
         answers: [],
         roomId,
@@ -406,8 +420,8 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
         createdAt: stamp(),
       };
       const previous = questions.get(question.id);
-      if (previous) {
-        if (previous.roomId !== roomId || previous.objectId !== objectId ||
+      if (receipt.retry) {
+        if (!previous || previous.roomId !== roomId || previous.objectId !== objectId ||
             previous.text !== trimmed || previous.language !== language)
           throw new KissaError("invalid", "This submission has changed.");
         return clone(previous);
@@ -424,15 +438,16 @@ export function createFixtureClient(options: FixtureOptions = {}): KissaClient {
         throw new KissaError("not_found", "That question does not exist.");
       const trimmed = text.trim();
       if (!trimmed) throw new KissaError("invalid", "Write the answer first.");
-      const previous = question.answers?.find((a) => a.id === requestId);
-      if (previous) {
-        if (previous.text !== trimmed || previous.language !== language)
+      const receipt = submission(requestId, "answer", roomId, questionId);
+      const previous = question.answers?.find((a) => a.id === receipt.id);
+      if (receipt.retry) {
+        if (!previous || previous.text !== trimmed || previous.language !== language)
           throw new KissaError("invalid", "This submission has changed.");
         return clone(question);
       }
       const history = question.answers ?? (question.answer ? [question.answer] : []);
       question.answer = {
-        id: requestId ?? nextId("answer"),
+        id: receipt.id,
         questionId,
         text: trimmed,
         language,

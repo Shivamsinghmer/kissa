@@ -12,6 +12,30 @@ test("rejected invitation leaves a signed-out visitor free to sign in", async ({
   await expect(page).toHaveURL(/\/login$/);
 });
 
+test("uncertain redemption keeps the guest identity for recovery", async ({ page }) => {
+  await page.goto("/join/practice-11111111-1111-4111-8111-111111111111");
+  await page.evaluate(() => {
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      if (key.endsWith("practice-11111111-1111-4111-8111-111111111111"))
+        throw new Error("Unknown redemption result");
+      return read.call(this, key);
+    };
+  });
+  await button(page, "Join as a guest").click();
+  await expect(page.locator("main [role=alert]")).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("kissa:practice:session"))).toBe("guest");
+});
+
+test("visitor interface selection keeps a saved speech language", async ({ page }) => {
+  await page.goto("/demo");
+  await page.evaluate(() => localStorage.setItem("kissa:language", "ta"));
+  await page.reload();
+  await page.getByLabel("Language", { exact: true }).selectOption("hi");
+  await expect(page.locator("main.kissa-studio")).toHaveAttribute("lang", "hi");
+  expect(await page.evaluate(() => localStorage.getItem("kissa:language"))).toBe("ta");
+});
+
 test("saved interface language is independent of speech and captions", async ({ page }) => {
   await page.goto("/login");
   for (const [ui, speech] of [["hi", "en"], ["en", "hi"]]) {
@@ -91,6 +115,23 @@ test("practice stories, failed saves and multilingual replies stay with the conf
   await expect(panel.getByText("Cancel me")).toHaveCount(0);
   await button(page, "Add a story").click();
   await panel.getByLabel("Your story").fill("The second bed");
+  // Another tab previews a layout without this bed. Its confirmed ID is still valid.
+  const preview = async (share: boolean) => page.evaluate((share) => {
+    const key = "kissa:floor-plan:v1:" + location.pathname.split("/").pop();
+    const history = JSON.parse(localStorage.getItem(key)!);
+    if (share) history.pending = {
+      id: "other-tab", baseRevision: history.revision,
+      objects: history.steps.at(-1).filter((item: { id: string }) => item.id !== "bed-2"),
+    };
+    else delete history.pending;
+    localStorage.setItem(key, JSON.stringify(history));
+    window.dispatchEvent(new StorageEvent("storage", { key }));
+  }, share);
+  await preview(true);
+  await expect(page.locator('select[aria-label="Select object"] option[value="bed-2"]')).toHaveCount(0);
+  await expect(panel.getByLabel("Your story")).toHaveValue("The second bed");
+  await preview(false);
+  await expect(page.locator('select[aria-label="Select object"] option[value="bed-2"]')).toHaveCount(1);
   // Simulate an acknowledgement lost after the browser committed the write.
   await page.evaluate(() => {
     const save = Storage.prototype.setItem;

@@ -71,7 +71,7 @@ begin
     raise exception 'submission reused with different content';
   exception when invalid_parameter_value then null; end;
   submission:=gen_random_uuid();
-  perform kissa_submit_memory(room,'answer',q->>'id','Mira','mr',submission);
+  perform kissa_submit_memory(room,'answer',upper(q->>'id'),'Mira','mr',submission);
   perform kissa_submit_memory(room,'answer',q->>'id','Mira','mr',submission);
   perform kissa_submit_memory(room,'answer',q->>'id','Asha','hi',gen_random_uuid());
   if (select count(*) from room_answers where question_id=(q->>'id')::uuid)<>2 then raise exception 'lost or duplicate replies'; end if;
@@ -81,6 +81,11 @@ begin
   perform kissa_register_audio(room,item,audio,'audio/mp4',100);
   story:=(kissa_submit_memory(room,'story',item,'Fictional','en',gen_random_uuid(),audio)->>'id')::uuid;
   perform set_config('request.jwt.claims',host,true);
+  if kissa_mark_audio_deleted(audio) then raise exception 'host removed attached audio'; end if;
+  begin
+    perform kissa_add_story(room,item,'Other author','en',audio);
+    raise exception 'other contributor attached audio';
+  exception when invalid_parameter_value then null; end;
   if not kissa_recording_available(room,audio,story) or kissa_recording_available(room,audio,gen_random_uuid())
     then raise exception 'recording mismatch'; end if;
   perform set_config('request.jwt.claims',guest,true);
@@ -88,6 +93,29 @@ begin
   perform kissa_set_audio_consent(room,true);
   perform set_config('request.jwt.claims',host,true);
   if kissa_recording_available(room,audio,story) then raise exception 'withdrawn recording available'; end if;
+
+  -- Simulate a legacy row from before geometry checks. A bad preview must
+  -- be discardable even if the saved bed is also outside the floor.
+  proposal:=jsonb_build_object('id',gen_random_uuid(),'baseRevision',1,
+    'objects',floor || jsonb_set(fixture,'{x}','11'));
+  reset role;
+  alter table public.room_layouts disable trigger kissa_editor_geometry;
+  update public.room_layouts set objects=floor || jsonb_set(fixture,'{x}','12'),pending=proposal
+    where room_id=room;
+  alter table public.room_layouts enable trigger kissa_editor_geometry;
+  set local role authenticated;
+  begin
+    perform kissa_editor(room,'accept',proposal);
+    raise exception 'accepted invalid legacy preview';
+  exception when invalid_parameter_value then null; end;
+  perform kissa_editor(room,'discard',proposal);
+  proposal:=kissa_editor(room,'share',jsonb_build_object('baseRevision',1,'objects',floor || fixture))->'pending';
+  saved:=kissa_editor(room,'accept',proposal);
+  if saved->'objects' is distinct from (floor || fixture) then raise exception 'repair failed'; end if;
+  begin
+    perform kissa_editor(room,'undo','{"baseRevision":2}'::jsonb);
+    raise exception 'restored invalid history';
+  exception when invalid_parameter_value then null; end;
 
   -- Backdate fictional uploads and revoke one membership as the test owner.
   perform set_config('request.jwt.claims',guest,true);
@@ -102,9 +130,17 @@ begin
   update room_members set active=false,revoked_at=now()
     where room_id=room and user_id=(other_guest::jsonb->>'sub')::uuid;
   set local role authenticated;
+  if kissa_can_clean_audio(audio) then raise exception 'unclaimed file removable'; end if;
+  perform kissa_abandoned_audio(room);
   if not kissa_can_clean_audio(audio) then raise exception 'guest upload omitted'; end if;
   perform set_config('request.jwt.claims',guest,true);
   if kissa_can_clean_audio(audio) then raise exception 'non-host maintenance'; end if;
+  begin
+    perform kissa_add_story(room,item,'Late story','en',audio);
+    raise exception 'reserved audio attached';
+  exception when invalid_parameter_value then null; end;
+  perform set_config('request.jwt.claims',host,true);
+  if not kissa_mark_audio_deleted(audio) then raise exception 'failed cleanup'; end if;
   perform set_config('request.jwt.claims',other_guest,true);
   begin
     perform kissa_redeem_invite(digest);

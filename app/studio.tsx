@@ -216,9 +216,8 @@ export default function Studio(props: Props) {
       try {
         const stored = languageSchema.safeParse(localStorage.getItem("kissa:language"));
         const captions = languageSchema.safeParse(localStorage.getItem("kissa:captions"));
-        const device = languageSchema.safeParse(localStorage.getItem("kissa:interface"));
-        if (stored.success || device.success) {
-          set(stored.data ?? device.data ?? "en");
+        if (stored.success) {
+          set(stored.data);
           detect(false);
         }
         if (captions.success) read(captions.data);
@@ -244,15 +243,7 @@ export default function Studio(props: Props) {
           <Editor
             key={user?.id ?? "visitor"}
             {...props}
-            langChange={(next: Language) => {
-              setInterface(next);
-              if (user) return;
-              set(next);
-              detect(false);
-              try {
-                localStorage.setItem("kissa:language", next);
-              } catch {}
-            }}
+            langChange={setInterface}
             locked={locked}
             autoCaption={output === null}
             onCaption={(value) => {
@@ -652,7 +643,8 @@ function Editor({
   onCaption: (code: Language) => void;
   lock: (value: boolean) => void;
 }) {
-  const { lang, target, auto, copy, sample } = useStoryLanguage();
+  const { lang, target, auto, copy, sample, ui, promptSample } = useStoryLanguage();
+  const exampleLanguage = auto ? ui : lang;
   const [normalized, setNormalized] = useState("");
   const [detected, heard] = useState<Language>();
 
@@ -1369,8 +1361,8 @@ function Editor({
                           {t("prompts")}
                         </button>
                         {promptsOpen &&
-                          (lang !== "en" && lang !== "hi"
-                            ? sample.slice(0, 3)
+                          (exampleLanguage !== "en" && exampleLanguage !== "hi"
+                            ? (auto ? promptSample : sample).slice(0, 3)
                             : [
                                 "Ek bada aangan tha",
                                 "तीन दीवारें",
@@ -1381,7 +1373,7 @@ function Editor({
                             <button
                               disabled={busy}
                               key={s}
-                              onClick={() => change(s)}
+                              onClick={() => change(s, auto && promptSample.includes(s) ? ui : undefined)}
                             >
                               {s}
                             </button>

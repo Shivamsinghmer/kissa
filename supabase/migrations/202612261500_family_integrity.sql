@@ -22,6 +22,57 @@ begin
   return i.room_id;
 end $$;
 
+-- Lock the same recording for attachment and removal. Once claimed, an
+-- abandoned upload remains reserved for cleanup across storage retries.
+alter table public.room_audio_objects add column cleanup_started_at timestamptz;
+
+create function public.kissa_check_attachment() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.audio_ref is null then return new; end if;
+  perform 1 from public.room_audio_objects a
+    where a.storage_path=new.audio_ref and a.room_id=new.room_id
+      and a.object_id=new.object_id and a.uploader_id=new.author_id
+      and a.deleted_at is null and a.cleanup_started_at is null
+      and exists (select from public.room_audio_consents c where c.room_id=a.room_id
+        and c.user_id=a.uploader_id and c.revoked_at is null)
+    for update;
+  if not found then raise exception 'recording unavailable' using errcode='22023'; end if;
+  return new;
+end $$;
+revoke all on function public.kissa_check_attachment() from public,anon,authenticated;
+create trigger kissa_story_attachment before insert or update of audio_ref,author_id,room_id,object_id
+  on public.room_stories for each row execute function public.kissa_check_attachment();
+
+create function public.kissa_audio_attached(a public.room_audio_objects)
+returns boolean language sql stable set search_path = '' as $$
+  select exists (select from public.room_stories s
+    where s.room_id=a.room_id and s.object_id=a.object_id
+      and s.author_id=a.uploader_id and s.audio_ref=a.storage_path);
+$$;
+revoke all on function public.kissa_audio_attached(public.room_audio_objects) from public,anon,authenticated;
+
+-- This RPC is the cleanup route's first step. Check attachment after taking
+-- the lock so a story that committed while waiting is visible.
+create or replace function public.kissa_abandoned_audio(p_room uuid, p_hours int default 24)
+returns setof public.room_audio_objects language plpgsql security definer set search_path = '' as $$
+declare a public.room_audio_objects;
+begin
+  if not exists(select from public.room_members m where m.room_id=p_room
+    and m.user_id=auth.uid() and m.active and m.role='host')
+    then raise exception 'denied' using errcode='42501'; end if;
+  for a in select * from public.room_audio_objects r where r.room_id=p_room
+    and r.deleted_at is null and r.created_at < now()-make_interval(hours=>greatest(24,least(p_hours,720)))
+    order by r.id for update
+  loop
+    if not public.kissa_audio_attached(a) then
+      update public.room_audio_objects set cleanup_started_at=coalesce(cleanup_started_at,now())
+        where id=a.id returning * into a;
+      return next a;
+    end if;
+  end loop;
+end $$;
+
 -- Check the recording, story and contributor together, including after re-consent.
 create function public.kissa_recording_available(p_room uuid, p_path text, p_story uuid default null)
 returns boolean language sql stable security definer set search_path = '' as $$
@@ -30,7 +81,7 @@ returns boolean language sql stable security definer set search_path = '' as $$
     join public.room_audio_consents c on c.room_id=a.room_id and c.user_id=a.uploader_id
     join public.room_stories s on s.room_id=a.room_id and s.object_id=a.object_id
       and s.author_id=a.uploader_id and s.audio_ref=a.storage_path
-    where a.room_id=p_room and a.storage_path=p_path and a.deleted_at is null
+    where a.room_id=p_room and a.storage_path=p_path and a.deleted_at is null and a.cleanup_started_at is null
       and c.revoked_at is null and (p_story is null or s.id=p_story)
   );
 $$;
@@ -45,12 +96,25 @@ returns boolean language sql stable security definer set search_path = '' as $$
     where a.storage_path=p_path and a.deleted_at is null
       and m.user_id=auth.uid() and m.active and m.role='host'
       and a.created_at < now()-interval '24 hours'
-      and not exists(select from public.room_stories s
-        where s.room_id=a.room_id and s.audio_ref=a.storage_path)
+      and a.cleanup_started_at is not null and not public.kissa_audio_attached(a)
   );
 $$;
 revoke all on function public.kissa_can_clean_audio(text), public.kissa_recording_available(uuid,text,uuid) from public,anon;
 grant execute on function public.kissa_can_clean_audio(text), public.kissa_recording_available(uuid,text,uuid) to authenticated;
+
+-- Contributor withdrawal stays in kissa_set_audio_consent. Only acknowledge
+-- a reserved cleanup after Storage has committed removal of the object.
+create or replace function public.kissa_mark_audio_deleted(p_path text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.kissa_can_clean_audio(p_path) or exists (
+    select from storage.objects where bucket_id='kissa-audio' and name=p_path
+  ) then return false; end if;
+  update public.room_audio_objects set deleted_at=now()
+    where storage_path=p_path and deleted_at is null and cleanup_started_at is not null;
+  return found;
+end $$;
+revoke all on function public.kissa_mark_audio_deleted(text),public.kissa_abandoned_audio(uuid,int) from public,anon;
 
 -- Permit the owner to roll back a failed registration only.
 create function public.kissa_audio_registered(p_path text)
@@ -65,7 +129,8 @@ create policy member_reads_room_audio on storage.objects for select to authentic
   bucket_id='kissa-audio' and (
     public.kissa_recording_available(public.kissa_audio_room(name),name)
     or public.kissa_can_clean_audio(name)
-    or (owner=auth.uid() and public.kissa_has_audio_consent(public.kissa_audio_room(name))
+    -- Rollback must still work if consent changed during registration.
+    or (owner=auth.uid()
         and public.kissa_is_member(public.kissa_audio_room(name))
         and not public.kissa_audio_registered(name))
   )
@@ -109,7 +174,9 @@ begin
       when 'question' then select to_jsonb(q) into result from room_questions q where id=receipt.record_id;
       when 'answer' then select to_jsonb(a) into result from room_answers a where id=receipt.record_id;
     end case;
-    if result is null or coalesce(result->>'object_id',result->>'question_id') is distinct from p_target
+    if result is null or (case when p_kind='answer'
+         then (result->>'question_id')::uuid is distinct from p_target::uuid
+         else result->>'object_id' is distinct from p_target end)
        or result->>'body' is distinct from btrim(p_text) or result->>'language' is distinct from p_language
        or result->>'audio_ref' is distinct from p_audio_ref then
       raise exception 'submission conflict' using errcode='22023';

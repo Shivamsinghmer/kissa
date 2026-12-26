@@ -6,6 +6,8 @@ Based on `0ababe9`. [Verification](TESTING.md#merged-review-regressions) maps th
 
 The separate simulated microphone test caught a narration pause unmounting the recording control. The fixed card now survives a pause. The check and all 25 live service tests passed.
 
+Review follow-up covers uncertain joins, visitor preferences, drafts during previews, retry identity, cleanup reservations and recovery from older invalid layouts. Check [existing layouts](supabase/README.md#preflight-for-existing-layouts) on a development copy first.
+
 **Database rollout is pending.** Inspect the shared schema and follow [migration order](supabase/README.md) before deploying. Migration 8 preserves active member roles, rejects revoked re-entry, checks consent and handles retried memory writes. Migration 9 guards placement. Keep hosted writes under review and private audio off. Repeat the phone and laptop test with a story, a move, disconnect, reconnect and undo. Verify guest upload removal and signed link expiry in development. [Outreach](TASKS.md#every-commit-or-important-change) remains unsent.
 
 ### Shivam’s Day 2 review follow-up

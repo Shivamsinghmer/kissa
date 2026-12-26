@@ -84,9 +84,25 @@ it("keeps the question language and every reply across a retried save", async ()
   const result = await c.getMemories(room, bed);
   expect(result.questions).toHaveLength(1);
   expect(result.questions[0]).toMatchObject({
-    language: "hi", answer: { id: "a2" },
+    language: "hi", answer: { text: "Grandma" },
     answers: [{language: "mr"}, {language: "en"}],
   });
+});
+
+it("retains receipts across operations, answer targets and deletion", async () => {
+  const c = createFixtureClient();
+  const room = FIXTURE_ROOM_ID;
+  const bed = FIXTURE_OBJECTS.bedTwo;
+  const draft = { text: "Summer", language: "en" as const, requestId: "once" };
+  const saved = await c.addStory(room, bed, draft);
+  await expect(c.addQuestion(room, bed, "Who?", "en", "once")).rejects.toMatchObject({ code: "invalid" });
+  await c.deleteStory(room, saved.id);
+  await expect(c.addStory(room, bed, draft)).rejects.toMatchObject({ code: "invalid" });
+  const first = await c.addQuestion(room, bed, "Who?");
+  const second = await c.addQuestion(room, bed, "Whose?");
+  await c.answerQuestion(room, first.id, "Mira", "en", "one-reply");
+  await expect(c.answerQuestion(room, second.id, "Mira", "en", "one-reply"))
+    .rejects.toMatchObject({ code: "invalid" });
 });
 
 describe("invitations", () => {

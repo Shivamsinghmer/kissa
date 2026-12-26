@@ -20,6 +20,10 @@ Local results on December 26 were 176 passing unit tests, a successful productio
 
 The SQL scripts passed in PGlite with simulated Supabase roles, authentication and storage schema. On [PR #33](https://github.com/Shivamsinghmer/kissa/pull/33), all 25 live integration tests passed using fictional inputs. The separate `node e2e/scene-voice.mjs` test caught the microphone unmounting when narration paused. It passed after keeping the card mounted and restarting only playback. No shared migration, hosted Storage operation, physical microphone session or live two-account trial was performed for this branch. Use only fictional data. Keep tokens out of logs.
 
+### PR #33 review follow-up
+
+The focused rerun passed 177 unit tests, the build, the separate microphone test and nine Chrome cases. The new cases cover a visitor's speech preference, uncertain guest redemption, and another tab previewing removal of the bed while its story is being drafted. The isolated SQL suite passed again with cases for a legacy invalid room, uppercase answer IDs, cleanup reservations, rejection of someone else's attachment and refusal to mark attached audio deleted. Real Storage and two-account confirmation remain pending.
+
 ## Story tools · Dec 26
 
 `npm run verify` passed 144 unit tests, the production build and 38 browser tests. Use `node e2e/scene-voice.mjs` after the build to check the microphone separately. Run `node scripts/family-test.mjs --self-check` to exercise the stand-in invitation and revision checks. The runner now lets Node close the HTTP handles before exiting on Windows.

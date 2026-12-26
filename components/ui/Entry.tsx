@@ -846,8 +846,12 @@ export function Join({ token }: { token: string }) {
       const room = await api.client.joinRoom(token);
       router.replace("/room/" + encodeURIComponent(room.roomId));
     } catch (e) {
-      // A rejected invitation must not strand a new visitor on a guest dashboard.
-      await release?.().catch(() => {});
+      // A lost response can hide a committed join. Keep the anonymous
+      // identity until the server has explicitly rejected the invitation.
+      const rejected = (e instanceof Error && "code" in e && e.code === "invite_revoked") ||
+        (["invite_expired", "invite_used", "denied", "not_found"] as const)
+          .some((code) => isKissaError(e, code));
+      if (rejected) await release?.().catch(() => {});
       say(
         e instanceof Error && "code" in e && e.code === "invite_revoked"
           ? t.revoked

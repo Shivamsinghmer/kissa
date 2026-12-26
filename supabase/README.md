@@ -18,6 +18,25 @@ For an empty development project, apply these files in timestamp order.
 | 8 | `202612261500_family_integrity.sql` | Preserve active membership on join, reject withdrawn members, check recording access, scope cleanup and deduplicate story, question and reply submissions. |
 | 9 | `202612261510_layout_geometry.sql` | Validate confirmed and pending footprints, openings and clearance on write. No backfill. |
 
+## Preflight for existing layouts
+
+Before applying migration 9, pause shared editing and take a restorable snapshot. As the database owner, run migration 9 inside a transaction on a development copy. Run this query before rolling back the trial. Keep results private.
+
+```sql
+select room_id, revision,
+  not public.kissa_geometry_valid(objects) as invalid_confirmed,
+  not public.kissa_geometry_valid(pending->'objects') as invalid_pending,
+  exists(select from jsonb_array_elements(history) h(obj)
+    where not public.kissa_geometry_valid(h.obj)) as invalid_undo
+from public.room_layouts
+where not public.kissa_geometry_valid(objects)
+   or not public.kissa_geometry_valid(pending->'objects')
+   or exists(select from jsonb_array_elements(history) h(obj)
+     where not public.kissa_geometry_valid(h.obj));
+```
+
+Rehearse each affected room on the copy before the shared rollout. With the trigger installed, use the member editor RPC to discard a bad pending ID, share corrected positions against the current revision and accept the corrected preview. The trigger permits an unchanged confirmed layout during discard and share. It checks every new preview, acceptance and undo. Keep existing object IDs, room members, story links and the revision sequence. A repair may move a bad layout into undo history. For flagged history entries, have the owner review corrected placements on the copy, then replace just the affected snapshots under a row lock in a maintenance transaction with editing paused. Preserve their order, IDs and lengths. Never clear the history to bypass validation. Rerun the query, compare room and object IDs and test undo on a disposable copy. Roll back on any mismatch. Resume editing only after preflight returns no rows on the repaired data.
+
 ## Shared trial
 
 Run [family integrity](tests/family_integrity.sql) and [the room journey](../docs/review/shivam/room-journey.sql) after migration 9 in an isolated database. Both roll back. The geometry trigger is included in 9. Skip the previous review copy.
@@ -43,7 +62,7 @@ Server-side unless marked public. Nothing here is a service-role key, and no rou
 | `NEXT_PUBLIC_KISSA_REALTIME` | public | `1` opens the `room_events` subscription. Off means polling and refetch only. | off |
 | `KISSA_AUDIO` | server | `1` switches on consent, upload and signed playback. Requires the audio migration and the private bucket. | off |
 
-Keep `KISSA_AUDIO` off until testing with fictional recordings in development. Check that only a matching, consented recording can receive a signed URL. Withdrawal blocks new links even after re-consent. A URL already issued can still work for up to 60 seconds. Verify expiry and confirm that cleanup removes a guest's unattached file older than 24 hours, leaves attached files intact and reports partial removal. Withdrawal marks metadata deleted. It does not purge stored bytes.
+Keep `KISSA_AUDIO` off until testing with fictional recordings in development. Check that only a matching, consented recording can receive a signed URL. Withdrawal blocks new links even after re-consent. A URL already issued can still work for up to 60 seconds. Verify expiry and confirm that cleanup removes a guest's unattached file older than 24 hours, leaves attached files intact and reports partial removal. The cleanup RPC reserves old unattached recordings under a row lock. A partial removal leaves those files reserved for retry. Only the uploader can attach a matching room and object before reservation. Host acknowledgement requires the Storage object to be gone. Withdrawal marks metadata deleted. It does not purge stored bytes.
 
 ## Rollback
 

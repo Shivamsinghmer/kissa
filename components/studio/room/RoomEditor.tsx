@@ -163,14 +163,17 @@ function Editor({
     selected?.asset === "neem" || selected?.asset === "charpai"
       ? memoryTarget
       : null;
-  const eligibleMemoryObjectId = eligibleMemoryTarget?.objectId;
-  const openMemoryTarget =
-    eligibleMemoryObjectId === memoryObjectId ? eligibleMemoryTarget : null;
+  // New panels require an unlocked selection. An existing panel stays on
+  // the confirmed object while a collaborator previews a different layout.
+  const confirmed = status === "ready" && room
+    ? solids(room.objects).find((o) => o.id === memoryObjectId && (o.asset === "neem" || o.asset === "charpai"))
+    : undefined;
+  const openMemoryTarget = confirmed && room
+    ? { roomId, objectId: confirmed.id, objectLabel: objectLabel(confirmed, lang, solids(room.objects)) }
+    : null;
   useEffect(() => {
-    setMemoryObjectId((openId) =>
-      openId === eligibleMemoryObjectId ? openId : null,
-    );
-  }, [eligibleMemoryObjectId]);
+    if (!confirmed) setMemoryObjectId(null);
+  }, [confirmed]);
   function choose(value: string | null) {
     if (!locked) {
       select(value);
