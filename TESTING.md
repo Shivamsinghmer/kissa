@@ -1,5 +1,17 @@
 # Verification
 
+## Story tools · Dec 26
+
+`npm run verify` passed 144 unit tests, the production build and 38 browser tests. Use `node e2e/scene-voice.mjs` after the build to check the microphone separately. Run `node scripts/family-test.mjs --self-check` to exercise the nine stand-in invitation and revision checks. The runner now lets Node close the HTTP handles before exiting on Windows.
+
+The stand-in test does not exercise database policies. The two-account live test requires two independent user sessions. The separate SQL rollback test requires a development database. Neither was rerun in this worktree.
+
+After the full run, the room shortcut was changed to respect handled Space events and the open memory dialog. The sample action also keeps its dark background on hover. Rebuilt, reran all 144 unit cases and passed all six focused editor cases. The separate microphone script timed out once during device startup, then passed in isolation including cancel, retry, track release, correction, translation and denial.
+
+The [live service tests](integration/tools.test.ts) use fictional text, a generated recipe-style note and a synthetic Hindi recording. The [web interview test](integration/interview.test.ts) runs Chrome with a simulated caller, staged PCM input and a real Sarvam web session. It checks for an audio response and user transcript. The 25 live checks passed with all integrations configured. Cowork was checked separately in the browser with one fictional radio quote. The reply identified the selected story and asked about the evening the news was heard.
+
+Use [the setup guide](docs/story-tools.md) before running `npm run test:live`. Install Chrome and generate `private/courtyard.wav` as below. This opt-in command creates real provider jobs, consumes credits and can leave synthetic sessions in the provider dashboard. Check the skip count if agent settings are missing. The browser tests in [memory-tools.spec.ts](e2e/memory-tools.spec.ts) use samples and require no keys. [Unit tests](lib/memoryTools.test.ts) cover input limits, consent, access checks, storage hosts, malformed vectors, degraded transcription and Cowork replies.
+
 Run `npm run verify` for the complete suite. Browser tests set KISSA_FIXTURE_MODE=1 on the server, including when public Supabase configuration was present at build time. The CI workflow needs no repository secrets. For a live check, use the normal development server with the fixture override removed.
 
 Run npm test, npm run build and npx playwright test (installed Chrome, port 3189, fixture mode). Confirm the canvas loads, proposals can be discarded or accepted and the language switch and undo work. Inspect the miniature at 390 and 1280 pixels. Verify reduced motion with OS settings.
@@ -42,7 +54,7 @@ The suite also checks Tamil to Urdu directly. For scene descriptions, it checks 
 
 ## Day 1 live checks · Dec 25
 
-Use Node 24 and an ignored .env.local with all three variables. Disable fixture mode. In Windows PowerShell run ./scripts/synthetic-clip.ps1 once to generate private/courtyard.wav. On other systems supply a synthetic English WAV saying “There was a large courtyard with a tree and a radio.” Keep the clip under 30 seconds. The opt-in npm run test:live command uploads that clip and makes sixteen additional Sarvam requests. Only use the synthetic clip. CI never runs this suite.
+Use Node 24 and an ignored .env.local with the settings above. Disable fixture mode. In Windows PowerShell run ./scripts/synthetic-clip.ps1 once to generate private/courtyard.wav. On other systems supply a synthetic English WAV saying “There was a large courtyard with a tree and a radio.” Keep the clip under 30 seconds. The opt-in npm run test:live command uploads that clip and performs further live checks. Only use the synthetic clip. CI never runs this suite.
 
 - Seven live checks passed. 105B interpreted Hindi and Hinglish. Translate produced both directions. Saaras recognized a synthetic English clip. Supabase Auth accepted the publishable key with email enabled. The anonymous REST role received 42501 on rooms.
 - The public schema was initially missing. Applied 202612250001_rooms.sql in a transaction in the Kissa dashboard. Executed supabase/tests/rooms.sql with a rollback. A simulated authenticated owner inserted and read the test room. An unrelated user saw no rooms. No test room persisted.

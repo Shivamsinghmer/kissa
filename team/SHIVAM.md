@@ -1,5 +1,11 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Dec 26 · Sarvam editor work
+
+Review `feat/sarvam-memory-tools` separately from shared-room work. [MemoryTools](../components/studio/MemoryTools.tsx) and [Interview](../components/studio/Interview.tsx) extend [the courtyard](../app/studio.tsx). The [story route](../app/api/story-tools/route.ts) uses [server adapters](../lib/sarvamTools.server.ts). The [interview proxy](../app/api/interview) requests signed web sessions. SDK bundling and optional archivist setup live under `scripts/`. No migration.
+
+Passed 144 unit tests, the production build, 38 browser cases and 25 live checks. The nine-step family self-check uses a stand-in server. [Its runner](../scripts/family-test.mjs) now waits for HTTP shutdown on Windows. See [checks](../TESTING.md) and [the unsent outreach queue](../TASKS.md#story-tools-review-queue). Test the physical microphone and signed-in browser with fictional material before rollout. Confirm selected stories and consent if adapting the flow to shared rooms. Avoid copying private environment files into a commit.
+
 **Day 1 implementation complete on [main](https://github.com/Shivamsinghmer/kissa/commit/68978dca24da7918249bd2f591f69aac5b887fbc).** The scene contracts, object selection, walkable homes and local editor merged through [#11](https://github.com/Shivamsinghmer/kissa/pull/11). Start Day 2 with the shared room contract below. Older branch notes are historical.
 
 - [x] Recorded the practice architecture decision in [REVIEW.md](../REVIEW.md). Requested Nandi’s review of [PR #23](https://github.com/Shivamsinghmer/kissa/pull/23).

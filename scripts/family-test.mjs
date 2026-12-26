@@ -209,7 +209,8 @@ async function main() {
   const failed = results.filter((result) => !result.ok).length;
   if (json) console.log(JSON.stringify({ baseUrl, results, failed }, null, 2));
   else console.log(failed ? failed + " step(s) failed" : "all steps passed");
-  process.exit(failed ? 1 : 0);
+  // Let the HTTP server and fetch handles finish closing on Windows.
+  process.exitCode = failed ? 1 : 0;
 }
 
 async function walkOn(target, tokens) {

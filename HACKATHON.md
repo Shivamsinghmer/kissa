@@ -4,6 +4,12 @@ Use **BRX Devs** for the team, **Kissa** for the product and the same Luma accou
 
 ### Product evidence for Shivam’s next update
 
+**Dec 26 · Local branch only · Unsent.** [Story tools](docs/story-tools.md) adds separate Token Factory embeddings, Dictate, Document AI, Voice Agents and Content Studio paths. See [live provider checks](integration/tools.test.ts) and [the browser interview](integration/interview.test.ts). The Cowork handoff was checked with a fictional quote in the Indus web app. Treat this as a manual exchange. The one-click archivist uses Managed Agents. Ask whether the handoff qualifies before claiming Cowork credit.
+
+- [ ] X draft in [TASKS](TASKS.md#story-tools-review-queue). Confirm public availability and use a fictional example only.
+- [ ] Social claim remains unsent. Submit an authorized public URL once after publication.
+- [ ] Project update remains unsent. Verify merged public code and a working link, then select only evidenced products. No approval or points assumed.
+
 Shivam will fill the form. Check [the memory route](app/api/memory/route.ts) before changing the product list. Saaras v4 transcribes speech, Sarvam 105B interprets scene descriptions and Mayura / Sarvam Translate generates captions. The scene extraction request now uses the V2 chat completions endpoint documented under [Token Factory](https://docs.sarvam.ai/api/token-factory/chat-completions). This is the platform serving the 105B request. Separate leaderboard credit for the platform is unconfirmed.
 
 Bulbul v3 generated the launch film’s narration. The application now includes four [Sarvam demo clips](public/demo/README.md) and a [Bulbul v3 route](app/api/voice/route.ts) for added Hindi and English memories. The browser fallback is labelled separately. Possible negations now go through [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api) before a proposed addition. Dictate, Document AI, Voice Agents, Content Studio and Cowork are not claimed. Both new video files remain local. Do not submit local file paths or template dashboard numbers as evidence.

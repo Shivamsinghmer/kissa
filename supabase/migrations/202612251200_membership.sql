@@ -49,9 +49,17 @@ create table public.room_events (
   actor_id uuid references auth.users on delete set null,
   kind text not null check (kind in ('create','accept','undo','revoke','join')),
   payload jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default now(),
-  unique (room_id, revision)
+  created_at timestamptz not null default now()
 );
+
+-- One event per revision, but only for the kinds that move the layout on.
+-- Joining a room does not change the layout, so a join event carries the room's
+-- current revision, and a plain unique (room_id, revision) made the second
+-- person unable to accept an invitation: the join collided with whatever event
+-- already sat on that revision. Membership events may share a revision.
+create unique index room_events_layout_revision_once
+  on public.room_events (room_id, revision)
+  where kind in ('create','accept','undo');
 
 create index room_members_user_idx on public.room_members (user_id) where active;
 create index room_invitations_room_idx on public.room_invitations (room_id);

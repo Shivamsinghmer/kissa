@@ -1,5 +1,13 @@
 # Kissa handoff · Dec 26 · Day 2
 
+### Local Sarvam work on `feat/sarvam-memory-tools`
+
+Verification passed for 144 unit tests, production build, 38 browser tests, 25 live checks and a separate fictional Cowork exchange. The final keyboard and contrast fixes passed the six focused editor tests and the isolated simulated microphone check. [Verification notes](TESTING.md) distinguish the stand-in family run from the untested two-account flow.
+
+Based on `c5276ef` in a separate worktree to preserve shared-room edits. See [Story tools](docs/story-tools.md), [architecture](ARCHITECTURE.md#story-tools-in-the-courtyard) and [the review queue](TASKS.md#story-tools-review-queue). Try **Add a memory → Story tools** in `/demo`. This is a courtyard prototype. No changes to room permissions, shared history or database schemas.
+
+Run `npm ci` after switching branches. Use the existing Kissa interview and archivist configurations privately. Do not create duplicates. The website, forms and socials have not been updated for this branch. Before a public rollout, confirm usage budgets, retention rules, a real sign-in and physical microphone behavior. Cowork requires a manual exchange. It is separate from the managed archivist.
+
 **BRX Devs** builds **Kissa** for Call Family More. [#1](https://github.com/Shivamsinghmer/kissa/pull/1), [#2](https://github.com/Shivamsinghmer/kissa/pull/2), [#11](https://github.com/Shivamsinghmer/kissa/pull/11), [#20](https://github.com/Shivamsinghmer/kissa/pull/20) and [#21](https://github.com/Shivamsinghmer/kissa/pull/21) are merged. [Main verification passed](https://github.com/Shivamsinghmer/kissa/actions/runs/51830858706) at `68978dc`. Start fresh branches from main. See [the sprint board](TASKS.md#day-2--dec-26) for individual assignments.
 
 The public tour begins at `/`. Choose **Try a courtyard** for `/demo` or **Start a place** for the practice sign-in flow. The editor at `/room/demo-home` stores layouts locally. Shared editing is the next milestone.

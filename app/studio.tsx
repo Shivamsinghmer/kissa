@@ -1,5 +1,6 @@
 "use client";
 import "../components/ui/studioTheme.css";
+import { MemoryTools } from "../components/studio/MemoryTools";
 import { Wordmark } from "../components/ui/Wordmark";
 import {
   defaultHome,
@@ -799,7 +800,14 @@ function Editor({
         event.preventDefault();
         return;
       }
-      if (event.code === "Space" && voiceView && !pending && !tour) {
+      if (
+        event.code === "Space" &&
+        !event.defaultPrevented &&
+        !sheet &&
+        voiceView &&
+        !pending &&
+        !tour
+      ) {
         event.preventDefault();
         setPlaying(playing === null ? 0 : null);
       }
@@ -1451,6 +1459,17 @@ function Editor({
             </div>
           </form>
           <small>{t("saved_local")}</small>
+          <MemoryTools
+            key={memoryTarget}
+            stories={voices}
+            lang={lang}
+            draft={draft}
+            onDraft={write}
+            onFind={(id) => {
+              onSelect(sceneKey(id));
+              openSheet(false);
+            }}
+          />
         </section>
       )}
     </>

@@ -1,0 +1,25 @@
+const { chromium } = require("playwright-core");
+(async () => {
+  const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--enable-unsafe-swiftshader", "--no-sandbox"] });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const p = await ctx.newPage();
+  await p.goto("http://127.0.0.1:3199/demo", { waitUntil: "networkidle" });
+  await p.waitForTimeout(8000);
+  const play = p.getByRole("button", { name: /play the room|pause/i });
+  const before = await play.getAttribute("aria-pressed");
+  await p.keyboard.press("Space");
+  await p.waitForTimeout(900);
+  const after = await play.getAttribute("aria-pressed");
+  await p.screenshot({ path: "/downloads/z-space.png" });
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(700);
+  const closed = await play.getAttribute("aria-pressed");
+  await p.getByRole("button", { name: /add a memory/i }).click();
+  await p.waitForTimeout(800);
+  const sheetOpen = await p.locator("input[placeholder='Describe a detail']").count();
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(700);
+  const sheetClosed = await p.locator("input[placeholder='Describe a detail']").count();
+  console.log(JSON.stringify({ before, after, closed, sheetOpen, sheetClosed }));
+  await b.close();
+})().catch((e) => { console.error("FAILED", e.message); process.exit(1); });
