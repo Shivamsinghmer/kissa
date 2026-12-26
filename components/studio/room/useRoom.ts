@@ -1,7 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getClient } from "../../../lib/client";
-import { isKissaError } from "../../../lib/contracts/rooms";
-import { readLegacy } from "../../../lib/placement/room";
+import { isKissaError, KissaError } from "../../../lib/contracts/rooms";
+import {
+  commitRoom,
+  practicePort,
+  readRoom,
+  type EditorRoom,
+  type RoomAction,
+} from "../../../lib/placement/sharedRoom";
 import {
   layoutKey,
   roomStore,
@@ -9,110 +15,147 @@ import {
 } from "../../../lib/placement/roomStore";
 
 export type Mode = "live" | "local" | "denied";
+type Status = "loading" | "denied" | "offline" | "ready" | "failed";
+
+const accessLost = (e: unknown) =>
+  isKissaError(e, "denied") ||
+  isKissaError(e, "unauthenticated") ||
+  isKissaError(e, "not_found");
+
 export function useRoom(roomId: string, mode: Mode) {
-  const [room, setRoom] = useState<SavedRoom | null>(null);
-  const [status, setStatus] = useState<
-    "loading" | "denied" | "offline" | "ready" | "failed"
-  >("loading");
-  const [attempt, retry] = useState(0);
+  const [room, setRoom] = useState<EditorRoom | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
+  // Remount editor state on logout, identity change or membership loss.
+  const [epoch, reset] = useState(0);
+  const reload = useRef<() => void>(() => {});
+  const run = useRef<
+    ((current: EditorRoom, action: RoomAction) => Promise<void>) | null
+  >(null);
   useEffect(() => {
     let active = true,
-      seq = 0;
+      seq = 0,
+      identity = 0;
     let unsubscribe: (() => void) | undefined;
-    function hide(reason: typeof status) {
+    let user: string | undefined;
+    const live = mode === "live" ? getClient("live") : null;
+    function hide(reason: Status) {
       seq++;
       setRoom(null);
       setStatus(reason);
-    }
-    if (mode === "denied") {
-      hide("denied");
-      return;
-    }
-    if (mode === "local") {
-      function read() {
-        try {
-          setRoom(roomStore(localStorage, layoutKey(roomId)).getScene());
-          setStatus("ready");
-        } catch {
-          hide("failed");
-        }
+      if (reason === "denied" || reason === "loading") {
+        identity++;
+        unsubscribe?.();
+        unsubscribe = undefined;
+        reset((n) => n + 1);
       }
-      function storage(e: StorageEvent) {
-        if (e.key === null || e.key === layoutKey(roomId)) read();
-      }
-      read();
-      window.addEventListener("storage", storage);
-      return () => window.removeEventListener("storage", storage);
     }
-    const client = getClient("live");
-    let user: string | undefined;
+    function show(next: EditorRoom) {
+      setRoom(next);
+      setStatus("ready");
+    }
     async function refresh() {
-      if (!active || !user) return;
-      if (!navigator.onLine) {
-        hide("offline");
-        return;
-      }
+      if (!active) return;
+      if (mode === "denied" || (live && !user)) return hide("denied");
+      if (live && !navigator.onLine) return hide("offline");
       const req = ++seq;
       try {
-        const data = await client.getScene(roomId);
-        if (!active || seq !== req) return;
-        if (data.roomId !== roomId) {
-          hide("denied");
+        if (!live) {
+          const saved = roomStore(localStorage, layoutKey(roomId)).getScene();
+          show({ ...saved, canEdit: true });
           return;
         }
-        const objects = readLegacy(data);
-        setRoom({ revision: data.revision, objects, canUndo: false });
-        setStatus("ready");
+        const data = await live.getScene(roomId);
+        if (!active || req !== seq) return;
+        show(readRoom(roomId, data));
         if (!unsubscribe) {
-          unsubscribe = client.subscribeToRoom(roomId, (event) => {
-            if (event.roomId === roomId && event.kind === "scene")
+          const owner = identity;
+          unsubscribe = live.subscribeToRoom(roomId, (event) => {
+            if (
+              owner === identity &&
+              event.roomId === roomId &&
+              event.kind !== "memories"
+            )
               void refresh();
           });
           // Close the gap between the initial read and subscription.
           void refresh();
         }
       } catch (error) {
-        if (active && seq === req)
+        if (active && req === seq)
           hide(
-            isKissaError(error, "network")
-              ? "offline"
-              : isKissaError(error)
-                ? "denied"
+            accessLost(error)
+              ? "denied"
+              : isKissaError(error, "network")
+                ? "offline"
                 : "failed",
           );
       }
     }
-    const stop = client.onSessionChange((session) => {
+    reload.current = () => void refresh();
+    run.current = async (current, action) => {
+      if (mode === "denied" || (live && !user))
+        throw new KissaError("denied", "No access.");
+      const owner = identity;
+      const req = ++seq;
+      try {
+        const client =
+          live ?? practicePort(roomId, localStorage, navigator.locks);
+        const next = await commitRoom(client, roomId, current, action, !live);
+        if (!active || identity !== owner) return;
+        // A subscription may have raced our read. Fetch again instead of
+        // overwriting a newer revision with the result of this operation.
+        if (seq === req) show(next);
+        else await refresh();
+      } catch (error) {
+        if (active && owner === identity) {
+          if (accessLost(error)) hide("denied");
+          else await refresh();
+        }
+        throw error;
+      }
+    };
+    const stop = live?.onSessionChange((session) => {
       if (!active) return;
       if (user !== session?.id) {
-        unsubscribe?.();
-        unsubscribe = undefined;
         hide("loading");
         user = session?.id;
       }
-      if (!user) hide("denied");
-      else void refresh();
+      void refresh();
     });
+    function storage(e: StorageEvent) {
+      if (e.key === null || e.key === layoutKey(roomId)) void refresh();
+    }
     const offline = () => hide("offline");
-    window.addEventListener("offline", offline);
-    window.addEventListener("online", refresh);
-    window.addEventListener("focus", refresh);
+    if (!live) void refresh();
+    if (mode === "local") window.addEventListener("storage", storage);
+    if (live) {
+      window.addEventListener("offline", offline);
+      window.addEventListener("online", refresh);
+      window.addEventListener("focus", refresh);
+    }
     return () => {
       active = false;
-      stop();
+      run.current = null;
+      stop?.();
       unsubscribe?.();
+      window.removeEventListener("storage", storage);
       window.removeEventListener("offline", offline);
       window.removeEventListener("online", refresh);
       window.removeEventListener("focus", refresh);
     };
-  }, [roomId, mode, attempt]);
+  }, [roomId, mode]);
   return {
     room,
     status,
-    setRoom,
-    reload: () => {
-      setStatus("loading");
-      retry((i) => i + 1);
+    epoch,
+    setLocal: (saved: SavedRoom) => {
+      if (mode === "local") setRoom({ ...saved, canEdit: true });
+    },
+    reload: () => reload.current(),
+    async commit(action: RoomAction) {
+      if (!run.current || !room || status !== "ready")
+        throw new KissaError("unavailable", "Room not ready.");
+      await run.current(room, action);
     },
   };
 }
