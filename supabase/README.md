@@ -1,10 +1,10 @@
 # Kissa database: migrations, environment and rollback
 
-Six migrations are checked in. [The test log](../TESTING.md#day-1-live-checks--dec-25) records application of the initial rooms migration and a rollback-based isolation check. Confirm the actual migration history of the target development project before applying pending files. Never replay the original migration on an existing rooms table.
+Seven migrations are checked in. The shared development database already has all seven. The SQL Editor applied these changes without a CLI migration ledger. Check the schema before running any migration. Never replay them on an existing installation.
 
 ## Migration order
 
-Review these files in order. Only the first has a recorded application on the shared project. The language extension has an isolated PostgreSQL test. Shared application of steps 2–6 remains unverified.
+For an empty development project, apply these files in timestamp order.
 
 | Order | File | Adds |
 |---|---|---|
@@ -14,14 +14,15 @@ Review these files in order. Only the first has a recorded application on the sh
 | 4 | `202612251600_memories.sql` | `room_stories`, `story_translations`, `room_questions`, `room_answers`, with membership-checked writes and contributor-only deletion. |
 | 5 | `202612251800_private_audio.sql` | Private `kissa-audio` bucket, `room_audio_consents`, `room_audio_objects`, storage policies and the abandoned-recording cleanup function. |
 | 6 | `202612260100_story_languages.sql` | Extends the language checks and guarded functions for stories, questions, replies and captions to 23 language codes. |
+| 7 | `202612261300_editor_layouts.sql` | Complete layouts, pending preview, bounded undo, revision guard and proposal events. |
 
-**Day 2 blockers before a shared trial**
+## Shared trial
 
-- In [membership SQL](migrations/202612251200_membership.sql), a join inserts an event at the same revision used by creation or acceptance. The unique room and revision pair would reject that insert. Fix and test the event sequencing in isolation, including simultaneous joins and replay.
-- Check membership for pre-existing owners. Test a host, an invited guest and an unrelated account. Run [the rollback-based isolation checks](tests/rooms.sql) against a development database.
-- The live reader still uses the asset array. Object writes are optional, and the undo function advances the revision without restoring the previous geometry. Verify a full read, write, reopen and undo cycle before enabling shared editing. See [Nandi’s checklist](../team/NANDI.md#december-26--rooms-invitations-and-shared-approval).
+Run [room isolation](tests/rooms.sql) and [editor integration](tests/editor_layouts.sql) on development only. Both scripts roll back. The second exercises guest membership, single-use joins, access denials, competing previews, decisions, revision checks and undo. It passed on the shared database on Dec 26.
 
-For later audio testing confirm that the storage bucket is private and the consent and playback policies work before enabling uploads.
+The versioned endpoint calls `kissa_editor` with the signed-in user's token. Any active member can propose, decide or undo. The editor serializes changes per room and retains up to 31 previous layouts. Only empty new rooms or rooms with a versioned layout can be edited. Existing legacy rooms remain read-only. Leave the public build flag off until review and a complete device test. To disable editor writes from the app, turn off the flag and rebuild. This leaves the database function and its grants in place.
+
+The audio bucket is private. Consent, upload and playback need separate verification.
 
 ## Environment variables
 
@@ -33,6 +34,7 @@ Server-side unless marked public. Nothing here is a service-role key, and no rou
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | both | Publishable (anon) key. Every query carries the caller's own token, so row level security applies. | none |
 | `SARVAM_API_KEY` | server | Scene extraction, transcription and captions. Never in browser code. | none |
 | `KISSA_FIXTURE_MODE` | server | `1` answers scene extraction offline with the fixture parser. | off |
+| `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS` | both | Set to `1` at build and runtime after migration 7 for the versioned editor. | off |
 | `KISSA_SCENE_EVENTS` | server | `1` makes an accepted proposal also write `room_scene_objects`. Leave off while the renderer reads the array. | off |
 | `NEXT_PUBLIC_KISSA_REALTIME` | public | `1` opens the `room_events` subscription. Off means polling and refetch only. | off |
 | `KISSA_AUDIO` | server | `1` switches on consent, upload and signed playback. Requires the audio migration and the private bucket. | off |
@@ -41,7 +43,7 @@ Order to switch things on: migrations, then `KISSA_AUDIO=1` last, because audio 
 
 ## Rollback
 
-The historical teardown below covers the first five migrations only. It is destructive and has not been validated for the six-file schema. For an existing project, preserve its baseline and use a reviewed restore plan. Disable the optional features before investigating a failed deployment.
+The historical teardown below covers the first five migrations only. It is destructive and has not been validated for the seven-file schema. For an existing project, preserve its baseline and use a reviewed restore plan. Disable the optional features before investigating a failed deployment.
 
 ```sql
 -- 5

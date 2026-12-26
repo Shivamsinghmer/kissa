@@ -255,6 +255,8 @@ function Editor({
                     " · " +
                     portals.find(([key]) => key === feature)?.[1]
                   );
+                if (reviewing && room?.objects.some((p) => isOpening(p) && p.wallId === o.id))
+                  return label(o) + " · " + t("Close opening", "दीवार बंद करें");
                 if (o.asset === "floor")
                   return label(o) + " " + width + " × " + depth + " m";
                 if (reviewing && movable(o))

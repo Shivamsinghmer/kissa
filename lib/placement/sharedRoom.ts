@@ -136,7 +136,8 @@ export async function commitRoom(
     throw stale();
   const matches =
     action.type === "undo"
-      ? !sameLayout(next.objects, room.objects)
+      ? !sameLayout(next.objects, room.objects) &&
+        sameLayout(next.objects, readRoom(id, receipt).objects)
       : sameLayout(
           next.objects,
           action.type === "discard" ? room.objects : pending!.objects,

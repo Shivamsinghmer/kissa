@@ -9,13 +9,15 @@ it("does not create a Supabase client at import time", () => {
   expect(client.mode).toBe("live");
 });
 
-it("fails with unavailable, not empty data, when routes are missing", async () => {
+it("keeps layout writes unavailable until the migration is enabled", async () => {
+  vi.stubEnv("NEXT_PUBLIC_KISSA_SHARED_LAYOUTS", "0");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "public-anon-key");
   const client = createLiveClient();
   for (const call of [
-    () => client.createInvite("room-1"),
     () => client.proposeScene("room-1", 0, []),
+    () => client.reviewProposal("room-1", "proposal-1", "accept"),
+    () => client.undoScene("room-1", 1),
   ]) {
     let code = "";
     try {
@@ -27,11 +29,16 @@ it("fails with unavailable, not empty data, when routes are missing", async () =
   }
 });
 
-it("asks for a session before reading memories, stories or audio", async () => {
+it("requires a session before private reads, invitations or edits", async () => {
+  vi.stubEnv("NEXT_PUBLIC_KISSA_SHARED_LAYOUTS", "1");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "public-anon-key");
   const client = createLiveClient();
   for (const call of [
+    () => client.createInvite("room-1"),
+    () => client.joinRoom("fictional"),
+    () => client.getScene("room-1"),
+    () => client.proposeScene("room-1", 0, []),
     () => client.getMemories("room-1", "neem-1"),
     () => client.getPlaybackUrl("room-1", "story-1"),
     () => client.uploadRecording("room-1", "neem-1", new Blob(), true),
