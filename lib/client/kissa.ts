@@ -360,6 +360,13 @@ export function createLiveClient(): KissaClient {
       );
     },
 
+    async setAudioConsent(roomId: string, consent: boolean) {
+      return routeCall<{ consent: boolean }>(
+        "/api/rooms/" + encodeURIComponent(roomId) + "/audio/consent",
+        { method: "POST", body: { consent } },
+      );
+    },
+
     async uploadRecording(
       roomId: string,
       objectId: string,

@@ -84,6 +84,7 @@ export type Story = {
   text: string;
   language: Language;
   audioRef: string | null;
+  isMine?: boolean;
   createdAt: string;
 };
 
@@ -108,6 +109,7 @@ export type Question = {
 };
 
 export type Memories = {
+  audio?: { consent: boolean };
   stories: Story[];
   questions: Question[];
 };
@@ -208,6 +210,7 @@ export type KissaClient = {
   deleteStory(roomId: string, storyId: string): Promise<{ deleted: true }>;
 
   // Storage: gated until consent and private buckets exist.
+  setAudioConsent?(roomId: string, consent: boolean): Promise<{ consent: boolean }>;
   uploadRecording(
     roomId: string,
     objectId: string,

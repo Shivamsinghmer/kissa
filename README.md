@@ -16,6 +16,16 @@ Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. St
 
 Open **Try a courtyard** from the landing page to reach [the studio](http://127.0.0.1:3000/demo). For the separate practice account flow, choose **Start a place**. Use fictional details only. Practice rooms and one-use practice invitations work within one browser profile. See [the entry handoff](team/ANSHIKA.md#entry-flow-handoff--featanshika-studio-ui) for sign-in, settings and invite checks.
 
+## Sixty seconds
+
+1. Open [the demo](https://kissa-sage.vercel.app/demo) and choose **Try a courtyard**.
+2. Type `Neem ke ped ke neeche do charpai thi` and send it.
+3. Read the sheet header before you keep anything: it names the engine that answered, **Sarvam 105B** or **Sarvam Prism** with a key, **Local parser** without one.
+4. Choose **Keep changes**, then undo, and watch the room go back.
+5. Open **Voices** on an object to hear its memory, and switch the language in the header.
+
+The full script for a recorded demo is in [docs/demo-script.md](docs/demo-script.md).
+
 ## Build a two-storey house
 
 In the studio, type **Two-storey house, kitchen on the left, upstairs bedroom at the back**. Or open **Explore village** or **Explore city**, then **Build house → Storeys → Two storeys**. Switch between **Ground floor** and **Upstairs** to choose the three wings on each level. **Wall** closes a wing. Discard to leave the house alone, or keep the house to store a local revision. Earlier one-storey saves still open.
@@ -44,19 +54,21 @@ For authenticated memory storage, the [language migration](supabase/migrations/2
 
 The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). See the [live integration tests](integration/live.test.ts) and [Day 1 results](TESTING.md#day-1-live-checks--dec-25).
 
-| Product | What to try with a configured key |
-|---|---|
-| Bulbul v3 | Play the generated demo clips, or read an added Hindi or English memory aloud with the [voice route](app/api/voice/route.ts). Browser fallback is labelled. |
-| Saaras v4 | Upload a short fictional speech clip and check the editable transcript. |
-| Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. |
-| Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. |
-| Sarvam Prism | Describe a missing radio. Check that a denial prompts clarification. |
-| Token Factory | **Find a story** ranks selected memories by meaning with EmbeddingGemma and opens the matching object. |
-| Dictate | Upload a short voice note and compare the cleaned text with the original transcript. |
-| Document AI | **Read a note** turns a photo of a letter or recipe into an editable draft. |
-| Voice Agents | **Interview** asks about a remembered object and captures the storyteller’s answers. |
-| Content Studio | **Dub a clip** plays and downloads translated audio using a preset voice. |
-| Indus Cowork | **Follow up** lets you copy a brief into Cowork and import a question linked to the relevant object. The separate one-click suggestion uses Managed Agents. |
+| Product | What to try with a configured key | Where it lives |
+|---|---|---|
+| Bulbul v3 | Play the generated demo clips, or read an added Hindi or English memory aloud with the [voice route](app/api/voice/route.ts). Browser fallback is labelled. | [app/api/voice/route.ts](app/api/voice/route.ts) |
+| Saaras v4 | Upload a short fictional speech clip and check the editable transcript. | [app/api/memory/route.ts](app/api/memory/route.ts) |
+| Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. | [app/api/memory/route.ts](app/api/memory/route.ts) |
+| Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. | [lib/server/captions.ts](lib/server/captions.ts) |
+| Sarvam Prism | Describe a missing radio. Check that a denial prompts clarification. | [app/api/memory/route.ts](app/api/memory/route.ts) |
+| Token Factory | **Find a story** ranks selected memories by meaning with EmbeddingGemma and opens the matching object. | [lib/sarvamTools.server.ts](lib/sarvamTools.server.ts) |
+| Dictate | Upload a short voice note and compare the cleaned text with the original transcript. | [app/api/story-tools/route.ts](app/api/story-tools/route.ts) |
+| Document AI | **Read a note** turns a photo of a letter or recipe into an editable draft. | [app/api/story-tools/route.ts](app/api/story-tools/route.ts) |
+| Voice Agents | **Interview** asks about a remembered object and captures the storyteller’s answers. | [app/api/story-tools/route.ts](app/api/story-tools/route.ts) |
+| Content Studio | **Dub a clip** plays and downloads translated audio using a preset voice. | [app/api/story-tools/route.ts](app/api/story-tools/route.ts) |
+| Indus Cowork | **Follow up** lets you copy a brief into Cowork and import a question linked to the relevant object. The separate one-click suggestion uses Managed Agents. | [lib/memoryTools.ts](lib/memoryTools.ts) |
+
+Each row above except the Cowork hand-off calls `https://api.sarvam.ai` with `SARVAM_API_KEY` from `.env.local`; that one only builds a brief for you to paste. Without a key the studio uses the local parser and the Story tools answer from samples, and a browser voice stands in for Bulbul with the card saying which one spoke. The key-free path is there so the demo runs anywhere; it is not Sarvam answering.
 
 [Announcement on X](https://x.com/ShivamSinghMer/status/2136349460162871370) · [Concept poster](social/kissa-announcement.png) · [Proposed next integrations](ARCHITECTURE.md#proposed-sarvam-extensions)
 
@@ -94,7 +106,13 @@ This practice layout is shared by tabs on the same browser profile and origin. I
 
 For a practice place, keep the courtyard, select **Charpai 2** and choose **Open memories**. Add a fictional story or ask a question. Each reply has its own language. Reopen the same bed after a reload. Practice stories stay in this browser and require Web Locks for editing. Only the sample room starts with example stories.
 
-Before connecting the updated app to Supabase, follow the [database rollout](supabase/README.md). New shared writes require migration 8 and layout validation requires migration 9. Keep private audio disabled during rollout.
+### Private voice notes
+
+In a shared room, select a saved neem tree or charpai, then **Open memories → Stories → Add a story**. Write a few words and choose the language. **Record a voice note** asks for microphone access. Stop within one minute, preview the take, then check consent and choose **Save with voice**. Remove the take to record again or save just the words. Recording requires HTTPS or localhost and a browser with MediaRecorder. Practice rooms keep the written flow.
+
+Only room members can request playback. **Voice privacy → Withdraw my consent** blocks new links to all your existing recordings in that room, including after you grant consent again. The text stays. An already issued link can work for up to a minute. The author can also delete an individual story with its voice note. These controls prevent new playback through Kissa. Storage cleanup is separate.
+
+The shared database has all nine migrations. Production supports consent, private uploads and signed playback through the room API. This branch adds voice notes to shared room stories. See [deployment checks](TESTING.md#production-verification) and [database setup](supabase/README.md).
 
 In the [main studio](http://127.0.0.1:3000), add **Neem + two charpais** and keep the preview. Type “Move the charpai right”, press Preview, and choose **Charpai 2**. With Sarvam enabled, **Record scene command** sends a short clip when you stop or after 24 seconds. Cancel before stopping to avoid sending. Correct the transcript before previewing. A failed clip can be retried without recording again.
 

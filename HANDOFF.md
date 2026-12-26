@@ -1,5 +1,11 @@
 # Kissa handoff · Dec 26 · Day 2
 
+### Shared-room voice notes · feat/private-audio-ui
+
+Based on `b176c35`. The [panel](components/memories/MemoryPanel.tsx) and [recorder](components/memories/PrivateAudio.tsx) use the existing consent, upload, playback and contributor deletion endpoints. The memories read exposes the caller’s consent status when available and filters unavailable references. The audio flag stays server-side. No database changes. Preview uses browser memory. Saving requires a short written story and an explicit check for each take.
+
+See [verification](TESTING.md#private-voice-notes) and [usage](README.md#private-voice-notes). Next, check microphone permissions and cross-device playback on physical Android and iOS before the family session. Publishing and both Sarvam forms remain queued.
+
 ### Merged PRs 1–32 · [review fixes #33](https://github.com/Shivamsinghmer/kissa/pull/33)
 
 Based on `0ababe9`. [Verification](TESTING.md#merged-review-regressions) maps the twelve findings to checks. Studio drafts stay on the selected object. Confirmed practice objects support stories and multilingual questions and replies. The demo waits for playback, shows personal text and offers Next. Entry releases a new guest session after a failed join. The interface and spoken language are independent. The family script compares saved layouts and undo.

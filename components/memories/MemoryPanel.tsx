@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { LockKeyhole } from "lucide-react";
+import { Recorder, VoicePlayer, type Take } from "./PrivateAudio";
 import { QuestionCard } from "../questions/QuestionCard";
 import { StoryCard } from "../stories/StoryCard";
 import type {
   MemoryPanelClient,
   ObjectMemories,
+  Story,
 } from "../../lib/memories/types";
 import { readMemories } from "../../lib/memories/load";
 import { languages, names, languageSchema, type Language } from "../../lib/languages";
@@ -47,9 +50,13 @@ export function MemoryPanel({
   const [draft, edit] = useState<{
     scope: string; kind: "story" | "question" | "answer"; question?: string;
     text: string; language: Language; id: string;
+    take?: Take; recording?: boolean;
   }>();
   const [failed, fail] = useState(false);
   const [busy, wait] = useState(false);
+  const [playing, play] = useState<string>();
+  const [withdraw, confirmWithdrawal] = useState(false);
+  const [notice, announce] = useState("");
   const saving = useRef(false);
   const afterSave = useRef<MemoryTab | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -70,6 +77,8 @@ export function MemoryPanel({
     let active = true;
     edit(undefined);
     fail(false);
+    play(undefined);
+    confirmWithdrawal(false);
     setState({ status: "loading", scopeKey });
     readMemories(client, roomId, objectId).then((result) => {
       if (active) {
@@ -102,7 +111,13 @@ export function MemoryPanel({
   }, [onClose, draft, busy]);
 
   function discard() {
-    if (saving.current || (draft?.text.trim() && !window.confirm("Discard your unsaved words?"))) return false;
+    if (saving.current) return false;
+    if (draft?.take || draft?.recording) {
+      if (!window.confirm("Discard this draft and its recording?")) return false;
+    } else if (draft?.text.trim() && !window.confirm("Discard your unsaved words?")) return false;
+    confirmWithdrawal(false);
+    play(undefined);
+    announce("");
     edit(undefined);
     fail(false);
     return true;
@@ -111,10 +126,14 @@ export function MemoryPanel({
     if (discard()) onClose();
   }
   function start(kind: "story" | "question" | "answer", question?: string) {
+    announce("");
+    play(undefined);
+    confirmWithdrawal(false);
     edit({ kind, question, scope: scopeKey, text: "", id: crypto.randomUUID(), language: initialLanguage });
   }
   async function submit() {
     if (!draft || draft.scope !== scopeKey || !draft.text.trim() || saving.current) return;
+    if (draft.recording || (draft.take && !draft.take.allowed)) return;
     saving.current = true;
     wait(true);
     fail(false);
@@ -122,7 +141,22 @@ export function MemoryPanel({
     const text = draft.text.trim();
     try {
       if (kind === "story" && client.addStory) {
-        await client.addStory(roomId, objectId, { text, language, requestId: id });
+        const take = draft.take;
+        let audioRef = take?.audioRef;
+        if (take && !audioRef) {
+          if (!audio || !client.uploadRecording || !client.setAudioConsent) throw Error();
+          if (!audio.consent) {
+            const grant = await client.setAudioConsent(roomId, true);
+            if (!grant.consent || !contentRef.current) throw Error();
+            setState((current) => current.status === "ready"
+              ? { ...current, memories: { ...current.memories, audio: grant } } : current);
+          }
+          ({ audioRef } = await client.uploadRecording(roomId, objectId, take.blob, take.allowed));
+          if (!contentRef.current) return;
+          // Retry a lost story response with this same upload and request ID.
+          edit({ ...draft, take: { ...take, audioRef } });
+        }
+        await client.addStory(roomId, objectId, { text, language, requestId: id, ...(audioRef && { audioRef }) });
       } else if (kind === "question" && client.addQuestion) {
         await client.addQuestion(roomId, objectId, text, language, id);
       } else if (kind === "answer" && question && client.answerQuestion) {
@@ -134,6 +168,39 @@ export function MemoryPanel({
       onChanged(objectId);
     } catch {
       fail(true);
+    } finally {
+      saving.current = false;
+      wait(false);
+    }
+  }
+
+  async function removeAccess(story?: Story) {
+    if (saving.current) return;
+    if (story) {
+      if (!story.isMine || !client.deleteStory) return;
+      if (!window.confirm(story.audioRef
+        ? "Delete this written story and its voice note from the room? Existing playback links may work for up to a minute."
+        : "Delete this written story from the room? This cannot be undone.")) return;
+    }
+    play(undefined);
+    saving.current = true;
+    wait(true);
+    try {
+      if (story) {
+        if (!client.deleteStory) return;
+        await client.deleteStory(roomId, story.id);
+        announce("Story removed.");
+      } else {
+        if (!client.setAudioConsent) return;
+        const result = await client.setAudioConsent(roomId, false);
+        if (result.consent) throw Error();
+        announce("Voice sharing withdrawn. Your written stories are still here.");
+      }
+      afterSave.current = "stories";
+      retryMemories();
+      onChanged(objectId);
+    } catch {
+      announce(story ? "Couldn’t confirm deletion. Reopen the room to check." : "Couldn’t confirm withdrawal. Try again.");
     } finally {
       saving.current = false;
       wait(false);
@@ -186,6 +253,8 @@ export function MemoryPanel({
 
   const viewState: PanelState =
     state.scopeKey === scopeKey ? state : { status: "loading", scopeKey };
+  const audio = !practice && viewState.status === "ready" && client.setAudioConsent &&
+    client.uploadRecording && client.getPlaybackUrl ? viewState.memories.audio : undefined;
   const stories = viewState.status === "ready" ? viewState.memories.stories : [];
   const questions =
     viewState.status === "ready" ? viewState.memories.questions : [];
@@ -214,6 +283,7 @@ export function MemoryPanel({
             ref={closeRef}
             className={styles.close}
             type="button"
+            disabled={busy}
             aria-label={`Close memories for ${objectLabel}`}
             onClick={close}
           >
@@ -289,7 +359,8 @@ export function MemoryPanel({
             {draft.question && <strong dir="auto">{questions.find((q) => q.id === draft.question)?.text}</strong>}
             <label>
               {draft.kind === "story" ? "Your story" : draft.kind === "question" ? "Your question" : "Your answer"}
-              <textarea required autoFocus dir="auto" disabled={busy} value={draft.text}
+              <textarea required autoFocus
+                placeholder={audio && draft.kind === "story" ? "Write a few words, even with a voice note…" : undefined} dir="auto" disabled={busy} value={draft.text}
                 maxLength={draft.kind === "story" ? 2000 : draft.kind === "question" ? 300 : 1000}
                 onChange={(e) => edit({ ...draft, text: e.target.value, id: crypto.randomUUID() })} />
             </label>
@@ -299,30 +370,65 @@ export function MemoryPanel({
                 {languages.map((code) => <option key={code} value={code}>{names[code][1]}</option>)}
               </select>
             </label>
-            {failed && <p role="alert">Could not save. Your draft is still here.</p>}
-            <div>
-              <button type="submit" className={styles.retry} disabled={busy || !draft.text.trim()}>
-                {busy ? "Saving…" : failed ? "Retry save" : "Save"}
+            {audio && draft.kind === "story" && <Recorder take={draft.take} recording={!!draft.recording}
+              busy={busy} onChange={(take, recording) => {
+                fail(false);
+                const id = crypto.randomUUID();
+                edit((current) => current?.scope === scopeKey && current.kind === "story"
+                  ? { ...current, take, recording, id: take && take.blob === current.take?.blob ? current.id : id }
+                  : current);
+              }} />}
+            {failed && <p role="alert">Could not save. Your draft is still here.{draft.take && " Your voice may already be uploaded. Retry to finish saving."}</p>}
+            <div className={styles.actions}>
+              <button type="submit" className={styles.retry} disabled={busy || !draft.text.trim() || draft.recording || (draft.take && !draft.take.allowed)}>
+                {busy ? "Saving…" : failed ? "Retry save" : draft.take ? "Save with voice" : "Save"}
               </button>
-              <button type="button" disabled={busy} onClick={() => { if (!saving.current) {
-                edit(undefined); fail(false); contentRef.current?.focus();
-              } }}>Cancel</button>
+              <button type="button" disabled={busy} onClick={() => {
+                if ((draft.take || draft.recording) && !discard()) return;
+                edit(undefined);
+                fail(false);
+                contentRef.current?.focus();
+              }}>Cancel</button>
             </div>
           </form>
         )}
         {viewState.status === "ready" && !draft && client.addStory && client.addQuestion && (
           <div className={styles.compose}>
-            <button className={styles.retry} type="button" onClick={() => start(tab === "stories" ? "story" : "question")}>
+            <button className={styles.retry} type="button" disabled={busy} onClick={() => start(tab === "stories" ? "story" : "question")}>
               {tab === "stories" ? "Add a story" : "Ask a question"}
             </button>
+            {tab === "stories" && audio?.consent && <div className={styles.privacy}>
+              <button type="button" aria-expanded={withdraw} disabled={busy} onClick={() => {
+                confirmWithdrawal(!withdraw); announce(""); play(undefined);
+              }}><LockKeyhole size={15} /> Voice privacy</button>
+              {withdraw && <>
+                <p>Withdrawing consent permanently stops new playback of all your recordings in this room. Written stories stay. Existing links can work for up to a minute.</p>
+                <button type="button" disabled={busy} onClick={() => removeAccess()}>{busy ? "Withdrawing…" : "Withdraw my consent"}</button>
+              </>}
+            </div>}
+            {notice && tab === "stories" && <small role="status">{notice}</small>}
             {practice && <small>Practice only · Saved in this browser</small>}
           </div>
         )}
-        {viewState.status === "ready" && tab === "stories" &&
+        {viewState.status === "ready" && tab === "stories" && !draft &&
             (stories.length ? (
               <div className={styles.list}>
                 {stories.map((story) => (
-                  <StoryCard key={story.id} story={story} />
+                  <StoryCard key={story.id} story={story}>
+                    {audio && story.audioRef && client.getPlaybackUrl && (
+                      <VoicePlayer active={playing === story.id} activate={() => play(story.id)}
+                        disabled={busy} source={async () => {
+                          if (!client.getPlaybackUrl) throw Error();
+                          return (await client.getPlaybackUrl(roomId, story.id)).url;
+                        }} />
+                    )}
+                    {story.isMine && client.deleteStory && (
+                      <button type="button" className={styles.remove} disabled={busy}
+                        onClick={() => removeAccess(story)}>
+                        {story.audioRef ? "Delete story and voice note" : "Delete story"}
+                      </button>
+                    )}
+                  </StoryCard>
                 ))}
               </div>
             ) : (

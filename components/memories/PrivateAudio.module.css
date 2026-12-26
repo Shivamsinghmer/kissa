@@ -1,0 +1,136 @@
+.recorder, .player {
+  --check-box: 150ms;
+  --check-draw: 350ms;
+  --check-delay: 0ms;
+  --check-uncheck: 150ms;
+  --check-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-len: 15;
+  border-radius: 18px;
+  background: #f7ebd8;
+  color: var(--ink, #38251b);
+  font-size: .89rem;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+
+.player { margin-top: 14px; background: #edf0e4; color: var(--green, #25483f); }
+.recorder .player { margin: 0; background: transparent; color: inherit; }
+.recorder .record, .row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+.row { animation: enter 200ms var(--check-ease); }
+@keyframes enter { from { transform: translateY(3px); opacity: .4; } }
+.info { display: grid; flex: 1; gap: 2px; }
+.info strong { font-size: .97rem; font-weight: 650; }
+.info > span { color: #714e36; font-size: .79rem; }
+.player .clock { color: inherit; }
+.player progress {
+  display: block;
+  height: 4px;
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #25483f22;
+  accent-color: var(--green, #25483f);
+  transform: translateY(-6px);
+}
+.player progress::-webkit-progress-bar { background: transparent; }
+.player progress::-webkit-progress-value { background: var(--green, #25483f); }
+.clock { font-variant-numeric: tabular-nums; }
+
+.recorder .disc, .player .disc, .row .minor {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  flex: none;
+  border-radius: 50%;
+  border: none;
+  color: #fffdf8;
+  background: var(--rust, #a83916);
+  transition: transform 180ms var(--check-ease), background 160ms ease;
+}
+.player .disc { background: var(--green, #25483f); }
+.row .minor { color: inherit; background: transparent; }
+.row .minor:enabled:hover { background: #80573d14; }
+.record:enabled:hover .disc, .row .disc:enabled:hover { transform: scale(1.05); }
+.record:enabled:active .disc, .row .disc:enabled:active { transform: scale(.95); }
+.meter { display: flex; gap: 3px; align-items: center; }
+.meter i {
+  width: 3px;
+  background: var(--rust, #a83916);
+  border-radius: 3px;
+  transform: scaleY(var(--level, .12));
+  transition: transform 110ms ease-out;
+}
+.spinner { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.recorder .t-check {
+  display: flex;
+  width: 100%;
+  border: none;
+  border-radius: 0 0 18px 18px;
+  border-top: 1px solid var(--line, #80573d38);
+  text-align: left;
+  font: inherit;
+  align-items: flex-start;
+  gap: 11px;
+  color: inherit;
+  padding: 13px 15px;
+  background: transparent;
+}
+.t-check svg {
+  flex: none;
+  border-radius: 6px;
+  color: white;
+  background: #fffdf8;
+  box-shadow: inset 0 0 0 1px #957154;
+  transition: background var(--check-box) var(--check-ease), box-shadow var(--check-box) var(--check-ease);
+}
+.t-check[aria-checked="true"] svg {
+  background: var(--green, #25483f);
+  box-shadow: none;
+}
+.t-check svg path {
+  stroke-dasharray: var(--check-len);
+  stroke-dashoffset: var(--check-len);
+  transition: stroke-dashoffset var(--check-uncheck) var(--check-ease);
+}
+.t-check[aria-checked="true"] svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--check-draw) var(--check-ease) var(--check-delay);
+}
+.recorder [role="alert"], .player [role="alert"] {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 14px;
+  color: #932906;
+}
+.recorder [role="alert"] svg { margin-top: 2px; flex: none; }
+.recorder button:focus-visible, .player button:focus-visible { outline: 3px solid #197563; outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .meter { display: none; }
+  .recorder *, .player *, .t-check svg, .t-check svg path, .t-check[aria-checked="true"] svg path {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
