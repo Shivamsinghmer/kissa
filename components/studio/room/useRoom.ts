@@ -36,6 +36,10 @@ export function useRoom(roomId: string, mode: Mode) {
       seq = 0,
       identity = 0;
     let unsubscribe: (() => void) | undefined;
+    // Only the latest read matters. A superseded request may still be in
+    // flight after reconnect or sign-out and must not block the new session.
+    let reading: number | undefined;
+    let saving: number | undefined;
     let user: string | undefined;
     const live = mode === "live" ? getClient("live") : null;
     function hide(reason: Status) {
@@ -58,6 +62,7 @@ export function useRoom(roomId: string, mode: Mode) {
       if (mode === "denied" || (live && !user)) return hide("denied");
       if (live && !navigator.onLine) return hide("offline");
       const req = ++seq;
+      reading = req;
       try {
         if (!live) {
           const saved = roomStore(localStorage, layoutKey(roomId)).getScene();
@@ -89,6 +94,8 @@ export function useRoom(roomId: string, mode: Mode) {
                 ? "offline"
                 : "failed",
           );
+      } finally {
+        if (reading === req) reading = undefined;
       }
     }
     reload.current = () => void refresh();
@@ -97,6 +104,7 @@ export function useRoom(roomId: string, mode: Mode) {
         throw new KissaError("denied", "No access.");
       const owner = identity;
       const req = ++seq;
+      saving = owner;
       try {
         const client =
           live ?? practicePort(roomId, localStorage, navigator.locks);
@@ -112,6 +120,8 @@ export function useRoom(roomId: string, mode: Mode) {
           else await refresh();
         }
         throw error;
+      } finally {
+        if (saving === owner) saving = undefined;
       }
     };
     const stop = live?.onSessionChange((session) => {
@@ -126,15 +136,27 @@ export function useRoom(roomId: string, mode: Mode) {
       if (e.key === null || e.key === layoutKey(roomId)) void refresh();
     }
     const offline = () => hide("offline");
+    // Repair a missed event after reconnect, including deployments without
+    // Realtime. Never restore a logged-out session or overwrite an active save.
+    let poll: ReturnType<typeof setInterval> | undefined;
     if (!live) void refresh();
     if (mode === "local") window.addEventListener("storage", storage);
     if (live) {
+      if (process.env.NEXT_PUBLIC_KISSA_SHARED_LAYOUTS === "1") {
+        poll = setInterval(() => {
+          if (
+            active && user && unsubscribe && navigator.onLine &&
+            !document.hidden && reading !== seq && saving !== identity
+          ) void refresh();
+        }, process.env.NEXT_PUBLIC_KISSA_REALTIME === "1" ? 30000 : 3500);
+      }
       window.addEventListener("offline", offline);
       window.addEventListener("online", refresh);
       window.addEventListener("focus", refresh);
     }
     return () => {
       active = false;
+      clearInterval(poll);
       run.current = null;
       stop?.();
       unsubscribe?.();

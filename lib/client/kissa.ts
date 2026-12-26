@@ -9,6 +9,7 @@
 import {
   KissaError,
   type CreatedRoom,
+  type Invite,
   type ErrorCode,
   type KissaClient,
   type Memories,
@@ -22,6 +23,7 @@ import {
   type StoryDraft,
 } from "../contracts/rooms";
 import { subscribeToRoomEvents } from "../realtime/room";
+import type { ConfirmedLayout } from "../placement/sharedRoom";
 
 type SupabaseBundle = Awaited<ReturnType<typeof loadSupabase>>;
 
@@ -37,11 +39,14 @@ async function loadSupabase() {
   return { client: createClient(url, key) };
 }
 
-let cached: SupabaseBundle | null = null;
+let cached: Promise<SupabaseBundle> | null = null;
 
 export async function supabase() {
-  if (!cached) cached = await loadSupabase();
-  return cached.client;
+  cached ??= loadSupabase().catch((error) => {
+    cached = null;
+    throw error;
+  });
+  return (await cached).client;
 }
 
 function unavailable(what: string): never {
@@ -145,6 +150,15 @@ function fromLegacyScene(scene: unknown): SceneObject[] {
   return objects;
 }
 
+function layout(id: string, body: Record<string, unknown>) {
+  if (process.env.NEXT_PUBLIC_KISSA_SHARED_LAYOUTS !== "1")
+    return unavailable("Shared layouts");
+  return routeCall<ConfirmedLayout>(
+    "/api/rooms/" + encodeURIComponent(id) + "/layout",
+    { method: "POST", body },
+  );
+}
+
 export function createLiveClient(): KissaClient {
   return {
     mode: "live",
@@ -212,51 +226,35 @@ export function createLiveClient(): KissaClient {
     },
 
     async getMyRooms() {
-      const client = await supabase();
-      const { data, error } = await client
-        .from("rooms")
-        .select("id,title,revision,created_at")
-        .order("created_at", { ascending: false });
-      if (error) throw toKissaError(error);
-      return (data ?? []).map<RoomSummary>((row) => ({
-        id: String(row.id),
-        title: String(row.title),
-        revision: Number(row.revision ?? 0),
-        role: "host" as const,
-        updatedAt: String(row.created_at ?? new Date().toISOString()),
-      }));
+      return (await routeCall<{ rooms: RoomSummary[] }>("/api/rooms")).rooms;
     },
 
     async createRoom(title: string) {
-      const trimmed = title.trim();
-      if (trimmed.length < 1 || trimmed.length > 120)
-        throw new KissaError(
-          "invalid",
-          "Give the room a title of 1 to 120 characters.",
-        );
-      const client = await supabase();
-      const { data, error } = await client
-        .from("rooms")
-        .insert({ title: trimmed })
-        .select("id,title,revision")
-        .single();
-      if (error) throw toKissaError(error);
-      return {
-        id: String(data.id),
-        title: String(data.title),
-        revision: Number(data.revision ?? 0),
-      } satisfies CreatedRoom;
+      return (await routeCall<{ room: CreatedRoom }>("/api/rooms", {
+        method: "POST", body: { title },
+      })).room;
     },
 
-    async createInvite() {
-      return unavailable("Invitations");
+    async createInvite(roomId) {
+      const result = await routeCall<{ invite: Invite }>(
+        "/api/rooms/" + encodeURIComponent(roomId) + "/invites", { method: "POST" },
+      );
+      return result.invite;
     },
 
-    async joinRoom() {
-      return unavailable("Joining by invitation");
+    async joinRoom(token) {
+      return routeCall<{ roomId: string }>("/api/invitations/redeem", {
+        method: "POST", body: { token },
+      });
     },
 
     async getScene(roomId: string) {
+      if (process.env.NEXT_PUBLIC_KISSA_SHARED_LAYOUTS === "1") {
+        const data = await layout(roomId, { action: "read" });
+        if ("legacy" in data)
+          return { roomId: data.roomId, revision: data.revision, objects: fromLegacyScene(data.legacy) };
+        return data;
+      }
       const client = await supabase();
       const { data, error } = await client
         .from("rooms")
@@ -271,26 +269,36 @@ export function createLiveClient(): KissaClient {
       } satisfies SceneSnapshot;
     },
 
-    async proposeScene() {
-      return unavailable("Shared proposals");
+    async proposeScene(roomId, baseRevision, changes) {
+      const saved = await layout(roomId, { action: "share", baseRevision, objects: changes });
+      if (saved.roomId !== roomId || !saved.pending)
+        throw new KissaError("stale_revision", "Check the room again.");
+      return {
+        id: saved.pending.id, roomId, changes: saved.pending.objects,
+        baseRevision: saved.pending.baseRevision, status: "pending" as const,
+      };
     },
 
-    async reviewProposal() {
-      return unavailable("Approving a proposal");
+    reviewProposal(roomId, id, decision) {
+      return layout(roomId, { action: decision, id });
     },
 
-    async undoScene() {
-      return unavailable("Undo on the server");
+    undoScene(roomId, baseRevision) {
+      return layout(roomId, { action: "undo", baseRevision });
     },
 
     subscribeToRoom(roomId: string, onEvent: (event: RoomEvent) => void) {
+      let active = true;
       let stop = () => {};
       void supabase()
         .then((client) => {
-          stop = subscribeToRoomEvents(client, roomId, onEvent);
+          if (active) stop = subscribeToRoomEvents(client, roomId, onEvent);
         })
         .catch(() => {});
-      return () => stop();
+      return () => {
+        active = false;
+        stop();
+      };
     },
 
     async getMemories(roomId: string, objectId: string) {

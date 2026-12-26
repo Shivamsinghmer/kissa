@@ -110,7 +110,7 @@
   "saveQ": "What happens when I close the page?",
   "saveA": "The demo keeps accepted layouts and undo history in this browser. Added voice stories last for the current session. Keep a separate copy of any recording you want to keep.",
   "inviteQ": "Can my family join from another phone?",
-  "inviteA": "Practice invitations work in another tab of the same browser. Private rooms require a connected account and a valid invitation. The connected room viewer is read-only.",
+  "inviteA": "Sign in on each device. Create a place and send the other person a one-time invitation. In new shared rooms, members can compare a preview, approve or discard it, and undo a saved change. Practice links only work in the same browser.",
   "callQ": "Does Kissa make phone calls?",
   "callA": "Use your usual call app. Open Kissa together and ask about one detail, like who planted the tree or where everyone slept in summer.",
   "ending": "Which room would you bring back?",

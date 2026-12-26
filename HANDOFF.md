@@ -1,10 +1,18 @@
 # Kissa handoff · Dec 26 · Day 2
 
-### Courtyard sample isolation · awaiting review
+### Shivam’s Day 2 review follow-up
+
+On `feat/room-persistence-integration`, [the editor](components/studio/room/useRoom.ts) skips scheduled polls while the current read or save is outstanding. Explicit reconnect still refreshes immediately. Older replies cannot replace the new state. [The focused tests](lib/placement/roomRefresh.test.ts) cover a four-second response on the 3.5-second interval, a stale response after reconnect and denial after access loss. Verification passed 156 unit tests, the production build and 39 Chrome cases.
+
+The [two-device results](team/SHIVAM.md#two-device-check--dec-26) are from the earlier laptop and Android run. This follow-up used isolated PostgreSQL with Supabase-compatible fixtures. All seven migrations, the original SQL tests and the [additional room journey](docs/review/shivam/room-journey.sql) passed with the [proposed geometry guard](docs/review/shivam/layout-geometry.sql). A story stayed with bed two through movement. An unrelated account could not see the room, events or story. After revocation, the guest could no longer read, propose, approve, discard or undo.
+
+**Nandi** — Review the active-member decision rules and candidate SQL in [REVIEW](REVIEW.md#decision-for-nandi--pending). No shared database change or hosted editing rollout. **Janvi** — The database story check is separate from the pending memory panel journey. The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. The new draft and both submission checks remain unsent.
+
+### Courtyard sample isolation · merged in #27
 
 On `fix/demo-sample-isolation`, [the studio](app/studio.tsx) opens blank or restores an accepted local layout. Open **Sample courtyard** for fictional speakers or **Examples** for command prompts. Copying a layout leaves sample stories behind. Personal notes still last only until reload. Private room storage is unchanged.
 
-The build, 146 unit tests, 39 browser tests and simulated microphone checks passed. After the final styling and draft check, the build and ten focused browser tests passed again. Review the preview on phone and desktop before rollout. [Outreach remains queued](TASKS.md#courtyard-sample-review).
+The build, 146 unit tests, 39 browser tests and simulated microphone checks passed. After the final styling and draft check, the build and ten focused browser tests passed again. Production passed fresh, reload, exit and layout-copy checks at phone and desktop widths. [Outreach remains queued](TASKS.md#courtyard-sample-review).
 
 ### Local Sarvam work on `feat/sarvam-memory-tools`
 
@@ -16,9 +24,11 @@ Run `npm ci` after switching branches. Use the existing Kissa interview and arch
 
 **BRX Devs** builds **Kissa** for Call Family More. [#1](https://github.com/Shivamsinghmer/kissa/pull/1), [#2](https://github.com/Shivamsinghmer/kissa/pull/2), [#11](https://github.com/Shivamsinghmer/kissa/pull/11), [#20](https://github.com/Shivamsinghmer/kissa/pull/20) and [#21](https://github.com/Shivamsinghmer/kissa/pull/21) are merged. [Main verification passed](https://github.com/Shivamsinghmer/kissa/actions/runs/51830858706) at `68978dc`. Start fresh branches from main. See [the sprint board](TASKS.md#day-2--dec-26) for individual assignments.
 
-The public tour begins at `/`. Choose **Try a courtyard** for `/demo` or **Start a place** for the practice sign-in flow. The editor at `/room/demo-home` stores layouts locally. Shared editing is the next milestone.
+The public tour begins at `/`. Choose **Try a courtyard** for `/demo` or **Start a place** for the practice sign-in flow. The editor at `/room/demo-home` stores layouts locally. [Private shared editing passed on a laptop and physical phone](team/SHIVAM.md#two-device-check--dec-26) using the integration branch and development Supabase. The hosted build still needs review before rollout.
 
 ## Shared database · Dec 26
+
+[PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) adds an opt-in editor endpoint on top of #23 and main through #25. Nandi’s review was requested. The seventh migration, `202612261300_editor_layouts.sql`, was applied separately after the five listed below. The [editor rollback suite](supabase/tests/editor_layouts.sql) passed in isolated PostgreSQL and on shared Supabase. Anonymous execution was denied, row level security was enabled and the temporary identities rolled back. The integration build passed 153 unit tests and 39 browser cases. See [Shivam’s guide](team/SHIVAM.md) for device testing.
 
 The owner confirmed Kissa main is the shared development database. Before applying SQL, only the initial rooms table and its two policies were present. There was no Supabase migration ledger. **Do not replay these files.** Compare the live schema before any future CLI migration.
 

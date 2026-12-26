@@ -157,6 +157,8 @@ for (const width of [390, 1280]) {
       await tap(...first);
       await expect(picker).toHaveValue("bed-1", { timeout: 500 });
     }).toPass({ timeout: 12000 });
+    // The first bed can be picked while the GLBs are still loading.
+    await expect(page.locator(".scene-viewport")).toHaveAttribute("aria-busy", "false");
     await tap(...second);
     await expect(picker).toHaveValue("bed-2");
     await page.getByTitle("Reset view").click();

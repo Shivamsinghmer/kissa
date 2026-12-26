@@ -284,6 +284,17 @@ export default function World({
                   colorStop={0.27}
                 />
               )}
+              {/* Keep the woven surface selectable while the fallback swaps to
+                  the model, including the spaces between its strands. */}
+              {item.asset === "charpai" && (
+                <mesh
+                  visible={false}
+                  position-y={item.size[1] - 0.03}
+                  rotation-x={-Math.PI / 2}
+                >
+                  <planeGeometry args={[item.size[0], item.size[2]]} />
+                </mesh>
+              )}
               {opening ? (
                 <RoomWall wall={item} opening={opening} hi={hi} />
               ) : (

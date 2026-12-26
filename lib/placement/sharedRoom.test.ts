@@ -207,6 +207,19 @@ describe("shared room editor", () => {
     expect((await a.getScene(id)).revision).toBe(1);
   });
 
+  it("rejects an undo read that differs from both the receipt and prior layout", async () => {
+    const { a, share } = setup();
+    const current = await share();
+    const kept = await commitRoom(a, id, current, { type: "accept", id: current.pending!.id }, true);
+    const floor = kept.objects.filter((o) => o.asset === "floor");
+    expect(floor).toHaveLength(1);
+    vi.spyOn(a, "getScene").mockResolvedValueOnce({
+      ...initial, revision: 2, objects: floor,
+    });
+    await expect(commitRoom(a, id, kept, { type: "undo" }, true))
+      .rejects.toMatchObject({ code: "unavailable" });
+  });
+
   it("refuses a revision-only acceptance or undo and never stores private rooms locally", async () => {
     const { a, b, share, cache, locks } = setup();
     expect(() => practicePort(crypto.randomUUID(), cache, locks)).toThrow(
