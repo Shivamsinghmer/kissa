@@ -127,7 +127,9 @@ An additional local check exercised the live UI against simulated Auth and room 
 
 The dashboard and /create use the email-host and anonymous-guest distinction exposed by the current session. Room invitations still depend on the role for each room. Changing accounts clears cached profile choices. On focus, page restore and every 30 seconds in live mode, the dashboard checks membership and closes an invitation if the host loses access. A failed refresh hides the list until a successful retry.
 
-In practice mode, create an invitation and choose **Revoke link** before closing the dialog. The same browser profile should reject this link in another tab. Revoking an unused link does not remove an existing member. The new wording in the language catalogues needs fluent review.
+In practice mode with Web Locks available, create an invitation and choose **Revoke link** before closing the dialog. The same browser profile should reject this link in another tab, including older tabs that only understand used links. Revoking an unused link does not remove an existing member. The new wording in the language catalogues needs fluent review.
+
+**PR #30 follow-up** — A transient refresh failure keeps the generated invitation open. Denied access, sign-out and confirmed membership loss close it. Copy finishes before cancellation is available. Practice redemption consumes the link before granting guest access. Profile saves verify the form owner's session and use that exact bearer for the Auth user update. A newer language selection takes precedence during login. Verify real account switching in development. The existing entry draft covers this work and both Sarvam updates remain unsent.
 
 **Pending integrations**
 

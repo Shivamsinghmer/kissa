@@ -18,6 +18,7 @@ type Ctx = {
   user: SessionUser | null | undefined;
   lang: Language;
   setLang: (l: Language) => void;
+  languageVersion: () => number;
   live: boolean;
 };
 const Context = createContext<Ctx | null>(null);
@@ -88,7 +89,7 @@ export function AppProviders({
     };
   }, [account, api, live]);
   return (
-    <Context.Provider value={{ api, live, user, lang, setLang }}>
+    <Context.Provider value={{ api, live, user, lang, setLang, languageVersion: () => edits.current }}>
       {children}
     </Context.Provider>
   );

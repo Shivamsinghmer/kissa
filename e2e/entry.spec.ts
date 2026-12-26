@@ -58,6 +58,15 @@ for (const width of [390, 1280])
       await expect(p.getByRole("dialog").locator("input")).toHaveCount(0);
       await button(p, "Create invitation").click();
       const revoked = await p.getByRole("dialog").locator("input").inputValue();
+      await p.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: () => new Promise<void>((resolve) =>
+          window.addEventListener("finish-copy", () => resolve(), { once: true }),
+        ) },
+      }));
+      await button(p, "Copy link").click();
+      await expect(button(p, "Revoke link")).toBeDisabled();
+      await p.evaluate(() => window.dispatchEvent(new Event("finish-copy")));
       await button(p, "Revoke link").click();
       await expect(p.getByRole("dialog").getByRole("status")).toContainText("revoked");
       await expect(p.getByRole("dialog").locator("input")).toHaveCount(0);
@@ -187,6 +196,20 @@ test("dashboard removes a lost membership and its open invitation on focus", asy
   await button(page, "Invite").click();
   await button(page, "Create invitation").click();
   await expect(page.getByRole("dialog").locator("input")).toBeVisible();
+  const original = await page.getByRole("dialog").locator("input").inputValue();
+  await page.evaluate(() => {
+    const rooms = localStorage.getItem("kissa:practice:rooms");
+    localStorage.setItem("kissa:practice:rooms", "{");
+    window.dispatchEvent(new Event("focus"));
+    window.addEventListener("reconnect", () => {
+      localStorage.setItem("kissa:practice:rooms", rooms!);
+      window.dispatchEvent(new Event("focus"));
+    }, { once: true });
+  });
+  await expect(page.locator("main [role=alert]")).toHaveCount(1);
+  await page.evaluate(() => window.dispatchEvent(new Event("reconnect")));
+  await expect(page.locator("main [role=alert]")).toHaveCount(0);
+  await expect(page.getByRole("dialog").locator("input")).toHaveValue(original);
   await page.evaluate(() => {
     localStorage.removeItem("kissa:practice:rooms");
     window.dispatchEvent(new Event("focus"));

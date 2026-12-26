@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DEFAULT_PREFERENCES } from "../contracts/rooms";
 import { entryClient } from "./entryClient";
 import { routeCall, supabase } from "../client/kissa";
@@ -7,6 +7,28 @@ import type { SessionUser } from "../contracts/rooms";
 vi.mock("../client/kissa", async (importOriginal) => {
   const original = await importOriginal<typeof import("../client/kissa")>();
   return { ...original, routeCall: vi.fn(), supabase: vi.fn() };
+});
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://entry.example.invalid");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "fixture");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+function sessionFor(id: string) {
+  return async () => ({ data: { session: { user: { id }, access_token: "fixture-" + id } } });
+}
+it("refuses a preference write if another account takes over before the session read", async () => {
+  const put = vi.fn();
+  vi.stubGlobal("fetch", put);
+  vi.mocked(supabase).mockResolvedValue({
+    auth: { getSession: sessionFor("second") },
+  } as unknown as Awaited<ReturnType<typeof supabase>>);
+  await expect(entryClient(true).save({
+    displayName: "Mira", auto: true, preferences: DEFAULT_PREFERENCES,
+  }, "first")).rejects.toMatchObject({ code: "unauthenticated" });
+  expect(put).not.toHaveBeenCalled();
 });
 it("drops private choices on account change and ignores a late profile after logout", async () => {
   const shared = clients.createLiveClient();
@@ -47,16 +69,17 @@ it("restores all saved language choices in a second live client", async () => {
   const user = { id: "host", user_metadata: {} as unknown };
   vi.mocked(supabase).mockResolvedValue({
     auth: {
-      updateUser: async ({ data }: { data: unknown }) => {
-        user.user_metadata = data;
-        return { data: { user } };
-      },
+      getSession: sessionFor(user.id),
       getUser: async () => ({ data: { user } }),
     },
   } as unknown as Awaited<ReturnType<typeof supabase>>);
+  vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
+    user.user_metadata = JSON.parse(String(init.body)).data;
+    return Response.json(user);
+  });
   const phone = entryClient(true);
   expect(await phone.client.getProfile()).toBeNull();
-  await phone.save(choices);
+  await phone.save(choices, user.id);
   const laptop = entryClient(true);
   expect(await laptop.client.getProfile()).toMatchObject(choices);
   expect(laptop.choices()).toEqual(choices);
@@ -77,13 +100,22 @@ it("uses the signed-in profile and existing membership routes, without demo fall
     auto: true,
   };
   const data = { user: { id: "member", user_metadata: { kissa: profile } } };
-  const updateUser = vi.fn().mockResolvedValue({ data });
+  const put = vi.fn().mockResolvedValue(Response.json(data.user));
+  vi.stubGlobal("fetch", put);
+  const getUser = vi.fn().mockResolvedValue({ data });
   vi.mocked(supabase).mockResolvedValue({
-    auth: { getUser: async () => ({ data }), updateUser },
+    auth: { getUser, getSession: sessionFor("member") },
   } as unknown as Awaited<ReturnType<typeof supabase>>);
   expect(await client.getProfile()).toMatchObject(profile);
-  await save(profile);
-  expect(updateUser).toHaveBeenCalledWith({ data: { kissa: profile } });
+  await save(profile, "member");
+  expect(getUser).toHaveBeenLastCalledWith("fixture-member");
+  expect(put).toHaveBeenCalledWith("https://entry.example.invalid/auth/v1/user",
+    expect.objectContaining({
+      method: "PUT",
+      headers: expect.objectContaining({ Authorization: "Bearer fixture-member" }),
+    }),
+  );
+  expect(JSON.parse(put.mock.calls[0][1].body)).toEqual({ data: { kissa: profile } });
   const call = vi.mocked(routeCall);
   call.mockRejectedValueOnce(new Error("unavailable"));
   await expect(client.getMyRooms()).rejects.toThrow("unavailable");
@@ -106,4 +138,37 @@ it("uses the signed-in profile and existing membership routes, without demo fall
     method: "POST",
     body: { token: "fictional" },
   });
+});
+
+it("keeps practice admission and cancellation consistent across storage failures", async () => {
+  const token = "practice-00000000-0000-0000-0000-000000000123";
+  const key = "kissa:practice:" + token;
+  const guestKey = "kissa:practice:guest-rooms";
+  const items = new Map([
+    [key, JSON.stringify({ id: token, expiresAt: "2099-01-01" })],
+    ["kissa:practice:rooms", JSON.stringify([{ id: token, role: "host" }])],
+    ["kissa:practice:session", "guest"],
+  ]);
+  const setItem = vi.fn((k: string, v: string) => items.set(k, v));
+  const storage = { getItem: (k: string) => items.get(k), setItem };
+  vi.stubGlobal("sessionStorage", storage);
+  vi.stubGlobal("localStorage", storage);
+  vi.stubGlobal("navigator", { locks: { request: (_key: string, run: () => void) => run() } });
+  const api = entryClient(false);
+  await api.restore();
+  for (const fail of [key, guestKey]) {
+    setItem.mockImplementation((k, v) => {
+      if (k === fail) throw Error("quota");
+      return items.set(k, v);
+    });
+    await expect(api.client.joinRoom(token)).rejects.toThrow("quota");
+    expect(items.has(guestKey)).toBe(false);
+    expect(JSON.parse(items.get(key)!).used).toBeFalsy();
+  }
+  items.set("kissa:practice:session", "yes");
+  await api.revokePracticeInvite(token, token);
+  expect(JSON.parse(items.get(key)!)).toMatchObject({ used: true, revoked: true });
+  await expect(api.client.joinRoom(token)).rejects.toMatchObject({ code: "invite_revoked" });
+  vi.stubGlobal("navigator", {});
+  await expect(api.revokePracticeInvite(token, token)).rejects.toMatchObject({ code: "unavailable" });
 });

@@ -53,13 +53,16 @@ export function InviteDialog({
     }
   }
   async function copy() {
-    if (!link) return;
+    if (!link || busy) return;
+    wait(true);
     try {
       await navigator.clipboard.writeText(link.url);
       say(t.copied);
     } catch {
       field.current?.select();
       say(t.manual);
+    } finally {
+      wait(false);
     }
   }
   return (
@@ -97,7 +100,7 @@ export function InviteDialog({
             <button className={s.primary} onClick={copy} disabled={busy}>
               {t.copy}
             </button>
-            {client.mode === "fixture" && (
+            {client.mode === "fixture" && !!navigator.locks && (
               <button disabled={busy} onClick={revoke}>{t.revoke}</button>
             )}
           </>
