@@ -54,19 +54,21 @@ For authenticated memory storage, the [language migration](supabase/migrations/2
 
 The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). See the [live integration tests](integration/live.test.ts) and [Day 1 results](TESTING.md#day-1-live-checks--dec-25).
 
-| Product | What to try with a configured key |
-|---|---|
-| Bulbul v3 | Play the generated demo clips, or read an added Hindi or English memory aloud with the [voice route](app/api/voice/route.ts). Browser fallback is labelled. |
-| Saaras v4 | Upload a short fictional speech clip and check the editable transcript. |
-| Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. |
-| Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. |
-| Sarvam Prism | Describe a missing radio. Check that a denial prompts clarification. |
-| Token Factory | **Find a story** ranks selected memories by meaning with EmbeddingGemma and opens the matching object. |
-| Dictate | Upload a short voice note and compare the cleaned text with the original transcript. |
-| Document AI | **Read a note** turns a photo of a letter or recipe into an editable draft. |
-| Voice Agents | **Interview** asks about a remembered object and captures the storyteller’s answers. |
-| Content Studio | **Dub a clip** plays and downloads translated audio using a preset voice. |
-| Indus Cowork | **Follow up** lets you copy a brief into Cowork and import a question linked to the relevant object. The separate one-click suggestion uses Managed Agents. |
+| Product | What to try with a configured key | Where it lives |
+|---|---|---|
+| Bulbul v3 | Play the generated demo clips, or read an added Hindi or English memory aloud with the [voice route](app/api/voice/route.ts). Browser fallback is labelled. | [app/api/voice/route.ts](app/api/voice/route.ts) |
+| Saaras v4 | Upload a short fictional speech clip and check the editable transcript. | [app/api/memory/route.ts](app/api/memory/route.ts) |
+| Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. | [app/api/memory/route.ts](app/api/memory/route.ts) |
+| Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. | [lib/server/captions.ts](lib/server/captions.ts) |
+| Sarvam Prism | Describe a missing radio. Check that a denial prompts clarification. | [app/api/memory/route.ts](app/api/memory/route.ts) |
+| Token Factory | **Find a story** ranks selected memories by meaning with EmbeddingGemma and opens the matching object. | [lib/sarvamTools.server.ts](lib/sarvamTools.server.ts) |
+| Dictate | Upload a short voice note and compare the cleaned text with the original transcript. | [app/api/story-tools/route.ts](app/api/story-tools/route.ts) |
+| Document AI | **Read a note** turns a photo of a letter or recipe into an editable draft. | [app/api/story-tools/route.ts](app/api/story-tools/route.ts) |
+| Voice Agents | **Interview** asks about a remembered object and captures the storyteller’s answers. | [app/api/story-tools/route.ts](app/api/story-tools/route.ts) |
+| Content Studio | **Dub a clip** plays and downloads translated audio using a preset voice. | [app/api/story-tools/route.ts](app/api/story-tools/route.ts) |
+| Indus Cowork | **Follow up** lets you copy a brief into Cowork and import a question linked to the relevant object. The separate one-click suggestion uses Managed Agents. | [lib/memoryTools.ts](lib/memoryTools.ts) |
+
+Each row above except the Cowork hand-off calls `https://api.sarvam.ai` with `SARVAM_API_KEY` from `.env.local`; that one only builds a brief for you to paste. Without a key the studio uses the local parser and the Story tools answer from samples, and a browser voice stands in for Bulbul with the card saying which one spoke. The key-free path is there so the demo runs anywhere; it is not Sarvam answering.
 
 [Announcement on X](https://x.com/ShivamSinghMer/status/2136349460162871370) · [Concept poster](social/kissa-announcement.png) · [Proposed next integrations](ARCHITECTURE.md#proposed-sarvam-extensions)
 
