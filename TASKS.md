@@ -13,6 +13,13 @@ Dec 26 · `fix/demo-sample-isolation` · [Editor](app/studio.tsx) · [Regression
 - [ ] Social claim, unsent. Wait for approval and check the published URL for duplicates.
 - [ ] Project update, unsent. Verify the merged demo and public evidence first. No new Sarvam product or points claimed.
 
+### Submission link check
+
+- [x] Route `/studio` to the public `/demo` editor. [Browser regression](e2e/studio.spec.ts) checks that visitors can start without signing in.
+- [ ] X draft, unsent — “Try the courtyard without an account, or sign in and invite someone to build a private place together. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social claim, unsent. Check for a new approved post URL and duplicates.
+- [ ] Project update, unsent. Check the production link and verify the authenticated room flow before claiming progress.
+
 ### Story tools review queue
 
 Dec 26 · `feat/sarvam-memory-tools` · [Setup](docs/story-tools.md) · [Testing](TESTING.md) · [Leaderboard checks](HACKATHON.md#product-evidence-for-shivams-next-update)

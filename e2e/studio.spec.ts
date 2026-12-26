@@ -153,3 +153,10 @@ test("copying the sample keeps only its layout, including after reload", async (
     await expect(page.getByText(/Nobody has described/)).toBeVisible();
   }
 });
+
+test("the studio link opens the public courtyard without a sign-in", async ({ page }) => {
+  await page.goto("/studio");
+  await expect(page).toHaveURL(/\/demo$/);
+  await expect(page.getByRole("button", { name: "Add a memory" })).toBeVisible();
+  await expect(page.locator(".people")).toHaveCount(0);
+});
