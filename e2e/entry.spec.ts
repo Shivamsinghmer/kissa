@@ -56,6 +56,16 @@ for (const width of [390, 1280])
       const trigger = button(p, "Invite");
       await trigger.click();
       await expect(p.getByRole("dialog").locator("input")).toHaveCount(0);
+      await button(p, "Create invitation").click();
+      const revoked = await p.getByRole("dialog").locator("input").inputValue();
+      await button(p, "Revoke link").click();
+      await expect(p.getByRole("dialog").getByRole("status")).toContainText("revoked");
+      await expect(p.getByRole("dialog").locator("input")).toHaveCount(0);
+      const visitor = await p.context().newPage();
+      await visitor.goto(revoked);
+      await button(visitor, "Join as a guest").click();
+      await expect(visitor.locator("main").getByRole("alert")).toContainText("revoked");
+      await visitor.close();
       await p.keyboard.press("Escape");
       await expect(trigger).toBeFocused();
       await trigger.click();
@@ -120,11 +130,22 @@ for (const width of [390, 1280])
       ).toHaveCount(0);
       await expect(link(guest, "Create a place")).toHaveCount(0);
       await expect(button(guest, "Invite")).toHaveCount(0);
+      await guest.goto("/create");
+      await expect(guest).toHaveURL(/\/dashboard$/);
+      await expect(guest.getByLabel("Place name")).toHaveCount(0);
+      await guest.goto("/login");
+      await expect(guest).toHaveURL(/\/dashboard$/);
       await guest.goto(invitation);
       await button(guest, "Join this place").click();
       await expect(guest.locator("main").getByRole("alert")).toContainText(
         "already been used",
       );
+      await guest.goto("/settings");
+      await button(guest, "Sign out").click();
+      await expect(guest).toHaveURL(/\/(login)?$/);
+      await guest.goto(destination);
+      await expect(guest.getByText("Access is no longer available.")).toBeVisible();
+      await expect(guest.getByText("Summer house", { exact: true })).toHaveCount(0);
       await p.goto("/demo");
       await expect(p.getByLabel("Read captions in")).toHaveValue("ur");
       await p.goto("/dashboard");
@@ -152,6 +173,52 @@ test("invalid, expired and denied links require an explicit click", async ({
     await p.getByRole("button", { name: /Join/ }).click();
     await expect(p.locator("main").getByRole("alert")).toContainText(reason);
   }
+});
+test("dashboard removes a lost membership and its open invitation on focus", async ({ page }) => {
+  await login(page);
+  await page.evaluate(() => {
+    localStorage.setItem("kissa:practice:rooms", JSON.stringify([{
+      id: "practice-00000000-0000-0000-0000-000000000123",
+      title: "Fictional courtyard", role: "host", revision: 0,
+      updatedAt: new Date().toISOString(),
+    }]));
+  });
+  await page.reload();
+  await button(page, "Invite").click();
+  await button(page, "Create invitation").click();
+  await expect(page.getByRole("dialog").locator("input")).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.removeItem("kissa:practice:rooms");
+    window.dispatchEvent(new Event("focus"));
+  });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Fictional courtyard")).toHaveCount(0);
+  await expect(page.getByText("Where would you like to begin?")).toBeVisible();
+});
+test("returning host restores preferences after reload and a fresh sign-in", async ({ page }) => {
+  await login(page);
+  await link(page, "Settings").click();
+  await page.getByRole("combobox", { name: "Read prompts in" }).click();
+  await page.locator("[role=option][data-lang=bn]").click();
+  await page.getByRole("checkbox").uncheck();
+  await button(page, "Save changes").click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.reload();
+  await link(page, "Settings").click();
+  await expect(page.getByLabel("Display name")).toHaveValue("Riya");
+  await button(page, "Sign out").click();
+  await page.goto("/settings");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByLabel("Display name")).toHaveCount(0);
+  await page.getByLabel("Email address").fill("practice@example.invalid");
+  await button(page, "Send code").click();
+  await page.getByLabel("Email code").fill("123456");
+  await button(page, "Verify code").click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await link(page, "Settings").click();
+  await expect(page.getByLabel("Read prompts in")).toHaveAttribute("value", "bn");
+  await expect(page.getByLabel("Caption language")).toHaveAttribute("value", "ur");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
 });
 test("RTL and long labels fit at narrow widths", async ({ page: p }) => {
   await p.setViewportSize({ width: 320, height: 640 });
