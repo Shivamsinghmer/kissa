@@ -126,15 +126,24 @@ export function useRoom(roomId: string, mode: Mode) {
       if (e.key === null || e.key === layoutKey(roomId)) void refresh();
     }
     const offline = () => hide("offline");
+    // Repair a missed event after reconnect, including deployments without
+    // Realtime. Never restore a logged-out session or overwrite an active save.
+    let poll: ReturnType<typeof setInterval> | undefined;
     if (!live) void refresh();
     if (mode === "local") window.addEventListener("storage", storage);
     if (live) {
+      if (process.env.NEXT_PUBLIC_KISSA_SHARED_LAYOUTS === "1") {
+        poll = setInterval(() => {
+          if (user && unsubscribe && navigator.onLine && !document.hidden) void refresh();
+        }, process.env.NEXT_PUBLIC_KISSA_REALTIME === "1" ? 30000 : 3500);
+      }
       window.addEventListener("offline", offline);
       window.addEventListener("online", refresh);
       window.addEventListener("focus", refresh);
     }
     return () => {
       active = false;
+      clearInterval(poll);
       run.current = null;
       stop?.();
       unsubscribe?.();
