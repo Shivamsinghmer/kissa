@@ -21,6 +21,7 @@
  *
  * Exit code is 0 only when every step passed.
  */
+import { isDeepStrictEqual as same } from "node:util";
 import { createServer } from "node:http";
 
 const args = process.argv.slice(2);
@@ -80,55 +81,53 @@ async function walk(tokens) {
   const again = await call("/api/invitations/redeem", { token: b, method: "POST", body: { token: invite.token } });
   record("the same invitation cannot be used twice", again.status === 409 || again.status === 410, "status " + again.status + (again.body?.error ? ", " + again.body.error : ""));
 
-  const base = Number(room.revision ?? 0);
-  const first = await call("/api/rooms/" + room.id + "/proposals", {
-    token: a,
-    method: "POST",
-    body: { baseRevision: base, changes: [{ id: "neem-1", x: 1, z: 1 }] },
+  if (joined.status !== 200) return;
+  const layout = (token, action, fields = {}) => call("/api/rooms/" + room.id + "/layout", {
+    token, method: "POST", body: { action, ...fields },
   });
-  const proposalA = first.body?.proposal;
-  record("A proposes a change", first.status === 201 && Boolean(proposalA?.id), "status " + first.status);
-  if (!proposalA?.id) return;
-
-  const second = await call("/api/rooms/" + room.id + "/proposals", {
-    token: b,
-    method: "POST",
-    body: { baseRevision: base, changes: [{ id: "bed-1", x: 2, z: 0 }] },
-  });
-  const proposalB = second.body?.proposal;
-  record("B proposes against the same revision", second.status === 201 && Boolean(proposalB?.id), "status " + second.status);
-
-  const accepted = await call("/api/rooms/" + room.id + "/proposals/" + proposalA.id, {
-    token: a,
-    method: "POST",
-    body: { decision: "accept" },
-  });
-  record("A's proposal is accepted", accepted.status === 200 && Number(accepted.body?.revision) === base + 1, "status " + accepted.status + ", revision " + accepted.body?.revision);
-
-  if (proposalB?.id) {
-    const stale = await call("/api/rooms/" + room.id + "/proposals/" + proposalB.id, {
-      token: b,
-      method: "POST",
-      body: { decision: "accept" },
-    });
-    record("B's stale proposal is refused", stale.status === 409 && stale.body?.error === "stale_revision", "status " + stale.status + (stale.body?.error ? ", " + stale.body.error : ""));
-  }
-
-  const reopenedA = await call("/api/rooms/" + room.id + "/scene", { token: a });
-  const reopenedB = await call("/api/rooms/" + room.id + "/scene", { token: b });
-  const sameRevision =
-    reopenedA.status === 200 &&
-    reopenedB.status === 200 &&
-    Number(reopenedA.body?.revision) === Number(reopenedB.body?.revision) &&
-    Number(reopenedA.body?.revision) === base + 1;
-  record("both people reopen the room and agree on the revision", sameRevision, "A " + reopenedA.body?.revision + ", B " + reopenedB.body?.revision);
+  const base = room.revision;
+  const objects = [
+    { id: crypto.randomUUID(), asset: "floor", x: 0, z: 0, rotation: 0, size: [8, 0.1, 6] },
+    ...[-1.5, 1.5].map((x) => ({
+      id: crypto.randomUUID(), asset: "charpai", x, z: 0, rotation: 0, size: [2, 0.5, 1],
+    })),
+  ];
+  const moved = structuredClone(objects);
+  moved[2].z = 0.75;
+  moved[2].rotation = 0.5;
+  const agrees = async (revision, expected, pending = null) => {
+    const reads = await Promise.all([layout(a, "read"), layout(b, "read")]);
+    return reads.every(({ status, body }) =>
+      status === 200 && body?.roomId === room.id && body.revision === revision &&
+      same(body.objects, expected) && same(body.pending ?? null, pending));
+  };
+  const first = await layout(a, "share", { baseRevision: base, objects });
+  const preview = first.body?.pending;
+  record("Both see a preview and an empty confirmed room",
+    !!preview?.id && same(preview.objects, objects) && await agrees(base, [], preview));
+  if (!preview?.id) return;
+  const competing = await layout(b, "share", { baseRevision: base, objects: moved });
+  record("Competing preview refused", competing.status === 409 && competing.body?.error === "stale_revision");
+  const accepted = await layout(b, "accept", { id: preview.id });
+  record("Both reopen two distinct charpais", accepted.status === 200 && await agrees(base + 1, objects));
+  const stale = await layout(b, "share", { baseRevision: base, objects: moved });
+  record("Stale edit refused", stale.status === 409 && stale.body?.error === "stale_revision");
+  const change = await layout(b, "share", { baseRevision: base + 1, objects: moved });
+  const next = change.body?.pending;
+  record("Both see the second bed move only in preview",
+    !!next?.id && same(next.objects, moved) && await agrees(base + 1, objects, next));
+  if (!next?.id) return;
+  const kept = await layout(a, "accept", { id: next.id });
+  record("Both see saved IDs, positions and rotations", kept.status === 200 && await agrees(base + 2, moved));
+  const undone = await layout(a, "undo", { baseRevision: base + 2 });
+  record("Undo restores both original objects", undone.status === 200 && await agrees(base + 3, objects));
 }
 
 /** A stand-in for the four flows, so the script itself can be checked offline. */
 function standIn() {
   const rooms = new Map();
   const invites = new Map();
-  const proposals = new Map();
+  const histories = new Map();
   let counter = 0;
   const send = (res, status, body) => {
     res.writeHead(status, { "Content-Type": "application/json" });
@@ -159,26 +158,27 @@ function standIn() {
       invite.used = true;
       return send(res, 200, { roomId: invite.roomId });
     }
-    if (req.method === "POST" && parts[1] === "rooms" && parts[3] === "proposals" && !parts[4]) {
+    if (req.method === "POST" && parts[3] === "layout") {
       const room = rooms.get(parts[2]);
       if (!room) return send(res, 404, { error: "not_found" });
-      if (room.revision !== body.baseRevision) return send(res, 409, { error: "stale_revision" });
-      const proposal = { id: "proposal-" + (++counter), roomId: room.id, baseRevision: body.baseRevision };
-      proposals.set(proposal.id, proposal);
-      return send(res, 201, { proposal });
-    }
-    if (req.method === "POST" && parts[1] === "rooms" && parts[3] === "proposals" && parts[4]) {
-      const proposal = proposals.get(parts[4]);
-      const room = rooms.get(parts[2]);
-      if (!proposal || !room) return send(res, 404, { error: "not_found" });
-      if (room.revision !== proposal.baseRevision) return send(res, 409, { error: "stale_revision" });
-      room.revision += 1;
-      return send(res, 200, { roomId: room.id, revision: room.revision });
-    }
-    if (req.method === "GET" && parts[1] === "rooms" && parts[3] === "scene") {
-      const room = rooms.get(parts[2]);
-      if (!room) return send(res, 404, { error: "not_found" });
-      return send(res, 200, { roomId: room.id, revision: room.revision, scene: [], events: [] });
+      const history = histories.get(room.id) ?? [[]];
+      const stale = () => send(res, 409, { error: "stale_revision" });
+      if (body.action === "share") {
+        if (room.pending || room.revision !== body.baseRevision) return stale();
+        room.pending = { id: crypto.randomUUID(), objects: body.objects, baseRevision: body.baseRevision };
+      } else if (body.action === "accept") {
+        if (!room.pending || room.pending.id !== body.id) return stale();
+        history.push(room.pending.objects);
+        room.pending = null;
+        room.revision++;
+      } else if (body.action === "undo") {
+        if (history.length < 2 || room.pending || room.revision !== body.baseRevision) return stale();
+        history.pop();
+        room.revision++;
+      } else if (body.action !== "read") return send(res, 400, { error: "invalid" });
+      histories.set(room.id, history);
+      return send(res, 200, { roomId: room.id, objects: history.at(-1), revision: room.revision,
+        pending: room.pending ?? null });
     }
     return send(res, 404, { error: "not_found" });
   });

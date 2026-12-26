@@ -231,9 +231,8 @@ export function entryClient(live: boolean) {
           throw new KissaError("invite_expired", "Expired");
         if (!readPracticeRooms().some((r) => r.id === info.id))
           throw new KissaError("denied", "No access");
-        const membership = visiting()
-          ? JSON.stringify([...new Set([...guestIds(), info.id])])
-          : null;
+        if (!visiting() || guestIds().includes(info.id)) return { roomId: info.id as string };
+        const membership = JSON.stringify([...guestIds(), info.id]);
         // Consume before granting access. Roll back a failed tab write while
         // still holding the lock, never undo a competing tab's redemption.
         localStorage.setItem(key, JSON.stringify({ ...info, used: true }));
@@ -299,11 +298,21 @@ export function entryClient(live: boolean) {
       if (!live) {
         sessionStorage.setItem(active, "guest");
         await shared.verifyCode("guest@example.invalid", "123456");
-        return;
+        return async () => {
+          if (visiting() && !guestIds().length) await client.signOut();
+        };
       }
-      const { error } = await (await supabase()).auth.signInAnonymously();
+      const { auth } = await supabase();
+      const existing = await auth.getSession();
+      if (existing.data.session) throw new KissaError("unauthenticated", "Session changed.");
+      const { data, error } = await auth.signInAnonymously();
       if (error)
         throw new KissaError("unavailable", "Guest sign in unavailable.");
+      return async () => {
+        const current = (await auth.getSession()).data.session?.user;
+        if (current?.is_anonymous && current.id === data.user?.id)
+          await auth.signOut({ scope: "local" });
+      };
     },
   };
 }

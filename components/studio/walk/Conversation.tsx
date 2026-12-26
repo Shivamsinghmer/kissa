@@ -5,6 +5,7 @@ import type { Encounter as PlacedObject } from "../../../lib/placement/walk";
 import { interiors } from "../../../lib/placement/interiors";
 import { followUp } from "./guide";
 import { accessToken } from "../../../lib/client/kissa";
+import type { Language } from "../../../lib/languages";
 import { Voice } from "./Voice";
 import ui from "./walk.module.css";
 
@@ -125,6 +126,7 @@ export function Conversation({
   remember: (t: Turn) => void;
   close: () => void;
 }) {
+  const [detected, detect] = useState<Language>();
   const [text, write] = useState(""),
     [busy, wait] = useState(false),
     [failed, fail] = useState(false),
@@ -142,10 +144,12 @@ export function Conversation({
   const prompts = furniture?.questions ?? questions[item.asset]!;
   const latest = turns.at(-1);
   const {
-    lang,
+    lang: speech,
+    ui: lang,
+    auto,
     target,
     copy,
-    sample,
+    promptSample: sample,
     prompt: readLanguage,
   } = useStoryLanguage();
   const [prompt, setPrompt] = useState<{ key: string; text: string }>();
@@ -225,9 +229,10 @@ export function Conversation({
     fail(false);
     const token = live ? await accessToken().catch(() => null) : null;
     if (!alive.current) return;
+    const source = auto && detected ? detected : speech;
     const translated =
-      token && target !== lang
-        ? translate(reply, lang, target, true).catch(() => undefined)
+      token && target !== source
+        ? translate(reply, source, target, true).catch(() => undefined)
         : undefined;
     const response = token
       ? await followUp({
@@ -261,6 +266,7 @@ export function Conversation({
             ? "इस याद की और कौन सी बात आप बताना चाहेंगे?"
             : "What else would you like to remember about that moment?");
     remember({ question, reply, next, caption: replyCaption });
+    detect(undefined);
     write("");
   }
   return (
@@ -337,11 +343,11 @@ export function Conversation({
             value={text}
             disabled={busy}
             maxLength={500}
-            onChange={(e) => write(e.target.value)}
+            onChange={(e) => { detect(undefined); write(e.target.value); }}
             aria-label={hi ? "आपका जवाब" : (copy?.reply ?? "Your reply")}
             placeholder={copy?.reply ?? (hi ? "जवाब लिखें…" : "Tell Kissa…")}
           />
-          {live && !busy && <Voice hi={hi} onText={write} />}
+          {live && !busy && <Voice hi={hi} onText={(value, language) => { detect(language); write(value); }} />}
           <button
             className={ui.green}
             disabled={busy || !text.trim()}

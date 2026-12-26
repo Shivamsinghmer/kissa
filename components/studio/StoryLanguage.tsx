@@ -6,17 +6,19 @@ import walk from "../../messages/studio/walk.json";
 import strings from "../../messages/studio/indic.json";
 export const StoryLanguage = createContext<{
   lang: Language;
+  ui?: Language;
   target: Language;
   auto: boolean;
   prompt?: Language;
 }>({ lang: "en", target: "hi", auto: true });
 export function useStoryLanguage() {
   const prefs = useContext(StoryLanguage);
+  const ui = prefs.ui ?? prefs.lang;
   const copy = useMemo(() =>
-    prefs.lang === "en" || prefs.lang === "hi"
+    ui === "en" || ui === "hi"
       ? undefined
-      : { ...strings[prefs.lang], ...walk[prefs.lang] }, [prefs.lang]);
-  return { ...prefs, copy, sample: samples[prefs.lang] };
+      : { ...strings[ui], ...walk[ui] }, [ui]);
+  return { ...prefs, ui, copy, promptSample: samples[ui], sample: samples[prefs.lang] };
 }
 export function Options() {
   return languages.map((lang) => (

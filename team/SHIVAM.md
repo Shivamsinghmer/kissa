@@ -108,7 +108,7 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 - [x] Provide Janvi a confirmed selection in [RoomEditor](../components/studio/room/RoomEditor.tsx). `memoryTarget` contains `roomId`, `objectId` and localized `objectLabel`. It clears while previewing, saving or reviewing. Mount her React panel when its export lands.
 - [x] Connected the [live client](../lib/client/kissa.ts) and [versioned route](../app/api/rooms/%5BroomId%5D/layout/route.ts) on a separate integration branch. The development project passed the [SQL rollback suite](../supabase/tests/editor_layouts.sql).
 - [x] Verified current decision rights and reconnect behavior locally. [Refresh tests](../lib/placement/roomRefresh.test.ts) cover slow reads, reconnect with an outstanding request and membership loss. [Database checks](../docs/review/shivam/room-journey.sql) include guest approval and undo, guest invite refusal, revoked access, an unrelated account and a story following the second bed.
-- [ ] Nandi’s review of [PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) remains requested. Confirm the active-member policy and review the [geometry guard](../docs/review/shivam/layout-geometry.sql) before enabling private edits on the hosted build. This SQL has only run in an isolated database.
+- [ ] Nandi’s review of [PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) remains requested. Confirm the active-member policy and review the [geometry guard](../supabase/migrations/202612261510_layout_geometry.sql) before enabling private edits on the hosted build. This SQL has only run in an isolated database.
 - [x] Tested the private room, invitation, discard, approval, reload, interrupted save, retry and undo on two devices using Anshika’s entry screens. Verified Janvi’s confirmed ID and label for both beds. Teammate review remains separate.
 
 **Pass** when a discarded wall never becomes saved and refreshing after acceptance shows a single wall. Test a connection loss during approval.
@@ -153,7 +153,8 @@ On the signed-in Motorola, the scene command opened a physical audio track. The 
 - [x] Submit the clip for transcription. Let the person fix names before interpretation. Preserve original text beside an optional translated caption. Disable duplicate sends and let the person retry failures.
 - [x] Ask which charpai to move and keep its ID through preview and acceptance.
 - [ ] Offer a named placeholder for unknown items after approval. Keep the previous scene on empty output.
-- [ ] Mount Janvi’s `MemoryPanel` on a deliberate object action. Pass `roomId, objectId, objectLabel, client, onClose, onChanged`. Refresh that object’s marker on write. Return focus on close. Keep orbit gestures out of the panel. Hand `messages/studio/` to Anshika before removing the nested language provider.
+- [x] Mount the memory panel from a confirmed object, scope drafts by scene and object, and refresh stories and replies on save. See [browser coverage](../e2e/family-integrity.spec.ts).
+- [ ] Verify the object marker, gestures, focus and multilingual narration on a physical phone after shared rollout. Coordinate any removal of the nested language provider with Anshika.
 
 **Pass** when a question attached to bed two stays on that bed after it moves. Document any unavailable live functionality.
 

@@ -38,7 +38,8 @@ import {
 } from "../../../lib/placement/roomStore";
 import { objectLabel } from "../ObjectPicker";
 import { MemoryPanel } from "../../memories/MemoryPanel";
-import { createMemoryFixtureClient } from "../../../lib/memories/fixture";
+import { practiceMemories } from "../../../lib/memories/practice";
+import { useApp } from "../../i18n/AppProviders";
 import { getClient } from "../../../lib/client";
 import { useRoom, type Mode } from "./useRoom";
 import { Plan } from "./Plan";
@@ -89,17 +90,18 @@ function Editor({
   mode: Mode;
   state: ReturnType<typeof useRoom>;
 }) {
-  const [hi, language] = useState(false);
+  const { lang: ui, setLang, api } = useApp();
+  const hi = ui === "hi";
   const lang = hi ? "hi" : "en";
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const [id, select] = useState<string | null>(null);
   const [memoryObjectId, setMemoryObjectId] = useState<string | null>(null);
-  const [memoryRefresh, refreshMemories] = useState(0);
-  const memoryClient = useMemo(
-    () =>
-      mode === "live" ? getClient("live") : createMemoryFixtureClient(),
-    [mode],
-  );
+  const memoryClient = useMemo(() => {
+    if (mode === "live") return getClient("live");
+    return mode === "local" && memoryObjectId
+      ? practiceMemories(roomId, memoryObjectId, api.client)
+      : null;
+  }, [mode, roomId, memoryObjectId, api]);
   const [draft, stage] = useState<Draft | null>(null);
   const [compare, setCompare] = useState<string | null>(null);
   const [map, toggle] = useState(false);
@@ -161,14 +163,17 @@ function Editor({
     selected?.asset === "neem" || selected?.asset === "charpai"
       ? memoryTarget
       : null;
-  const eligibleMemoryObjectId = eligibleMemoryTarget?.objectId;
-  const openMemoryTarget =
-    eligibleMemoryObjectId === memoryObjectId ? eligibleMemoryTarget : null;
+  // New panels require an unlocked selection. An existing panel stays on
+  // the confirmed object while a collaborator previews a different layout.
+  const confirmed = status === "ready" && room
+    ? solids(room.objects).find((o) => o.id === memoryObjectId && (o.asset === "neem" || o.asset === "charpai"))
+    : undefined;
+  const openMemoryTarget = confirmed && room
+    ? { roomId, objectId: confirmed.id, objectLabel: objectLabel(confirmed, lang, solids(room.objects)) }
+    : null;
   useEffect(() => {
-    setMemoryObjectId((openId) =>
-      openId === eligibleMemoryObjectId ? openId : null,
-    );
-  }, [eligibleMemoryObjectId]);
+    if (!confirmed) setMemoryObjectId(null);
+  }, [confirmed]);
   function choose(value: string | null) {
     if (!locked) {
       select(value);
@@ -315,7 +320,7 @@ function Editor({
               ? t("Shared room", "साझा कमरा")
               : t("Read only", "केवल देखें")}
         </Badge>
-        <button onClick={() => language(!hi)}>
+        <button onClick={() => setLang(hi ? "en" : "hi")}>
           <Languages size={17} />
           {hi ? "English" : "हिन्दी"}
         </button>
@@ -730,17 +735,15 @@ function Editor({
               </button>
             )}
           </aside>
-          {openMemoryTarget && (
+          {openMemoryTarget && memoryClient && (
             <MemoryPanel
-              key={`${openMemoryTarget.roomId}:${openMemoryTarget.objectId}:${memoryRefresh}`}
+              key={`${openMemoryTarget.roomId}:${openMemoryTarget.objectId}`}
               {...openMemoryTarget}
               client={memoryClient}
+              initialLanguage={api.choices().preferences.speech}
+              practice={local}
               onClose={() => setMemoryObjectId(null)}
-              onChanged={(changedObjectId) => {
-                if (changedObjectId === openMemoryTarget.objectId) {
-                  refreshMemories((current) => current + 1);
-                }
-              }}
+              onChanged={() => { if (!local) reload(); }}
             />
           )}
         </>

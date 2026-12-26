@@ -1,10 +1,9 @@
 const { chromium } = require("playwright-core");
 const fs = require("fs");
-const OUT = "/tmp/demoframes";
+const OUT = `private/captures/demoframes-${Date.now()}`;
 (async () => {
-  fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--enable-unsafe-swiftshader", "--no-sandbox"] });
+  const b = await chromium.launch({ channel: "chrome", args: ["--enable-unsafe-swiftshader"] });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
   let i = 0;
@@ -13,6 +12,7 @@ const OUT = "/tmp/demoframes";
   await p.waitForTimeout(3000);
   for (let k = 0; k < 3; k += 1) { await snap(); await p.waitForTimeout(600); }
   await p.goto("https://kissa-sage.vercel.app/demo", { waitUntil: "networkidle", timeout: 60000 });
+  await p.getByRole("button", {name: /Sample courtyard/i}).click();
   await p.waitForTimeout(9000);
   for (let k = 0; k < 6; k += 1) { await snap(); await p.waitForTimeout(500); }
   const play = p.getByRole("button", { name: /play the room|pause/i });

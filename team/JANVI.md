@@ -71,8 +71,10 @@ For independent development, create `app/dev/memories/page.tsx` if you need a vi
 
 ## December 26 · Write, ask and answer
 
-- [ ] Build **Add a story** with original text, language and save/cancel. Reject blank text, prevent duplicate submits and retain unsaved edits after a network failure. Ask before discarding a dirty draft on close or object switch.
-- [ ] Build **Ask a question** and **Answer**. Keep the original question visible with its replies. Mark it answered only after a successful save. Use stable record IDs so a retry cannot append duplicate copies.
+Local implementation on `fix/merged-review` covers [the panel](../components/memories/MemoryPanel.tsx), [practice storage](../lib/memories/practice.ts) and multilingual reply history. [Browser tests](../e2e/family-integrity.spec.ts) simulate a lost acknowledgement, retry and reload. Verify shared writes on two real accounts after [migration 8](../supabase/README.md). Use fictional stories only.
+
+- [x] Build **Add a story** with original text, language and save/cancel. Reject blank text, prevent duplicate submits and retain unsaved edits after a network failure. Ask before discarding a dirty draft on close or object switch.
+- [x] Build **Ask a question** and **Answer**. Keep the original question visible with its replies. Mark it answered only after a successful save. Use stable record IDs so a retry cannot append duplicate copies.
 - [ ] Call `getMemories(roomId,objectId)` on open. Key state by both IDs. Cancel or ignore stale loads when switching objects. Clear drafts, private captions and playback URLs after logout or loss of access. Test a slow tree request resolving after a bed request.
 - [ ] Verify the overlay with Shivam. It should receive taps and scroll gestures without moving the camera. Never offer story editing on an unaccepted object preview.
 

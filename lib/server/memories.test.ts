@@ -51,6 +51,8 @@ it("returns the newest answer for a question and null when unanswered", () => {
     { id: "a-1", question_id: "q-1", body: "Dad", language: "en", created_at: "2026-12-25T09:00:00.000Z" },
     { id: "a-2", question_id: "q-1", body: "Nana", language: "en", created_at: "2026-12-25T10:00:00.000Z" },
   ];
+  expect(toQuestion(question, [...answers].reverse()).answers?.map(a => a.id)).toEqual(["a-1", "a-2"]);
+  expect(toQuestion(question, answers).language).toBe(question.language);
   expect(toQuestion(question, answers).answer?.id).toBe("a-2");
   expect(toQuestion(question, []).answer).toBeNull();
 });

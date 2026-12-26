@@ -56,6 +56,55 @@ describe("fixture client without credentials", () => {
   });
 });
 
+it("rejects a retry against another bed or with changed content", async () => {
+  const c = createFixtureClient();
+  const room = FIXTURE_ROOM_ID;
+  const { bedOne, bedTwo } = FIXTURE_OBJECTS;
+  const story = { text: "First bed", language: "en" as const, requestId: "story-retry" };
+  const saved = await c.addStory(room, bedOne, story);
+  expect(await c.addStory(room, bedOne, story)).toEqual(saved);
+  await expect(c.addStory(room, bedTwo, story)).rejects.toMatchObject({ code: "invalid" });
+  const q = await c.addQuestion(room, bedOne, "Who?", "en", "ask-retry");
+  await expect(c.addQuestion(room, bedTwo, "Who?", "en", "ask-retry"))
+    .rejects.toMatchObject({ code: "invalid" });
+  await c.answerQuestion(room, q.id, "Mira", "en", "reply-retry");
+  await expect(c.answerQuestion(room, q.id, "Asha", "en", "reply-retry"))
+    .rejects.toMatchObject({ code: "invalid" });
+});
+
+it("keeps the question language and every reply across a retried save", async () => {
+  const c = createFixtureClient();
+  const room = FIXTURE_ROOM_ID;
+  const bed = FIXTURE_OBJECTS.bedTwo;
+  const q = await c.addQuestion(room, bed, "किसकी?", "hi", "ask1");
+  await c.addQuestion(room, bed, "किसकी?", "hi", "ask1");
+  await c.answerQuestion(room, q.id, "आजीची", "mr", "a1");
+  await c.answerQuestion(room, q.id, "आजीची", "mr", "a1");
+  await c.answerQuestion(room, q.id, "Grandma", "en", "a2");
+  const result = await c.getMemories(room, bed);
+  expect(result.questions).toHaveLength(1);
+  expect(result.questions[0]).toMatchObject({
+    language: "hi", answer: { text: "Grandma" },
+    answers: [{language: "mr"}, {language: "en"}],
+  });
+});
+
+it("retains receipts across operations, answer targets and deletion", async () => {
+  const c = createFixtureClient();
+  const room = FIXTURE_ROOM_ID;
+  const bed = FIXTURE_OBJECTS.bedTwo;
+  const draft = { text: "Summer", language: "en" as const, requestId: "once" };
+  const saved = await c.addStory(room, bed, draft);
+  await expect(c.addQuestion(room, bed, "Who?", "en", "once")).rejects.toMatchObject({ code: "invalid" });
+  await c.deleteStory(room, saved.id);
+  await expect(c.addStory(room, bed, draft)).rejects.toMatchObject({ code: "invalid" });
+  const first = await c.addQuestion(room, bed, "Who?");
+  const second = await c.addQuestion(room, bed, "Whose?");
+  await c.answerQuestion(room, first.id, "Mira", "en", "one-reply");
+  await expect(c.answerQuestion(room, second.id, "Mira", "en", "one-reply"))
+    .rejects.toMatchObject({ code: "invalid" });
+});
+
 describe("invitations", () => {
   it("redeems a fresh invite once and refuses the second use", async () => {
     const client = createFixtureClient();

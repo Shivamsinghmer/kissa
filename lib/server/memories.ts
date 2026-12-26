@@ -18,6 +18,7 @@ export const answerTextSchema = z.string().trim().min(1).max(1000);
 export const audioRefSchema = z.string().trim().min(1).max(512);
 
 export const storyDraftSchema = z.object({
+  requestId: z.uuid().optional(),
   objectId: objectIdSchema,
   text: storyTextSchema,
   language: languageSchema,
@@ -25,12 +26,14 @@ export const storyDraftSchema = z.object({
 });
 
 export const questionDraftSchema = z.object({
+  requestId: z.uuid().optional(),
   objectId: objectIdSchema,
   text: questionTextSchema,
   language: languageSchema.default("en"),
 });
 
 export const answerDraftSchema = z.object({
+  requestId: z.uuid().optional(),
   text: answerTextSchema,
   language: languageSchema.default("en"),
 });
@@ -100,11 +103,7 @@ export function toAnswer(row: AnswerRow): Answer {
   };
 }
 
-/**
- * One question carries one answer in the contract, while the table keeps every
- * answer so a second relative can add to the first. The contract gets the
- * newest answer; a later change can expose the thread without breaking this.
- */
+// Keep the latest answer for older clients and the whole thread for new cards.
 export function toQuestion(row: QuestionRow, answers: AnswerRow[]): Question {
   const mine = answers
     .filter((answer) => String(answer.question_id) === String(row.id))
@@ -115,6 +114,8 @@ export function toQuestion(row: QuestionRow, answers: AnswerRow[]): Question {
     roomId: String(row.room_id),
     objectId: String(row.object_id),
     text: String(row.body),
+    language: languageOf(row.language),
+    answers: mine.map(toAnswer),
     answer: latest ? toAnswer(latest) : null,
     createdAt: String(row.created_at),
   };

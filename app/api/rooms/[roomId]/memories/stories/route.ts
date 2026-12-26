@@ -20,9 +20,11 @@ export async function POST(
       await request.json().catch(() => null),
       "Write the memory first.",
     );
-    const { data, error } = await client.rpc("kissa_add_story", {
+    const { data, error } = await client.rpc("kissa_submit_memory", {
       p_room: roomId,
-      p_object: draft.objectId,
+      p_request: draft.requestId ?? crypto.randomUUID(),
+      p_kind: "story",
+      p_target: draft.objectId,
       p_text: draft.text,
       p_language: draft.language,
       p_audio_ref: draft.audioRef ?? null,

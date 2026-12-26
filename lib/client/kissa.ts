@@ -13,6 +13,7 @@ import {
   type ErrorCode,
   type KissaClient,
   type Memories,
+  type Language,
   type Question,
   type RoomEvent,
   type RoomSummary,
@@ -318,6 +319,7 @@ export function createLiveClient(): KissaClient {
           body: {
             objectId,
             text: draft.text,
+          requestId: draft.requestId ?? crypto.randomUUID(),
             language: draft.language,
             audioRef: draft.audioRef ?? null,
           },
@@ -325,10 +327,10 @@ export function createLiveClient(): KissaClient {
       );
     },
 
-    async addQuestion(roomId: string, objectId: string, text: string) {
+    async addQuestion(roomId: string, objectId: string, text: string, language: Language = "en", requestId: string = crypto.randomUUID()) {
       return routeCall<Question>(
         "/api/rooms/" + encodeURIComponent(roomId) + "/memories/questions",
-        { method: "POST", body: { objectId, text, language: "en" } },
+        { method: "POST", body: { objectId, text, language, requestId } },
       );
     },
 
@@ -336,13 +338,15 @@ export function createLiveClient(): KissaClient {
       roomId: string,
       questionId: string,
       text: string,
+      language: Language = "en",
+      requestId: string = crypto.randomUUID(),
     ) {
       return routeCall<Question>(
         "/api/rooms/" +
           encodeURIComponent(roomId) +
           "/memories/questions/" +
           encodeURIComponent(questionId),
-        { method: "POST", body: { text, language: "en" } },
+        { method: "POST", body: { text, language, requestId } },
       );
     },
 

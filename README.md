@@ -92,6 +92,10 @@ Open [Room plan](http://127.0.0.1:3000/room/demo-home) from the studio. Choose *
 
 This practice layout is shared by tabs on the same browser profile and origin. It has its own undo history, separate from the studio and the village walk. Use fictional layouts. Private room links require a signed-in member. For a shared room, sign in, create a place and invite a second account. Share a preview and compare it on the second device. Members can discard, approve or undo. Older layouts without geometry remain read-only.
 
+For a practice place, keep the courtyard, select **Charpai 2** and choose **Open memories**. Add a fictional story or ask a question. Each reply has its own language. Reopen the same bed after a reload. Practice stories stay in this browser and require Web Locks for editing. Only the sample room starts with example stories.
+
+Before connecting the updated app to Supabase, follow the [database rollout](supabase/README.md). New shared writes require migration 8 and layout validation requires migration 9. Keep private audio disabled during rollout.
+
 In the [main studio](http://127.0.0.1:3000), add **Neem + two charpais** and keep the preview. Type “Move the charpai right”, press Preview, and choose **Charpai 2**. With Sarvam enabled, **Record scene command** sends a short clip when you stop or after 24 seconds. Cancel before stopping to avoid sending. Correct the transcript before previewing. A failed clip can be retried without recording again.
 
 ## Verify your changes
@@ -111,4 +115,3 @@ See [live testing](TESTING.md) for the opt-in provider checks. Use only syntheti
 ## Team index
 
 [Handoff](HANDOFF.md) · [Tasks](TASKS.md) · [Scoring and X](HACKATHON.md) · [Original plan](PLAN.md) · [Architecture](ARCHITECTURE.md) · [Full flow](FLOW.md) · [Approvals](REVIEW.md) · [Testing](TESTING.md) · [Agent instructions](AGENTS.md)
-
