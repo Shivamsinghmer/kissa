@@ -19,11 +19,12 @@ const arrows = [
   ["right", ArrowRight],
 ] as const;
 
-export function objectLabel(item: PlacedObject, locale: string) {
+export function objectLabel(item: PlacedObject, locale: string, items?: PlacedObject[]) {
   const name = catalogue[item.asset][locale === "hi" ? "hi" : "en"];
-  return item.asset === "charpai"
-    ? name + " " + item.id.split("-").at(-1)
-    : name;
+  if (item.asset !== "charpai") return name;
+  const beds = items?.filter((o) => o.asset === "charpai");
+  const number = beds ? beds.findIndex((o) => o.id === item.id) + 1 : item.id.split("-").at(-1);
+  return name + " " + number;
 }
 
 export default function ObjectPicker({

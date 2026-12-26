@@ -20,7 +20,8 @@ export const movable = (o: PlacedObject) =>
 export const snap = (n: number) => Math.round(n * 4) / 4;
 export const dimension = (n: number) =>
   Math.min(24, Math.max(4, Math.round(n * 2) / 2));
-export const isKitchen = (o: Opening) => o.id.startsWith("kitchen-");
+export const isKitchen = (o: Opening) =>
+  o.asset === "door" && (o.kitchen === true || o.id.startsWith("kitchen-"));
 
 export type Edit =
   | { type: "add"; assets: Scene }
@@ -103,9 +104,15 @@ export function fits(items: Layout) {
 export const layoutSchema = sceneObjectsSchema.refine(
   (items) => items.length <= 18 && fits(items),
 );
+export const pendingSchema = z.object({
+  id: z.string().min(1).max(128),
+  baseRevision: z.number().int().nonnegative(),
+  objects: layoutSchema,
+});
 export const roomHistory = z.object({
   revision: z.number().int().nonnegative(),
   steps: layoutSchema.array().min(1).max(32),
+  pending: pendingSchema.optional(),
 });
 
 export function preview(items: Layout, edit: Edit): Layout | null {
@@ -121,8 +128,8 @@ export function preview(items: Layout, edit: Edit): Layout | null {
     // Keep existing pieces in place. Search the resized floor only when
     // a new item's default spot is unavailable.
     const placed = [...objects];
-    for (const item of place(names, objects)) {
-      if (objects.includes(item)) continue;
+    // Only place the appended assets. Persisted IDs need not match demo IDs.
+    for (const item of place(names, objects).slice(objects.length)) {
       const candidate = anchor({ ...item, x: snap(item.x), z: snap(item.z) }, w, d);
       if (movable(candidate)) {
         const layout = [...placed, ...ports, candidate];
@@ -175,7 +182,14 @@ export function preview(items: Layout, edit: Edit): Layout | null {
       edit.type === "opening" && edit.wallId === wall.id
         ? edit.kind
         : existing && (isKitchen(existing) ? "kitchen" : existing.asset);
-    if (kind) result.push(opening(wall, kind));
+    if (!kind) continue;
+    const previous = existing && (isKitchen(existing) ? "kitchen" : existing.asset);
+    if (existing && previous === kind) {
+      // A move elsewhere must never replace a server ID or recenter an opening.
+      result.push(edit.type === "resize"
+        ? { ...existing, x: wall.x, z: wall.z, offset: wall.size[wall.asset === "back" ? 0 : 2] / 2 }
+        : existing);
+    } else result.push(opening(wall, kind));
   }
   return layoutSchema.safeParse(result).success ? result : null;
 }

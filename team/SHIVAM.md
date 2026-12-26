@@ -8,7 +8,8 @@ Passed 144 unit tests, the production build, 38 browser cases and 25 live checks
 
 **Day 1 implementation complete on [main](https://github.com/Shivamsinghmer/kissa/commit/68978dca24da7918249bd2f591f69aac5b887fbc).** The scene contracts, object selection, walkable homes and local editor merged through [#11](https://github.com/Shivamsinghmer/kissa/pull/11). Start Day 2 with the shared room contract below. Older branch notes are historical.
 
-- [ ] Check selection, movement and discard on a physical phone. Record the result and your architecture decision in [REVIEW.md](../REVIEW.md).
+- [x] Recorded the practice architecture decision in [REVIEW.md](../REVIEW.md). Requested Nandi’s review of [PR #23](https://github.com/Shivamsinghmer/kissa/pull/23).
+- [ ] Check selection, movement and discard on a physical phone.
 - [ ] With Janvi, check the project, post and feedback receipts against approvals. Keep the existing submission URLs in [TASKS.md](../TASKS.md).
 
 ## Paste this into your coding agent
@@ -102,11 +103,28 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 - [x] Use a 24 × 24 m working area with 0.25 m snapping. Clamp floor dimensions, anchor walls to the resized edges and reject intersecting furniture and unsupported openings. Add a doorway, window and labelled kitchen entrance. Keep the old seven assets working without GLB files.
 - [x] Show a local preview and accessible summary. Practice approvals and undo use a per-room Web Lock. Tests cover interrupted writes and stale tabs.
 - [x] Mount [RoomNavigation](../components/invites/RoomNavigation.tsx) and the host invite dialog in [RoomEditor](../components/studio/room/RoomEditor.tsx).
-- [ ] Agree with Nandi on the shared object IDs, dimensions, wall openings, transforms, revision and undo semantics. Replace legacy coordinate reconstruction in [useRoom](../components/studio/room/useRoom.ts) only when the server returns the confirmed layout.
-- [ ] Connect `proposeScene`, `reviewProposal` and `undoScene`. Keep private edits read-only until these calls work. On conflict reload the saved revision and ask the user to preview again.
+- [x] Read full layouts without re-placing objects. Preserve the server’s IDs, transforms, wall links, opening sizes and offsets. Keep legacy snapshots read-only.
+- [x] Wire `proposeScene`, `reviewProposal` and `undoScene` to a versioned editor contract. Compare pending and confirmed layouts, verify decisions with a fresh read and reload after a conflict. Exercise this with practice clients.
+- [x] Provide Janvi a confirmed selection in [RoomEditor](../components/studio/room/RoomEditor.tsx). `memoryTarget` contains `roomId`, `objectId` and localized `objectLabel`. It clears while previewing, saving or reviewing. Mount her React panel when its export lands.
+- [ ] Review the proposed contract below with Nandi. His [live client](../lib/client/kissa.ts) still returns asset names with synthetic coordinates and rejects all three mutations. Keep private editing read-only until real persistence, access rules and undo are tested.
 - [ ] With Anshika, create a private room, join from a second device, discard one wall, accept another, reload both devices and undo. Interrupt an approval and check that neither device reports a false save. Provide Janvi a stable selected ID and label for the panel.
 
 **Pass** when a discarded wall never becomes saved and refreshing after acceptance shows a single wall. Test a connection loss during approval.
+
+### Shared room editor · `feat/shared-room-editor`
+
+Open `/room/demo-home` twice in the same browser profile. Add a wall in the first tab and choose **Share preview across tabs**. In the other tab choose **Compare with saved room → View preview → Discard**. Both tabs should remain on revision 0. Share a different wall, approve it, reload both tabs and undo once. Expect one wall at revision 1 and an empty courtyard at revision 2. **Keep changes** still saves a local edit directly. A practice invitation is limited to one browser profile.
+
+**Proposed contract for Nandi** — [sharedRoom.ts](../lib/placement/sharedRoom.ts) exports `ConfirmedLayout` and `RoomPort`. This is a proposal for review. The database and server client are unchanged.
+
+- Return `layoutVersion: 1`, `roomId`, `revision`, ordered `objects`, `canEdit`, `canUndo` and an optional `pending` containing `id`, `baseRevision` and proposed `objects`. Only advertise editing after membership, persistence, review and undo work. Enforce authorization on the server. Approval policy is pending in [REVIEW.md](../REVIEW.md).
+- Use [scene objects](../lib/contracts/scene.ts) in metres and radians. New private IDs are UUIDs. Openings reference a wall and offset. A kitchen door carries `kitchen: true`. Keep the two beds in stable order for numbering. Key memories by room and object ID.
+- `proposeScene` sends the complete ordered candidate layout as the changes array. Only one pending proposal per base revision is supported. Approval atomically replaces the layout, including removal of closed openings. Discard removes only the proposal. Undo restores the previous layout. Approval and undo each advance one revision. Return a snapshot and make the same layout available immediately to `getScene`. Notify subscribers on proposals and decisions.
+- The current SQL only upserts partial transforms behind a flag. Do not enable this proposal against it. Verify missing membership and undo behavior first. Never record tokens or invitation links in screenshots.
+
+**Checkpoints** — [Placement and connection tests](../lib/placement/sharedRoom.test.ts) exercise stale approval, lost replies, legacy reads and interrupted writes. All 139 unit tests, the production build and 37 Chrome scenarios passed. [The extended browser scenario](../e2e/scene.spec.ts) then passed with a practice host and invited guest at 390 × 844. It checks discard, comparison, a failed approval, retry, reload, selection and undo, plus isolation from the demo. A second physical device and a private Supabase guest session still need testing.
+
+**Published** — [Day 2 practice room preview](https://x.com/ShivamSinghMer/status/2136708148409090551) links to [PR #23](https://github.com/Shivamsinghmer/kissa/pull/23). Sarvam acknowledged both submissions on Dec 26. See [the tracker](../TASKS.md) before counting points or sending another update.
 
 ## December 27 · Build from conversation
 
