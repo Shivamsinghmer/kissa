@@ -3,7 +3,7 @@ import { Wordmark } from "../../ui/Wordmark";
 import { RoomNavigation } from "../../invites/RoomNavigation";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   PanelsTopLeft,
@@ -16,6 +16,7 @@ import {
   RotateCw,
   Undo2,
   RotateCcw,
+  BookOpen,
 } from "lucide-react";
 import { Badge } from "../../../app/Badge";
 import { catalogue } from "../../../lib/catalogue";
@@ -36,6 +37,9 @@ import {
   type Draft,
 } from "../../../lib/placement/roomStore";
 import { objectLabel } from "../ObjectPicker";
+import { MemoryPanel } from "../../memories/MemoryPanel";
+import { createMemoryFixtureClient } from "../../../lib/memories/fixture";
+import { getClient } from "../../../lib/client";
 import { useRoom, type Mode } from "./useRoom";
 import { Plan } from "./Plan";
 import styles from "./room.module.css";
@@ -89,6 +93,13 @@ function Editor({
   const lang = hi ? "hi" : "en";
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const [id, select] = useState<string | null>(null);
+  const [memoryObjectId, setMemoryObjectId] = useState<string | null>(null);
+  const [memoryRefresh, refreshMemories] = useState(0);
+  const memoryClient = useMemo(
+    () =>
+      mode === "live" ? getClient("live") : createMemoryFixtureClient(),
+    [mode],
+  );
   const [draft, stage] = useState<Draft | null>(null);
   const [compare, setCompare] = useState<string | null>(null);
   const [map, toggle] = useState(false);
@@ -146,6 +157,18 @@ function Editor({
     !locked && selected && status === "ready"
       ? { roomId, objectId: selected.id, objectLabel: label(selected) }
       : null;
+  const eligibleMemoryTarget =
+    selected?.asset === "neem" || selected?.asset === "charpai"
+      ? memoryTarget
+      : null;
+  const eligibleMemoryObjectId = eligibleMemoryTarget?.objectId;
+  const openMemoryTarget =
+    eligibleMemoryObjectId === memoryObjectId ? eligibleMemoryTarget : null;
+  useEffect(() => {
+    setMemoryObjectId((openId) =>
+      openId === eligibleMemoryObjectId ? openId : null,
+    );
+  }, [eligibleMemoryObjectId]);
   function choose(value: string | null) {
     if (!locked) {
       select(value);
@@ -474,6 +497,17 @@ function Editor({
                 ))}
               </select>
             )}
+            {eligibleMemoryTarget && (
+              <button
+                className={styles.memoriesButton}
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setMemoryObjectId(eligibleMemoryTarget.objectId)}
+              >
+                <BookOpen size={18} aria-hidden="true" />
+                {t("Open memories", "यादें पढ़ें")}
+              </button>
+            )}
             {editable && !locked && !selected && (
               <p>
                 {floor
@@ -696,6 +730,19 @@ function Editor({
               </button>
             )}
           </aside>
+          {openMemoryTarget && (
+            <MemoryPanel
+              key={`${openMemoryTarget.roomId}:${openMemoryTarget.objectId}:${memoryRefresh}`}
+              {...openMemoryTarget}
+              client={memoryClient}
+              onClose={() => setMemoryObjectId(null)}
+              onChanged={(changedObjectId) => {
+                if (changedObjectId === openMemoryTarget.objectId) {
+                  refreshMemories((current) => current + 1);
+                }
+              }}
+            />
+          )}
         </>
       )}
     </main>

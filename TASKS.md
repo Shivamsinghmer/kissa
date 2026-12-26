@@ -34,6 +34,13 @@ Dec 26 · `fix/demo-sample-isolation` · [Editor](app/studio.tsx) · [Regression
 - [ ] Social claim, unsent. Wait for approval and check the published URL for duplicates.
 - [ ] Project update, unsent. Verify the merged demo and public evidence first. No new Sarvam product or points claimed.
 
+### Confirmed object selection · #28
+
+- [x] Reconcile the panel with live layouts and keep both woven beds selectable while their models load. Check [object selection](e2e/scene.spec.ts) and [the memory panel](e2e/memories-room.spec.ts) together.
+- [ ] X draft, unsent — “Two charpais can look alike and hold different stories. Tap a saved bed in Kissa to see the memories attached to that one. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social claim, unsent. Check publication approval and the URL for duplicates.
+- [ ] Project update, unsent. Verify live room results before submitting [the panel PR](https://github.com/Shivamsinghmer/kissa/pull/28).
+
 ### Submission link check
 
 - [x] Route `/studio` to the public `/demo` editor. [Browser regression](e2e/studio.spec.ts) checks that visitors can start without signing in.

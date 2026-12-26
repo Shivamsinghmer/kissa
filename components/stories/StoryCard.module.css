@@ -1,0 +1,103 @@
+.card {
+  position: relative;
+  padding: 18px;
+  border: 1px solid var(--line, #80573d38);
+  border-radius: 14px;
+  color: var(--ink, #38251b);
+  background: #fffdf8;
+  box-shadow: 0 2px 10px rgb(96 64 36 / 7%);
+  font-family: var(--sans, "Nirmala UI"), sans-serif;
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.card::before {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.9rem;
+  color: var(--green, #25483f);
+  font: 1.25rem Georgia, serif;
+  content: "❧";
+}
+
+.card:hover {
+  box-shadow: 0 5px 18px rgb(96 64 36 / 11%);
+  transform: translateY(-1px);
+}
+
+.meta {
+  position: static;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding-right: 1.5rem;
+}
+
+.card .meta {
+  z-index: auto;
+}
+
+.meta h3 {
+  margin: 0;
+}
+
+.meta h3 {
+  color: var(--ink, #38251b);
+  font: 600 1.08rem/1.35 var(--book, Georgia), Georgia, serif;
+}
+
+.meta time,
+.language {
+  color: #6f6154;
+  font-size: 0.74rem;
+}
+
+.meta time {
+  flex: 0 0 auto;
+  font-variant-numeric: oldstyle-nums;
+}
+
+.original {
+  margin: 0.85rem 0 0;
+  line-height: 1.75;
+  user-select: text;
+}
+
+.card p.original,
+.card p.language {
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.original {
+  font-family: var(--book, Georgia), Georgia, serif;
+  font-size: 1rem;
+}
+
+.language {
+  margin: 0.45rem 0 0;
+  letter-spacing: 0.015em;
+}
+
+@media (max-width: 24rem) {
+  .card {
+    padding: 1rem;
+  }
+
+  .meta {
+    display: grid;
+    gap: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
