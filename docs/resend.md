@@ -25,6 +25,8 @@ To skip the management token, follow the [Resend SMTP instructions](https://rese
 
 ## Verify delivery
 
-Use [production login](https://kissa-sage.vercel.app/login) with a consenting test account outside the Supabase team. Check the sender and the delivery event in Resend. Use either the code or the link once. Confirm the dashboard or first-time onboarding opens. Test the other method with a fresh message. Check that the exact production login URL remains in the Supabase redirect allowlist. Never paste sign-in links or codes into reports.
+Choose a live-mode Kissa deployment connected to the same Supabase project as the setup command. Match its project reference to `NEXT_PUBLIC_SUPABASE_URL` and confirm that deployment’s exact `/login` URL is on that project's redirect allowlist. Use [production login](https://kissa-sage.vercel.app/login) only when it connects to the project you configured.
+
+Sign in with a consenting test account outside the Supabase team. Check the sender and delivery event in Resend. Use either the code or the link once. Confirm the dashboard or first-time onboarding opens. Test the other method with a fresh message. Never paste sign-in links or codes into reports.
 
 If delivery fails, check the verified sending domain, key permissions and Supabase Auth logs. A 429 means a rate limit is active. Avoid repeated sends. To roll back, restore prior email settings and any saved templates in Supabase. Disabling custom SMTP restores the built-in delivery restrictions.
