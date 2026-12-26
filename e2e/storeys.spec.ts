@@ -69,6 +69,7 @@ test("choose a story language and separate captions, then preview a local upstai
   }
   await select.selectOption("ta");
   await page.getByLabel("Read captions in").selectOption("ur");
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
   await page.getByText(samples.ta[0], { exact: true }).click();
   await page.getByLabel("Translate memory").click();
   await expect(page.getByText(samples.ur[0], { exact: true })).toBeVisible();
@@ -77,6 +78,7 @@ test("choose a story language and separate captions, then preview a local upstai
   await page.reload();
   await expect(select).toHaveValue("ta");
   await expect(page.getByLabel("Read captions in")).toHaveValue("ur");
+  await page.getByRole("button", { name: "Examples", exact: true }).click();
   await page.getByText(samples.ta[2], { exact: true }).click();
   await page
     .getByRole("button", { name: strings.ta.preview, exact: true })

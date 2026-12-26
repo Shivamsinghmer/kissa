@@ -104,8 +104,13 @@ const messages = {
     demoNote:
       "Sarvam voice, generated for this demo. Not a recording of a real relative.",
     close: "Close",
-    room: "Our aangan",
-    remembered: "remembered by",
+    room: "Your courtyard",
+    sampleRoom: "Sample courtyard",
+    exitSample: "Exit sample",
+    sampleNote: "Fictional stories · demo voices",
+    prompts: "Examples",
+    sampleDraft: "Sample only. Your edits here disappear when you exit.",
+    roomMemory: "Courtyard",
     of: "of",
     addMemory: "Add a memory",
     describe: "Describe a detail",
@@ -151,14 +156,17 @@ const messages = {
     play: "आवाज़ सुनें",
     playAudio: "रिकॉर्डिंग सुनें",
     translation: "हिंदी में",
-    undescribed:
-      "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
+    undescribed: "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
     voiceNote: "इस ब्राउज़र की आवाज़, Sarvam की नहीं।",
-    demoNote:
-      "Sarvam से बनी डेमो आवाज़। यह किसी अपने की असली रिकॉर्डिंग नहीं है।",
+    demoNote: "Sarvam से बनी डेमो आवाज़। यह किसी अपने की असली रिकॉर्डिंग नहीं है।",
     close: "बंद करें",
-    room: "हमारा आँगन",
-    remembered: "याद रखा है",
+    room: "आपका आँगन",
+    sampleRoom: "उदाहरण का आँगन",
+    exitSample: "उदाहरण बंद करें",
+    sampleNote: "काल्पनिक कहानियाँ · डेमो आवाज़ें",
+    prompts: "उदाहरण",
+    sampleDraft: "उदाहरण बंद करने पर यहाँ किए गए बदलाव मिट जाएँगे।",
+    roomMemory: "आँगन",
     of: "में से",
     addMemory: "याद जोड़ें",
     describe: "कोई ब्यौरा लिखें",
@@ -248,6 +256,7 @@ export default function Studio(props: Props) {
       >
         <main className="kissa-studio" lang={lang}>
           <Editor
+            key={user?.id ?? "visitor"}
             {...props}
             langChange={(next: Language) => {
               set(next);
@@ -667,25 +676,37 @@ function Editor({
   const [pending, show] = useState<PlacedObject[] | null>(null);
   const scene = steps.at(-1)!;
   const moving = !!pending && pending.length === scene.length;
-  // The welcome room has playable voices but is never saved without consent.
+  // The example is temporary. A matching object name never imports a story.
+  const [exampleOpen, setExample] = useState(false);
+  const [promptsOpen, setPromptsOpen] = useState(false);
   const welcome = !scene.length && !pending;
-  const visible = welcome ? place(demoRoom) : (pending ?? scene);
+  const sampling = welcome && exampleOpen;
+  const visible = sampling ? place(demoRoom) : (pending ?? scene);
   // The voice fixtures use charpai-N. The room client and demo cache use bed-N.
   const voiceId = selectedObjectId?.replace(/^bed-/, "charpai-") ?? null;
   const voiceView = !focusId && !pending && (welcome || voiceMode);
   const [extra, keep] = useState<VoiceMemory[]>([]),
     [sheet, openSheet] = useState(false),
-    [draft, write] = useState(""),
+    personalDraft = useState(""),
+    sampleDraft = useState(""),
     [person, pickPerson] = useState<string | null>(null),
     [playing, setPlaying] = useState<number | null>(null);
 
-  const voices = [...demoVoices, ...extra].filter((v) =>
-    visible.some((o) => voiceKey(o.id) === v.objectId),
+  const [draft, write] = sampling ? sampleDraft : personalDraft;
+  const [sampleEdits, setSampleEdits] = useState<VoiceMemory[]>([]);
+  const voices = (sampling ? [...demoVoices, ...sampleEdits] : extra).filter(
+    (v) =>
+      v.objectId === "courtyard" ||
+      visible.some((o) => voiceKey(o.id) === v.objectId),
   );
   const known = describedIds(assetNames(visible), voices);
   const available = objectIds(assetNames(visible));
   const memoryTarget =
-    voiceId ?? available.find((o) => !known.has(o.id))?.id ?? available[0]?.id;
+    voiceId ??
+    available.find((o) => !known.has(o.id))?.id ??
+    available[0]?.id ??
+    "courtyard";
+  const targetItem = visible.find((o) => voiceKey(o.id) === memoryTarget);
   const roster = people(voices);
   const highlighted = person
     ? new Set(roster.find((entry) => entry.name === person)?.objectIds ?? [])
@@ -693,6 +714,15 @@ function Editor({
 
   const selected = visible.find((o) => o.id === selectedObjectId);
   const beds = scene.filter((o) => o.asset === "charpai");
+  function toggleExample(open: boolean) {
+    setPlaying(null);
+    onSelect(null);
+    pickPerson(null);
+    setSampleEdits([]);
+    setExample(open);
+    openSheet(false);
+    if (!open) write("");
+  }
   function chooseBed(id: string, command = normalized || text) {
     ask(false);
     focus(null);
@@ -805,6 +835,8 @@ function Editor({
         !event.defaultPrevented &&
         !sheet &&
         voiceView &&
+        voices.length > 0 &&
+        !target?.closest("button, a, summary") &&
         !pending &&
         !tour
       ) {
@@ -814,7 +846,16 @@ function Editor({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sheet, playing, selectedObjectId, focusId, voiceView, pending, tour]);
+  }, [
+    sheet,
+    playing,
+    selectedObjectId,
+    focusId,
+    voiceView,
+    pending,
+    tour,
+    voices.length,
+  ]);
   useEffect(() => {
     if (playing === null) return;
     const voice = voices[playing];
@@ -837,8 +878,9 @@ function Editor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
   function remember(target: string, text: string, language?: Language) {
-    keep([
-      ...extra,
+    const add = sampling ? setSampleEdits : keep;
+    add((previous) => [
+      ...previous,
       {
         objectId: target,
         speaker: "You",
@@ -940,9 +982,11 @@ function Editor({
       if (!res.ok) return say(body.error);
       if (file) return change(body.text, body.language);
       if (body.clarification === "absence")
-        return say(lang === "hi"
-          ? "कुछ नहीं जोड़ा गया। जो वहाँ था, उसका वर्णन करें।"
-          : "Nothing added. Describe just the things that were there.");
+        return say(
+          lang === "hi"
+            ? "कुछ नहीं जोड़ा गया। जो वहाँ था, उसका वर्णन करें।"
+            : "Nothing added. Describe just the things that were there.",
+        );
       const next = propose(assetNames(scene), body.actions);
       if (next.length === scene.length) return say(t("empty"));
       focus(null);
@@ -983,16 +1027,18 @@ function Editor({
           </a>
         </strong>
         <div className="room-head">
-          <h1>{t("room")}</h1>
-          <p>
-            {t("remembered")} {roster.length} ·{" "}
-            {
-              objectIds(assetNames(visible)).filter(
-                (object) => !known.has(object.id),
-              ).length
-            }{" "}
-            {t("notYet")}
-          </p>
+          <h1>{t(sampling ? "sampleRoom" : "room")}</h1>
+          {sampling ? (
+            <p>{t("sampleNote")}</p>
+          ) : (
+            voices.length > 0 && (
+              <p>
+                {locale === "hi"
+                  ? `${voices.length} ${voices.length === 1 ? "याद" : "यादें"}`
+                  : `${voices.length} ${voices.length === 1 ? "memory" : "memories"}`}
+              </p>
+            )
+          )}
         </div>
         <Badge tone="success" dot>
           {live ? "Sarvam" : t("local")}
@@ -1008,7 +1054,7 @@ function Editor({
         {auth && <Login />}
       </header>
       <div className="world">
-        {voiceView ? (
+        {voiceView && visible.length > 0 ? (
           <VoiceWorld
             objects={visible}
             reset={reset}
@@ -1017,7 +1063,7 @@ function Editor({
             }
             highlight={highlighted}
             ghostLabel={t("notYet")}
-            described={known}
+            described={sampling ? known : new Set(available.map((o) => o.id))}
             selected={voiceId}
             onSelect={(id) => select(id?.replace(/^charpai-/, "bed-") ?? null)}
           />
@@ -1032,9 +1078,22 @@ function Editor({
           />
         )}
       </div>
+      {welcome && !sampling && !voiceId && !sheet && (
+        <div className="courtyard-start">
+          {/* Other languages already use their question as the room heading. */}
+          <p>{copy ? t("hint") : t("title")}</p>
+          <button
+            disabled={busy || recording}
+            onClick={() => toggleExample(true)}
+          >
+            <House size={17} aria-hidden />
+            {t("sampleRoom")}
+          </button>
+        </div>
+      )}
       {voiceView && voiceId && !pending && (
         <VoiceCard
-          key={[voiceId, extra.length, target].join(":")}
+          key={[voiceId, voices.length, target].join(":")}
           scene={assetNames(visible)}
           remember={remember}
           compact={playing !== null}
@@ -1047,7 +1106,7 @@ function Editor({
           close={() => select(null)}
         />
       )}
-      {voiceView && (welcome || !voiceId) && (
+      {voiceView && roster.length > 0 && (welcome || !voiceId) && (
         <nav className="people" aria-label={t("peopleTitle")}>
           <span className="people-label">{t("peopleTitle")}?</span>
           {roster.map((entry) => (
@@ -1221,10 +1280,15 @@ function Editor({
                   <PenLine size={16} />
                   {t("addMemory")}
                 </button>
-                {welcome && (
+                {sampling && (
+                  <button onClick={() => toggleExample(false)}>
+                    {t("exitSample")}
+                  </button>
+                )}
+                {sampling && (
                   <button
                     onClick={() => {
-                      onSelect(null);
+                      toggleExample(false);
                       show(place(demoRoom));
                     }}
                   >
@@ -1234,184 +1298,199 @@ function Editor({
                 )}
               </div>
             )}
-            <p role="status" dir="auto">
-              {busy
-                ? "…"
-                : recording
-                  ? locale === "hi"
-                    ? "निर्देश सुन रहे हैं…"
-                    : "Voice command in progress…"
-                  : msg}
-            </p>
-            {!auth &&
-              !msg &&
-              !busy &&
-              (storage === "failed" || scene.length > 0) && (
-                <div className="save-status" role="status">
-                  {t(storage === "failed" ? "failed" : "saved")}
-                </div>
-              )}
-            {choosing ? (
-              <nav
-                aria-label={
-                  locale === "hi" ? "कौन सी चारपाई?" : "Which charpai?"
-                }
-              >
-                <strong>
-                  {locale === "hi" ? "कौन सी चारपाई?" : "Which charpai?"}
-                </strong>
-                {beds.map((bed) => (
-                  <button key={bed.id} onClick={() => chooseBed(bed.id)}>
-                    {objectLabel(bed, locale)}
-                  </button>
-                ))}
-                <button onClick={() => ask(false)}>{t("cancel")}</button>
-              </nav>
-            ) : (
-              <nav>
-                {live && !busy && (
-                  <Voice
-                    hi={locale === "hi"}
-                    command
-                    onText={change}
-                    onActive={setRecording}
-                  />
-                )}
-                {!recording && (
-                  <>
-                    {(copy
-                      ? sample.slice(0, 3)
-                      : [
-                          "Ek bada aangan tha",
-                          "तीन दीवारें",
-                          "Neem + two charpais",
-                          "Radio",
-                        ]
-                    ).map((s) => (
-                      <button disabled={busy} key={s} onClick={() => change(s)}>
-                        {s}
+            {!sampling && (
+              <>
+                <p role="status" dir="auto">
+                  {busy
+                    ? "…"
+                    : recording
+                      ? locale === "hi"
+                        ? "निर्देश सुन रहे हैं…"
+                        : "Voice command in progress…"
+                      : msg}
+                </p>
+                {!auth &&
+                  !msg &&
+                  !busy &&
+                  (storage === "failed" || scene.length > 0) && (
+                    <div className="save-status" role="status">
+                      {t(storage === "failed" ? "failed" : "saved")}
+                    </div>
+                  )}
+                {choosing ? (
+                  <nav
+                    aria-label={
+                      locale === "hi" ? "कौन सी चारपाई?" : "Which charpai?"
+                    }
+                  >
+                    <strong>
+                      {locale === "hi" ? "कौन सी चारपाई?" : "Which charpai?"}
+                    </strong>
+                    {beds.map((bed) => (
+                      <button key={bed.id} onClick={() => chooseBed(bed.id)}>
+                        {objectLabel(bed, locale)}
                       </button>
                     ))}
-                    <select
-                      value=""
-                      aria-label={t("addProps")}
-                      disabled={busy || scene.length === maxObjects}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        if (!value) return;
-                        const extra = assets.filter((a) => a === value);
-                        const next = propose(
-                          assetNames(scene),
-                          value === "all" ? [...assets, "charpai"] : extra,
-                        );
-                        if (next.length > scene.length) {
-                          say("");
-                          focus(null);
-                          onSelect(null);
-                          show(place(next, scene));
-                        }
-                      }}
-                    >
-                      <option value="" disabled>
-                        ＋ {t("addProps")}
-                      </option>
-                      <option value="all">{t("furnished")}</option>
-                      {(
-                        [
-                          "matka",
-                          "tulsi",
-                          "pump",
-                          "trunk",
-                          "chair",
-                          "lantern",
-                          "tea",
-                        ] as const
-                      ).map((asset) => (
-                        <option
-                          key={asset}
-                          disabled={scene.some((o) => o.asset === asset)}
-                          value={asset}
+                    <button onClick={() => ask(false)}>{t("cancel")}</button>
+                  </nav>
+                ) : (
+                  <nav>
+                    {live && !busy && (
+                      <Voice
+                        hi={locale === "hi"}
+                        command
+                        onText={change}
+                        onActive={setRecording}
+                      />
+                    )}
+                    {!recording && (
+                      <>
+                        <button
+                          type="button"
+                          aria-expanded={promptsOpen}
+                          onClick={() => setPromptsOpen(!promptsOpen)}
                         >
-                          {copy?.[asset] ??
-                            catalogue[asset][locale === "hi" ? "hi" : "en"]}
-                        </option>
-                      ))}
-                    </select>
-                  </>
+                          {t("prompts")}
+                        </button>
+                        {promptsOpen &&
+                          (copy
+                            ? sample.slice(0, 3)
+                            : [
+                                "Ek bada aangan tha",
+                                "तीन दीवारें",
+                                "Neem + two charpais",
+                                "Radio",
+                              ]
+                          ).map((s) => (
+                            <button
+                              disabled={busy}
+                              key={s}
+                              onClick={() => change(s)}
+                            >
+                              {s}
+                            </button>
+                          ))}
+                        <select
+                          value=""
+                          aria-label={t("addProps")}
+                          disabled={busy || scene.length === maxObjects}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            if (!value) return;
+                            const extra = assets.filter((a) => a === value);
+                            const next = propose(
+                              assetNames(scene),
+                              value === "all" ? [...assets, "charpai"] : extra,
+                            );
+                            if (next.length > scene.length) {
+                              say("");
+                              focus(null);
+                              onSelect(null);
+                              show(place(next, scene));
+                            }
+                          }}
+                        >
+                          <option value="" disabled>
+                            ＋ {t("addProps")}
+                          </option>
+                          <option value="all">{t("furnished")}</option>
+                          {assets.map((asset) => (
+                            <option
+                              key={asset}
+                              disabled={
+                                scene.filter((o) => o.asset === asset).length >=
+                                (asset === "charpai" ? 2 : 1)
+                              }
+                              value={asset}
+                            >
+                              {(asset === "floor"
+                                ? copy?.courtyard
+                                : asset === "left" ||
+                                    asset === "right" ||
+                                    asset === "back"
+                                  ? undefined
+                                  : copy?.[asset]) ??
+                                catalogue[asset][locale === "hi" ? "hi" : "en"]}
+                            </option>
+                          ))}
+                        </select>
+                      </>
+                    )}
+                  </nav>
                 )}
-              </nav>
-            )}
-            <form
-              className="row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                submit();
-              }}
-            >
-              {live && !recording && (
-                <>
-                  <label title="Send a clip under 30 seconds to Saaras">
-                    <AudioLines />
-                    <input
-                      className="sr-only"
-                      type="file"
-                      accept="audio/*"
+                <form
+                  className="row"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submit();
+                  }}
+                >
+                  {live && !recording && (
+                    <>
+                      <label title="Send a clip under 30 seconds to Saaras">
+                        <AudioLines />
+                        <input
+                          className="sr-only"
+                          type="file"
+                          accept="audio/*"
+                          disabled={busy}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) submit(f);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    </>
+                  )}
+                  {!recording && (
+                    <button
+                      type="button"
+                      aria-label="Translate memory"
+                      title={
+                        auto && autoCaption
+                          ? "Translate Hindi / English"
+                          : "Translate to " + names[target][0]
+                      }
+                      disabled={!text.trim() || busy}
+                      onClick={() => submit(undefined, true)}
+                    >
+                      <Languages />
+                    </button>
+                  )}
+                  <input
+                    dir="auto"
+                    aria-label={t("hint")}
+                    disabled={busy || recording}
+                    maxLength={500}
+                    placeholder={t("hint")}
+                    value={text}
+                    onChange={(e) => change(e.target.value)}
+                  />
+                  <button
+                    className="accent"
+                    disabled={!text.trim() || busy || recording}
+                    aria-label={t("preview")}
+                  >
+                    <ArrowUp />
+                  </button>
+                </form>
+                {!recording && (
+                  <label className="caption-select">
+                    {copy?.caption ?? (lang === "hi" ? "अनुवाद" : "Captions")}
+                    <select
+                      aria-label="Read captions in"
+                      value={captionTarget}
                       disabled={busy}
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) submit(f);
-                        e.target.value = "";
-                      }}
-                    />
+                      onChange={(e) =>
+                        onCaption(languageSchema.parse(e.target.value))
+                      }
+                    >
+                      <Options />
+                    </select>
                   </label>
-                </>
-              )}
-              {!recording && (
-                <button
-                  type="button"
-                  aria-label="Translate memory"
-                  title={
-                    auto && autoCaption
-                      ? "Translate Hindi / English"
-                      : "Translate to " + names[target][0]
-                  }
-                  disabled={!text.trim() || busy}
-                  onClick={() => submit(undefined, true)}
-                >
-                  <Languages />
-                </button>
-              )}
-              <input
-                dir="auto"
-                aria-label={t("hint")}
-                disabled={busy || recording}
-                maxLength={500}
-                placeholder={t("hint")}
-                value={text}
-                onChange={(e) => change(e.target.value)}
-              />
-              <button
-                className="accent"
-                disabled={!text.trim() || busy || recording}
-                aria-label={t("preview")}
-              >
-                <ArrowUp />
-              </button>
-            </form>
-            {!recording && (
-              <label className="caption-select">
-                {copy?.caption ?? (lang === "hi" ? "अनुवाद" : "Captions")}
-                <select
-                  aria-label="Read captions in"
-                  value={captionTarget}
-                  disabled={busy}
-                  onChange={(e) =>
-                    onCaption(languageSchema.parse(e.target.value))
-                  }
-                >
-                  <Options />
-                </select>
-              </label>
+                )}
+              </>
             )}
             {live && (
               <small>
@@ -1438,7 +1517,8 @@ function Editor({
             }}
           >
             <p>
-              {t("memoryFor")} · {memoryTarget ?? t("notYet")}
+              {t("memoryFor")} ·{" "}
+              {targetItem ? objectLabel(targetItem, locale) : t("roomMemory")}
             </p>
             <input
               autoFocus
@@ -1458,7 +1538,7 @@ function Editor({
               </button>
             </div>
           </form>
-          <small>{t("saved_local")}</small>
+          <small>{t(sampling ? "sampleDraft" : "saved_local")}</small>
           <MemoryTools
             key={memoryTarget}
             stories={voices}

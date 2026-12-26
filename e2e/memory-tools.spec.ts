@@ -12,6 +12,7 @@ test("review a sample, correct it, then explicitly save it on a phone", async ({
   await page.goto("/demo");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+  await page.getByRole("button", { name: "Sample courtyard" }).click();
   await button("Add a memory").click();
   await button("Story tools").press("Space");
   await expect(page.getByTitle("Play the room")).toHaveAttribute(
@@ -56,6 +57,7 @@ test("listen to an example, import a question and find the radio", async ({
   await page.goto("/demo");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+  await page.getByRole("button", { name: "Sample courtyard" }).click();
   await button("Add a memory").click();
   await button("Story tools").click();
   await button("Dub a clip").click();

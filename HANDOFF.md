@@ -1,5 +1,11 @@
 # Kissa handoff · Dec 26 · Day 2
 
+### Courtyard sample isolation · awaiting review
+
+On `fix/demo-sample-isolation`, [the studio](app/studio.tsx) opens blank or restores an accepted local layout. Open **Sample courtyard** for fictional speakers or **Examples** for command prompts. Copying a layout leaves sample stories behind. Personal notes still last only until reload. Private room storage is unchanged.
+
+The build, 146 unit tests, 39 browser tests and simulated microphone checks passed. After the final styling and draft check, the build and ten focused browser tests passed again. Review the preview on phone and desktop before rollout. [Outreach remains queued](TASKS.md#courtyard-sample-review).
+
 ### Local Sarvam work on `feat/sarvam-memory-tools`
 
 Verification passed for 144 unit tests, production build, 38 browser tests, 25 live checks and a separate fictional Cowork exchange. The final keyboard and contrast fixes passed the six focused editor tests and the isolated simulated microphone check. [Verification notes](TESTING.md) distinguish the stand-in family run from the untested two-account flow.
