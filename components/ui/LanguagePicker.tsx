@@ -36,7 +36,10 @@ export function LanguagePicker({
   const optionId = (code: Language) => id + "-" + code;
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      search.current = { term: "", time: 0 };
+      return;
+    }
     const anchor = trigger.current!,
       box = menu.current!;
     const viewport = window.visualViewport;

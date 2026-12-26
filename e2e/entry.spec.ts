@@ -761,6 +761,21 @@ test("shortening the visible viewport preserves form input and keyboard language
   await expect(email).toHaveValue("fictional@example.invalid");
 });
 
+test("closing the language list resets keyboard search immediately", async ({ page }) => {
+  await page.goto("/login");
+  const picker = page.getByRole("combobox");
+  await picker.focus();
+  // Keep both searches within the typeahead window even on a slow runner.
+  await page.clock.setFixedTime(new Date());
+  await picker.press("t");
+  await expect(page.locator('[role=option][data-active=true]')).toHaveAttribute("data-lang", "ta");
+  await picker.press("Escape");
+  await picker.press("u");
+  await expect(page.locator('[role=option][data-active=true]')).toHaveAttribute("data-lang", "ur");
+  await picker.press("Enter");
+  await expect(picker).toHaveAttribute("value", "ur");
+});
+
 test("language list stays inside the visible viewport at 2x magnification", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 720 });
