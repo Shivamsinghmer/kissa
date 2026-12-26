@@ -2,7 +2,7 @@
 
 ## Private voice notes
 
-The [first review rerun](https://github.com/Shivamsinghmer/kissa/actions/runs/51943657142) timed out waiting for the second narration in the courtyard. The test now uses the same timing fix as `9d34b59` from #36. Chrome finishes the first clip naturally and holds the second on playback to check Escape. No product playback behavior changed.
+The [first review rerun](https://github.com/Shivamsinghmer/kissa/actions/runs/51943657142) timed out waiting for the second narration in the courtyard. The test now uses the same timing fix as `9d34b59` from #36. Chrome finishes the first clip naturally and holds the second on playback to check Escape. No product playback behavior changed. The [next run](https://github.com/Shivamsinghmer/kissa/actions/runs/51946977776) passed narration and hit the 30-second overall deadline at the last click of the two-bed draft test. The same CI-only allowance as `8debf01` gives that test 90 seconds on hosted Chrome and retains every assertion.
 
 Local branch `feat/private-audio-ui` passed 181 unit tests, the production build, the scene microphone check and 63 Chrome tests including nine private audio cases.
 
