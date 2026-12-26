@@ -24,6 +24,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
+  min-width: 44px;
   min-height: 44px;
 }
 .page :focus-visible {
@@ -764,7 +765,7 @@
   .page .menu {
     width: 44px;
     display: inline-flex;
-    margin-inline: -9px;
+    margin-inline-end: -9px;
   }
   .header nav {
     display: none;
@@ -777,6 +778,8 @@
     gap: 6px;
     background: #fff9ee;
     padding: 14px;
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
     box-shadow: 0 6px 24px #51290023;
     border-radius: 22px;
   }
@@ -866,8 +869,7 @@
   .scroll {
     bottom: 15px;
     left: 78%;
-    width: 38px;
-    min-height: 38px !important;
+    width: 44px;
   }
   .actions {
     gap: 9px;
@@ -923,6 +925,12 @@
   }
   .account {
     gap: 6px;
+  }
+  .header {
+    gap: 6px;
+  }
+  .sign {
+    padding-inline: 8px;
   }
   .options button {
     padding-inline: 7px;
@@ -1436,10 +1444,24 @@
     left: 14px;
     right: auto;
   }
+  /* Play and Next move to the corners on short phones. */
+  .storyImage .rotation {
+    right: 50%;
+    translate: 50%;
+  }
   .player p {
     font-size: 15px;
   }
   .spread[id="listen"] .art {
     width: min(100%, 47dvh);
+    min-width: min(100%, 212px);
   }
+}
+.page .language :focus-visible {
+  outline-color: #ffd395;
+}
+.page .storyImage button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+  box-shadow: 0 0 0 3px #173e38;
 }

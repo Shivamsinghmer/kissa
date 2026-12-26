@@ -36,6 +36,9 @@
   margin: auto;
   border-bottom: 1px solid var(--line);
 }
+.bar a[aria-label] {
+  min-width: 44px;
+}
 .entry a,
 .entry button,
 .dialog button {
@@ -465,7 +468,7 @@
   padding-right: 49px;
 }
 .access .inputWrap input::placeholder {
-  color: #897562;
+  color: #715e4d;
 }
 .access .inputWrap:focus-within svg {
   color: var(--rust);
@@ -687,9 +690,27 @@
   .access .inputWrap input {
     min-height: 50px;
     padding-block: 12px;
+    scroll-margin-block: 64px;
   }
   .demo {
     padding-top: 10px;
+  }
+}
+.access .inputWrap input:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 2px;
+}
+@media (max-width: 860px) and (max-height: 480px) {
+  .access .scene {
+    display: none;
+  }
+  .access .mast {
+    position: static;
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  .access .sheet {
+    padding-top: 12px;
   }
 }
 @media (min-width: 861px) and (max-height: 510px) {

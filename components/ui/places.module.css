@@ -222,13 +222,16 @@
   font-weight: 470;
   letter-spacing: 0;
 }
-.place:has(.invite) .open span {
-  padding-bottom: 40px;
+.place:has(.invite) {
+  padding-bottom: 10px;
 }
 .place .invite {
-  position: absolute;
-  bottom: 11px;
-  inset-inline-start: calc(var(--art) + 2 * var(--gap));
+  position: relative;
+  justify-self: start;
+  margin-inline-start: calc(var(--art) + var(--gap));
+  max-width: calc(100% - var(--art) - var(--gap));
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: 14px;
   gap: 7px;
   padding-inline: 2px;
@@ -470,8 +473,8 @@ label.toggle {
   .open small {
     font-size: 13px;
   }
-  .place .invite {
-    bottom: 9px;
+  .place:has(.invite) {
+    padding-bottom: 8px;
   }
   .commit {
     gap: 8px 16px;
