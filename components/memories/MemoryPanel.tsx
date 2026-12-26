@@ -452,7 +452,6 @@ export function MemoryPanel({
               </>}
             </div>}
             {notice && tab === "stories" && <small role="status">{notice}</small>}
-            {practice && <small>Practice only · Saved in this browser</small>}
           </div>
         )}
         {viewState.status === "ready" && tab === "stories" && !draft &&

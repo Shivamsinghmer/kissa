@@ -7,7 +7,7 @@
   background: #fffdf8;
   box-shadow: 0 2px 10px rgb(96 64 36 / 7%);
   font-family: var(--sans, "Nirmala UI"), sans-serif;
-  transition: box-shadow 160ms ease, transform 160ms ease;
+  transition: box-shadow 160ms ease;
 }
 
 .card::before {
@@ -19,9 +19,8 @@
   content: "❧";
 }
 
-.card:hover {
+.card:focus-within {
   box-shadow: 0 5px 18px rgb(96 64 36 / 11%);
-  transform: translateY(-1px);
 }
 
 .heading {
@@ -63,6 +62,7 @@
   padding-right: 0.5rem;
   color: var(--ink, #38251b);
   font: 500 1.18rem/1.48 var(--book, Georgia), Georgia, serif;
+  overflow-wrap: anywhere;
   user-select: text;
 }
 
@@ -113,6 +113,7 @@
   background: transparent;
   font-family: var(--book, Georgia), Georgia, serif;
   line-height: 1.65;
+  overflow-wrap: anywhere;
   user-select: text;
 }
 
