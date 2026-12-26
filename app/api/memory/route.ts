@@ -62,6 +62,7 @@ export async function POST(req: Request) {
       return Response.json({
         text: z.string().trim().min(1).parse(transcript.transcript),
         language: fromProvider(transcript.language_code),
+        engine: "saaras",
       });
     }
     if (!input.success) return fail("Enter a description");
@@ -69,18 +70,16 @@ export async function POST(req: Request) {
     if (translate) {
       const to = target.data ?? "en";
       const from = source.data ?? (to === "hi" ? "en" : "hi");
-      const caption =
-        from === to
-          ? text
-          : await translateCaption({
-              key: key!,
-              text,
-              source: from,
-              target: to,
-            });
-      return Response.json({ caption });
+      if (from === to) return Response.json({ caption: text, engine: null });
+      const caption = await translateCaption({
+        key: key!,
+        text,
+        source: from,
+        target: to,
+      });
+      return Response.json({ caption, engine: "translate" });
     }
-    if (!key) return Response.json({ actions: fixture(text) });
+    if (!key) return Response.json({ actions: fixture(text), engine: "parser" });
     // Describing an absent object should never cause it to appear in the
     // preview. Only ask Prism about possible corrections, never audio or captions.
     if (/\b(no|not|never|without|remove|delete|nahi+n?|mat)\b|n['’]t\b|नहीं|नही|हटाओ|(?:^|\s)मत(?:\s|$|[।,.!?])/iu.test(text)) {
@@ -96,7 +95,7 @@ export async function POST(req: Request) {
       });
       const absent = z.number().min(0).max(1).parse(decision?.answers?.absent?.noul);
       if (absent >= 0.5)
-        return Response.json({ actions: [], clarification: "absence" });
+        return Response.json({ actions: [], clarification: "absence", engine: "prism" });
     }
     const result = await call("v2/chat/completions", {
       model: "sarvam-105b",
@@ -124,6 +123,7 @@ export async function POST(req: Request) {
       actions: schema.parse(
         JSON.parse(result.choices[0].message.content).actions,
       ),
+      engine: "105b",
     });
   } catch {
     return fail(
