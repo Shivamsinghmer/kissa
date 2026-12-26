@@ -38,6 +38,8 @@ For authenticated memory storage, the [language migration](supabase/migrations/2
 
 ## Sarvam integrations
 
+**Try Story tools on this branch** in `/demo` → **Add a memory** → **Story tools**. Choose an object in the courtyard first. Review the result before **Use as draft** and **Save memory**. The studio keeps additions in the current tab. Samples work offline. Connected tools require a signed-in session. See [setup and test evidence](docs/story-tools.md).
+
 The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). See the [live integration tests](integration/live.test.ts) and [Day 1 results](TESTING.md#day-1-live-checks--dec-25).
 
 | Product | What to try with a configured key |
@@ -46,6 +48,13 @@ The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). Se
 | Saaras v4 | Upload a short fictional speech clip and check the editable transcript. |
 | Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. |
 | Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. |
+| Sarvam Prism | Describe a missing radio. Check that a denial prompts clarification. |
+| Token Factory | **Find a story** ranks selected memories by meaning with EmbeddingGemma and opens the matching object. |
+| Dictate | Upload a short voice note and compare the cleaned text with the original transcript. |
+| Document AI | **Read a note** turns a photo of a letter or recipe into an editable draft. |
+| Voice Agents | **Interview** asks about a remembered object and captures the storyteller’s answers. |
+| Content Studio | **Dub a clip** plays and downloads translated audio using a preset voice. |
+| Indus Cowork | **Follow up** lets you copy a brief into Cowork and import a question linked to the relevant object. The separate one-click suggestion uses Managed Agents. |
 
 [Announcement on X](https://x.com/ShivamSinghMer/status/2136349460162871370) · [Concept poster](social/kissa-announcement.png) · [Proposed next integrations](ARCHITECTURE.md#proposed-sarvam-extensions)
 
