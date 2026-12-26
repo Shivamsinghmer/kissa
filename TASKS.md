@@ -4,15 +4,33 @@
 
 ## Start here
 
-### Live collaboration rollout · PRs #23 and #26
+### Resend sign-in delivery
+
+**Dec 26 review follow-up** · [#35](https://github.com/Shivamsinghmer/kissa/pull/35) clears keyboard search after dismissal, [#36](https://github.com/Shivamsinghmer/kissa/pull/36) checks the sender before writing SMTP settings, and [#39](https://github.com/Shivamsinghmer/kissa/pull/39) clears old engine labels. Evidence is in the picker, sender and studio regression tests on each branch.
+
+- [ ] X draft, unsent — “A small detail in Kissa’s courtyard. When you discard a preview, its AI label should go away too. We also fixed keyboard search after Escape and caught invalid sign-in senders before setup. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social check, unsent. Five links already submitted Dec 26. Wait for a new day and publication approval.
+- [ ] Project check, unsent. Verify the merged features on the live demo before sending an update.
+
+- [x] Add the [local setup command and verification steps](docs/resend.md) and [offline tests](lib/resendSetup.test.mjs).
+- [x] Verify the sending domain, configure Supabase SMTP and check the [Resend delivery event](HANDOFF.md#resend-sign-in-setup) for a real sign-in email.
+- [x] Confirm guest sign-in via email and joining the private room on the production site in an isolated touch browser session.
+- [x] Published the [two-account Resend test](https://x.com/ShivamSinghMer/status/2136824694498373939). Sarvam acknowledged the social claim on Dec 26. Review pending.
+- [ ] Project update, unsent. Attach the public setup evidence once merged and report only verified delivery results.
+
+### Live collaboration rollout
 
 - [x] Reconcile main with the room persistence work and preserve the optional sample courtyard. Check production login settings and leave previews in fixture mode.
-- [ ] Verify a new private place on the production URL with two accounts. Confirm discard, approval, reload and undo.
-- [ ] X draft, unsent — “In Kissa, one person can suggest a change to a room and someone else can compare it with the saved layout before accepting it. We’re testing it across a phone and a laptop. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
-- [ ] Social claim, unsent. Check for a new approved post URL and duplicates.
+- [x] Deploy and [check the merged app](HANDOFF.md#production-check--dec-26) including #28–#32. Verify two-tab sync, comparison, discard, approval, empty memories, reload and undo on one laptop account.
+- [x] [Two live accounts](docs/day-2-live-check.md) verified invitation redemption, guest restrictions, proposal review, reload, undo, and reconnect. The guest viewport ran on the laptop.
+- [ ] Repeat on physical Android against production. Check actual membership removal across open screens with Nandi.
+- [ ] X draft, unsent — “Two charpais, two different memories. We’re testing that Kissa keeps each draft on the right bed and reads back the one you saved. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Check the social claim and project update against [#36](https://github.com/Shivamsinghmer/kissa/pull/36) once CI passes. Both unsent.
+- [x] Published the [single-use invitation check](https://x.com/ShivamSinghMer/status/2136824839793164597) and [offline undo with a Marathi reply](https://x.com/ShivamSinghMer/status/2136824978075173359). Sarvam acknowledged both links separately on Dec 26. Reviews pending.
 - [ ] Project update, unsent. Verify the two-device result and attach the public PRs. Never include an invite link.
 
 ### Dec 26 receipt check
+
+**19:39 IST** · Sarvam acknowledged four new X links individually through [Add a social post](https://www.sarvam.ai/year-end-hackathon#update). See [courtyard layout copy](#courtyard-sample-review), [Resend](#resend-sign-in-delivery) and [both collaboration posts](#live-collaboration-rollout). Together with the [practice preview](https://x.com/ShivamSinghMer/status/2136708148409090551), that makes five submissions for Dec 26. Do not resubmit these links. Leave other drafts queued for a later day. Approval and additional points remain unverified. The project form was unchanged.
 
 At about 13:10 IST the [Sarvam leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) showed BRX Devs at **rank 51, 211 points**. Building 30, eight products 55, two build days 10, languages and links 45, project 37/50, six posts 24 and feedback 10. The credited products were 105B, Prism, Saaras, Bulbul, Translate, Voice Agents, Content Studio and Cowork. Dictate, Document AI and Token Factory were absent from the credited list.
 
@@ -30,8 +48,7 @@ The [public wall](https://www.sarvam.ai/year-end-hackathon/wall) did not establi
 Dec 26 · `fix/demo-sample-isolation` · [Editor](app/studio.tsx) · [Regression checks](e2e/studio.spec.ts)
 
 - [x] Check a clean start, personal drafts, sample exit, layout copy and reload. Check that a story on the first charpai leaves the second empty.
-- [ ] X draft, unsent — “Your courtyard starts with your memories. In Kissa you can try a sample, borrow its layout and tell your own stories about the objects you keep. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
-- [ ] Social claim, unsent. Wait for approval and check the published URL for duplicates.
+- [x] Published the [courtyard layout demo](https://x.com/ShivamSinghMer/status/2136824246693429445). Sarvam acknowledged the social claim on Dec 26. Review pending.
 - [ ] Project update, unsent. Verify the merged demo and public evidence first. No new Sarvam product or points claimed.
 
 ### Confirmed object selection · #28
@@ -137,10 +154,10 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [ ] **Nandi** — Review the layout and member permissions in #26. Check Realtime recovery after a full disconnect, including event gaps and revoked users.
 - [x] **Shivam** — Added [practice review](team/SHIVAM.md#shared-room-editor--featshared-room-editor), confirmed-layout reads, stale preview handling and interrupted approval recovery. The editor exposes the confirmed object ID and label for Janvi.
 - [x] **Shivam** — [Tested the integration branch on two devices](team/SHIVAM.md#two-device-check--dec-26). A real invite was redeemed once. Verified discard, interrupted approval, retry, reload, shared undo and distinct bed IDs. Nandi’s review remains open.
-- [ ] **Anshika** — Validate real sign-in, preferences, create and invite on two devices. Check used, expired, denied and revoked links. Verify both users reopen the same room and sign-out clears private data.
+- [x] **Anshika** — [Production email and profile verification](docs/day-2-live-check.md) covered both new and returning users, preferences in fresh profiles, guest restrictions, reuse and logout with a memory open. Physical retest remains above.
 - [ ] **Janvi** — Add write, ask and answer to the panel. Key state by room and object, guard unsaved drafts and stale reads, and test retry without duplicate writes. Coordinate the overlay with Shivam. Collect fictional two-device evidence and draft the next post.
 - [x] **Shivam** — Confirmed a single accepted wall and no discarded wall on reload in the two-device run. Verified slow reads and reconnect in the client tests. In isolated PostgreSQL a story followed bed two and an unrelated account saw no room, events or stories. The public leaderboard confirms Building and two build days.
-- [ ] **Together** — Repeat the bed-two story journey through Janvi’s shared memory panel when it lands. Confirm matching revisions on two devices after a disconnect. Do not resubmit existing evidence.
+- [x] **Together** — The second bed retained the same story and reply thread through movement, undo and reconnect across two isolated live sessions. Physical Android remains separate.
 
 ## Day 3 · Dec 27
 - [x] Shivam · scene microphone, editable transcript and charpai clarification. Microphone tests use synthetic input and mocked replies.

@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "outreach": "node scripts/outreach.mjs",
+    "setup:resend": "node --env-file-if-exists=.env.local scripts/setup-resend.mjs",
     "test:live": "node scripts/live.mjs",
     "pretest:live": "node scripts/build-interview.mjs",
     "prebuild": "node scripts/build-interview.mjs",

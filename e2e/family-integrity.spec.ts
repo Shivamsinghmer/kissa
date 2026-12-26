@@ -174,13 +174,13 @@ test("practice stories, failed saves and multilingual replies stay with the conf
 });
 
 test("narration advances when the sample audio ends and stops on Escape", async ({ page }) => {
-  // Let the first recording end naturally. Hold the second one for the Escape
-  // assertion even if rendering the 3D scene delays the test runner.
+  // Let the first clip end naturally. Loop the second so only Escape can stop
+  // playback, even if software rendering delays the key press.
   await page.addInitScript(() => {
     document.addEventListener("playing", (event) => {
       const audio = event.target;
       if (audio instanceof HTMLAudioElement && audio.getAttribute("src") === "/demo/papa-charpai.wav") {
-        audio.pause();
+        audio.loop = true;
       }
     }, true);
   });
@@ -191,10 +191,13 @@ test("narration advances when the sample audio ends and stops on Escape", async 
   const audio = page.locator(".voice-card.compact audio");
   await expect(audio).toHaveAttribute("src", "/demo/nani-neem.wav");
   await expect(audio).toHaveAttribute("src", "/demo/papa-charpai.wav", { timeout: 20000 });
-  await expect(audio).toHaveJSProperty("paused", true);
+  await expect(audio).toHaveJSProperty("loop", true);
+  await expect(audio).toHaveJSProperty("paused", false);
+  const secondClip = await audio.elementHandle();
   // Speak also pauses the tour. Remounting the card here drops the active mic.
   const card = await page.locator(".voice-card").elementHandle();
   await page.keyboard.press("Escape");
+  await expect.poll(() => secondClip!.evaluate((element) => (element as HTMLAudioElement).paused)).toBe(true);
   await expect(play).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator(".voice-card.compact")).toHaveCount(0);
   expect(await card!.evaluate((element) => element.isConnected)).toBe(true);

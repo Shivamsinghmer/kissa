@@ -126,6 +126,7 @@ Copy .env.example to .env.local. Restart after changes. Use fictional inputs.
 
 - Set SARVAM_API_KEY server-side for [105B](https://docs.sarvam.ai/api/token-factory/chat-completions), [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) and [Translate](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate). Selecting audio sends it immediately. Live mode consumes credits. Keep it local until access and quota controls land.
 - For host login set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from a development project. Enable email OTP and include {{ .Token }} in the signup and login email templates. For a new project apply the SQL files in `supabase/migrations` in order. The shared project has already been migrated. Allow the exact `/login` URL on your app origin for magic links. Keep service role keys out of the browser.
+- For email delivery outside the project team, follow the [Resend SMTP setup](docs/resend.md). The local owner command configures Supabase Auth once. Fixture mode needs no mail credentials.
 - Enable `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS=1` and `NEXT_PUBLIC_KISSA_REALTIME=1` at build and runtime on a migrated project. Set `KISSA_FIXTURE_MODE=0` there. The public courtyard and room plan remain practice areas.
 
 See [live testing](TESTING.md) for the opt-in provider checks. Use only synthetic inputs.
