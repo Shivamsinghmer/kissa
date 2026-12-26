@@ -4,6 +4,17 @@ import { readFileSync } from "node:fs";
 const smtpHost = "smtp.resend.com";
 const template = new URL("../supabase/templates/sign-in.html", import.meta.url);
 
+// Validate the bare sender before writing credentials to shared Auth settings.
+function validSender(address) {
+  if (typeof address !== "string" || address.length > 254) return false;
+  const [local, domain, extra] = address.split("@");
+  if (extra !== undefined || !domain || local.length > 64 ||
+      !/^[a-zA-Z0-9_+-]+(?:\.[a-zA-Z0-9_+-]+)*$/.test(local)) return false;
+  if (/^(?:resend\.dev|example\.(com|org|net))$/i.test(domain)) return false;
+  return /\.(?:[a-z]{2,}|xn--[a-z0-9-]+)$/i.test(domain) && domain.split(".").every(label =>
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
+}
+
 export async function setupResend(env, args, request = fetch) {
   if (args.some(arg => !["--apply", "--templates"].includes(arg))) {
     throw Error("Supported options are --apply and --templates.");
@@ -15,8 +26,7 @@ export async function setupResend(env, args, request = fetch) {
   const key = env.RESEND_API_KEY;
   const from = env.RESEND_FROM_EMAIL;
   if (!/^re_[a-zA-Z0-9_-]+$/.test(key ?? "")) throw Error("Set RESEND_API_KEY.");
-  if (!/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(from ?? "") ||
-      /@(?:resend\.dev|example\.(com|org|net))$/i.test(from)) {
+  if (!validSender(from)) {
     throw Error("Set RESEND_FROM_EMAIL to a bare address on your verified domain.");
   }
 

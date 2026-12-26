@@ -16,11 +16,11 @@ On `feat/room-persistence-integration`, [the editor](components/studio/room/useR
 
 The [two-device results](team/SHIVAM.md#two-device-check--dec-26) are from the earlier laptop and Android run. This follow-up used isolated PostgreSQL with Supabase-compatible fixtures. All seven migrations, the original SQL tests and the [additional room journey](docs/review/shivam/room-journey.sql) passed with the [proposed geometry guard](docs/review/shivam/layout-geometry.sql). A story stayed with bed two through movement. An unrelated account could not see the room, events or story. After revocation, the guest could no longer read, propose, approve, discard or undo.
 
-**Nandi** — Review the active-member decision policy and placement validation in [REVIEW](REVIEW.md#decision-for-nandi--pending). Deployment and test results are recorded above. **Janvi** — The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. New outreach remains unsent.
+**Nandi** — Review the active-member decision policy and placement validation in [REVIEW](REVIEW.md#decision-for-nandi--pending). Deployment and test results are recorded above. **Janvi** — The [receipt ledger](TASKS.md#dec-26-receipt-check) confirms aggregate leaderboard credit. Sarvam acknowledged the four evening social claims separately. All five Dec 26 links have been submitted. Check for approval before recording new points.
 
 ### Resend sign-in setup
 
-`feat/resend-auth-smtp` adds [SMTP setup](docs/resend.md), local environment placeholders, a [link and code template](supabase/templates/sign-in.html) and [offline tests](lib/resendSetup.test.mjs). On Dec 26, the shared Supabase project switched to Resend. The sender domain was verified, sending enabled and both tracking options disabled. The Auth settings readback confirmed the sender, signup and magic link templates, production login redirect and a limit of 30 emails per hour. Resend reported delivery of the phone account’s sign-in message at 15:13 IST. Delivery to a mail server alone does not prove a successful sign-in. [Outreach is queued](TASKS.md#resend-sign-in-delivery).
+`feat/resend-auth-smtp` adds [SMTP setup](docs/resend.md), local environment placeholders, a [link and code template](supabase/templates/sign-in.html) and [offline tests](lib/resendSetup.test.mjs). On Dec 26, the shared Supabase project switched to Resend. The sender domain was verified, sending enabled and both tracking options disabled. The Auth settings readback confirmed the sender, signup and magic link templates, production login redirect and a limit of 30 emails per hour. Resend reported delivery of the phone account’s sign-in message at 15:13 IST. Delivery to a mail server alone does not prove a successful sign-in. [Social receipt recorded](TASKS.md#resend-sign-in-delivery). The project update is pending.
 
 The local dry run with fictional values, 180 unit tests and production build passed. One mobile Story tools check timed out in the first browser run. It passed twice in isolation and all 47 cases passed together with three workers. The automated SMTP tests use a fake provider.
 
@@ -36,7 +36,7 @@ The production build, 169 unit tests and 47 browser tests passed locally. In two
 
 On `fix/demo-sample-isolation`, [the studio](app/studio.tsx) opens blank or restores an accepted local layout. Open **Sample courtyard** for fictional speakers or **Examples** for command prompts. Copying a layout leaves sample stories behind. Personal notes still last only until reload. Private room storage is unchanged.
 
-The build, 146 unit tests, 39 browser tests and simulated microphone checks passed. After the final styling and draft check, the build and ten focused browser tests passed again. Production passed fresh, reload, exit and layout-copy checks at phone and desktop widths. [Outreach remains queued](TASKS.md#courtyard-sample-review).
+The build, 146 unit tests, 39 browser tests and simulated microphone checks passed. After the final styling and draft check, the build and ten focused browser tests passed again. Production passed fresh, reload, exit and layout-copy checks at phone and desktop widths. [Social receipt recorded](TASKS.md#courtyard-sample-review). The project update is pending.
 
 ### Local Sarvam work on `feat/sarvam-memory-tools`
 
