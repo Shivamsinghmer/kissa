@@ -61,7 +61,7 @@ it("forwards the chosen speech and caption codes, rejecting unsupported language
   body.set("source", "ta");
   body.set("target", "hi");
   body.set("translate", "yes");
-  expect(await (await send(body)).json()).toEqual({ caption: "घर" });
+  expect(await (await send(body)).json()).toEqual({ caption: "घर", engine: "translate" });
   expect(JSON.parse(mock.mock.calls[0][1].body)).toMatchObject({
     source_language_code: "ta-IN",
     target_language_code: "hi-IN",
@@ -71,6 +71,7 @@ it("forwards the chosen speech and caption codes, rejecting unsupported language
   expect(await (await send(body)).json()).toEqual({
     text: "வீடு",
     language: "ta",
+    engine: "saaras",
   });
   const audio = mock.mock.calls[1][1].body;
   expect(audio.get("model")).toBe("saaras:v4");

@@ -260,6 +260,16 @@ export default function Studio(props: Props) {
     </NextIntlClientProvider>
   );
 }
+// The name a person reads for whichever engine answered a command. The key
+// comes from the route, so a fixture answer can never be labelled as Sarvam.
+const ENGINE: Record<string, string> = {
+  "105b": "Sarvam 105B",
+  prism: "Sarvam Prism",
+  parser: "Local parser, no key",
+  saaras: "Saaras v4",
+  translate: "Sarvam Translate",
+};
+
 function voiceKey(id: string) {
   return id.replace(/^bed-/, "charpai-");
 }
@@ -801,6 +811,10 @@ function Editor({
     [msg, say] = useState(""),
     [busy, wait] = useState(false),
     [reset, center] = useState(0);
+  // Which engine answered the last command. The voice card has its own state
+  // for narration; this one names the Sarvam product so the call is visible on
+  // screen rather than only claimed in the README.
+  const [engine, setEngine] = useState("");
   useEffect(() => {
     lock(recording || busy);
     return () => lock(false);
@@ -983,10 +997,12 @@ function Editor({
 
     wait(true);
     say("");
+    setEngine("");
     try {
       const res = await fetch("/api/memory", { method: "POST", body: data });
       const body = await res.json();
       if (!res.ok) return say(body.error);
+      setEngine(ENGINE[body.engine] ?? "");
       if (file) return change(body.text, body.language);
       if (body.clarification === "absence")
         return say(
@@ -1261,6 +1277,14 @@ function Editor({
                     assetNames(pending),
                     locale,
                   )}
+              {engine && (
+                <>
+                  {" "}
+                  <small className="engine" dir="ltr">
+                    {engine}
+                  </small>
+                </>
+              )}
             </b>
             <button onClick={() => show(null)}>{t("cancel")}</button>
             <button
@@ -1308,6 +1332,11 @@ function Editor({
             )}
             {!sampling && (
               <>
+                {!busy && !recording && engine && (
+                  <small className="engine" dir="ltr">
+                    {engine}
+                  </small>
+                )}
                 <p role="status" dir="auto">
                   {busy
                     ? "…"

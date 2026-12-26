@@ -5,12 +5,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 for (const [endpoint, payload, expected] of [
-  ["speech-to-text", { transcript: "आँगन" }, { text: "आँगन" }],
-  ["translate", { translated_text: "Courtyard" }, { caption: "Courtyard" }],
+  ["speech-to-text", { transcript: "आँगन" }, { text: "आँगन", engine: "saaras" }],
+  ["translate", { translated_text: "Courtyard" }, { caption: "Courtyard", engine: "translate" }],
   [
     "v2/chat/completions",
     { choices: [{ message: { content: '{"actions":["floor"]}' } }] },
-    { actions: ["floor"] },
+    { actions: ["floor"], engine: "105b" },
   ],
   [
     "v2/chat/completions",
@@ -52,7 +52,7 @@ it("keeps fixture requests offline even with provider credentials", async () => 
   const response = await POST(
     new Request("http://localhost/api/memory", { method: "POST", body }),
   );
-  expect(await response.json()).toEqual({ actions: ["floor"] });
+  expect(await response.json()).toEqual({ actions: ["floor"], engine: "parser" });
   expect(mock).not.toHaveBeenCalled();
 });
 
@@ -70,6 +70,6 @@ it.each([0.94, 0.08, null])("checks possible negation before extracting scene ob
   expect(JSON.parse(mock.mock.calls[0][1].body).model).toBe("sarvam-prism");
   expect(mock).toHaveBeenCalledTimes(probability === 0.08 ? 2 : 1);
   if (probability === null) expect(response.status).toBe(502);
-  else if (probability === 0.08) expect(await response.json()).toEqual({ actions: ["radio"] });
-  else expect(await response.json()).toEqual({ actions: [], clarification: "absence" });
+  else if (probability === 0.08) expect(await response.json()).toEqual({ actions: ["radio"], engine: "105b" });
+  else expect(await response.json()).toEqual({ actions: [], clarification: "absence", engine: "prism" });
 });
