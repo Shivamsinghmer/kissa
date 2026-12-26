@@ -18,7 +18,7 @@ Branch `fix/merged-review` is based on `0ababe9`. Run `npm run verify` with `KIS
 
 Local results on December 26 were 176 passing unit tests, a successful production build and 52 passing Chrome tests. A hover color assertion timed out once at default concurrency. The full browser rerun with `npm run test:e2e -- --workers=3` passed without changing that assertion. All eleven family self-check steps passed. The twelve capture scripts passed syntax checks only. They now open the sample courtyard on `/demo` and write under ignored `private/captures/`.
 
-The SQL scripts passed in PGlite with simulated Supabase roles, authentication and storage schema. No shared migration, hosted Storage operation, microphone session or live two-account trial was performed for this branch. Use only fictional data. Keep tokens out of logs.
+The SQL scripts passed in PGlite with simulated Supabase roles, authentication and storage schema. On [PR #33](https://github.com/Shivamsinghmer/kissa/pull/33), all 25 live integration tests passed using fictional inputs. The separate `node e2e/scene-voice.mjs` test caught the microphone unmounting when narration paused. It passed after keeping the card mounted and restarting only playback. No shared migration, hosted Storage operation, physical microphone session or live two-account trial was performed for this branch. Use only fictional data. Keep tokens out of logs.
 
 ## Story tools · Dec 26
 

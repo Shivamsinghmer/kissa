@@ -308,6 +308,7 @@ function VoiceCard({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [line, setLine] = useState("");
   useEffect(() => {
+    setLine("");
     if (!voice || !live || (voice.translation && to === defaultTarget)) return;
     const controller = new AbortController();
     captionText(voice.original, voice.language, to, true, controller.signal)
@@ -328,7 +329,6 @@ function VoiceCard({
     }
     window.speechSynthesis?.cancel();
   }
-  useEffect(() => () => stop(), []);
   const [engine, setEngine] = useState<"idle" | "sarvam" | "browser">("idle");
 
   /* Speaking a memory. Sarvam's speech model takes a whole clip rather than a
@@ -518,13 +518,16 @@ function VoiceCard({
     }
   };
 
-  // Each automatic turn has its own card key. Completion or an explicit
-  // skip advances it. Changing selection unmounts and cancels playback.
+  // Keep the microphone mounted when holding Speak pauses narration.
+  // Only the playback lifecycle restarts between stories on the same object.
   useEffect(() => {
-    if (compact) play();
+    if (active) play();
     const audio = audioRef.current;
-    return () => audio?.pause();
-  }, []);
+    return () => {
+      audio?.pause();
+      stop();
+    };
+  }, [active]);
 
   const caption = line || voice?.translation;
   return (
@@ -1105,7 +1108,7 @@ function Editor({
       )}
       {voiceView && voiceId && !pending && (playing === null || voices[playing]?.objectId === voiceId) && (
         <VoiceCard
-          key={[voiceId, voices.length, target, playing].join(":")}
+          key={[voiceId, voices.length, target].join(":")}
           advance={() => setPlaying((n) => n !== null && n === playing ? n + 1 : n)}
           scene={assetNames(visible)}
           remember={remember}

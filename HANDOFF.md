@@ -1,10 +1,12 @@
 # Kissa handoff · Dec 26 · Day 2
 
-### Merged PRs 1–32 · local fixes on `fix/merged-review`
+### Merged PRs 1–32 · [review fixes #33](https://github.com/Shivamsinghmer/kissa/pull/33)
 
 Based on `0ababe9`. [Verification](TESTING.md#merged-review-regressions) maps the twelve findings to checks. Studio drafts stay on the selected object. Confirmed practice objects support stories and multilingual questions and replies. The demo waits for playback, shows personal text and offers Next. Entry releases a new guest session after a failed join. The interface and spoken language are independent. The family script compares saved layouts and undo.
 
-**Rollout is pending.** Inspect the shared schema and follow [migration order](supabase/README.md) before deploying. Migration 8 preserves active member roles, rejects revoked re-entry, checks consent and handles retried memory writes. Migration 9 guards placement. Keep hosted writes under review and private audio off. Repeat the phone and laptop test with a story, a move, disconnect, reconnect and undo. Verify guest upload removal and signed link expiry in development. [Outreach](TASKS.md#every-commit-or-important-change) remains unsent.
+The separate simulated microphone test caught a narration pause unmounting the recording control. The fixed card now survives a pause. The check and all 25 live service tests passed.
+
+**Database rollout is pending.** Inspect the shared schema and follow [migration order](supabase/README.md) before deploying. Migration 8 preserves active member roles, rejects revoked re-entry, checks consent and handles retried memory writes. Migration 9 guards placement. Keep hosted writes under review and private audio off. Repeat the phone and laptop test with a story, a move, disconnect, reconnect and undo. Verify guest upload removal and signed link expiry in development. [Outreach](TASKS.md#every-commit-or-important-change) remains unsent.
 
 ### Shivam’s Day 2 review follow-up
 

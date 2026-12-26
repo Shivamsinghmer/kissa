@@ -139,6 +139,10 @@ test("narration advances when the sample audio ends and stops on Escape", async 
   await expect(audio).toHaveAttribute("src", "/demo/nani-neem.wav");
   await audio.dispatchEvent("ended");
   await expect(audio).toHaveAttribute("src", "/demo/papa-charpai.wav");
+  // Speak also pauses the tour. Remounting the card here drops the active mic.
+  const card = await page.locator(".voice-card").elementHandle();
   await page.keyboard.press("Escape");
   await expect(play).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".voice-card.compact")).toHaveCount(0);
+  expect(await card!.evaluate((element) => element.isConnected)).toBe(true);
 });
