@@ -4,7 +4,7 @@ Open [Kissa](https://kissa-sage.vercel.app/demo) and choose **Sample courtyard**
 
 ## 1. Ask who planted the neem
 
-Choose **Ask the room** and type **Who planted the neem?** Kissa selects the tree and quotes Nani in Hindi. Edit the question and try **spaceship** to check the no-match case. [The matcher](../../../lib/placement/answer.ts) compares words in existing memories and captions. It does not generate a family history.
+Choose **Ask the room**, type **Who planted the neem?** and press **Ask**. Kissa selects the tree and quotes Nani in Hindi. Replace the question with **spaceship** and press **Ask** again to check the no-match case. [The matcher](../../../lib/placement/answer.ts) compares words in existing memories and captions. It does not generate a family history.
 
 ![Nani's story beside the selected neem](ask.jpg)
 

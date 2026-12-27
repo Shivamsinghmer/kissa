@@ -2,13 +2,19 @@
 
 ## Dec 27 · Family stories
 
-Shivam · [Day 3 demonstrations](docs/review/day3/README.md) · All submissions below start as drafts. Check each permalink once and track approval separately. Project update pending for the latest public code and proof of Token Factory, Dictate and Document AI. No points assumed.
+Shivam · [Day 3 demonstrations](docs/review/day3/README.md) · [PR #47](https://github.com/Shivamsinghmer/kissa/pull/47) · Public commit `7a4a895`, Dec 27 at 11:23 IST.
 
-- [ ] [voice](docs/review/day3/voice.jpg) · Can I keep the story but take my voice back? In Kissa, you preview a recording before sharing it. Withdraw consent and the words stay. We tested with two accounts and a synthetic mic. New playback requests stopped. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
-- [ ] [ask](docs/review/day3/ask.jpg) · Who planted the neem? Ask that in Kissa’s sample courtyard. The tree is selected and Nani’s Hindi story gives you the answer. The search uses words from the family’s stories. Try it → https://kissa-sage.vercel.app/demo @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
-- [ ] [document](docs/review/day3/document.jpg) · “Roast the mustard seeds first.” We gave Kissa a sample mango pickle recipe. Sarvam Document AI read the note into an editable draft. You can correct every line before saving it as a memory. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
-- [ ] [languages](docs/review/day3/languages.jpg) · Nani tells the story in Hindi. Her grandchild reads it in English. Kissa’s room reader puts the original words beside the captions. Play a story and the voice stays in Hindi. Here’s our fictional courtyard. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
-- [ ] [search](docs/review/day3/search.jpg) · “What did we listen to in the evenings?” We asked in English. Kissa found Chacha’s Hindi memory of Vividh Bharati and offered a link to the radio. Sarvam Token Factory embeddings matched the meaning across languages. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+At approximately 11:30 IST Sarvam had acknowledged a BRX Devs project update with the public repo, live link, [walkthrough](https://x.com/ShivamSinghMer/status/2136528289061847432) and all eleven listed products. The last visible baseline was 227 points, rank 114, with ten approved posts and two build days. New approvals, product credits, the third day and project reassessment are pending.
+
+Each X post below included a product screenshot, alt text, both tags and the event hashtag. Sarvam returned a separate “Post submitted” receipt for each link. Check approval before taking further action. Do not submit these URLs again.
+
+- [x] [Voice consent and withdrawal](https://x.com/ShivamSinghMer/status/2137065451046002764) · [Screenshot](docs/review/day3/voice.jpg)
+- [x] [Ask the room](https://x.com/ShivamSinghMer/status/2137065695217385777) · [Screenshot](docs/review/day3/ask.jpg)
+- [x] [Document AI recipe](https://x.com/ShivamSinghMer/status/2137065798523105579) · [Screenshot](docs/review/day3/document.jpg)
+- [x] [Bilingual reader](https://x.com/ShivamSinghMer/status/2137065986188882219) · [Screenshot](docs/review/day3/languages.jpg)
+- [x] [Token Factory search](https://x.com/ShivamSinghMer/status/2137066104946368925) · [Screenshot](docs/review/day3/search.jpg)
+
+- [ ] Documentation follow-up, unsent draft — “Try asking Kissa who planted the neem, then ask about a spaceship. The old answer clears, and Kissa tells you when it can’t find a match. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Five Day 3 claims already sent. No additional social claim or project update for the receipt log.
 
 **Team** BRX Devs · **Product** Kissa · [Current scoring](HACKATHON.md#current-scoring)
 
