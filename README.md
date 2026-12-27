@@ -1,5 +1,7 @@
 # Kissa
 
+[Try the sample courtyard](https://kissa-sage.vercel.app/demo) · [Six walkthroughs with screenshots, live results and code](docs/review/day3/README.md)
+
 **BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in one of India’s 22 scheduled languages or English. The demo runs in one browser.
 
 [Try Kissa](https://kissa-sage.vercel.app) · [Watch the Day 1 walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) · [See the Blender models](components/scene/models/README.md) · [Merged studio](https://github.com/Shivamsinghmer/kissa/pull/11) · [Day 2 tasks](TASKS.md#day-2--dec-26)

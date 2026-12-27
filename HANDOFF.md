@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 26 · Day 2
 
+### Dec 27 · Courtyard questions and story tools
+
+See the [six-step walkthrough](docs/review/day3/README.md) and [Chrome coverage](e2e/room-answers.spec.ts). The studio clears old answers on edits and resets the room reader and questions on sample changes. Signed-in live checks returned the expected radio, recipe and speech drafts. No additional schema or secrets are needed. Check the [submission ledger](TASKS.md#dec-27--family-stories) before repeating any claim.
+
 ### Shared-room voice notes · feat/private-audio-ui
 
 Based on `b176c35`. The [panel](components/memories/MemoryPanel.tsx) and [recorder](components/memories/PrivateAudio.tsx) use the existing consent, upload, playback and contributor deletion endpoints. The memories read exposes the caller’s consent status when available and filters unavailable references. The audio flag stays server-side. No database changes. Preview uses browser memory. Saving requires a short written story and an explicit check for each take.

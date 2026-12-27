@@ -1,5 +1,15 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+## Dec 27 · Family stories
+
+Shivam · [Day 3 demonstrations](docs/review/day3/README.md) · All submissions below start as drafts. Check each permalink once and track approval separately. Project update pending for the latest public code and proof of Token Factory, Dictate and Document AI. No points assumed.
+
+- [ ] [voice](docs/review/day3/voice.jpg) · Can I keep the story but take my voice back? In Kissa, you preview a recording before sharing it. Withdraw consent and the words stay. We tested with two accounts and a synthetic mic. New playback requests stopped. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+- [ ] [ask](docs/review/day3/ask.jpg) · Who planted the neem? Ask that in Kissa’s sample courtyard. The tree is selected and Nani’s Hindi story gives you the answer. The search uses words from the family’s stories. Try it → https://kissa-sage.vercel.app/demo @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+- [ ] [document](docs/review/day3/document.jpg) · “Roast the mustard seeds first.” We gave Kissa a sample mango pickle recipe. Sarvam Document AI read the note into an editable draft. You can correct every line before saving it as a memory. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+- [ ] [languages](docs/review/day3/languages.jpg) · Nani tells the story in Hindi. Her grandchild reads it in English. Kissa’s room reader puts the original words beside the captions. Play a story and the voice stays in Hindi. Here’s our fictional courtyard. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+- [ ] [search](docs/review/day3/search.jpg) · “What did we listen to in the evenings?” We asked in English. Kissa found Chacha’s Hindi memory of Vividh Bharati and offered a link to the radio. Sarvam Token Factory embeddings matched the meaning across languages. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+
 **Team** BRX Devs · **Product** Kissa · [Current scoring](HACKATHON.md#current-scoring)
 
 ## Start here
