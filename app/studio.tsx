@@ -24,6 +24,7 @@ import { useEffect, useRef, useState } from "react";
 import { catalogue, describeChanges } from "../lib/catalogue";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import ObjectPicker, { objectLabel } from "../components/studio/ObjectPicker";
+import { RoomLanguage } from "../components/studio/RoomLanguage";
 import { Voice } from "../components/studio/walk/Voice";
 import type { PlacedObject, SelectionHandler } from "../lib/contracts/scene";
 import {
@@ -732,6 +733,7 @@ function Editor({
 
   // Ask the room: an answer only ever comes from a memory a person recorded.
   const [askOpen, setAskOpen] = useState(false);
+  const [wholeRoom, setWholeRoom] = useState(false);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<{ q: string; found: Answer | null } | null>(
     null,
@@ -1255,6 +1257,17 @@ function Editor({
           )}
         </div>
       )}
+      {wholeRoom && voiceView && !!voices.length && (
+        <RoomLanguage
+          voices={voices}
+          target={locale === "hi" ? "hi" : "en"}
+          live={live}
+          onPick={(objectId) => {
+            const id = objectId.replace(/^charpai-/, "bed-");
+            if (visible.some((o) => o.id === id)) onSelect(id);
+          }}
+        />
+      )}
       {!pending && !sampling && scrub === null && remembered.length > 0 && (
         <ol
           className="moments"
@@ -1313,6 +1326,20 @@ function Editor({
             ) : (
               <Pause size={17} fill="currentColor" />
             )}
+          </button>
+        )}
+        {voiceView && !!voices.length && (
+          <button
+            aria-pressed={wholeRoom}
+            className={wholeRoom ? "on" : ""}
+            title={
+              locale === "hi"
+                ? "सारा आँगन, तुम्हारी भाषा में"
+                : "The whole room, in your language"
+            }
+            onClick={() => setWholeRoom(!wholeRoom)}
+          >
+            <Languages size={18} />
           </button>
         )}
         {!pending && (

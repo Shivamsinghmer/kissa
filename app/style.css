@@ -1331,3 +1331,87 @@ main.kissa-studio:has(> .studio-header) {
   font: 500 13px/1.4 var(--font-ui);
   color: #5c4a3c;
 }
+
+/* The whole room in the reader's language, with each voice left as spoken. */
+.kissa-studio > .room-language {
+  position: absolute;
+  top: 104px;
+  /* Clear of the tool rail, which sits at the right edge. */
+  right: 104px;
+  z-index: 3;
+  width: min(360px, 42%);
+  max-height: 62%;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px #38251b1f;
+}
+.kissa-studio > .room-language header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font: 600 14px var(--font-ui);
+}
+.kissa-studio > .room-language header span {
+  font-weight: 500;
+  font-size: 12px;
+  color: #7a6a5c;
+}
+.kissa-studio > .room-language ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.kissa-studio > .room-language button {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+}
+.kissa-studio > .room-language button:hover {
+  background: #efe3d0;
+}
+.kissa-studio > .room-language .who {
+  font: 700 12px var(--font-ui);
+  color: var(--green);
+}
+.kissa-studio > .room-language .who em {
+  margin-left: 6px;
+  font-weight: 500;
+  font-style: normal;
+  color: #7a6a5c;
+}
+.kissa-studio > .room-language .said {
+  font: 500 14px/1.35 var(--font-ui);
+}
+.kissa-studio > .room-language .original {
+  font-size: 12px;
+  color: #7a6a5c;
+}
+.kissa-studio > .room-language .note {
+  margin: 10px 0 0;
+  font: 500 11px var(--font-ui);
+  color: #7a6a5c;
+}
+@media (max-width: 680px) {
+  .kissa-studio > .room-language {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    top: auto;
+    bottom: 200px;
+    max-height: 46%;
+  }
+}
