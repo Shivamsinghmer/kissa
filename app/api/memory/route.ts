@@ -51,7 +51,10 @@ export async function POST(req: Request) {
       if (file.size > 3900000 || !file.type.startsWith("audio/"))
         return fail("Select a short audio clip");
       const body = new FormData();
-      body.set("file", file);
+      // Chrome includes codec parameters that Saaras rejects. Keep the original
+      // bytes and filename and send just the container media type.
+      const mime = file.type.split(";", 1)[0].trim();
+      body.set("file", file.slice(0, file.size, mime), file.name);
       body.set("model", "saaras:v4");
       body.set("mode", source.data ? "transcribe" : "codemix");
       body.set(

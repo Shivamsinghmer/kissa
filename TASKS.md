@@ -20,6 +20,14 @@ Each X post below included a product screenshot, alt text, both tags and the eve
 
 ## Start here
 
+### Browser speech follow-up · Dec 27
+
+Chrome submitted a WebM clip with an Opus parameter that the live speech service rejected. The [route](app/api/memory/route.ts) now forwards the container type while preserving the audio bytes. [Regression test](lib/api.test.ts).
+
+- [ ] X draft, unsent — “Kissa’s mic test caught a small detail. Chrome added a codec label that kept a spoken courtyard description from reaching the editor. We fixed the upload and added a test. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social check, unsent. Five Day 3 receipts already recorded. No additional claim today.
+- [ ] Project check, unsent. Confirm a fictional speech command on production before the next project update.
+
 ### Resend sign-in delivery
 
 **Dec 26 review follow-up** · [#35](https://github.com/Shivamsinghmer/kissa/pull/35) clears keyboard search after dismissal, [#36](https://github.com/Shivamsinghmer/kissa/pull/36) checks the sender before writing SMTP settings, and [#39](https://github.com/Shivamsinghmer/kissa/pull/39) clears old engine labels. Evidence is in the picker, sender and studio regression tests on each branch.
