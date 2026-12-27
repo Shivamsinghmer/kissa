@@ -218,6 +218,35 @@ test("dashboard removes a lost membership and its open invitation on focus", asy
   await expect(page.getByText("Fictional courtyard")).toHaveCount(0);
   await expect(page.getByText("Where would you like to begin?")).toBeVisible();
 });
+test("dashboard checks host rights on resume and membership on reconnect", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  await login(page);
+  const room = {
+    id: "practice-00000000-0000-0000-0000-000000000456",
+    title: "Practice terrace", role: "host", revision: 0,
+    updatedAt: new Date().toISOString(),
+  };
+  await page.evaluate((room) => {
+    localStorage.setItem("kissa:practice:rooms", JSON.stringify([room]));
+  }, room);
+  await page.reload();
+  await button(page, "Invite").click();
+  await button(page, "Create invitation").click();
+  await expect(page.getByRole("dialog").locator("input")).toBeVisible();
+  await page.evaluate((room) => {
+    localStorage.setItem("kissa:practice:rooms", JSON.stringify([{ ...room, role: "guest" }]));
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, room);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(button(page, "Invite")).toHaveCount(0);
+  await expect(page.getByText(room.title)).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.removeItem("kissa:practice:rooms");
+    window.dispatchEvent(new Event("online"));
+  });
+  await expect(page.getByText(room.title)).toHaveCount(0);
+  await expect(page.getByText("Where would you like to begin?")).toBeVisible();
+});
 test("returning host restores preferences after reload and a fresh sign-in", async ({ page }) => {
   await login(page);
   await link(page, "Settings").click();
@@ -262,6 +291,7 @@ test("RTL and long labels fit at narrow widths", async ({ page: p }) => {
       ["ur", "sd", "ks"].includes(lang) ? "rtl" : "ltr",
     );
     await expect(p.locator("main")).toHaveAttribute("lang", lang);
+    await expect(p.locator("html")).toHaveAttribute("lang", lang);
     const small = await p.locator("main a, main button, main summary").evaluateAll(
       (controls) => controls.filter((el) => {
         const rect = el.getBoundingClientRect();

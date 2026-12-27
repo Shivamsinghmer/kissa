@@ -28,6 +28,7 @@ import {
   type RoomSummary,
 } from "../../lib/contracts/rooms";
 import { useApp } from "../i18n/AppProviders";
+import { watchDashboard } from "../../lib/i18n/dashboardRefresh";
 import { InviteDialog } from "../invites/InviteDialog";
 import s from "./entry.module.css";
 import d from "./places.module.css";
@@ -558,39 +559,23 @@ function List() {
     [n, retry] = useState(0),
     [dialog, open] = useState("");
   useEffect(() => {
-    let ok = true;
-    let pending = false;
-    async function refresh() {
-      if (pending) return;
-      pending = true;
-      try {
-        const list = await api.client.getMyRooms();
-        if (!ok) return;
+    return watchDashboard(
+      live,
+      () => api.client.getMyRooms(),
+      (list) => {
         set(list);
         say("");
         open((id) =>
           list.some((r) => r.id === id && r.role === "host") ? id : "",
         );
-      } catch (e) {
-        if (!ok) return;
+      },
+      (e) => {
         set(undefined);
         const lost = isKissaError(e, "denied") || isKissaError(e, "unauthenticated");
         if (lost) open("");
         say(lost ? t.denied : t.failed);
-      } finally {
-        pending = false;
-      }
-    }
-    void refresh();
-    window.addEventListener("focus", refresh);
-    window.addEventListener("pageshow", refresh);
-    const timer = live ? window.setInterval(refresh, 30000) : undefined;
-    return () => {
-      ok = false;
-      window.clearInterval(timer);
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener("pageshow", refresh);
-    };
+      },
+    );
   }, [api, live, n, t.denied, t.failed]);
   const host = api.canCreate(user);
   const counts = new Map<string, number>();
