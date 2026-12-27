@@ -3,20 +3,21 @@ import { catalogue } from "../catalogue";
 import {
   sceneObjectsSchema,
   type SceneObject,
-  type PlacedObject,
+  sceneObjectSchema,
 } from "../contracts/scene";
+import { markerLimit, models, roomMarkerSchema, type DemoItem } from "./markers";
 import { place, assetNames } from "./demo";
 import { propose, schema, type Scene } from "../scene";
 import type { SceneSnapshot } from "../contracts/rooms";
 
 export type Opening = Extract<SceneObject, { wallId: string }>;
-export type Layout = SceneObject[];
+export type Layout = (DemoItem | Opening)[];
 export type Portal = "door" | "window" | "kitchen";
-export const isOpening = (o: SceneObject): o is Opening => "wallId" in o;
+export const isOpening = (o: Layout[number]): o is Opening => "wallId" in o;
 export const solids = (items: Layout) =>
-  items.filter((o): o is PlacedObject => !isOpening(o));
-export const movable = (o: PlacedObject) =>
-  o.asset !== "floor" && catalogue[o.asset].placement !== "boundary";
+  items.filter((o): o is DemoItem => !isOpening(o));
+export const movable = (o: DemoItem) =>
+  o.asset === "marker" || (o.asset !== "floor" && catalogue[o.asset].placement !== "boundary");
 export const snap = (n: number) => Math.round(n * 4) / 4;
 export const dimension = (n: number) =>
   Math.min(24, Math.max(4, Math.round(n * 2) / 2));
@@ -24,12 +25,13 @@ export const isKitchen = (o: Opening) =>
   o.asset === "door" && (o.kitchen === true || o.id.startsWith("kitchen-"));
 
 export type Edit =
+  | { type: "marker"; id: string; label: string }
   | { type: "add"; assets: Scene }
   | { type: "resize"; width: number; depth: number }
   | { type: "opening"; wallId: string; kind: Portal | null }
   | { type: "move"; id: string; x: number; z: number; rotation: number };
 
-function anchor(o: PlacedObject, w: number, d: number): PlacedObject {
+function anchor(o: DemoItem, w: number, d: number): DemoItem {
   switch (o.asset) {
     case "floor":
       return { ...o, size: [w, o.size[1], d] };
@@ -48,7 +50,7 @@ function anchor(o: PlacedObject, w: number, d: number): PlacedObject {
 }
 
 // The offset is measured from the wall start. A resized wall keeps its opening centred.
-function opening(wall: PlacedObject, kind: Portal): Opening {
+function opening(wall: DemoItem, kind: Portal): Opening {
   const back = wall.asset === "back";
   return {
     id: kind + "-" + wall.id,
@@ -61,7 +63,7 @@ function opening(wall: PlacedObject, kind: Portal): Opening {
     size: kind === "window" ? [1.5, 0.85, 0.16] : [1.25, 1.8, 0.16],
   };
 }
-function bounds(o: PlacedObject) {
+function bounds(o: DemoItem) {
   if (o.asset === "neem") return [0.23, 0.23];
   const c = Math.abs(Math.cos(o.rotation)),
     s = Math.abs(Math.sin(o.rotation));
@@ -101,8 +103,13 @@ export function fits(items: Layout) {
   });
 }
 
-export const layoutSchema = sceneObjectsSchema.refine(
-  (items) => items.length <= 18 && fits(items),
+export const layoutSchema = z.array(z.union([sceneObjectSchema, roomMarkerSchema])).max(18).refine(
+  (items) => {
+    const assets = items.filter((o) => o.asset !== "marker");
+    return items.length - assets.length <= markerLimit &&
+      new Set(items.map(o => o.id)).size === items.length &&
+      sceneObjectsSchema.safeParse(assets).success && fits(items);
+  },
 );
 export const pendingSchema = z.object({
   id: z.string().min(1).max(128),
@@ -119,17 +126,39 @@ export function preview(items: Layout, edit: Edit): Layout | null {
   let objects = solids(items);
   const ports = items.filter(isOpening);
   const floor = objects.find((o) => o.asset === "floor");
+  if (edit.type === "marker") {
+    const base = floor ? items : place(["floor"]);
+    const marker = roomMarkerSchema.safeParse({
+      asset: "marker", id: edit.id, label: edit.label, x: 0, z: 0, rotation: 0, size: [0.6, 1, 0.6],
+    });
+    if (!marker.success || base.length >= 18 ||
+        base.filter(o => o.asset === "marker").length >= markerLimit) return null;
+    // Prefer the centre, then search the same quarter-metre grid as furniture.
+    const candidate = [...base, marker.data];
+    if (!fits(candidate)) {
+      const [w, , d] = (floor ?? base[0]).size;
+      outer: for (let z = -d / 2; z <= d / 2; z += 0.25) {
+        for (let x = -w / 2; x <= w / 2; x += 0.25) {
+          marker.data.x = snap(x);
+          marker.data.z = snap(z);
+          if (fits(candidate)) break outer;
+        }
+      }
+    }
+    return layoutSchema.safeParse(candidate).success ? candidate : null;
+  }
   if (!floor && edit.type !== "add") return null;
   let w = floor?.size[0] ?? 8,
     d = floor?.size[2] ?? 6;
   if (edit.type === "add") {
     const names = propose(assetNames(objects), ["floor", ...edit.assets]);
-    if (names.length === objects.length) return null;
+    const count = models(objects).length;
+    if (names.length === count) return null;
     // Keep existing pieces in place. Search the resized floor only when
     // a new item's default spot is unavailable.
     const placed = [...objects];
     // Only place the appended assets. Persisted IDs need not match demo IDs.
-    for (const item of place(names, objects).slice(objects.length)) {
+    for (const item of place(names, objects).slice(count)) {
       const candidate = anchor({ ...item, x: snap(item.x), z: snap(item.z) }, w, d);
       if (movable(candidate)) {
         const layout = [...placed, ...ports, candidate];
@@ -170,13 +199,13 @@ export function preview(items: Layout, edit: Edit): Layout | null {
   } else if (
     !objects.some(
       (o) =>
-        o.id === edit.wallId && catalogue[o.asset].placement === "boundary",
+        o.id === edit.wallId && o.asset !== "marker" && catalogue[o.asset].placement === "boundary",
     )
   )
     return null;
   const result: Layout = objects.map((o) => anchor(o, w, d));
   for (const wall of solids(result)) {
-    if (catalogue[wall.asset].placement !== "boundary") continue;
+    if (wall.asset === "marker" || catalogue[wall.asset].placement !== "boundary") continue;
     const existing = ports.find((p) => p.wallId === wall.id);
     const kind =
       edit.type === "opening" && edit.wallId === wall.id

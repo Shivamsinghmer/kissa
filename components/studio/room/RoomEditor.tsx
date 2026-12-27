@@ -37,6 +37,8 @@ import {
   type Draft,
 } from "../../../lib/placement/roomStore";
 import { objectLabel } from "../ObjectPicker";
+import { MarkerDialog } from "../MarkerDialog";
+import { markerLimit } from "../../../lib/placement/markers";
 import { MemoryPanel } from "../../memories/MemoryPanel";
 import { practiceMemories } from "../../../lib/memories/practice";
 import { useApp } from "../../i18n/AppProviders";
@@ -95,6 +97,7 @@ function Editor({
   const lang = hi ? "hi" : "en";
   const t = (en: string, hindi: string) => (hi ? hindi : en);
   const [id, select] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);
   const [memoryObjectId, setMemoryObjectId] = useState<string | null>(null);
   const memoryClient = useMemo(() => {
     if (mode === "live") return getClient("live");
@@ -160,13 +163,13 @@ function Editor({
       ? { roomId, objectId: selected.id, objectLabel: label(selected) }
       : null;
   const eligibleMemoryTarget =
-    selected?.asset === "neem" || selected?.asset === "charpai"
+    selected?.asset === "neem" || selected?.asset === "charpai" || selected?.asset === "marker"
       ? memoryTarget
       : null;
   // New panels require an unlocked selection. An existing panel stays on
   // the confirmed object while a collaborator previews a different layout.
   const confirmed = status === "ready" && room
-    ? solids(room.objects).find((o) => o.id === memoryObjectId && (o.asset === "neem" || o.asset === "charpai"))
+    ? solids(room.objects).find((o) => o.id === memoryObjectId && (o.asset === "neem" || o.asset === "charpai" || o.asset === "marker"))
     : undefined;
   const openMemoryTarget = confirmed && room
     ? { roomId, objectId: confirmed.id, objectLabel: objectLabel(confirmed, lang, solids(room.objects)) }
@@ -244,7 +247,8 @@ function Editor({
           setLocal(saved);
         } else return;
       } else return;
-      if (action === "accept" && edit?.type === "add")
+      if (action === "accept" && edit?.type === "marker") select(edit.id);
+      else if (action === "accept" && edit?.type === "add")
         select(changed[0]?.id ?? null);
       stage(null);
     } catch (e) {
@@ -302,7 +306,7 @@ function Editor({
               })
               .join(", ");
   return (
-    <main className={styles.room} lang={lang}>
+    <main className={styles.room} data-kissa-room lang={lang}>
       <header>
         <a href="/" aria-label={t("Back to Kissa", "किस्सा पर वापस जाएँ")}>
           <Wordmark />
@@ -459,11 +463,19 @@ function Editor({
                     {t("Try a furnished courtyard", "सजा हुआ आँगन देखें")}
                   </button>
                 )}
+                {naming && (
+                  <MarkerDialog hi={hi} initial="" onClose={() => setNaming(false)}
+                    onPreview={(label) => {
+                      setNaming(false);
+                      select(null);
+                      preview({ type: "marker", id: crypto.randomUUID(), label });
+                    }} />
+                )}
                 <select
                   aria-label={t("Add to room", "कमरे में जोड़ें")}
                   value=""
                   onChange={(e) =>
-                    preview({
+                    e.target.value === "marker" ? setNaming(true) : preview({
                       type: "add",
                       assets: [e.target.value as Scene[number]],
                     })
@@ -472,6 +484,12 @@ function Editor({
                   <option disabled value="">
                     {t("＋ Add to room", "＋ कमरे में जोड़ें")}
                   </option>
+                  {(local || room.markerVersion === 1) && (
+                    <option value="marker" disabled={items.length >= 18 ||
+                      objects.filter(o => o.asset === "marker").length >= markerLimit}>
+                      {t("Named marker", "नाम वाला निशान")}
+                    </option>
+                  )}
                   {assets.map((a) => (
                     <option
                       key={a}

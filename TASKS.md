@@ -20,6 +20,13 @@ Each X post below included a product screenshot, alt text, both tags and the eve
 
 ## Start here
 
+### Shared named markers · Dec 27
+
+- [x] Tested migration 10 in isolation and applied it after an encrypted restore check. Four existing layouts, pending edits and history matched after deployment. See [Shivam’s handoff](team/SHIVAM.md#shared-marker-rollout).
+- [ ] X draft, unsent — “What if the family remembers a sewing machine we haven’t modelled? Kissa lets you name the spot, preview it together and attach the story after approval. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social check, unsent. Five Day 3 links are already submitted. Keep this draft for a future eligible post.
+- [ ] Project check, unsent. Confirm shared marker approval and playback on production first. The earlier project submission is recorded above.
+
 ### Day 3 phone and marker checks
 
 PR #48 review · Added a pointer-transparent wrapper to the 3D label and explicit mobile coverage for a single visible Add a memory action. Use the same unsent marker draft and two checks below. Five Day 3 post receipts already exist.

@@ -1,8 +1,7 @@
 import { z } from "zod";
 import type { PlacedObject } from "../contracts/scene";
 
-// Markers belong to the courtyard editor. The shared layout and Sarvam
-// protocols only know catalogue assets, so neither accepts a marker.
+// Marker labels are local to the layout. Never send them as catalogue assets.
 export const markerName = z.string().trim().min(1).max(48)
   .regex(/[\p{L}\p{N}]/u)
   .refine((s) => !/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(s));
@@ -15,7 +14,13 @@ export const markerSchema = z.strictObject({
   rotation: z.literal(0),
   size: z.tuple([z.literal(0.6), z.literal(1), z.literal(0.6)]),
 });
-export type NamedMarker = z.infer<typeof markerSchema>;
+export const roomMarkerSchema = markerSchema.extend({
+  id: z.uuid(),
+  x: z.number().min(-12).max(12),
+  z: z.number().min(-12).max(12),
+  rotation: z.number().min(-2 * Math.PI).max(2 * Math.PI),
+});
+export type NamedMarker = z.infer<typeof roomMarkerSchema>;
 export type DemoItem = PlacedObject | NamedMarker;
 export const isMarker = (o: DemoItem): o is NamedMarker => o.asset === "marker";
 export const models = (items: DemoItem[]) => items.filter((o) => o.asset !== "marker");

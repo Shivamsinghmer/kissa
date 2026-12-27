@@ -4,6 +4,35 @@ const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const pick = (page: Page, id: string) =>
   page.getByLabel("Select object").selectOption(id);
+test("a named marker stays private to its confirmed object after reload and undo", async ({ page }) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto(path);
+  const add = async () => {
+    await page.getByLabel("Add to room").selectOption("marker");
+    await page.getByLabel("Object name").fill("सिलाई मशीन");
+    await button(page, "Preview marker").click();
+    await expect(button(page, "Open memories")).toHaveCount(0);
+  };
+  await add();
+  await button(page, "Discard").click();
+  await expect(page.getByText("Revision 0")).toBeVisible();
+  await add();
+  await button(page, "Keep changes").click();
+  await expect(page.getByText("Revision 1")).toBeVisible();
+  const picker = page.getByLabel("Select object");
+  const id = await picker.inputValue();
+  expect(id).toMatch(/^[a-f0-9-]{36}$/);
+  await page.reload();
+  await pick(page, id);
+  await button(page, "Right 25 cm").click();
+  await button(page, "Keep changes").click();
+  await expect(page.getByText("Revision 2")).toBeVisible();
+  await button(page, "Undo").click();
+  await expect(page.getByText("Revision 3")).toBeVisible();
+  await pick(page, id);
+  await button(page, "Open memories").click();
+  await expect(page.getByRole("dialog")).toContainText("सिलाई मशीन");
+});
 test("an interrupted local approval remains a preview and can be retried", async ({
   page,
 }) => {

@@ -8,11 +8,11 @@ import {
   type Layout,
   type Edit,
 } from "../../../lib/placement/room";
-import type { PlacedObject } from "../../../lib/contracts/scene";
+import type { DemoItem } from "../../../lib/placement/markers";
 import { objectLabel } from "../ObjectPicker";
 
 type Drag = {
-  item: PlacedObject;
+  item: DemoItem;
   dx: number;
   dz: number;
   pointer: number;

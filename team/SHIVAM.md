@@ -1,5 +1,13 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Shared marker rollout
+
+After [#47](https://github.com/Shivamsinghmer/kissa/pull/47), [#48](https://github.com/Shivamsinghmer/kissa/pull/48) adds courtyard markers, mobile input and the review fixes for dragging and the single visible memory action. The follow-up branch `feat/shared-named-markers` adds markers to the shared layout, room editor, plan and memory selection.
+
+- [Migration 10](../supabase/migrations/202612270100_named_markers.sql) preserves editor permissions and revision handling. It advertises `markerVersion: 1`, validates the name and footprint, and keeps markers out of legacy scene arrays. Existing layouts need no rewrite.
+- Verified all ten migrations and four SQL suites in isolated PostgreSQL, including [guest approval and undo](../supabase/tests/named_markers.sql). Encrypted and read back the prior function and layout state before a transactional rehearsal, rollback and live change. The old function matched the repository version. All four saved rooms retained their revisions, layouts, pending changes and histories.
+- 214 unit tests, the production build and 79 browser tests passed for the initial shared implementation. [Room tests](../e2e/room.spec.ts) cover preview, discard, reload, movement and undo. Confirm the deployment with two fictional accounts before claiming a live result. [Outreach](../TASKS.md#shared-named-markers--dec-27) is queued.
+
 ## December 27 · Courtyard questions and connected tools
 
 Updated [the studio](../app/studio.tsx) to clear stale answers and reset the sample reader. [Browser coverage](../e2e/room-answers.spec.ts) checks Hindi and English queries, no match and sample re-entry. 210 unit tests, build and 12 focused Chrome tests passed. [Six walkthroughs](../docs/review/day3/README.md) include three successful authenticated tool calls. Verify approvals in the tracker before sending another update.
