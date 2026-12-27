@@ -781,6 +781,10 @@ function Editor({
   const beds = scene.filter((o) => o.asset === "charpai");
   function toggleExample(open: boolean) {
     setOfferMarker(false);
+    setAskOpen(false);
+    setQuestion("");
+    setAnswer(null);
+    setWholeRoom(false);
     setEngine("");
     setPlaying(null);
     onSelect(null);
@@ -1509,7 +1513,10 @@ function Editor({
                           }
                           maxLength={200}
                           value={question}
-                          onChange={(e) => setQuestion(e.target.value)}
+                          onChange={(e) => {
+                            setQuestion(e.target.value);
+                            setAnswer(null);
+                          }}
                         />
                         <button className="accent" disabled={!question.trim()}>
                           {locale === "hi" ? "पूछें" : "Ask"}
@@ -1520,7 +1527,11 @@ function Editor({
                       <p className="answer" role="status" dir="auto">
                         {answer.found
                           ? `${answer.found.memory.speaker}: ${answer.found.memory.original}`
-                          : t("undescribed")}
+                          : locale === "hi"
+                            ? "कोई मिलती-जुलती याद नहीं मिली। किसी का नाम या किसी चीज़ का नाम पूछें।"
+                            : locale === "en"
+                              ? "No matching memory yet. Try a person or an object in this room."
+                              : t("undescribed")}
                       </p>
                     )}
             {voiceView && !recording && !busy && (

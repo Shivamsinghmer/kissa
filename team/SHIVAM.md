@@ -1,5 +1,9 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## December 27 · Courtyard questions and connected tools
+
+Updated [the studio](../app/studio.tsx) to clear stale answers and reset the sample reader. [Browser coverage](../e2e/room-answers.spec.ts) checks Hindi and English queries, no match and sample re-entry. 210 unit tests, build and 12 focused Chrome tests passed. [Six walkthroughs](../docs/review/day3/README.md) include three successful authenticated tool calls. Verify approvals in the tracker before sending another update.
+
 ## Dec 26 · Sarvam editor work
 
 Review `feat/sarvam-memory-tools` separately from shared-room work. [MemoryTools](../components/studio/MemoryTools.tsx) and [Interview](../components/studio/Interview.tsx) extend [the courtyard](../app/studio.tsx). The [story route](../app/api/story-tools/route.ts) uses [server adapters](../lib/sarvamTools.server.ts). The [interview proxy](../app/api/interview) requests signed web sessions. SDK bundling and optional archivist setup live under `scripts/`. No migration.
