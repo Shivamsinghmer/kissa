@@ -31,7 +31,7 @@ export function MemoryMarker({ label }: { label: string }) {
           <meshStandardMaterial color="#ffbb50" metalness={0.3} />
         </mesh>
       </Billboard>
-      <Html portal={wrapper ? { current: wrapper } : undefined} center position={[0, 1.28, 0]} zIndexRange={[1, 0]} pointerEvents="none">
+      <Html wrapperClass="kissa-marker-wrapper" portal={wrapper ? { current: wrapper } : undefined} center position={[0, 1.28, 0]} zIndexRange={[1, 0]} pointerEvents="none">
         <span className="marker-tag" dir="auto">{label}</span>
       </Html>
     </group>

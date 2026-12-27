@@ -29,6 +29,8 @@ Each X post below included a product screenshot, alt text, both tags and the eve
 
 ### Day 3 phone and marker checks
 
+PR #48 review · Added a pointer-transparent wrapper to the 3D label and explicit mobile coverage for a single visible Add a memory action. Use the same unsent marker draft and two checks below. Five Day 3 post receipts already exist.
+
 - [x] [Production on Android and laptop](team/SHIVAM.md#live-phone-check) verified join, discard, approval, the second bed’s thread, offline undo and removal of one fictional guest. Dashboard title removal took longer than 50 seconds.
 - [ ] Anshika and Nandi · investigate dashboard freshness on Android after membership loss and review the permission policy.
 - [ ] X draft, unsent — “Dadi’s sewing machine isn’t in our 3D library yet. In our local Kissa build, we gave it a name, placed a marker and played its story in Hindi and English on a phone. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”

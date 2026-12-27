@@ -68,6 +68,7 @@ test("a missing object needs a named preview before it can hold a memory on mobi
   await name.fill("सिलाई मशीन");
   await action("Preview marker").click();
   await expect(page.locator(".marker-tag")).toHaveText("सिलाई मशीन");
+  await expect(page.locator(".kissa-marker-wrapper")).toHaveCSS("pointer-events", "none");
   expect(await saved(page)).toEqual(before);
   await action("Discard").click();
   await expect(page.locator(".marker-tag")).toHaveCount(0);
@@ -81,6 +82,7 @@ test("a missing object needs a named preview before it can hold a memory on mobi
   await page.reload();
   await pick.selectOption(id);
   await action("Voices").click();
+  await expect(action("Add a memory")).toHaveCount(1);
   await action("Add a memory").click();
   await expect(page.getByRole("dialog")).toContainText("सिलाई मशीन");
   await page.getByLabel("Describe a detail").fill("A little brass wheel");
