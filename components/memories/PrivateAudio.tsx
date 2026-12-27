@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { isMemoryAccessError } from "../../lib/memories/load";
+import type { MemoryMessages } from "../../lib/memories/messages";
 import { CircleAlert, LoaderCircle, LockKeyhole, Mic, Pause, Play, Square, Trash2, X } from "lucide-react";
 import styles from "./PrivateAudio.module.css";
 
@@ -23,7 +24,10 @@ function release(stream: MediaStream) {
 }
 
 // A mounted capture owns the permission request, tracks and deadline together.
-function Capture({ finish }: { finish: (take?: Take, error?: string) => void }) {
+function Capture({ finish, messages }: {
+  finish: (take?: Take, error?: string) => void;
+  messages: MemoryMessages;
+}) {
   const done = useRef(finish);
   useEffect(() => { done.current = finish; }, [finish]);
   const stop = useRef<() => void>(() => {});
@@ -51,14 +55,14 @@ function Capture({ finish }: { finish: (take?: Take, error?: string) => void }) 
     }
     function cancel() {
       cleanup();
-      done.current(undefined, "Recording cancelled. Keep this room open while recording.");
+      done.current(undefined, messages.recordingCancelled);
     }
     function onHide() {
       if (document.hidden) cancel();
     }
     async function begin() {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        done.current(undefined, "Recording isn’t available here. You can still save a written story.");
+        done.current(undefined, messages.recordingUnavailable);
         return;
       }
       try {
@@ -71,7 +75,7 @@ function Capture({ finish }: { finish: (take?: Take, error?: string) => void }) 
         device.onerror = () => {
           if (disposed) return;
           cleanup();
-          done.current(undefined, "Recording stopped unexpectedly. Try again.");
+          done.current(undefined, messages.recordingStopped);
         };
         const start = performance.now();
         let duration = 0;
@@ -87,7 +91,7 @@ function Capture({ finish }: { finish: (take?: Take, error?: string) => void }) 
           cleanup();
           const blob = new Blob(chunks, { type: device.mimeType || chunks[0]?.type });
           if (!blob.size || !blob.type.startsWith("audio/") || blob.size > 4194304) {
-            done.current(undefined, "This take couldn’t be used. Try a shorter recording.");
+            done.current(undefined, messages.takeUnusable);
           } else {
             done.current({ blob, duration: duration || seconds(), allowed: false });
           }
@@ -117,8 +121,7 @@ function Capture({ finish }: { finish: (take?: Take, error?: string) => void }) 
         if (disposed) return;
         cleanup();
         done.current(undefined, error instanceof DOMException && error.name === "NotAllowedError"
-          ? "Microphone access is off. Allow it in your browser or save just the text."
-          : "Couldn’t start the microphone. Check your input and try again.");
+          ? messages.microphoneOff : messages.microphoneError);
       }
     }
     document.addEventListener("visibilitychange", onHide);
@@ -129,31 +132,32 @@ function Capture({ finish }: { finish: (take?: Take, error?: string) => void }) 
   }, []);
 
   return <div className={styles.row}>
-    {elapsed === null ? <strong role="status">Waiting for microphone…</strong> : <>
-      <button type="button" className={styles.disc} aria-label="Stop recording" onClick={() => stop.current()}>
+    {elapsed === null ? <strong role="status">{messages.waitingMicrophone}</strong> : <>
+      <button type="button" className={styles.disc} aria-label={messages.stopRecording} onClick={() => stop.current()}>
         <Square size={16} fill="currentColor" />
       </button>
       <div className={styles.info}>
-        <strong role="status">Recording</strong>
+        <strong role="status">{messages.recording}</strong>
         <span className={styles.clock} role="timer">{time(elapsed)} / 1:00</span>
       </div>
       <span ref={meter} className={styles.meter} aria-hidden="true">
         {[8, 17, 24, 13, 27, 18, 8].map((height, i) => <i key={i} style={{ height }} />)}
       </span>
     </>}
-    <button type="button" className={styles.minor} aria-label="Cancel recording" onClick={() => finish()}>
+    <button type="button" className={styles.minor} aria-label={messages.cancelRecording} onClick={() => finish()}>
       <X size={18} />
     </button>
   </div>;
 }
 
-export function VoicePlayer({ source, active, activate, disabled, remove, onAccessLost }: {
+export function VoicePlayer({ source, active, activate, disabled, remove, onAccessLost, messages }: {
   source: Take | (() => Promise<string>);
   active: boolean;
   activate: () => void;
   disabled: boolean;
   remove?: () => void;
   onAccessLost?: () => void;
+  messages: MemoryMessages;
 }) {
   const local = typeof source !== "function";
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "error">("idle");
@@ -238,54 +242,55 @@ export function VoicePlayer({ source, active, activate, disabled, remove, onAcce
     }
   }
 
-  const name = local ? "preview" : "voice note";
+  const name = local ? messages.previewName : messages.voiceName;
   const loading = status === "loading";
   return <div className={styles.player}>
     <div className={styles.row}>
       <button className={styles.disc} type="button" disabled={disabled} onClick={toggle}
-        aria-label={(loading ? "Cancel loading " : status === "playing" ? "Pause " : "Play ") + name}>
+        aria-label={(loading ? messages.cancelOpening
+          : status === "playing" ? messages.pauseAudio : messages.playAudio).replace("{name}", name)}>
         {loading ? <LoaderCircle className={styles.spinner} size={19} /> :
           status === "playing" ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
       </button>
       <div className={styles.info}>
-        <strong>{local ? "Your recording" : "Voice note"}</strong>
+        <strong>{local ? messages.yourRecording : messages.voiceNote}</strong>
         <span className={styles.clock}>
-          {loading ? "Opening…" : status === "idle" && !position && !length ? "Room members only" :
+          {loading ? messages.opening : status === "idle" && !position && !length ? messages.roomMembers :
             time(position) + (length ? " / " + time(length) : "")}
         </span>
       </div>
       {remove ? <button type="button" className={styles.minor} disabled={disabled} onClick={remove}
-        aria-label="Remove recording"><Trash2 size={17} /></button> : <LockKeyhole size={16} aria-label="Private" />}
+        aria-label={messages.removeRecording}><Trash2 size={17} /></button> : <LockKeyhole size={16} aria-label={messages.private} />}
     </div>
-    {length > 0 && <progress aria-label="Playback progress" value={position} max={length} />}
-    {status === "error" && <p role="alert">{local ? "Couldn’t play this take. Record again." :
-      "Couldn’t play this note. Try again or reopen the room to check access."}</p>}
+    {length > 0 && <progress aria-label={messages.playbackProgress} value={position} max={length} />}
+    {status === "error" && <p role="alert">{local ? messages.previewError : messages.playbackError}</p>}
   </div>;
 }
 
-export function Recorder({ take, recording, busy, onChange }: {
+export function Recorder({ take, recording, busy, onChange, messages }: {
   take?: Take;
   recording: boolean;
   busy: boolean;
   onChange: (take?: Take, recording?: boolean) => void;
+  messages: MemoryMessages;
 }) {
   const [error, message] = useState<string>();
   return <div className={styles.recorder}>
-    {recording ? <Capture finish={(clip, reason) => { message(reason); onChange(clip); }} /> :
+    {recording ? <Capture messages={messages} finish={(clip, reason) => { message(reason); onChange(clip); }} /> :
       take ? <>
-        <VoicePlayer source={take} active activate={() => {}} disabled={busy} remove={() => onChange()} />
+        <VoicePlayer source={take} active activate={() => {}} disabled={busy} remove={() => onChange()} messages={messages} />
         <button type="button" className={styles["t-check"]} role="checkbox" aria-checked={take.allowed}
           disabled={busy} onClick={() => onChange({ ...take, allowed: !take.allowed })}>
           <svg viewBox="-3 -3 16 16" aria-hidden="true" width="20" height="20">
             <path d="M1 5.52L3.92 9.17L9.17 1" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          I agree to store my voice with this story so room members can listen.
+          {messages.shareVoice}
         </button>
       </> :
       <button type="button" disabled={busy} className={styles.record} onClick={() => { message(undefined); onChange(undefined, true); }}>
         <span className={styles.disc}><Mic size={21} /></span>
-        <span className={styles.info}><strong>Record a voice note</strong>
-          <span>Up to 1 min · On this device until saved</span>
+        <span className={styles.info}><strong>{messages.recordVoice}</strong>
+          <span>{messages.recordingLimit}</span>
         </span>
       </button>}
     {error && <p role="alert"><CircleAlert size={16} /> {error}</p>}

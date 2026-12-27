@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { LockKeyhole } from "lucide-react";
 import { Recorder, VoicePlayer, type Take } from "./PrivateAudio";
+import { MemoryCaption } from "./MemoryCaption";
+import { useApp } from "../i18n/AppProviders";
 import { QuestionCard } from "../questions/QuestionCard";
 import { StoryCard } from "../stories/StoryCard";
 import type {
   MemoryPanelClient,
+  ObjectMemories,
+  Question,
   Story,
 } from "../../lib/memories/types";
 import {
@@ -16,6 +20,9 @@ import {
   type MemoryLoadResult,
 } from "../../lib/memories/load";
 import { languages, names, languageSchema, type Language } from "../../lib/languages";
+import { captionMemory } from "../../lib/memories/caption";
+import { memoryMessages, type MemoryMessages } from "../../lib/memories/messages";
+import { findNewMemories, type NewMemoryIds } from "../../lib/memories/updates";
 import styles from "./MemoryPanel.module.css";
 
 type MemoryTab = "stories" | "questions";
@@ -34,15 +41,48 @@ export type MemoryPanelProps = {
 type PanelState = (MemoryLoadResult | { status: "loading" }) & {
   scopeKey: string;
   client: MemoryPanelClient;
+  newItems?: NewMemoryIds;
 };
+
+type RemoteMemories =
+  | { status: "changed"; basedOn: ObjectMemories; memories: ObjectMemories }
+  | { status: "offline" | "error" };
+
+function describeUpdate(items: NewMemoryIds, messages: MemoryMessages, objectLabel: string) {
+  const { stories, questions, replies } = items;
+  const added = stories.size + questions.size + replies.size;
+  if (added !== 1) return messages.memoriesUpdated;
+  const message = stories.size ? messages.newStory : questions.size ? messages.newQuestion : messages.newReply;
+  return message.replace("{object}", objectLabel);
+}
 
 export function MemoryPanel({
   roomId,
   objectId,
   objectLabel,
   client,
-  onClose, onChanged, initialLanguage = "en", practice,
+  onClose, onChanged, practice,
 }: MemoryPanelProps) {
+  const { api, lang, user } = useApp();
+  const messages = memoryMessages(lang);
+  const [preferredCaption, chooseCaption] = useState<Language>(
+    () => api.choices().preferences.captions,
+  );
+  const accountId = user?.id;
+  useEffect(() => {
+    let active = true;
+    chooseCaption(api.choices().preferences.captions);
+    if (accountId) {
+      void api.client.getProfile().then(
+        (profile) => {
+          if (active && profile?.id === accountId) chooseCaption(profile.preferences.captions);
+        },
+        () => {},
+      );
+    }
+    return () => { active = false; };
+  }, [api, accountId]);
+
   const scopeKey = JSON.stringify([roomId, objectId]);
   const [state, setState] = useState<PanelState>({
     status: "loading",
@@ -61,6 +101,8 @@ export function MemoryPanel({
   const [playing, play] = useState<string>();
   const [withdraw, confirmWithdrawal] = useState(false);
   const [notice, announce] = useState("");
+  const [remoteMemories, setRemoteMemories] = useState<RemoteMemories | null>(null);
+  const checkRemote = useRef<(() => Promise<void>) | null>(null);
   const saving = useRef(false);
   const writeVersion = useRef(0);
   const afterSave = useRef<MemoryTab | null>(null);
@@ -91,6 +133,7 @@ export function MemoryPanel({
     wait(false);
     play(undefined);
     confirmWithdrawal(false);
+    setRemoteMemories(null);
     setState({ status: "loading", scopeKey, client });
     readMemories(client, roomId, objectId).then((result) => {
       if (active) {
@@ -122,13 +165,13 @@ export function MemoryPanel({
     }
     window.addEventListener("keydown", handleEscape);
     return () => window.removeEventListener("keydown", handleEscape);
-  }, [onClose, draft, busy]);
+  }, [onClose, draft, busy, messages]);
 
   function discard() {
     if (saving.current) return false;
     if (draft?.take || draft?.recording) {
-      if (!window.confirm("Discard this draft and its recording?")) return false;
-    } else if (draft?.text.trim() && !window.confirm("Discard your unsaved words?")) return false;
+      if (!window.confirm(messages.confirmDiscardRecording)) return false;
+    } else if (draft?.text.trim() && !window.confirm(messages.confirmDiscard)) return false;
     confirmWithdrawal(false);
     play(undefined);
     announce("");
@@ -143,17 +186,21 @@ export function MemoryPanel({
     announce("");
     play(undefined);
     confirmWithdrawal(false);
-    edit({ kind, question, scope: scopeKey, text: "", id: crypto.randomUUID(), language: initialLanguage });
+    edit({ kind, question, scope: scopeKey, text: "", id: crypto.randomUUID(), language: lang });
   }
-  function hideMemories() {
+  const hideMemories = useCallback(() => {
+    writeVersion.current += 1;
+    saving.current = false;
+    wait(false);
     edit(undefined);
     fail(false);
     play(undefined);
     confirmWithdrawal(false);
     announce("");
+    setRemoteMemories(null);
     setState({ status: "inaccessible", scopeKey, client });
     contentRef.current?.focus();
-  }
+  }, [scopeKey, client]);
 
   async function submit() {
     if (!draft || draft.scope !== scopeKey || !draft.text.trim() || saving.current) return;
@@ -209,9 +256,7 @@ export function MemoryPanel({
     if (saving.current) return;
     if (story) {
       if (!story.isMine || !client.deleteStory) return;
-      if (!window.confirm(story.audioRef
-        ? "Delete this written story and its voice note from the room? Existing playback links may work for up to a minute."
-        : "Delete this written story from the room? This cannot be undone.")) return;
+      if (!window.confirm(story.audioRef ? messages.confirmDeleteVoice : messages.confirmDeleteStory)) return;
     }
     play(undefined);
     saving.current = true;
@@ -222,13 +267,13 @@ export function MemoryPanel({
         if (!client.deleteStory) return;
         await client.deleteStory(roomId, story.id);
         if (version !== writeVersion.current) return;
-        announce("Story removed.");
+        announce(messages.storyRemoved);
       } else {
         if (!client.setAudioConsent) return;
         const result = await client.setAudioConsent(roomId, false);
         if (version !== writeVersion.current) return;
         if (result.consent) throw Error();
-        announce("Voice sharing withdrawn. Your written stories are still here.");
+        announce(messages.withdrawn);
       }
       afterSave.current = "stories";
       retryMemories();
@@ -236,7 +281,7 @@ export function MemoryPanel({
     } catch (error) {
       if (version !== writeVersion.current) return;
       if (isMemoryAccessError(error)) hideMemories();
-      else announce(story ? "Couldn’t confirm deletion. Reopen the room to check." : "Couldn’t confirm withdrawal. Try again.");
+      else announce(story ? messages.deleteError : messages.withdrawError);
     } finally {
       if (version === writeVersion.current) {
         saving.current = false;
@@ -298,11 +343,102 @@ export function MemoryPanel({
   const stories = viewState.status === "ready" ? viewState.memories.stories : [];
   const questions =
     viewState.status === "ready" ? viewState.memories.questions : [];
+  const currentMemories = viewState.status === "ready" ? viewState.memories : undefined;
+  const liveMemories = client.mode === "live" && !practice;
+  const refreshBlocked = Boolean(draft || busy || withdraw);
+  const captionRequest = liveMemories ? client.captionMemory ?? captionMemory : undefined;
+  const captionTargets = [...new Set([lang, preferredCaption])]
+    .filter((target) => lang !== "hi" || target !== "en");
+
+  function renderCaptions(original: Pick<Question, "text" | "language">, storyId?: string) {
+    const source = original.language;
+    if (!captionRequest || !source) return null;
+    return captionTargets.filter((target) => target !== source).map((target) => (
+      <MemoryCaption
+        key={JSON.stringify([storyId, original.text, original.language, target])}
+        roomId={roomId}
+        content={storyId ? { storyId } : { text: original.text, source }}
+        target={target}
+        request={captionRequest}
+        messages={messages}
+        onAccessLost={hideMemories}
+      />
+    ));
+  }
+
+  useEffect(() => {
+    if (!liveMemories || !currentMemories) return;
+    const basedOn = currentMemories;
+    const current = JSON.stringify(basedOn);
+    let active = true;
+    let reading = false;
+
+    async function checkForChanges() {
+      if (!active || reading || document.hidden) return;
+      if (!navigator.onLine) {
+        offline();
+        return;
+      }
+      reading = true;
+      const result = await readMemories(client, roomId, objectId);
+      reading = false;
+      if (!active) return;
+      if (result.status === "inaccessible") hideMemories();
+      else if (result.status === "ready") {
+        setRemoteMemories(JSON.stringify(result.memories) === current
+          ? null
+          : { status: "changed", basedOn, memories: result.memories });
+      } else {
+        setRemoteMemories({ status: navigator.onLine ? "error" : "offline" });
+      }
+    }
+
+    function offline() {
+      setRemoteMemories({ status: "offline" });
+    }
+
+    checkRemote.current = checkForChanges;
+    const timer = window.setInterval(checkForChanges, 5000);
+    window.addEventListener("offline", offline);
+    window.addEventListener("online", checkForChanges);
+    window.addEventListener("focus", checkForChanges);
+    document.addEventListener("visibilitychange", checkForChanges);
+    if (!navigator.onLine) offline();
+    return () => {
+      active = false;
+      checkRemote.current = null;
+      window.clearInterval(timer);
+      window.removeEventListener("offline", offline);
+      window.removeEventListener("online", checkForChanges);
+      window.removeEventListener("focus", checkForChanges);
+      document.removeEventListener("visibilitychange", checkForChanges);
+    };
+  }, [client, roomId, objectId, liveMemories, currentMemories, hideMemories]);
+
+  useEffect(() => {
+    if (refreshBlocked || saving.current || remoteMemories?.status !== "changed"
+      || remoteMemories.basedOn !== currentMemories) return;
+    const { basedOn, memories } = remoteMemories;
+    setState((current) => current.status === "ready" && current.memories === basedOn
+      ? { ...current, memories, newItems: findNewMemories(basedOn, memories) }
+      : current);
+    setRemoteMemories(null);
+  }, [refreshBlocked, remoteMemories, currentMemories]);
+
+  const newItems = viewState.newItems;
+  const syncStatus = viewState.status !== "ready" ? ""
+    : remoteMemories?.status === "offline" ? messages.reconnect
+    : remoteMemories?.status === "error" ? messages.updateError
+    : remoteMemories?.status === "changed" && refreshBlocked
+      ? draft ? messages.newMemories + " " + messages.finishDraft : messages.newMemories
+      : newItems ? describeUpdate(newItems, messages, objectLabel) : "";
+  const announcementKey = newItems
+    ? JSON.stringify([[...newItems.stories], [...newItems.questions], [...newItems.replies]])
+    : "";
 
   return (
     <div
       className={styles.backdrop}
-      aria-label={`${objectLabel} memories`}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -312,11 +448,12 @@ export function MemoryPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="memory-panel-title"
+        lang={lang === "hi" ? "hi" : "en"}
         onKeyDown={keepFocusInPanel}
       >
         <header className={styles.header}>
           <div>
-            <p className={styles.eyebrow}>Object memories</p>
+            <p className={styles.eyebrow}>{messages.memories}</p>
             <h2 id="memory-panel-title">{objectLabel}</h2>
           </div>
           <button
@@ -324,7 +461,7 @@ export function MemoryPanel({
             className={styles.close}
             type="button"
             disabled={busy}
-            aria-label={`Close memories for ${objectLabel}`}
+            aria-label={messages.close.replace("{object}", objectLabel)}
             onClick={close}
           >
             <span aria-hidden="true">×</span>
@@ -334,7 +471,7 @@ export function MemoryPanel({
         <div
           className={styles.tabs}
           role="tablist"
-          aria-label={`${objectLabel} memories`}
+          aria-label={messages.memoriesFor.replace("{object}", objectLabel)}
           ref={tabListRef}
         >
           <button
@@ -349,7 +486,7 @@ export function MemoryPanel({
             onClick={() => tab !== "stories" && discard() && setTab("stories")}
             onKeyDown={moveTab}
           >
-            Stories {viewState.status === "ready" ? `(${stories.length})` : ""}
+            {messages.stories} {viewState.status === "ready" ? `(${stories.length})` : ""}
           </button>
           <button
             id="memory-questions-tab"
@@ -363,9 +500,21 @@ export function MemoryPanel({
             onClick={() => tab !== "questions" && discard() && setTab("questions")}
             onKeyDown={moveTab}
           >
-            Questions {viewState.status === "ready" ? `(${questions.length})` : ""}
+            {messages.questions} {viewState.status === "ready" ? `(${questions.length})` : ""}
           </button>
         </div>
+
+        {liveMemories && viewState.status === "ready" && (
+          <div className={syncStatus ? styles.updateNotice : undefined}>
+            <div role="status">{syncStatus && <span key={announcementKey}>{syncStatus}</span>}</div>
+            {remoteMemories?.status === "error" && (
+              <button type="button" onClick={() => {
+                contentRef.current?.focus();
+                void checkRemote.current?.();
+              }}>{messages.retry}</button>
+            )}
+          </div>
+        )}
 
         <div
           className={styles.content}
@@ -379,43 +528,43 @@ export function MemoryPanel({
         >
           {viewState.status === "loading" && (
             <p className={styles.notice} role="status" aria-live="polite">
-              Loading memories…
+              {messages.loading}
             </p>
           )}
           {viewState.status === "error" && (
             <div className={styles.notice} role="alert">
-              <p>Memories could not be loaded.</p>
+              <p>{messages.loadError}</p>
               <button
                 className={styles.retry}
                 type="button"
                 onClick={retryMemories}
               >
-                Try again
+                {messages.retry}
               </button>
             </div>
           )}
           {viewState.status === "inaccessible" && (
             <p className={styles.notice} role="alert">
-              You no longer have access to these memories.
+              {messages.noAccess}
             </p>
           )}
           {viewState.status === "ready" && draft?.scope === scopeKey && (
           <form className={styles.compose} onSubmit={(event) => { event.preventDefault(); void submit(); }}>
             {draft.question && <strong dir="auto">{questions.find((q) => q.id === draft.question)?.text}</strong>}
             <label>
-              {draft.kind === "story" ? "Your story" : draft.kind === "question" ? "Your question" : "Your answer"}
+              {draft.kind === "story" ? messages.yourStory : draft.kind === "question" ? messages.yourQuestion : messages.yourAnswer}
               <textarea required autoFocus
-                placeholder={audio && draft.kind === "story" ? "Write a few words, even with a voice note…" : undefined} dir="auto" disabled={busy} value={draft.text}
+                placeholder={audio && draft.kind === "story" ? messages.voicePlaceholder : undefined} dir="auto" disabled={busy} value={draft.text}
                 maxLength={draft.kind === "story" ? 2000 : draft.kind === "question" ? 300 : 1000}
                 onChange={(e) => edit({ ...draft, text: e.target.value, id: crypto.randomUUID() })} />
             </label>
-            <label>Language
+            <label>{messages.language}
               <select value={draft.language} disabled={busy} onChange={(e) =>
                 edit({ ...draft, language: languageSchema.parse(e.target.value), id: crypto.randomUUID() })}>
                 {languages.map((code) => <option key={code} value={code}>{names[code][1]}</option>)}
               </select>
             </label>
-            {audio && draft.kind === "story" && <Recorder take={draft.take} recording={!!draft.recording}
+            {audio && draft.kind === "story" && <Recorder messages={messages} take={draft.take} recording={!!draft.recording}
               busy={busy} onChange={(take, recording) => {
                 fail(false);
                 const id = crypto.randomUUID();
@@ -423,32 +572,32 @@ export function MemoryPanel({
                   ? { ...current, take, recording, id: take && take.blob === current.take?.blob ? current.id : id }
                   : current);
               }} />}
-            {failed && <p role="alert">Could not save. Your draft is still here.{draft.take && " Your voice may already be uploaded. Retry to finish saving."}</p>}
+            {failed && <p role="alert">{messages.saveError}{draft.take && " " + messages.uploadRetry}</p>}
             <div className={styles.actions}>
               <button type="submit" className={styles.retry} disabled={busy || !draft.text.trim() || draft.recording || (draft.take && !draft.take.allowed)}>
-                {busy ? "Saving…" : failed ? "Retry save" : draft.take ? "Save with voice" : "Save"}
+                {busy ? messages.saving : failed ? messages.retrySave : draft.take ? messages.saveVoice : messages.save}
               </button>
               <button type="button" disabled={busy} onClick={() => {
                 if ((draft.take || draft.recording) && !discard()) return;
                 edit(undefined);
                 fail(false);
                 contentRef.current?.focus();
-              }}>Cancel</button>
+              }}>{messages.cancel}</button>
             </div>
           </form>
         )}
         {viewState.status === "ready" && !draft && client.addStory && client.addQuestion && (
           <div className={styles.compose}>
             <button className={styles.retry} type="button" disabled={busy} onClick={() => start(tab === "stories" ? "story" : "question")}>
-              {tab === "stories" ? "Add a story" : "Ask a question"}
+              {tab === "stories" ? messages.addStory : messages.askQuestion}
             </button>
             {tab === "stories" && audio?.consent && <div className={styles.privacy}>
               <button type="button" aria-expanded={withdraw} disabled={busy} onClick={() => {
                 confirmWithdrawal(!withdraw); announce(""); play(undefined);
-              }}><LockKeyhole size={15} /> Voice privacy</button>
+              }}><LockKeyhole size={15} /> {messages.voicePrivacy}</button>
               {withdraw && <>
-                <p>Withdrawing consent permanently stops new playback of all your recordings in this room. Written stories stay. Existing links can work for up to a minute.</p>
-                <button type="button" disabled={busy} onClick={() => removeAccess()}>{busy ? "Withdrawing…" : "Withdraw my consent"}</button>
+                <p>{messages.withdrawDetails}</p>
+                <button type="button" disabled={busy} onClick={() => removeAccess()}>{busy ? messages.withdrawing : messages.withdraw}</button>
               </>}
             </div>}
             {notice && tab === "stories" && <small role="status">{notice}</small>}
@@ -458,9 +607,10 @@ export function MemoryPanel({
             (stories.length ? (
               <div className={styles.list}>
                 {stories.map((story) => (
-                  <StoryCard key={story.id} story={story}>
+                  <StoryCard key={story.id} story={story} messages={messages} isNew={newItems?.stories.has(story.id)}>
+                    {renderCaptions(story, story.id)}
                     {audio && story.audioRef && client.getPlaybackUrl && (
-                      <VoicePlayer active={playing === story.id} activate={() => play(story.id)}
+                      <VoicePlayer messages={messages} active={playing === story.id} activate={() => play(story.id)}
                         onAccessLost={hideMemories}
                         disabled={busy} source={async () => {
                           if (!client.getPlaybackUrl) throw Error();
@@ -470,32 +620,33 @@ export function MemoryPanel({
                     {story.isMine && client.deleteStory && (
                       <button type="button" className={styles.remove} disabled={busy}
                         onClick={() => removeAccess(story)}>
-                        {story.audioRef ? "Delete story and voice note" : "Delete story"}
+                        {story.audioRef ? messages.deleteVoiceStory : messages.deleteStory}
                       </button>
                     )}
                   </StoryCard>
                 ))}
               </div>
             ) : (
-              <p className={styles.notice}>No stories for this object yet.</p>
+              <p className={styles.notice}>{messages.emptyStories}</p>
             ))}
           {viewState.status === "ready" && tab === "questions" &&
             (questions.length ? (
               <div className={styles.list}>
                 {questions.map((question) => (
                   <div key={question.id}>
-                <QuestionCard question={question} />
+                <QuestionCard question={question} messages={messages} renderCaptions={renderCaptions}
+                  isNew={newItems?.questions.has(question.id)} newReplyIds={newItems?.replies} />
                 {!draft && client.answerQuestion && (
                   <button className={styles.retry} type="button" onClick={() => {
                     start("answer", question.id);
                     contentRef.current?.scrollTo(0, 0);
-                  }}>{question.answer ? "Add a reply" : "Answer"}</button>
+                  }}>{question.answer ? messages.addReply : messages.answer}</button>
                 )}
               </div>
                 ))}
               </div>
             ) : (
-              <p className={styles.notice}>No questions for this object yet.</p>
+              <p className={styles.notice}>{messages.emptyQuestions}</p>
             ))}
         </div>
       </div>

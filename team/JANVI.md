@@ -91,12 +91,20 @@ The implementation merged in [PR #33](https://github.com/Shivamsinghmer/kissa/pu
 
 ## December 27 · Connect saved stories and languages
 
-- [ ] Replace the temporary adapter with Nandi’s `getMemories`, `addStory`, `addQuestion` and `answerQuestion` calls. Keep the fictional harness isolated. Show refresh or reconnect if a remote update arrives during editing. Avoid overwriting a draft.
-- [ ] Show the original first and add a language-labelled caption when available. Translation failure must leave the original readable. Supply English and Hindi `memories` keys to Anshika. Ask for the selected caption preference from her provider.
-- [ ] Have device A ask a question on the tree. Device B answers. Reload A, check the answer, switch to another object and verify it is absent. Report the exact missing step if the backend is incomplete.
+- [x] Replace the temporary adapter with Nandi’s `getMemories`, `addStory`, `addQuestion` and `answerQuestion` calls. Keep the fictional harness isolated. Show refresh or reconnect if a remote update arrives during editing. Avoid overwriting a draft.
+- [x] Show the original first and add a language-labelled caption when available. Translation failure must leave the original readable. Supply English and Hindi `memories` keys to Anshika. Ask for the selected caption preference from her provider.
+- [x] Have device A ask a question on the tree. Device B answers. Reload A, check the answer, switch to another object and verify it is absent. Report the exact missing step if the backend is incomplete.
 - [x] Prepare the audio controls independently with a fake recorder and no permission request on mount. Coordinate microphone use with Shivam so a scene command and story recording cannot run together.
 
 **Pass** when a persisted answer is visible after reopening and unauthorized users see no story content. Keep failed live checks separate from fixture results.
+
+### Day 3 handoff · `feat/janvi-memories-captions`
+
+- [RoomEditor](../components/studio/room/RoomEditor.tsx) already passes Nandi’s live client in a signed-in room and keeps practice data in its own adapter. [MemoryPanel](../components/memories/MemoryPanel.tsx) checks the selected object every five seconds while visible and on focus or reconnect. It applies changes automatically, announces the update near the tabs and marks newly added items. It holds new results while a draft is open, offers retry after a failed check, and shows reconnect while offline. If access is lost, it clears private content and the draft.
+- For Anshika, see the [English](../messages/memories/en.json) and [Hindi](../messages/memories/hi.json) Memories keys. New drafts default to the current interface language and can be changed independently. [MemoryCaption](../components/memories/MemoryCaption.tsx) offers on-demand captions for saved stories, questions and replies using the interface and saved caption preferences. The Hindi interface hides the English caption option. The original stays visible through loading and failure.
+- Janvi confirmed the Day 3 live check with two accounts in separate Chrome windows. A saw B’s neem reply after reloading and found it absent on Charpai 1. A nonmember saw no private content, and Hindi translation worked in the signed-in room.
+- All 221 unit tests, the production build and 32 focused Chrome tests passed in fixture mode. The [Memories checks](../e2e/memories-room.spec.ts) cover captions, language defaults, automatic updates, retry, draft protection and access loss. The full run with a separately managed fixture server passed 88 of 89 browser tests. The [room-marker selection test](../e2e/room.spec.ts#L8) failed at the same assertion on retry.
+- Unsent X draft — “Day 3 on Kissa: you can read a caption beside the original family story. And if a reply arrives while you’re typing, your draft stays safe. We tested both with fictional memories. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Social check queued for the published permalink. Project check queued for merged code and a verified live walkthrough. Both remain unsent.
 
 ## December 28 · Record with consent and run the family test
 
