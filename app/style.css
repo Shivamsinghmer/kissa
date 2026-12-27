@@ -332,6 +332,113 @@
   );
 }
 
+.kissa-marker-wrapper { pointer-events: none; }
+:is(.kissa-studio, [data-kissa-room]) .marker-tag {
+  display: block;
+  width: max-content;
+  max-width: min(10rem, 34vw);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  padding: 5px 10px;
+  border: 1px solid #efce91;
+  border-radius: 12px;
+  background: #20473f;
+  box-shadow: 0 4px 10px #341e1229;
+  color: #fff8e6;
+  font: 600 13px/1.35 var(--font-ui);
+  text-align: center;
+}
+.kissa-studio .studio-composer .marker-offer {
+  margin: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+:is(.kissa-studio .studio-composer, [data-kissa-room]) .marker-dialog {
+  margin: auto;
+  width: min(390px, 92vw);
+  padding: 24px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: inherit;
+  box-shadow: var(--shadow-2);
+  text-align: start;
+}
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog::backdrop { background: #301b136b; }
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog svg { color: var(--accent); }
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog h2 {
+  font: 600 32px/1.15 var(--font-display);
+  margin: 10px 0;
+}
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog p {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+:is(.kissa-studio .studio-composer, [data-kissa-room]) .marker-dialog label {
+  display: block;
+  font-weight: 600;
+  cursor: text;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  background: transparent;
+}
+:is(.kissa-studio .studio-composer, [data-kissa-room]) .marker-dialog input {
+  display: block;
+  width: 100%;
+  margin: 6px 0 18px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffcf6;
+  font-size: 16px;
+}
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kissa-studio .command-mic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.kissa-studio .studio-composer .command-mic button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  background: #234b42;
+  color: #fff9ed;
+  border-radius: 24px;
+}
+.kissa-studio .studio-composer .command-mic button[aria-pressed="true"] {
+  background: var(--accent);
+}
+.kissa-studio .command-mic [role="alert"] {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+.kissa-studio > .voice-card .card-add-memory { display: none; }
+@media (max-width: 899px) {
+  .kissa-studio > .voice-card .card-add-memory {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
 .kissa-studio > .studio-header h1 {
   max-width: 19em;
   margin: 0;

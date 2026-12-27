@@ -18,7 +18,8 @@ import { Artifact } from "../../scene/Artifact";
 import { WalkCamera, type Journey } from "../../scene/WalkCamera";
 import { District } from "../../scene/District";
 import { Model } from "../../../app/world";
-import type { PlacedObject } from "../../../lib/contracts/scene";
+import type { DemoItem } from "../../../lib/placement/markers";
+import { MemoryMarker } from "../../scene/MemoryMarker";
 import {
   type Home,
   centers,
@@ -67,7 +68,7 @@ export default function Walk({
   temporary,
 }: {
   initialDraft: Home | null;
-  scene: PlacedObject[];
+  scene: DemoItem[];
   home: Home;
   commit: (h: Home) => void;
   undo: () => void;
@@ -108,6 +109,7 @@ export default function Walk({
     return copy && room !== "none" ? copy[room] : rooms[room][hi ? 1 : 0];
   }
   function label(o: Encounter) {
+    if (o.asset === "marker") return o.label;
     if ("name" in o) return o.name[hi ? 1 : 0];
     const wing = wings.find(
       (side) =>
@@ -306,7 +308,9 @@ export default function Walk({
                     if (!keys.current.drag && !draft && !active) walk(o, o);
                   }}
                 >
-                  {"name" in o ? (
+                  {o.asset === "marker" ? (
+                    <MemoryMarker label={o.label} />
+                  ) : "name" in o ? (
                     <Neighbor
                       flowers={o.asset === "flowers"}
                       talking={acting}

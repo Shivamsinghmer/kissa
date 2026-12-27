@@ -8,6 +8,19 @@ const start: Edit = {
 };
 const base = preview([], start)!;
 describe("room plans", () => {
+  it("keeps named markers separate and preserves their identity as the layout grows", () => {
+    const add = () => ({ type: "marker" as const, id: crypto.randomUUID(), label: "Sewing machine" });
+    const first = add();
+    let room = preview([], first)!;
+    expect(preview(room, first)).toBeNull();
+    expect(preview(room, { ...add(), label: " " })).toBeNull();
+    room = preview(room, { type: "add", assets: ["radio", "left"] })!;
+    expect(room.some(item => item.asset === "radio")).toBe(true);
+    for (let i = 1; i < 4; i++) room = preview(room, add())!;
+    expect(room.find(o => o.id === first.id)).toMatchObject({label: first.label});
+    expect(preview(room, add())).toBeNull();
+    expect(preview(room, { type: "move", id: first.id, x: 12, z: 12, rotation: 0 })).toBeNull();
+  });
   it("preserves IDs while clamping and anchoring the floor, walls and openings", () => {
     const kitchen = preview(base, {
       type: "opening",
