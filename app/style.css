@@ -332,7 +332,7 @@
   );
 }
 
-.kissa-studio .marker-tag {
+:is(.kissa-studio, [data-kissa-room]) .marker-tag {
   display: block;
   width: max-content;
   max-width: min(10rem, 34vw);
@@ -352,7 +352,7 @@
   padding: 8px 14px;
   font-size: 14px;
 }
-.kissa-studio .studio-composer .marker-dialog {
+:is(.kissa-studio .studio-composer, [data-kissa-room]) .marker-dialog {
   margin: auto;
   width: min(390px, 92vw);
   padding: 24px;
@@ -363,18 +363,18 @@
   box-shadow: var(--shadow-2);
   text-align: start;
 }
-.kissa-studio .marker-dialog::backdrop { background: #301b136b; }
-.kissa-studio .marker-dialog svg { color: var(--accent); }
-.kissa-studio .marker-dialog h2 {
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog::backdrop { background: #301b136b; }
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog svg { color: var(--accent); }
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog h2 {
   font: 600 32px/1.15 var(--font-display);
   margin: 10px 0;
 }
-.kissa-studio .marker-dialog p {
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog p {
   margin: 0 0 18px;
   font-size: 15px;
   line-height: 1.5;
 }
-.kissa-studio .studio-composer .marker-dialog label {
+:is(.kissa-studio .studio-composer, [data-kissa-room]) .marker-dialog label {
   display: block;
   font-weight: 600;
   cursor: text;
@@ -383,7 +383,7 @@
   padding: 0;
   background: transparent;
 }
-.kissa-studio .studio-composer .marker-dialog input {
+:is(.kissa-studio .studio-composer, [data-kissa-room]) .marker-dialog input {
   display: block;
   width: 100%;
   margin: 6px 0 18px;
@@ -393,7 +393,7 @@
   background: #fffcf6;
   font-size: 16px;
 }
-.kissa-studio .marker-dialog footer {
+:is(.kissa-studio, [data-kissa-room]) .marker-dialog footer {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;

@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 27 · Day 3
 
+### Shared markers
+
+The separate `feat/shared-named-markers` branch adds an optional server capability for shared layouts. See [rollout and test evidence](team/SHIVAM.md#shared-marker-rollout). This supersedes the earlier catalogue-only limitation once deployed. Unchanged servers continue to hide the shared marker control.
+
 ### Named markers and physical phone test
 
 Shivam’s local branch `feat/named-3d-placeholders` starts at `f41a5e4`. The courtyard now offers a named 3D marker when an object is missing. A person previews it and decides whether to keep it. The scene microphone sits beside the text field and returns editable words. See [local checks](team/SHIVAM.md#local-marker-and-voice-checks) for test results and persistence limits. The private room schema still accepts catalogue objects only.
