@@ -20,12 +20,20 @@ Each X post below included a product screenshot, alt text, both tags and the eve
 
 ## Start here
 
+**Dec 27 decision** · Sarvam displayed 227 points, rank 117, eight credited products, two build days, ten approved posts and a project score of 37/50 at the 11:52 IST leaderboard update. All five Day 3 social receipts and the project receipt are recorded above. Shivam confirmed there was no separate Checkpoint 3 announcement and chose to skip a duplicate project submission. Keep the following drafts unsent. The next check is approval status.
+
+### Browser speech follow-up · Dec 27
+
+Chrome submitted a WebM clip with an Opus parameter that the live speech service rejected. The [route](app/api/memory/route.ts) now forwards the container type while preserving the audio bytes. [Regression test](lib/api.test.ts).
+
+- [ ] X draft, unsent — “Kissa’s mic test caught a small detail. Chrome added a codec label that kept a spoken courtyard description from reaching the editor. We fixed the upload and added a test. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [x] Social and project checks completed against the receipts above. No extra submission. [PR #50](https://github.com/Shivamsinghmer/kissa/pull/50) also allows time for CI shutdown after the 79 browser cases took 14.2 minutes.
+
 ### Shared named markers · Dec 27
 
 - [x] Tested migration 10 in isolation and applied it after an encrypted restore check. Four existing layouts, pending edits and history matched after deployment. See [Shivam’s handoff](team/SHIVAM.md#shared-marker-rollout).
 - [ ] X draft, unsent — “What if the family remembers a sewing machine we haven’t modelled? Kissa lets you name the spot, preview it together and attach the story after approval. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
-- [ ] Social check, unsent. Five Day 3 links are already submitted. Keep this draft for a future eligible post.
-- [ ] Project check, unsent. Confirm shared marker approval and playback on production first. The earlier project submission is recorded above.
+- [x] Shared marker approval verified on production. Social and project checks complete. No duplicate submission.
 
 ### Day 3 phone and marker checks
 
@@ -34,8 +42,7 @@ PR #48 review · Added a pointer-transparent wrapper to the 3D label and explici
 - [x] [Production on Android and laptop](team/SHIVAM.md#live-phone-check) verified join, discard, approval, the second bed’s thread, offline undo and removal of one fictional guest. Dashboard title removal took longer than 50 seconds.
 - [ ] Anshika and Nandi · investigate dashboard freshness on Android after membership loss and review the permission policy.
 - [ ] X draft, unsent — “Dadi’s sewing machine isn’t in our 3D library yet. In our local Kissa build, we gave it a name, placed a marker and played its story in Hindi and English on a phone. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
-- [ ] Sarvam social check, unsent. After publication approval, check the daily limit and submit the new URL once.
-- [ ] Sarvam project check, unsent. Link the [device results](team/SHIVAM.md#live-phone-check) when public. Verify deployment before listing markers as live. No new points confirmed.
+- [x] Social and project checks completed. [Device results](team/SHIVAM.md#live-phone-check) and markers are public. New points remain unverified.
 
 ### Resend sign-in delivery
 

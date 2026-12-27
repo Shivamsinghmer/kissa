@@ -4,6 +4,20 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
+it("sends Chrome voice clips to Saaras without codec parameters or byte changes", async () => {
+  vi.stubEnv("SARVAM_API_KEY", "fixture-only");
+  vi.stubEnv("KISSA_FIXTURE_MODE", "0");
+  const mock = vi.fn().mockResolvedValue(Response.json({ transcript: "A radio" }));
+  vi.stubGlobal("fetch", mock);
+  const body = new FormData();
+  body.set("file", new File(["fictional"], "voice.webm", { type: "audio/webm;codecs=opus" }));
+  const response = await POST(new Request("http://localhost/api/memory", { method: "POST", body }));
+  expect(response.status).toBe(200);
+  const file = mock.mock.calls[0][1].body.get("file") as File;
+  expect(file.type).toBe("audio/webm");
+  expect(file.name).toBe("voice.webm");
+  expect(await file.text()).toBe("fictional");
+});
 for (const [endpoint, payload, expected] of [
   ["speech-to-text", { transcript: "आँगन" }, { text: "आँगन", engine: "saaras" }],
   ["translate", { translated_text: "Courtyard" }, { caption: "Courtyard", engine: "translate" }],
