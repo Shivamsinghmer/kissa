@@ -125,17 +125,25 @@ Other paths you can create are `components/ui/`, `components/onboarding/`, `comp
 
 An additional local check exercised the live UI against simulated Auth and room responses in isolated Chrome contexts. It covered the /login callback, new and returning users, saved settings, reload, logout, loss of membership, anonymous sign-in, expired invitations and direct /create navigation. A duplicate Supabase client warning appeared once. Login now waits for session restoration before sending a code. The simulated rerun passed without the warning. This run sent no email and used no shared database or physical phone.
 
-The dashboard and /create use the email-host and anonymous-guest distinction exposed by the current session. Room invitations still depend on the role for each room. Changing accounts clears cached profile choices. On focus, page restore and every 30 seconds in live mode, the dashboard checks membership and closes an invitation if the host loses access. A failed refresh hides the list until a successful retry.
+The dashboard and /create use the email-host and anonymous-guest distinction exposed by the current session. Room invitations still depend on the role for each room. Changing accounts clears cached profile choices. A failed refresh hides the list until a successful retry. See the Day 2 dashboard follow-up below for the current refresh behavior.
 
 In practice mode with Web Locks available, create an invitation and choose **Revoke link** before closing the dialog. The same browser profile should reject this link in another tab, including older tabs that only understand used links. Revoking an unused link does not remove an existing member. The new wording in the language catalogues needs fluent review.
 
 **PR #30 follow-up** — A transient refresh failure keeps the generated invitation open. Denied access, sign-out and confirmed membership loss close it. Copy finishes before cancellation is available. Practice redemption consumes the link before granting guest access. Profile saves verify the form owner's session and use that exact bearer for the Auth user update. A newer language selection takes precedence during login. Verify real account switching in development. The existing entry draft covers this work and both Sarvam updates remain unsent.
 
-**Pending integrations**
+### Day 2 dashboard follow-up · `feat/anshika-day2-dashboard-sync`
+
+- [Production entry](../docs/day-2-live-check.md) covered email verification, onboarding, preferences, logout and Back. The [December 27 production phone run](SHIVAM.md#live-phone-check) then paired Android Chrome on a Motorola Edge 70 Fusion with laptop Chrome. Two fictional email accounts matched at revision 3 after reconnecting and reloading. Removing the guest cleared the open room, layout and story. The guest dashboard retained the title for over 50 seconds before clearing. Reload preserved the removal.
+- [Entry](../components/ui/Entry.tsx) now uses [watchDashboard](../lib/i18n/dashboardRefresh.ts). A visible live dashboard checks membership ten seconds after each completed read. Returning to the tab, restoring a page, reconnecting or focusing triggers an immediate check. Hidden tabs pause polling. A stalled read times out after ten seconds. Old responses cannot restore a removed room or an earlier account's list. Losing host rights closes the invite even when the member can still visit. A temporary failure preserves the generated link for recovery.
+- `npm run verify -- -- --workers=3` passed 218 unit tests, the production build and 80 Chrome tests. [Timer tests](../lib/i18n/dashboardRefresh.test.ts) cover visibility, disconnect, stale responses, timeout and cleanup. [Entry tests](../e2e/entry.spec.ts) cover host downgrade, reconnect, lost membership and invitation recovery. In local desktop Chrome with simulated Auth and room responses, removing membership cleared the open invitation and title in about nine seconds without focus events. This branch has not been deployed.
+- To repeat locally, run the entry tests matching `dashboard` or open a fictional practice room on two tabs. Leave the dashboard open in one, create another place in the other, then return to the dashboard. The new place should appear without a reload.
+
+**Remaining integration checks**
 
 - Nandi owns the live revoke operation, invitation identifier and `invite_revoked` mapping in the shared client. Keep the live button hidden until available. Check existing hosts and inactive members before redeeming a link. A room guest signed in by email and an anonymous visitor are different cases.
-- Shivam's [#26 device results](https://github.com/Shivamsinghmer/kissa/pull/26) cover two email accounts and room revisions. Repeat with an anonymous phone guest, check the saved preferences of the same email account on a second browser, then remove access with both the dashboard and room open. Verify the room title, invitation, layout and memories disappear. Repeat after a full disconnect.
-- For real email verification, use a clean desktop profile and a physical phone with a development account. Check the allowed /login return, first-time onboarding, refresh, settings, logout, Back, returning dashboard and a second open tab. Record outcomes without recording links, email addresses or codes.
+- Anonymous sign-in is disabled on the shared project. Keep anonymous coverage in practice and simulated Auth until the team enables it. [Adapter tests](../lib/i18n/entryClient.test.ts) cover switching accounts and restoring preferences in a second client. Both email accounts also retained preferences in fresh Chrome profiles during the [production sign-out check](../docs/day-2-live-check.md). After deployment, repeat the production timing check with a fictional guest and an authorized membership change.
+
+**Outreach for this branch** · Unsent X draft — “We found a room title lingering after a guest lost access to Kissa. We’ve added checks when a phone reconnects or returns to the dashboard, and tested that a late reply can’t bring the room back.” Evidence is in the tests and device notes above. Sarvam social claim awaits an authorized public post. Project update held to avoid duplicating today’s receipt. No points claimed.
 
 **Volunteer check**
 
@@ -162,8 +170,8 @@ Keep responses outside Git. Record only the language, device type, whether the r
 The four items above are implemented. Practice invitations work within the same browser profile. The [entry adapter](../lib/i18n/entryClient.ts) calls the live routes separately from the base client.
 
 - [x] [Production entry checks](../docs/day-2-live-check.md) used real email codes, new host and guest onboarding, session restoration, returning dashboards, persisted preferences and sign-out.
-- [ ] Repeat on physical Android. Independent live browser sessions passed click-to-join, token removal, matching revisions, denied access and used-link handling. Expiry and revocation have separate service and practice coverage.
-- [x] Test the mobile storyteller and desktop helper in isolated touch and desktop Chrome sessions. Both retained preferences. Signing out in a second tab hid the guest’s private room and memories. Membership withdrawal still needs a live retest with Nandi.
+- [x] Repeat on physical Android. The [Motorola and laptop run](SHIVAM.md#live-phone-check) covered explicit joining, replay refusal, matching revisions and membership withdrawal. Independent production sessions also checked token removal and denied access. Expiry and unused-link cancellation have separate service and practice coverage.
+- [x] Test the mobile storyteller and desktop helper in isolated touch and desktop Chrome sessions. Both retained preferences. Signing out in a second tab hid the guest’s private room and memories. See the dashboard follow-up for the delay observed after live membership withdrawal.
 
 **Pass** when the second device reopens only its authorized room and sees the same confirmed revision as the host.
 
