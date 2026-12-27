@@ -16,13 +16,13 @@ import {
   translate as captionText,
 } from "../components/studio/StoryLanguage";
 import { type Language, names, languageSchema } from "../lib/languages";
-import indic from "../messages/studio/indic.json";
+import { roomText } from "../components/studio/roomText";
 import { useApp } from "../components/i18n/AppProviders";
 import { Badge } from "./Badge";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { catalogue, describeChanges } from "../lib/catalogue";
-import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import ObjectPicker, { objectLabel } from "../components/studio/ObjectPicker";
 import { RoomLanguage } from "../components/studio/RoomLanguage";
 import { Voice } from "../components/studio/walk/Voice";
@@ -76,125 +76,6 @@ const VoiceWorld = dynamic(() => import("../components/scene/VoiceWorld"), {
 });
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
-const messages = {
-  en: {
-    inspect: "View up close",
-    addProps: "Add objects",
-    furnished: "Furnished courtyard",
-    objects: "Objects",
-    select: "Select an object",
-    clear: "Clear selection",
-    move: "Move",
-    position: "Position",
-    metre: "m",
-    left: "Move left 25 cm",
-    right: "Move right 25 cm",
-    back: "Move back 25 cm",
-    forward: "Move forward 25 cm",
-    title: "Which place would you like to remember?",
-    hint: "Describe a place or add a detail…",
-    keep: "Keep changes",
-    cancel: "Discard",
-    empty:
-      "Try a courtyard, three walls, a neem tree, two charpais or a radio.",
-    local: "Local demo",
-    preview: "Preview",
-    undo: "Undo",
-    saved: "Saved in this browser",
-    failed: "Browser storage unavailable. Changes are temporary.",
-    play: "Play voice",
-    playAudio: "Play recording",
-    translation: "In English",
-    undescribed:
-      "Nobody has described this yet. Speak about it and it fills in.",
-    voiceNote: "This browser's voice, not Sarvam.",
-    demoNote:
-      "Sarvam voice, generated for this demo. Not a recording of a real relative.",
-    close: "Close",
-    room: "Your courtyard",
-    sampleRoom: "Sample courtyard",
-    exitSample: "Exit sample",
-    sampleNote: "Fictional stories · demo voices",
-    prompts: "Examples",
-    sampleDraft: "Sample only. Your edits here disappear when you exit.",
-    roomMemory: "Courtyard",
-    of: "of",
-    addMemory: "Add a memory",
-    describe: "Describe a detail",
-    skip: "Next",
-    playRoom: "Play the room",
-    stop: "Stop",
-    notYet: "not yet remembered",
-    peopleTitle: "Who remembers this room",
-    save: "Save memory",
-    saved_local: "Available in this tab until you reload.",
-    speaking: "Playing",
-    memoryFor: "Memory for",
-    holdToSpeak: "Hold to speak",
-    listening: "Listening…",
-    transcribing: "Transcribing with Sarvam…",
-    bySarvam: "Speech is transcribed by Sarvam",
-    keepSaid: "Keep what I said",
-    noMic: "No microphone here.",
-  },
-  hi: {
-    inspect: "पास से देखें",
-    addProps: "वस्तुएँ जोड़ें",
-    furnished: "सजा हुआ आँगन",
-    objects: "वस्तुएँ",
-    select: "वस्तु चुनें",
-    clear: "चयन हटाएँ",
-    move: "खिसकाएँ",
-    position: "स्थान",
-    metre: "मी",
-    left: "25 सेमी बाएँ",
-    right: "25 सेमी दाएँ",
-    back: "25 सेमी पीछे",
-    forward: "25 सेमी आगे",
-    title: "आप किस जगह को याद करना चाहेंगे?",
-    hint: "किसी जगह के बारे में बताइए…",
-    keep: "बदलाव रखें",
-    cancel: "हटाएँ",
-    empty: "आँगन, तीन दीवारें, नीम, दो चारपाई या रेडियो लिखें।",
-    local: "स्थानीय डेमो",
-    preview: "झलक",
-    undo: "वापस लें",
-    saved: "इस ब्राउज़र में सहेजा गया",
-    failed: "ब्राउज़र में सहेज नहीं पाए। बदलाव अस्थायी हैं।",
-    play: "आवाज़ सुनें",
-    playAudio: "रिकॉर्डिंग सुनें",
-    translation: "हिंदी में",
-    undescribed: "इस पर अभी किसी ने कुछ नहीं कहा। जैसे ही कोई बोलेगा, यह भर जाएगा।",
-    voiceNote: "इस ब्राउज़र की आवाज़, Sarvam की नहीं।",
-    demoNote: "Sarvam से बनी डेमो आवाज़। यह किसी अपने की असली रिकॉर्डिंग नहीं है।",
-    close: "बंद करें",
-    room: "आपका आँगन",
-    sampleRoom: "उदाहरण का आँगन",
-    exitSample: "उदाहरण बंद करें",
-    sampleNote: "काल्पनिक कहानियाँ · डेमो आवाज़ें",
-    prompts: "उदाहरण",
-    sampleDraft: "उदाहरण बंद करने पर यहाँ किए गए बदलाव मिट जाएँगे।",
-    roomMemory: "आँगन",
-    of: "में से",
-    addMemory: "याद जोड़ें",
-    describe: "कोई ब्यौरा लिखें",
-    skip: "आगे",
-    playRoom: "पूरा कमरा सुनें",
-    stop: "रोकें",
-    notYet: "अभी याद नहीं",
-    peopleTitle: "यह कमरा किसे याद है",
-    save: "याद रखें",
-    saved_local: "यह याद सिर्फ़ इस टैब में पेज फिर से लोड होने तक रहेगी।",
-    speaking: "चल रहा है",
-    memoryFor: "याद इसके लिए",
-    holdToSpeak: "बोलने के लिए दबाए रखें",
-    listening: "सुन रहे हैं…",
-    transcribing: "Sarvam से लिखा जा रहा है…",
-    bySarvam: "आवाज़ Sarvam से लिखी जाती है",
-    keepSaid: "जो कहा उसे रखें",
-    noMic: "यहाँ माइक्रोफ़ोन नहीं है।",
-  },
-};
 type Props = { live: boolean; auth: boolean };
 export default function Studio(props: Props) {
   const { api, user, lang: interfaceLanguage, setLang: setInterface } = useApp();
@@ -234,37 +115,28 @@ export default function Studio(props: Props) {
   }, [api, account]);
   const target = output ?? (lang === "en" ? "hi" : "en");
   const ui = interfaceLanguage;
-  const strings = ui === "hi" || ui === "en"
-    ? messages[ui]
-    : { ...messages.en, ...indic[ui], room: indic[ui].title };
   return (
-    <NextIntlClientProvider
-      locale={ui}
-      messages={strings}
-      timeZone="Asia/Kolkata"
+    <StoryLanguage.Provider
+      value={{ lang, ui, target, auto, prompt: promptLanguage }}
     >
-      <StoryLanguage.Provider
-        value={{ lang, ui, target, auto, prompt: promptLanguage }}
-      >
-        <main className="kissa-studio" lang={ui}>
-          <Editor
-            key={user?.id ?? "visitor"}
-            {...props}
-            langChange={setInterface}
-            locked={locked}
-            autoCaption={output === null}
-            onCaption={(value) => {
-              read(value);
-              if (user) return;
-              try {
-                localStorage.setItem("kissa:captions", value);
-              } catch {}
-            }}
-            lock={lock}
-          />
-        </main>
-      </StoryLanguage.Provider>
-    </NextIntlClientProvider>
+      <main className="kissa-studio" lang={ui}>
+        <Editor
+          key={user?.id ?? "visitor"}
+          {...props}
+          langChange={setInterface}
+          locked={locked}
+          autoCaption={output === null}
+          onCaption={(value) => {
+            read(value);
+            if (user) return;
+            try {
+              localStorage.setItem("kissa:captions", value);
+            } catch {}
+          }}
+          lock={lock}
+        />
+      </main>
+    </StoryLanguage.Provider>
   );
 }
 // The name a person reads for whichever engine answered a command. The key
@@ -316,7 +188,7 @@ function VoiceCard({
   voices: VoiceMemory[];
 }) {
   const voice = active ?? voiceFor(id, [...voices].reverse());
-  const { target, lang, auto } = useStoryLanguage();
+  const { target, lang, auto, ui } = useStoryLanguage();
   const to =
     voice?.language === target ? (target === "hi" ? "en" : "hi") : target;
   const defaultTarget = voice?.language === "hi" ? "en" : "hi";
@@ -601,7 +473,7 @@ function VoiceCard({
       )}
       {!compact && !listening && !busy && (
         <button className="card-add-memory" onClick={addMemory}>
-          <PenLine size={16} /> {t("addMemory")}
+          <PenLine size={16} /> {roomText(ui, "Add a memory", t("addMemory"))}
         </button>
       )}
       {live && (
@@ -677,8 +549,9 @@ function Editor({
   const [normalized, setNormalized] = useState("");
   const [detected, heard] = useState<Language>();
 
-  const t = useTranslations();
+  const t = useTranslations("studio");
   const locale = useLocale();
+  const labelFor = (english: string, hindi: string) => roomText(locale, english, hindi);
   const [storage, setStorage] = useState<"loading" | "ready" | "failed">(
     "loading",
   );
@@ -723,7 +596,7 @@ function Editor({
   const [scrub, setScrub] = useState<number | null>(null);
   const scene = steps.at(-1)!;
   const newMarker = pending?.filter(isMarker).find((item) => !scene.some((o) => o.id === item.id));
-  const markerAction = locale === "hi" ? "नाम वाला निशान" : "Named marker";
+  const markerAction = labelFor("Named marker", "नाम वाला निशान");
   const moving = !!pending && pending.length === scene.length;
   // The example is temporary. A matching object name never imports a story.
   const [exampleOpen, setExample] = useState(false);
@@ -1192,7 +1065,7 @@ function Editor({
             onClick={() => toggleExample(true)}
           >
             <House size={17} aria-hidden />
-            {t("sampleRoom")}
+            {roomText(locale, "Sample courtyard", t("sampleRoom"))}
           </button>
         </div>
       )}
@@ -1288,7 +1161,7 @@ function Editor({
                 focus(null);
               }}
             >
-              {locale === "hi" ? "आवाज़ें" : "Voices"}
+              {labelFor("Voices", "आवाज़ें")}
             </button>
           )}
         </div>
@@ -1478,7 +1351,7 @@ function Editor({
           </div>
           {!moving && !newMarker && text && markerPosition(pending) && (
             <button className="marker-offer" onClick={() => setNaming(suggestedName(text))}>
-              {locale === "hi" ? "छूटी हुई चीज़ का निशान लगाएँ" : "Mark a missing object"}
+              {labelFor("Mark a missing object", "छूटी हुई चीज़ का निशान लगाएँ")}
             </button>
           )}
           </>
@@ -1544,7 +1417,7 @@ function Editor({
                   }}
                 >
                   <PenLine size={16} />
-                  {t("addMemory")}
+                  {roomText(locale, "Add a memory", t("addMemory"))}
                 </button>
                 {sampling && (
                   <button
@@ -1554,12 +1427,12 @@ function Editor({
                       setAskOpen(!askOpen);
                     }}
                   >
-                    {locale === "hi" ? "आँगन से पूछें" : "Ask the room"}
+                    {labelFor("Ask the room", "आँगन से पूछें")}
                   </button>
                 )}
                 {sampling && (
                   <button onClick={() => toggleExample(false)}>
-                    {t("exitSample")}
+                    {roomText(locale, "Exit sample", t("exitSample"))}
                   </button>
                 )}
                 {sampling && (
@@ -1570,7 +1443,7 @@ function Editor({
                     }}
                   >
                     <House size={16} />
-                    {locale === "hi" ? "यह आँगन चुनें" : "Use this courtyard"}
+                    {labelFor("Use this courtyard", "यह आँगन चुनें")}
                   </button>
                 )}
               </div>
@@ -1599,7 +1472,7 @@ function Editor({
                       : msg}
                   {offerMarker && !busy && !recording && (
                     <button className="marker-offer" onClick={() => setNaming(suggestedName(text))}>
-                      {locale === "hi" ? "निशान लगाएँ" : "Add a named marker"}
+                      {labelFor("Add a named marker", "निशान लगाएँ")}
                     </button>
                   )}
                 </p>
@@ -1639,7 +1512,7 @@ function Editor({
                             setAskOpen(!askOpen);
                           }}
                         >
-                          {locale === "hi" ? "आँगन से पूछें" : "Ask the room"}
+                          {labelFor("Ask the room", "आँगन से पूछें")}
                         </button>
                         <button
                           type="button"
@@ -1708,7 +1581,7 @@ function Editor({
                                     asset === "back"
                                   ? undefined
                                   : copy?.[asset]) ??
-                                catalogue[asset][locale === "hi" ? "hi" : "en"]}
+                                roomText(locale, catalogue[asset].en, catalogue[asset].hi)}
                             </option>
                           ))}
                         </select>
@@ -1828,7 +1701,7 @@ function Editor({
           }}
           className="sheet"
           role="dialog"
-          aria-label={t("addMemory")}
+          aria-label={roomText(locale, "Add a memory", t("addMemory"))}
         >
           <form
             onSubmit={(event) => {

@@ -9,6 +9,8 @@ import {
   type Edit,
 } from "../../../lib/placement/room";
 import type { DemoItem } from "../../../lib/placement/markers";
+import { useApp } from "../../i18n/AppProviders";
+import { roomText } from "../roomText";
 import { objectLabel } from "../ObjectPicker";
 
 type Drag = {
@@ -25,13 +27,11 @@ function position(e: PointerEvent<SVGSVGElement>, inverse: DOMMatrix) {
 export function Plan({
   items,
   selected,
-  hi,
   select,
   move,
 }: {
   items: Layout;
   selected: string | null;
-  hi: boolean;
   select: (id: string) => void;
   move: (edit: Edit) => void;
 }) {
@@ -40,9 +40,10 @@ export function Plan({
     floor = objects.find((o) => o.asset === "floor")!;
   const [w, , d] = floor.size;
   const unit = Math.max(1.35, w / 7, d / 6);
+  const { lang } = useApp();
   return (
     <svg
-      aria-label={hi ? "नक्शा" : "Floor plan"}
+      aria-label={roomText(lang, "Floor plan", "नक्शा")}
       viewBox={[-w / 2 - 0.75, -d / 2 - 0.75, w + 1.5, d + 1.5].join(" ")}
       onPointerDown={(e) => {
         if (!e.isPrimary) return;
@@ -131,7 +132,7 @@ export function Plan({
                 strokeWidth=".07"
                 paintOrder="stroke"
               >
-                {objectLabel(o, hi ? "hi" : "en", objects)}
+                {objectLabel(o, lang, objects)}
               </text>
             )}
           </g>
@@ -153,7 +154,7 @@ export function Plan({
           />
           {isKitchen(o) && (
             <text y="-.16" textAnchor="middle" fontSize=".23" fill="#19534a">
-              {hi ? "रसोई" : "Kitchen"}
+              {roomText(lang, "Kitchen", "रसोई")}
             </text>
           )}
         </g>

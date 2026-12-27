@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 27 · Day 3
 
+### Dashboard and languages
+
+[PR #52](https://github.com/Shivamsinghmer/kissa/pull/52) adds dashboard rechecks and the root studio catalogue. The studio and object picker now read the same namespace. Room edits use stable IDs across interface changes. [Room labels](messages/studio/room.json) are Sarvam translation candidates for static controls, with existing catalogue terms reused for objects. No room data was used for translation. English and Hindi remain authored separately. Some specialist controls and the memory panel still use fallback copy. See [the open decisions](REVIEW.md) and [the latest leaderboard check](TASKS.md#dec-27--1436-ist-leaderboard). No more Day 3 submissions are due.
+
 ### Shared markers
 
 [PR #49](https://github.com/Shivamsinghmer/kissa/pull/49) deployed shared markers. Two fictional accounts confirmed the same Hindi label, object ID and story through approval, movement, undo and reload. See [rollout and test evidence](team/SHIVAM.md#shared-marker-rollout). Older servers hide the marker control.

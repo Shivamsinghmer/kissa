@@ -8,6 +8,7 @@ import {
   Scan,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { roomText } from "./roomText";
 import { catalogue } from "../../lib/catalogue";
 import type { SelectionHandler } from "../../lib/contracts/scene";
 import type { DemoItem } from "../../lib/placement/markers";
@@ -22,7 +23,8 @@ const arrows = [
 
 export function objectLabel(item: DemoItem, locale: string, items?: DemoItem[]) {
   if (item.asset === "marker") return item.label;
-  const name = catalogue[item.asset][locale === "hi" ? "hi" : "en"];
+  const { en, hi } = catalogue[item.asset];
+  const name = roomText(locale, en, hi);
   if (item.asset !== "charpai") return name;
   const beds = items?.filter((o) => o.asset === "charpai");
   const number = beds ? beds.findIndex((o) => o.id === item.id) + 1 : item.id.split("-").at(-1);
@@ -48,7 +50,7 @@ export default function ObjectPicker({
   busy: boolean;
   moving: boolean;
 }) {
-  const t = useTranslations();
+  const t = useTranslations("studio");
   const locale = useLocale();
   const selected = items.find((o) => o.id === selectedObjectId);
   return (

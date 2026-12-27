@@ -1,5 +1,9 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Studio and room language handoff
+
+The studio and object picker use the root `studio` messages supplied in [#52](https://github.com/Shivamsinghmer/kissa/pull/52). The room header now uses the shared language picker. The editor, plan and marker dialog keep object identity independent of localized names. The room test switches a pending edit into Urdu, saves it and checks the same Hindi name and object ID in Bengali and English. A 390 px scan exercised all 23 choices. Manipuri doorway and window candidates were identical, so the interface adds English hints until a fluent speaker reviews them. See [review questions](../REVIEW.md) and [outreach](../TASKS.md#dec-27--1436-ist-leaderboard).
+
 ## Shared marker rollout
 
 After [#47](https://github.com/Shivamsinghmer/kissa/pull/47), [#48](https://github.com/Shivamsinghmer/kissa/pull/48) adds courtyard markers, mobile input and the review fixes for dragging and the single visible memory action. The follow-up branch `feat/shared-named-markers` adds markers to the shared layout, room editor, plan and memory selection.
