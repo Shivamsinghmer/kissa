@@ -2,6 +2,12 @@
 
 ## Dec 27 · Family stories
 
+### Household models and childhood games
+
+- [x] [Rendered 42 additions](components/scene/models/household.jpg) in Blender. Khronos glTF Validator checked 66 distinct files without errors or warnings. The catalogue includes six sets of childhood games.
+- [ ] Unsent X draft for review with the Blender sheet — “Who held the firki while you flew the kite? We added 42 objects to Kissa, from a masala dabba to a pouch of kanche. Choose one in the courtyard, look closer and save the story it brings back. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Sarvam social check held until a public post exists. Project check held until review and deployment. Keep the existing Day 3 receipts and avoid duplicate claims. No new post, submission or points recorded.
+
 ### Dec 27 · 14:36 IST leaderboard
 
 - [x] [Dashboard retest](HANDOFF.md#dashboard-and-languages) passed in production after #52. The guest dashboard cleared without refocusing. The host retained access. The separate sign-in test confirmed profile isolation.

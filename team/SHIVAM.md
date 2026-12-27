@@ -1,5 +1,11 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Household collection
+
+The [42 Blender additions](../components/scene/models/README.md#household-objects-and-childhood-games) bring the library to 66 models. The [catalogue](../lib/placement/household.ts) maps saved labels to trusted file names. The studio, room editor and memory marker use the existing preview and persistence contract. The four slots include custom markers. The childhood objects are memory prompts, with no game simulation.
+
+Review the model bounds test and the new demo and practice room cases in `e2e/scene.spec.ts` and `e2e/room.spec.ts`. Check a saved room with an older client before release. See [the draft and two held submission checks](../TASKS.md#household-models-and-childhood-games).
+
 ## Studio and room language handoff
 
 The studio and object picker use the root `studio` messages supplied in [#52](https://github.com/Shivamsinghmer/kissa/pull/52). The room header now uses the shared language picker. The editor, plan and marker dialog keep object identity independent of localized names. The room test switches a pending edit into Urdu, saves it and checks the same Hindi name and object ID in Bengali and English. A 390 px scan exercised all 23 choices. Manipuri doorway and window candidates were identical, so the interface adds English hints until a fluent speaker reviews them. See [review questions](../REVIEW.md) and [outreach](../TASKS.md#dec-27--1436-ist-leaderboard).

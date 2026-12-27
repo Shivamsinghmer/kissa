@@ -5,6 +5,21 @@ const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const pick = (page: Page, id: string) =>
   page.getByLabel("Select object").selectOption(id);
+test("childhood objects use the room preview and retain their memory target", async ({ page }) => {
+  await page.goto(path);
+  const add = page.getByLabel("Add to room");
+  await add.selectOption("household:gilli-danda");
+  await button(page, "Discard").click();
+  await expect(page.getByText("Revision 0")).toBeVisible();
+  await add.selectOption("household:kanche");
+  await button(page, "Keep changes").click();
+  await expect(page.getByText("Revision 1")).toBeVisible();
+  const id = await page.getByLabel("Select object").inputValue();
+  await page.reload();
+  await pick(page, id);
+  await button(page, "Open memories").click();
+  await expect(page.getByRole("dialog")).toContainText("Kanche");
+});
 test("switching room languages preserves the draft and the selected object", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(path);

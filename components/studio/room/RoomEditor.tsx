@@ -39,6 +39,8 @@ import {
 } from "../../../lib/placement/roomStore";
 import { objectLabel } from "../ObjectPicker";
 import { MarkerDialog } from "../MarkerDialog";
+import { HouseholdOptions } from "../HouseholdOptions";
+import { householdLabel } from "../../../lib/placement/household";
 import { markerLimit } from "../../../lib/placement/markers";
 import { MemoryPanel } from "../../memories/MemoryPanel";
 import { practiceMemories } from "../../../lib/memories/practice";
@@ -135,6 +137,8 @@ function Editor({
   const objects = solids(items),
     ports = items.filter(isOpening);
   const selected = objects.find((o) => o.id === id);
+  const markersFull = items.length >= 18 || objects.filter(o => o.asset === "marker").length >= markerLimit;
+  const supportsMarkers = local || room?.markerVersion === 1;
   const floor = objects.find((o) => o.asset === "floor");
   const [width, , depth] = floor?.size ?? [8, 0, 6];
   const opening = ports.find((o) => o.wallId === id);
@@ -183,6 +187,12 @@ function Editor({
       warn(null);
     }
   }
+  function previewMarker(label: string) {
+    setNaming(false);
+    select(null);
+    preview({ type: "marker", id: crypto.randomUUID(), label });
+  }
+
   function preview(edit: Edit) {
     if (!room || !editable || pending || busy) return;
     const proposal = proposeScene(room, edit);
@@ -461,28 +471,24 @@ function Editor({
                 )}
                 {naming && (
                   <MarkerDialog hi={hi} initial="" onClose={() => setNaming(false)}
-                    onPreview={(label) => {
-                      setNaming(false);
-                      select(null);
-                      preview({ type: "marker", id: crypto.randomUUID(), label });
-                    }} />
+                    onPreview={previewMarker} />
                 )}
                 <select
                   aria-label={t("Add to room", "कमरे में जोड़ें")}
                   value=""
-                  onChange={(e) =>
-                    e.target.value === "marker" ? setNaming(true) : preview({
-                      type: "add",
-                      assets: [e.target.value as Scene[number]],
-                    })
-                  }
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (value === "marker") return setNaming(true);
+                    const label = householdLabel(value, hi);
+                    if (label) return previewMarker(label);
+                    preview({ type: "add", assets: [value as Scene[number]] });
+                  }}
                 >
                   <option disabled value="">
                     {"＋ " + t("Add to room", "कमरे में जोड़ें")}
                   </option>
-                  {(local || room.markerVersion === 1) && (
-                    <option value="marker" disabled={items.length >= 18 ||
-                      objects.filter(o => o.asset === "marker").length >= markerLimit}>
+                  {supportsMarkers && (
+                    <option value="marker" disabled={markersFull}>
                       {t("Named marker", "नाम वाला निशान")}
                     </option>
                   )}
@@ -498,6 +504,7 @@ function Editor({
                       {t(catalogue[a].en, catalogue[a].hi)}
                     </option>
                   ))}
+                  {supportsMarkers && <HouseholdOptions hi={hi} disabled={markersFull} />}
                 </select>
               </>
             )}
