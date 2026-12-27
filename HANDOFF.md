@@ -2,11 +2,11 @@
 
 ### Shared markers
 
-The separate `feat/shared-named-markers` branch adds an optional server capability for shared layouts. See [rollout and test evidence](team/SHIVAM.md#shared-marker-rollout). This supersedes the earlier catalogue-only limitation once deployed. Unchanged servers continue to hide the shared marker control.
+[PR #49](https://github.com/Shivamsinghmer/kissa/pull/49) deployed shared markers. Two fictional accounts confirmed the same Hindi label, object ID and story through approval, movement, undo and reload. See [rollout and test evidence](team/SHIVAM.md#shared-marker-rollout). Older servers hide the marker control.
 
 ### Named markers and physical phone test
 
-Shivam’s local branch `feat/named-3d-placeholders` starts at `f41a5e4`. The courtyard now offers a named 3D marker when an object is missing. A person previews it and decides whether to keep it. The scene microphone sits beside the text field and returns editable words. See [local checks](team/SHIVAM.md#local-marker-and-voice-checks) for test results and persistence limits. The private room schema still accepts catalogue objects only.
+[PR #48](https://github.com/Shivamsinghmer/kissa/pull/48) deployed courtyard markers and the inline scene mic. The public demo played a Hindi story with an English caption. [PR #50](https://github.com/Shivamsinghmer/kissa/pull/50) normalizes Chrome's audio type for Saaras. The local production build returned editable speech from a synthetic recording. Check the PR for hosted verification.
 
 The [production test](team/SHIVAM.md#live-phone-check) used two fictional accounts on a laptop and a Motorola. Charpai 2 kept its thread after a move, offline undo, reconnect and reload. Revocation removed the guest’s room access. The dashboard title persisted for over 50 seconds before clearing. Anshika and Nandi should check refresh timing on Android. [The post and both Sarvam checks](TASKS.md#day-3-phone-and-marker-checks) remain queued.
 

@@ -11,7 +11,8 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Software-rendered 3D tests alone can take over 14 minutes on this runner.
+    timeout-minutes: 25
     env:
       KISSA_FIXTURE_MODE: '1'
       NEXT_TELEMETRY_DISABLED: '1'

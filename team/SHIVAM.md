@@ -6,7 +6,9 @@ After [#47](https://github.com/Shivamsinghmer/kissa/pull/47), [#48](https://gith
 
 - [Migration 10](../supabase/migrations/202612270100_named_markers.sql) preserves editor permissions and revision handling. It advertises `markerVersion: 1`, validates the name and footprint, and keeps markers out of legacy scene arrays. Existing layouts need no rewrite.
 - Verified all ten migrations and four SQL suites in isolated PostgreSQL, including [guest approval and undo](../supabase/tests/named_markers.sql). Encrypted and read back the prior function and layout state before a transactional rehearsal, rollback and live change. The old function matched the repository version. All four saved rooms retained their revisions, layouts, pending changes and histories.
-- 214 unit tests, the production build and 79 browser tests passed for the initial shared implementation. [Room tests](../e2e/room.spec.ts) cover preview, discard, reload, movement and undo. Confirm the deployment with two fictional accounts before claiming a live result. [Outreach](../TASKS.md#shared-named-markers--dec-27) is queued.
+- 214 unit tests, the production build and 79 browser tests passed for the initial shared implementation. [Room tests](../e2e/room.spec.ts) cover preview, discard, reload, movement and undo.
+- [PR #49](https://github.com/Shivamsinghmer/kissa/pull/49) deployed on Dec 27. Two isolated laptop Chrome sessions, one at phone width, approved a Hindi marker in a new fictional room. A connection interruption left its move pending. The same accounts rejoined, approved the move, read the story on both screens and undid the move. Both retained the same ID and story at revision 3 after reload and signed out. The earlier Motorola run covered two beds.
+- [PR #50](https://github.com/Shivamsinghmer/kissa/pull/50) fixes Chrome's WebM content type in the [speech route](../app/api/memory/route.ts). The local production build passed a live Saaras synthetic microphone test, transcript editing, preview and discard. The combined build passed 215 unit and 79 browser tests. The first hosted run reported all cases passing before the job timed out on shutdown. No assertions were removed. Check the PR for the final run and [the ledger](../TASKS.md#start-here) before sending anything.
 
 ## December 27 · Courtyard questions and connected tools
 
@@ -192,7 +194,7 @@ On Dec 27 a laptop running Chrome and a Motorola Edge 70 Fusion running Android 
 
 - [Studio](../app/studio.tsx), [marker dialog](../components/studio/MarkerDialog.tsx), [dictation](../components/studio/BrowserDictation.tsx) and [styles](../app/style.css) handle input and approval. Browser dictation needs consent when Saaras is unavailable. Typing remains available.
 - [Marker placement](../lib/placement/markers.ts), [history](../lib/placement/demo.ts), moments and walk placement keep up to four separate labels and IDs. [3D markers](../components/scene/MemoryMarker.tsx) appear in the editor, Voices and walk views. Only catalogue assets go into scene requests.
-- The key-free demo restores approved layouts locally. With authentication configured the demo layout is temporary. Demo stories last for the session. Private layouts still require catalogue assets. Shared markers need a versioned label and ID contract with Nandi before rollout.
+- The key-free demo restores approved layouts locally. With authentication configured the demo layout is temporary. Demo stories last for the session. Private layouts now support confirmed markers via the [shared marker rollout](#shared-marker-rollout).
 - Passed 213 unit tests, the production build, 77 Chrome scenarios with three workers and `node e2e/scene-voice.mjs`. See [placement tests](../lib/placement/markers.test.ts) and [mobile flows](../e2e/scene.spec.ts). [Outreach](../TASKS.md#day-3-phone-and-marker-checks) remains unsent.
 
 ## December 28 · Prepare for a family session
