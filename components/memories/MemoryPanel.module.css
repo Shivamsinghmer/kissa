@@ -154,6 +154,54 @@
   gap: 0.85rem;
 }
 
+.updateNotice,
+.caption {
+  border: 1px solid var(--line, #80573d38);
+  border-radius: 12px;
+  background: #f5eddf;
+  padding: 0.75rem;
+}
+
+.updateNotice {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  color: var(--green, #25483f);
+  font-size: 0.875rem;
+}
+
+.panel [data-new-memory] {
+  display: inline-block;
+  margin-top: 0.45rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  background: #e8ecdf;
+  color: var(--green, #25483f);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.caption {
+  margin-top: 0.9rem;
+}
+
+.caption span {
+  display: block;
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--green, #25483f);
+}
+
+.panel .caption p {
+  margin: 0.45rem 0 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+
 .notice {
   position: relative;
   margin: 0;
