@@ -542,6 +542,22 @@ test("voice view resolves the correct charpai after switching views", async ({
   await expect(picker).toHaveValue("bed-2");
 });
 
+test("reduced motion keeps guided travel and furniture controls usable", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Explore village" }).click();
+  const menu = page.getByRole("combobox", { name: "Walk to" });
+  await menu.selectOption("left-kitchen-fridge");
+  const open = page.getByRole("button", { name: "Open fridge" });
+  await expect(open).toBeVisible({ timeout: 30000 });
+  await open.click();
+  await expect(page.getByRole("button", { name: "Close fridge" })).toBeVisible();
+  await page.getByRole("button", { name: "Close conversation" }).click();
+  await menu.selectOption("right-bedroom-wardrobe");
+  await expect(page.getByRole("button", { name: "Open wardrobe" })).toBeVisible();
+});
+
 test("use furniture in each wing and keep the TV on during the walk", async ({
   page,
 }) => {

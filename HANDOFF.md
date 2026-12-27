@@ -1,5 +1,15 @@
 # Kissa handoff · Dec 27 · Day 3
 
+### Dashboard and languages
+
+**Production retest, Dec 27** · [#52](https://github.com/Shivamsinghmer/kissa/pull/52) merged and deployed at `87f36e3`. Two isolated Chrome sessions (1366 × 900 and 390 × 844 touch) used new fictional email accounts. A non-member could not see the room. Explicit join replaced the invitation address and replay failed. Removing only that guest cleared the open dashboard in 8.54 seconds with no focus event. Reload stayed empty, the open room lost access, and the host retained revision zero. The same browser then verified the guest and host profiles in sequence, including their correct room visibility and caption preference. Both signed out. The fictional room and accounts remain. This timing is from a laptop. The earlier physical Motorola retest used simulated responses.
+
+**Follow-up for Nandi** · The dashboard rejects late results after timeout. The shared `routeCall` helper does not accept an abort signal, so a stalled request can continue while a retry begins. Coordinate cancellation support before threading it into the entry adapter. This is separate from enforcing membership on the server.
+
+**Family-session preparation** · [Shivam’s device measurements and rehearsal](team/SHIVAM.md#december-28--prepare-for-a-family-session) cover local timings and the remaining human session. [#53](https://github.com/Shivamsinghmer/kissa/pull/53) is the review branch. A Vercel PR preview does not confirm access or service quotas for a four-person session.
+
+[PR #52](https://github.com/Shivamsinghmer/kissa/pull/52) adds dashboard rechecks and the root studio catalogue. The studio and object picker now read the same namespace. Room edits use stable IDs across interface changes. [Room labels](messages/studio/room.json) are Sarvam translation candidates for static controls, with existing catalogue terms reused for objects. No room data was used for translation. English and Hindi remain authored separately. Some specialist controls and the memory panel still use fallback copy. See [the open decisions](REVIEW.md) and [the latest leaderboard check](TASKS.md#dec-27--1436-ist-leaderboard). No more Day 3 submissions are due.
+
 ### Shared markers
 
 [PR #49](https://github.com/Shivamsinghmer/kissa/pull/49) deployed shared markers. Two fictional accounts confirmed the same Hindi label, object ID and story through approval, movement, undo and reload. See [rollout and test evidence](team/SHIVAM.md#shared-marker-rollout). Older servers hide the marker control.

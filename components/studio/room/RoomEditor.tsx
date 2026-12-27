@@ -1,4 +1,6 @@
 "use client";
+import { LanguagePicker } from "../../ui/LanguagePicker";
+import { roomText } from "../roomText";
 import { Wordmark } from "../../ui/Wordmark";
 import { RoomNavigation } from "../../invites/RoomNavigation";
 import dynamic from "next/dynamic";
@@ -7,7 +9,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   PanelsTopLeft,
-  Languages,
   Landmark,
   ArrowDown,
   ArrowLeft,
@@ -92,10 +93,9 @@ function Editor({
   mode: Mode;
   state: ReturnType<typeof useRoom>;
 }) {
-  const { lang: ui, setLang, api } = useApp();
+  const { lang: ui, setLang, api, dir, t: shell } = useApp();
   const hi = ui === "hi";
-  const lang = hi ? "hi" : "en";
-  const t = (en: string, hindi: string) => (hi ? hindi : en);
+  const t = (en: string, hindi: string) => roomText(ui, en, hindi);
   const [id, select] = useState<string | null>(null);
   const [naming, setNaming] = useState(false);
   const [memoryObjectId, setMemoryObjectId] = useState<string | null>(null);
@@ -155,7 +155,7 @@ function Editor({
         ),
   );
   const locked = busy || !!draft || !!reviewing;
-  const label = (o: (typeof objects)[number]) => objectLabel(o, lang, objects);
+  const label = (o: (typeof objects)[number]) => objectLabel(o, ui, objects);
   // The memory panel may only target a confirmed selection. Labels can
   // change with the locale, while the room and object keys stay constant.
   const memoryTarget =
@@ -172,7 +172,7 @@ function Editor({
     ? solids(room.objects).find((o) => o.id === memoryObjectId && (o.asset === "neem" || o.asset === "charpai" || o.asset === "marker"))
     : undefined;
   const openMemoryTarget = confirmed && room
-    ? { roomId, objectId: confirmed.id, objectLabel: objectLabel(confirmed, lang, solids(room.objects)) }
+    ? { roomId, objectId: confirmed.id, objectLabel: objectLabel(confirmed, ui, solids(room.objects)) }
     : null;
   useEffect(() => {
     if (!confirmed) setMemoryObjectId(null);
@@ -306,7 +306,7 @@ function Editor({
               })
               .join(", ");
   return (
-    <main className={styles.room} data-kissa-room lang={lang}>
+    <main className={styles.room} data-kissa-room lang={ui} dir={dir}>
       <header>
         <a href="/" aria-label={t("Back to Kissa", "किस्सा पर वापस जाएँ")}>
           <Wordmark />
@@ -324,10 +324,7 @@ function Editor({
               ? t("Shared room", "साझा कमरा")
               : t("Read only", "केवल देखें")}
         </Badge>
-        <button onClick={() => setLang(hi ? "en" : "hi")}>
-          <Languages size={17} />
-          {hi ? "English" : "हिन्दी"}
-        </button>
+        <LanguagePicker label={shell.language} value={ui} choose={setLang} />
       </header>
       {!room || status !== "ready" ? (
         <section className={styles.message}>
@@ -370,8 +367,8 @@ function Editor({
                 />
                 <h1>
                   {local ? (
-                    hi ? (
-                      "दादी की रसोई कहाँ थी?"
+                    ui !== "en" ? (
+                      t("Where was Dadi’s kitchen?", "दादी की रसोई कहाँ थी?")
                     ) : (
                       <>
                         Where was <em>Dadi’s kitchen?</em>
@@ -385,7 +382,6 @@ function Editor({
             ) : map && floor ? (
               <Plan
                 items={items}
-                hi={hi}
                 selected={selected?.id ?? null}
                 select={choose}
                 move={(change) => {
@@ -482,7 +478,7 @@ function Editor({
                   }
                 >
                   <option disabled value="">
-                    {t("＋ Add to room", "＋ कमरे में जोड़ें")}
+                    {"＋ " + t("Add to room", "कमरे में जोड़ें")}
                   </option>
                   {(local || room.markerVersion === 1) && (
                     <option value="marker" disabled={items.length >= 18 ||
@@ -499,7 +495,7 @@ function Editor({
                         (a === "charpai" ? 2 : 1)
                       }
                     >
-                      {catalogue[a][lang]}
+                      {t(catalogue[a].en, catalogue[a].hi)}
                     </option>
                   ))}
                 </select>

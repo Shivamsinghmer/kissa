@@ -1,9 +1,33 @@
 import { test, expect, type Page } from "@playwright/test";
+import roomLabels from "../messages/studio/room.json";
 const path = "/room/demo-home";
 const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const pick = (page: Page, id: string) =>
   page.getByLabel("Select object").selectOption(id);
+test("switching room languages preserves the draft and the selected object", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(path);
+  const change = async (code: string) => {
+    await page.locator("header [role=combobox]").click();
+    await page.locator('[role=option][data-lang="' + code + '"]').click();
+    await expect(page.locator("[data-kissa-room]")).toHaveAttribute("lang", code);
+  };
+  await page.getByLabel("Add to room").selectOption("marker");
+  await page.getByLabel("Object name").fill("सिलाई मशीन");
+  await button(page, "Preview marker").click();
+  await change("ur");
+  await expect(page.locator("[data-kissa-room]")).toHaveAttribute("dir", "rtl");
+  await button(page, roomLabels.ur["Keep changes"]).click();
+  const selection = await page.getByLabel(roomLabels.ur["Select object"]).inputValue();
+  expect(selection).toMatch(/^[a-f0-9-]{36}$/);
+  await change("bn");
+  await expect(page.getByLabel(roomLabels.bn["Select object"])).toHaveValue(selection);
+  await expect(page.locator("option:checked").filter({ hasText: "सिलाई मशीन" })).toHaveCount(1);
+  await change("en");
+  await expect(page.getByLabel("Select object")).toHaveValue(selection);
+  await expect(page.getByText("Revision 1")).toBeVisible();
+});
 test("a named marker stays private to its confirmed object after reload and undo", async ({ page }) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto(path);
@@ -147,7 +171,8 @@ test("phone plan supports dragging, rotation and Hindi review", async ({
   await expect(page.getByLabel("Position")).toContainText("-0.50");
   await button(page, "Rotate 90°").click();
   await expect(page.getByLabel("Position")).toContainText("90°");
-  await button(page, "हिन्दी").click();
+  await page.locator("header [role=combobox]").click();
+  await page.locator("[role=option][data-lang=hi]").click();
   await expect(button(page, "बदलाव रखें")).toBeInViewport();
   await page.screenshot({ path: "test-results/room-phone.png" });
   await button(page, "बदलाव रखें").click();

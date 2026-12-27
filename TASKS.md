@@ -2,6 +2,17 @@
 
 ## Dec 27 · Family stories
 
+### Dec 27 · 14:36 IST leaderboard
+
+- [x] [Dashboard retest](HANDOFF.md#dashboard-and-languages) passed in production after #52. The guest dashboard cleared without refocusing. The host retained access. The separate sign-in test confirmed profile isolation.
+- [x] [Day 4 preparation](team/SHIVAM.md#december-28--prepare-for-a-family-session) covered physical touch, camera reset, caption fit, local timing, asset bounds and a foliage check. The four-person run, access and quota confirmation and scheduled freeze remain open.
+- [ ] Unsent X draft for the integration and device checks — “We tested Kissa on a Motorola. We could pick either charpai by touch, reset the camera and still tell them apart. A Hindi story fit on screen, and the marker stayed readable against the neem leaves.” Use the fictional screenshots in the device notes. Both Sarvam checks completed against credited entries. No new submission.
+
+- [x] [Sarvam](https://www.sarvam.ai/year-end-hackathon#leaderboard) showed BRX Devs at rank **30**, **269 points**, 11 products, three build days, 15 posts and a project score of 39/50. The live link, demo, README and ten Indian languages were credited together for 45 points. This supersedes the 11:52 snapshot below. Keep earlier receipts and do not resubmit.
+- [x] [Anshika’s PR #52](https://github.com/Shivamsinghmer/kissa/pull/52) supplies the studio namespace and dashboard refresh. Motorola and desktop checks covered all 23 landing language options, direction, focus, page width and navigation from Start a place to login.
+- [ ] [Human decisions](REVIEW.md), consented volunteer descriptions and fluent review remain open. Check the Manipuri doorway and window wording in particular.
+- [ ] Unsent X draft — “We switched Kissa from English to Urdu mid-preview, kept a Hindi marker, then switched to Bengali. It stayed attached to the same object.” Evidence in `e2e/room.spec.ts`. Social and project checks complete for today. No new claim.
+
 Shivam · [Day 3 demonstrations](docs/review/day3/README.md) · [PR #47](https://github.com/Shivamsinghmer/kissa/pull/47) · Public commit `7a4a895`, Dec 27 at 11:23 IST.
 
 At approximately 11:30 IST Sarvam had acknowledged a BRX Devs project update with the public repo, live link, [walkthrough](https://x.com/ShivamSinghMer/status/2136528289061847432) and all eleven listed products. The last visible baseline was 227 points, rank 114, with ten approved posts and two build days. New approvals, product credits, the third day and project reassessment are pending.

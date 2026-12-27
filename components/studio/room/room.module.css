@@ -69,7 +69,7 @@
 .name {
   padding-inline-start: 20px;
   border-inline-start: 1px solid var(--line);
-  margin-right: auto;
+  margin-inline-end: auto;
   font:
     500 clamp(20px, 2vw, 29px)/1.25 var(--book),
     "Nirmala UI",
@@ -80,7 +80,20 @@
   text-overflow: ellipsis;
 }
 .room header:not(:has(.name)) a {
-  margin-right: auto;
+  margin-inline-end: auto;
+}
+.room header [role="combobox"] {
+  max-width: min(42vw, 190px);
+}
+.room[dir="rtl"] select {
+  padding-inline: 15px 40px;
+  background-position: left 16px center;
+}
+.room[dir="rtl"] .view {
+  direction: ltr;
+}
+.room[dir="rtl"] .introduction {
+  direction: rtl;
 }
 .room header > :not(.name) {
   flex: none;
@@ -389,8 +402,8 @@
     width: calc(100% - 130px);
     text-align: end;
     border: 0;
-    margin-left: auto;
-    margin-right: 0;
+    margin-inline-start: auto;
+    margin-inline-end: 0;
   }
   .room header > a {
     font-size: 29px;
@@ -403,7 +416,7 @@
     display: none;
   }
   .room header:has(bdi) button:last-child {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .room aside {
     margin: auto;
@@ -450,7 +463,7 @@
     display: none;
   }
   .room header > a {
-    margin-right: auto;
+    margin-inline-end: auto;
   }
   .room header > span[data-tone] {
     padding-inline: 6px;

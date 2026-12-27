@@ -1,4 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
+import { useReducedMotion } from "./useReducedMotion";
 import { useEffect, useRef, useMemo, type RefObject } from "react";
 import { MathUtils, PerspectiveCamera } from "three";
 import type { Encounter as PlacedObject } from "../../lib/placement/walk";
@@ -43,6 +44,7 @@ export function WalkCamera({
   near: (item?: PlacedObject) => void;
 }) {
   const { gl, camera } = useThree();
+  const reduced = useReducedMotion();
   const inside = useMemo(
     () => (upstairs ? terrace(home) : district(home)),
     [home, upstairs],
@@ -117,7 +119,7 @@ export function WalkCamera({
         : 68;
       if (camera.fov !== goal) {
         camera.fov =
-          overhead || Math.abs(goal - camera.fov) < 0.03
+          reduced || overhead || Math.abs(goal - camera.fov) < 0.03
             ? goal
             : MathUtils.damp(camera.fov, goal, 8, dt);
         camera.updateProjectionMatrix();
@@ -145,7 +147,8 @@ export function WalkCamera({
       }
       // Follow every segment, even when a slow frame spans multiple grid cells.
       // Cap catch-up after returning from a background tab.
-      let remaining = Math.min(delta, 0.35) * 2.7;
+      // Follow the same validated path in one frame for reduced motion.
+      let remaining = reduced ? Infinity : Math.min(delta, 0.35) * 2.7;
       while (m.path.length && remaining > 0) {
         const next = m.path[0];
         const length = distance(pos, next);
@@ -202,7 +205,7 @@ export function WalkCamera({
         : active
           ? Math.min(1.55, active.size[1] + 0.46)
           : 1.47;
-    m.height = MathUtils.damp(m.height, eye, 7, dt);
+    m.height = reduced ? eye : MathUtils.damp(m.height, eye, 7, dt);
     if (m.flight) {
       const yaw = upstairs ? -Math.PI / 2 : Math.PI / 2;
       m.yaw +=
@@ -219,9 +222,8 @@ export function WalkCamera({
     if (target) {
       const yaw = Math.atan2(pos.x - target.x, pos.z - target.z);
       const turn = Math.atan2(Math.sin(yaw - m.yaw), Math.cos(yaw - m.yaw));
-      m.yaw += turn * (1 - Math.exp(-dt * 7));
-      m.pitch = MathUtils.damp(
-        m.pitch,
+      m.yaw += reduced ? turn : turn * (1 - Math.exp(-dt * 7));
+      const pitch =
         Math.atan2(
           ("name" in target
             ? 1.28
@@ -235,10 +237,8 @@ export function WalkCamera({
                       : 0.44),
               )) - m.height,
           distance(pos, target),
-        ) - ("interior" in target ? 0.165 : 0.12),
-        7,
-        dt,
-      );
+        ) - ("interior" in target ? 0.165 : 0.12);
+      m.pitch = reduced ? pitch : MathUtils.damp(m.pitch, pitch, 7, dt);
     }
     if (moved) m.steps += dt * 10;
     camera.position.set(
@@ -249,7 +249,7 @@ export function WalkCamera({
           ? rise
           : 0) +
         m.height +
-        (moved ? 0.018 * Math.sin(m.steps) : 0),
+        (moved && !reduced ? 0.018 * Math.sin(m.steps) : 0),
       pos.z,
     );
     camera.rotation.set(m.pitch, m.yaw, 0, "YXZ");

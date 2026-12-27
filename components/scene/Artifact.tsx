@@ -6,6 +6,7 @@ import type { PlacedObject } from "../../lib/contracts/scene";
 
 import type { Furniture } from "../../lib/placement/interiors";
 import { mechanism } from "./RoomAction";
+import { useReducedMotion } from "./useReducedMotion";
 
 type ArtifactItem = PlacedObject | Furniture;
 
@@ -36,13 +37,19 @@ function Finished({ item, active }: { item: ArtifactItem; active: boolean }) {
     return copy;
   }, [scene]);
   const animate = useMemo(() => mechanism(model), [model]);
+  const reduced = useReducedMotion();
   const hinge = useMemo(
     () => model.getObjectByName("Lid") ?? model.getObjectByName("Lever"),
     [model],
   );
   useFrame(({ clock }, dt) => {
-    animate(active, dt);
+    animate(active, dt, reduced);
     if (!hinge) return;
+    if (reduced) {
+      if (hinge.name === "Lid") hinge.rotation.x = active ? -1.38 : 0;
+      else hinge.rotation.z = active ? 0.38 : 0;
+      return;
+    }
     if (hinge.name === "Lid")
       hinge.rotation.x = MathUtils.damp(
         hinge.rotation.x,

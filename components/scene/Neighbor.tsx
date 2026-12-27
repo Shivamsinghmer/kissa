@@ -1,4 +1,5 @@
 import { vendors } from "../../lib/placement/walk";
+import { useReducedMotion } from "./useReducedMotion";
 import { useRef } from "react";
 import { type Group } from "three";
 import { useFrame } from "@react-three/fiber";
@@ -49,6 +50,7 @@ export function Neighbor({
   flowers: boolean;
   talking: boolean;
 }) {
+  const reduced = useReducedMotion();
   const head = useRef<Group>(null),
     arm = useRef<Group>(null);
   const skin = flowers ? "#b66940" : "#9f5635",
@@ -56,7 +58,7 @@ export function Neighbor({
     cloth = flowers ? "#b6314a" : "#216e6a",
     gold = "#eda944";
   useFrame(({ clock, camera }) => {
-    const t = clock.elapsedTime;
+    const t = reduced ? 0 : clock.elapsedTime;
     if (!head.current || !arm.current) return;
     const { x, z } = vendors[flowers ? 1 : 0];
     head.current.rotation.y = Math.max(
