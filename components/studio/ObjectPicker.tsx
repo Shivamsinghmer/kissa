@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { catalogue } from "../../lib/catalogue";
-import type { PlacedObject, SelectionHandler } from "../../lib/contracts/scene";
+import type { SelectionHandler } from "../../lib/contracts/scene";
+import type { DemoItem } from "../../lib/placement/markers";
 import { nudge } from "../../lib/placement/demo";
 
 const arrows = [
@@ -19,7 +20,8 @@ const arrows = [
   ["right", ArrowRight],
 ] as const;
 
-export function objectLabel(item: PlacedObject, locale: string, items?: PlacedObject[]) {
+export function objectLabel(item: DemoItem, locale: string, items?: DemoItem[]) {
+  if (item.asset === "marker") return item.label;
   const name = catalogue[item.asset][locale === "hi" ? "hi" : "en"];
   if (item.asset !== "charpai") return name;
   const beds = items?.filter((o) => o.asset === "charpai");
@@ -37,12 +39,12 @@ export default function ObjectPicker({
   busy,
   moving,
 }: {
-  items: PlacedObject[];
+  items: DemoItem[];
   selectedObjectId: string | null;
   onSelect: SelectionHandler;
   onFocus: () => void;
   inspecting: boolean;
-  onMove: (preview: PlacedObject[]) => void;
+  onMove: (preview: DemoItem[]) => void;
   busy: boolean;
   moving: boolean;
 }) {

@@ -11,6 +11,10 @@ import ui from "./walk.module.css";
 
 type Pair = [string, string];
 const questions: Partial<Record<PlacedObject["asset"], Pair[]>> = {
+  marker: [
+    ["Who used to keep this here?", "इसे यहाँ कौन रखा करता था?"],
+    ["What do you remember about using it?", "इसे इस्तेमाल करने की कौन सी बात आपको याद है?"],
+  ],
   chai: [
     [
       "Ginger or cardamom? How did your family make chai?",
@@ -234,7 +238,8 @@ export function Conversation({
       token && target !== source
         ? translate(reply, source, target, true).catch(() => undefined)
         : undefined;
-    const response = token
+    // A custom marker has no asset code in the server's follow-up catalogue.
+    const response = token && item.asset !== "marker"
       ? await followUp({
           asset: item.asset,
           language: lang,
@@ -250,7 +255,7 @@ export function Conversation({
     const replyCaption = await translated;
     if (!alive.current) return;
     wait(false);
-    if (token && !response) {
+    if (token && item.asset !== "marker" && !response) {
       fail(true);
       return;
     }

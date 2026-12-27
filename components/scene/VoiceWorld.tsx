@@ -11,7 +11,8 @@ import { useLayoutEffect, useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { catalogue } from "../../lib/catalogue";
-import type { PlacedObject } from "../../lib/contracts/scene";
+import type { DemoItem } from "../../lib/placement/markers";
+import { MemoryMarker } from "./MemoryMarker";
 import { Artifact } from "./Artifact";
 
 type XYZ = [number, number, number];
@@ -962,7 +963,7 @@ function Radio({
 
 /* ------------------------------------------------------------------ camera */
 
-function Controls({ reset, focus }: { reset: number; focus?: PlacedObject }) {
+function Controls({ reset, focus }: { reset: number; focus?: DemoItem }) {
   const { camera, size, invalidate, controls } = useThree();
   const orbit = controls as unknown as {
     target: THREE.Vector3;
@@ -1171,7 +1172,7 @@ export default function VoiceWorld({
   selected,
   onSelect,
 }: {
-  objects: PlacedObject[];
+  objects: DemoItem[];
   focus?: string | null;
   highlight?: Set<string> | null;
   ghostLabel?: string;
@@ -1367,7 +1368,9 @@ export default function VoiceWorld({
               if (e.delta < 5) onSelect(o.id);
             }}
           >
-            {described.has(o.id) ? (
+            {o.asset === "marker" ? (
+              <MemoryMarker label={o.label} />
+            ) : described.has(o.id) ? (
               <Artifact item={o}>
                 <Outline s={o.size} p={[0, o.size[1] / 2, 0]} />
               </Artifact>

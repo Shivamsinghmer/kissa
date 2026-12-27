@@ -1,4 +1,12 @@
-# Kissa handoff · Dec 26 · Day 2
+# Kissa handoff · Dec 27 · Day 3
+
+### Named markers and physical phone test
+
+Shivam’s local branch `feat/named-3d-placeholders` starts at `f41a5e4`. The courtyard now offers a named 3D marker when an object is missing. A person previews it and decides whether to keep it. The scene microphone sits beside the text field and returns editable words. See [local checks](team/SHIVAM.md#local-marker-and-voice-checks) for test results and persistence limits. The private room schema still accepts catalogue objects only.
+
+The [production test](team/SHIVAM.md#live-phone-check) used two fictional accounts on a laptop and a Motorola. Charpai 2 kept its thread after a move, offline undo, reconnect and reload. Revocation removed the guest’s room access. The dashboard title persisted for over 50 seconds before clearing. Anshika and Nandi should check refresh timing on Android. [The post and both Sarvam checks](TASKS.md#day-3-phone-and-marker-checks) remain queued.
+
+## Dec 26 · Day 2
 
 ### Shared-room voice notes · feat/private-audio-ui
 

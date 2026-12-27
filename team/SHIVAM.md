@@ -111,7 +111,7 @@ Start the demo and choose **Explore village** or **Explore city**. Each preset i
 - [ ] Nandi’s review of [PR #26](https://github.com/Shivamsinghmer/kissa/pull/26) remains requested. Confirm active-member decision rights and the [geometry guard](../supabase/migrations/202612261510_layout_geometry.sql). The rollout is documented separately from review.
 - [x] Tested the private room, invitation, discard, approval, reload, interrupted save, retry and undo on two devices using Anshika’s entry screens. Verified Janvi’s confirmed ID and label for both beds. Teammate review remains separate.
 
-**Production follow-up** · [Day 2 results](../docs/day-2-live-check.md). Two independent live sessions passed through revision 3. Physical Android on production remains open. The [Resend setup](../docs/resend.md) and [queued outreach](../TASKS.md#resend-sign-in-delivery) are in [PR #36](https://github.com/Shivamsinghmer/kissa/pull/36).
+**Production follow-up** · [Day 2 results](../docs/day-2-live-check.md). The [physical Android repeat](#live-phone-check) reached revision 3 on Dec 27 and exposed a delay in clearing the dashboard. See [Resend setup](../docs/resend.md) and [queued outreach](../TASKS.md#resend-sign-in-delivery).
 
 **Pass** when a discarded wall never becomes saved and refreshing after acceptance shows a single wall. Test a connection loss during approval.
 
@@ -154,11 +154,34 @@ On the signed-in Motorola, the scene command opened a physical audio track. The 
 - [x] Add an explicit microphone control for a scene command, distinct from Janvi’s stored story recorder. Show recording state, stop/cancel, handle denial or a busy phone mic, release tracks and keep typing available. Use short clips within the existing route limits.
 - [x] Submit the clip for transcription. Let the person fix names before interpretation. Preserve original text beside an optional translated caption. Disable duplicate sends and let the person retry failures.
 - [x] Ask which charpai to move and keep its ID through preview and acceptance.
-- [ ] Offer a named placeholder for unknown items after approval. Keep the previous scene on empty output.
+- [x] Offer a named 3D marker in the demo for an unknown item. Require an explicit preview and confirmation. Empty or invalid output leaves the saved scene alone.
 - [x] Mount the memory panel from a confirmed object, scope drafts by scene and object, and refresh stories and replies on save. See [browser coverage](../e2e/family-integrity.spec.ts).
-- [ ] Verify the object marker, gestures, focus and multilingual narration on a physical phone after shared rollout. Coordinate any removal of the nested language provider with Anshika.
+- [x] Verified the new marker, touch rotation, focus and Hindi and English playback on the Motorola using the local build. Keep the nested language provider until Anshika supplies studio messages at the root.
 
 **Pass** when a question attached to bed two stays on that bed after it moves. Document any unavailable live functionality.
+
+### Live phone check
+
+On Dec 27 a laptop running Chrome and a Motorola Edge 70 Fusion running Android Chrome used separate fictional accounts on [production](https://kissa-sage.vercel.app). The phone had a separate temporary browser context. Both test accounts were signed out. No personal sessions were signed out.
+
+| Step | Result |
+|---|---|
+| Join | No room title or layout before joining. Reloading the invitation waited for consent. Replay failed. The guest had no Invite control. |
+| Revisions 0 and 1 | The laptop discarded a wall proposed by the phone. The phone approved the furnished courtyard. Both reloaded with the same ID for Charpai 2. |
+| Revision 2 | The phone added a fictional story, the laptop asked a question and the phone answered in Marathi. The phone approved moving Charpai 2 right by 25 cm. Only the second bed showed that thread on both devices after reload. |
+| Revision 3 | The phone undid the move with the laptop offline. The laptop caught up on reconnect. Both reloaded at the original position with the same ID and thread. |
+| Revocation | Disabled exactly one new fictional guest membership in this test room. The open phone lost its room title, layout, panel and story. The dashboard still showed the title after a 50-second wait and then cleared automatically. Both stayed clear on reload. The host retained revision 3. |
+
+**Follow-up for Anshika and Nandi** · Check dashboard refresh on Android when a tab stays open without receiving a focus event. The delayed listing did not restore access. Review member permissions separately. The fictional room and accounts remain in the project.
+
+### Local marker and voice checks
+
+`feat/named-3d-placeholders` starts at `f41a5e4`. In `/demo`, try “Add a sewing machine” or choose a marker under **Add objects**. Edit the label, preview, discard or keep, then open **Voices** and add a memory. Use **Play voice** to hear the latest entry. The physical phone showed the label and kept selection through a touch drag and close-up. Sarvam audio playback started for synthetic Hindi and English text. The inline scene mic was visible. Capture, cancellation, retry, editing, consent and denial used automated test doubles in this run.
+
+- [Studio](../app/studio.tsx), [marker dialog](../components/studio/MarkerDialog.tsx), [dictation](../components/studio/BrowserDictation.tsx) and [styles](../app/style.css) handle input and approval. Browser dictation needs consent when Saaras is unavailable. Typing remains available.
+- [Marker placement](../lib/placement/markers.ts), [history](../lib/placement/demo.ts), moments and walk placement keep up to four separate labels and IDs. [3D markers](../components/scene/MemoryMarker.tsx) appear in the editor, Voices and walk views. Only catalogue assets go into scene requests.
+- The key-free demo restores approved layouts locally. With authentication configured the demo layout is temporary. Demo stories last for the session. Private layouts still require catalogue assets. Shared markers need a versioned label and ID contract with Nandi before rollout.
+- Passed 213 unit tests, the production build, 77 Chrome scenarios with three workers and `node e2e/scene-voice.mjs`. See [placement tests](../lib/placement/markers.test.ts) and [mobile flows](../e2e/scene.spec.ts). [Outreach](../TASKS.md#day-3-phone-and-marker-checks) remains unsent.
 
 ## December 28 · Prepare for a family session
 

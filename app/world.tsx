@@ -2,6 +2,8 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls, Shadow, useProgress } from "@react-three/drei";
 import { Artifact } from "../components/scene/Artifact";
+import { MemoryMarker } from "../components/scene/MemoryMarker";
+import type { DemoItem } from "../lib/placement/markers";
 import { RoomWall } from "../components/scene/RoomWall";
 import type { Opening } from "../lib/placement/room";
 import { useLayoutEffect, useRef, type ComponentRef } from "react";
@@ -47,7 +49,7 @@ function Controls({
   scale,
 }: {
   reset: number;
-  focus?: PlacedObject;
+  focus?: DemoItem;
   scale: number;
 }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
@@ -157,7 +159,7 @@ export function Model({ item }: { item: PlacedObject }) {
   }
 }
 
-function Highlight({ item }: { item: PlacedObject }) {
+function Highlight({ item }: { item: DemoItem }) {
   const [width, , depth] = item.asset === "neem" ? [0.7, 0, 0.7] : item.size;
   return (
     <group position={[0, 0.024, 0]}>
@@ -194,7 +196,7 @@ export default function World({
   hi?: boolean;
   previewIds?: string[];
   scale?: number;
-  items: PlacedObject[];
+  items: DemoItem[];
   focusId: string | null;
   reset: number;
   selectedObjectId: string | null;
@@ -295,7 +297,9 @@ export default function World({
                   <planeGeometry args={[item.size[0], item.size[2]]} />
                 </mesh>
               )}
-              {opening ? (
+              {item.asset === "marker" ? (
+                <MemoryMarker label={item.label} />
+              ) : opening ? (
                 <RoomWall wall={item} opening={opening} hi={hi} />
               ) : (
                 <Artifact item={item}>

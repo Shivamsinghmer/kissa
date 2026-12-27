@@ -3,6 +3,7 @@ import { demoRoom } from "../voices";
 import { catalogue } from "../catalogue";
 import { placedObjectSchema, type PlacedObject } from "../contracts/scene";
 import { maxObjects, schema, type Scene } from "../scene";
+import { isMarker, markerLimit, markerSchema, models, type DemoItem } from "./markers";
 
 const origins: Record<Scene[number], [number, number]> = {
   floor: [0, 0],
@@ -25,15 +26,16 @@ const origins: Record<Scene[number], [number, number]> = {
 // stays fixed even when propose() inserts the floor at the front.
 export function place(
   assets: Scene,
-  existing: PlacedObject[] = [],
+  existing: DemoItem[] = [],
 ): PlacedObject[] {
+  const known = models(existing);
   let beds = 0;
   const next = assets.map((asset) => {
     const bed = asset === "charpai";
     const id = bed ? "bed-" + ++beds : asset + "-1";
     const [x, z] = origins[asset];
     return (
-      existing.find((item) => item.id === id) ?? {
+      known.find((item) => item.id === id) ?? {
         id,
         asset,
         x,
@@ -47,7 +49,7 @@ export function place(
   for (const o of next) {
     if (!isProp(o) || existing.includes(o)) continue;
     const free = (x: number, z: number) =>
-      !next.some(
+      ![...next, ...existing.filter(isMarker)].some(
         (other) =>
           other !== o &&
           (isProp(other) || other.asset === "charpai") &&
@@ -66,8 +68,9 @@ export function place(
   }
   return next;
 }
-const isProp = (item: PlacedObject) =>
+const isProp = (item: DemoItem) =>
   [
+    "marker",
     "radio",
     "pump",
     "trunk",
@@ -78,10 +81,13 @@ const isProp = (item: PlacedObject) =>
     "tea",
   ].includes(item.asset);
 
-export const assetNames = (items: PlacedObject[]) =>
-  items.map((item) => item.asset);
+export const assetNames = (items: DemoItem[]) =>
+  models(items).map((item) => item.asset);
+export function placeWithMarkers(names: Scene, existing: DemoItem[]): DemoItem[] {
+  return [...place(names, existing), ...existing.filter(isMarker)];
+}
 const maxSteps = 32;
-export function appendStep(steps: PlacedObject[][], next: PlacedObject[]) {
+export function appendStep(steps: DemoItem[][], next: DemoItem[]) {
   return [...steps, next].slice(-maxSteps);
 }
 
@@ -94,15 +100,17 @@ const legacy = schema
     (steps) =>
       steps[0].length === 0 || steps[0].join(",") === demoRoom.join(","),
   );
-const snapshot = placedObjectSchema
+const snapshot = z.union([placedObjectSchema, markerSchema])
   .array()
-  .max(maxObjects)
+  .max(maxObjects + markerLimit)
   .refine((items) => {
-    const expected = place(assetNames(items));
+    const known = models(items);
+    const expected = place(assetNames(known));
     return (
+      known.length <= maxObjects && items.length - known.length <= markerLimit &&
       new Set(items.map((o) => o.id)).size === items.length &&
       items.filter((o) => o.asset === "charpai").length <= 2 &&
-      items.every((o, i) => o.id === expected[i].id)
+      known.every((o, i) => o.id === expected[i].id)
     );
   });
 const history = snapshot.array().min(1).max(maxSteps);
@@ -110,12 +118,12 @@ const oldKey = "kissa:demo:v1";
 const key = "kissa:demo:v2";
 type Cache = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-export function saveDemo(cache: Cache, steps: PlacedObject[][]) {
+export function saveDemo(cache: Cache, steps: DemoItem[][]) {
   if (steps.length === 1 && !steps[0].length) cache.removeItem(key);
   else cache.setItem(key, JSON.stringify(steps));
   cache.removeItem(oldKey);
 }
-export function loadDemo(cache: Cache): PlacedObject[][] {
+export function loadDemo(cache: Cache): DemoItem[][] {
   const current = cache.getItem(key);
   if (current !== null) return history.parse(JSON.parse(current));
   const old = cache.getItem(oldKey);
@@ -176,7 +184,7 @@ export function bedCommand(input: string): { direction?: Direction } | null {
   return {};
 }
 
-export function nudge(items: PlacedObject[], id: string, direction: Direction) {
+export function nudge(items: DemoItem[], id: string, direction: Direction) {
   const bed = items.find((o) => o.id === id);
   if (!bed || bed.asset !== "charpai") return null;
   const [dx, dz] = directions[direction];
