@@ -1,0 +1,78 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { Box3, Matrix4, Quaternion, Vector3 } from "three";
+import { expect, it } from "vitest";
+import { catalogue } from "../catalogue";
+import { interiors } from "./interiors";
+
+type Node = {
+  mesh?: number;
+  children?: number[];
+  translation?: number[];
+  rotation?: number[];
+  scale?: number[];
+  matrix?: number[];
+};
+type Model = {
+  buffers: { uri?: string }[];
+  images?: { uri?: string }[];
+  nodes: Node[];
+  meshes: { primitives: { attributes: { POSITION: number } }[] }[];
+  accessors: { min: number[]; max: number[] }[];
+  scenes: { nodes: number[] }[];
+  scene?: number;
+};
+
+// Read the exported rest pose without loading textures or requiring WebGL.
+function bounds(name: string) {
+  const file = readFileSync("public/models/" + name + ".glb");
+  expect(file.toString("ascii", 0, 4)).toBe("glTF");
+  expect(file.readUInt32LE(4)).toBe(2);
+  expect(file.readUInt32LE(8)).toBe(file.length);
+  const model: Model = JSON.parse(file.toString("utf8", 20, 20 + file.readUInt32LE(12)));
+  for (const asset of [...model.buffers, ...(model.images ?? [])]) {
+    expect(asset.uri, name).toBeUndefined();
+  }
+  const result = new Box3();
+  function visit(index: number, parent: Matrix4) {
+    const node = model.nodes[index];
+    const local = node.matrix
+      ? new Matrix4().fromArray(node.matrix)
+      : new Matrix4().compose(
+          new Vector3(...(node.translation ?? [])),
+          new Quaternion(...(node.rotation ?? [])),
+          new Vector3(...(node.scale ?? [1, 1, 1])),
+        );
+    const world = parent.clone().multiply(local);
+    if (node.mesh !== undefined) {
+      for (const { attributes } of model.meshes[node.mesh].primitives) {
+        const { min, max } = model.accessors[attributes.POSITION];
+        result.union(new Box3(new Vector3(...min), new Vector3(...max)).applyMatrix4(world));
+      }
+    }
+    node.children?.forEach((child) => visit(child, world));
+  }
+  model.scenes[model.scene ?? 0].nodes.forEach((root) => visit(root, new Matrix4()));
+  expect(result.isEmpty(), name).toBe(false);
+  return result;
+}
+
+it("ships self-contained models with metre-scale bounds and grounded pivots", () => {
+  // Left and right reuse the back wall rotated and scaled by Artifact.
+  const { left, right, back: wall, ...props } = catalogue;
+  expect(left.size).toEqual(right.size);
+  const assets = { wall, ...props, ...interiors };
+  expect(readdirSync("public/models").filter((file) => file.endsWith(".glb")).sort())
+    .toEqual(Object.keys(assets).map((name) => name + ".glb").sort());
+  for (const [name, item] of Object.entries(assets)) {
+    const box = bounds(name);
+    const ground = name === "floor" ? box.max.y : box.min.y;
+    expect(Math.abs(ground), name).toBeLessThan(0.025);
+    const dimensions = box.getSize(new Vector3()).toArray();
+    // Nominal placement envelopes leave space for handles and curved furniture.
+    // Only the neem canopy deliberately exceeds its envelope by over 12 cm.
+    dimensions.forEach((size, axis) => {
+      const allowance = name === "neem" && axis !== 1 ? 0.35 : 0.12;
+      expect(Math.abs(size - item.size[axis]), name + " axis " + axis).toBeLessThan(allowance);
+    });
+  }
+});

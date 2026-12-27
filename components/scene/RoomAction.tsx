@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils, type Mesh, type Object3D } from "three";
 import type { InteriorAsset } from "../../lib/placement/interiors";
+import { useReducedMotion } from "./useReducedMotion";
 
 // Names are the moving parts exported by interiors.py. Resolve once per
 // clone so two rooms with the same furniture animate independently.
@@ -18,8 +19,8 @@ export function mechanism(model: Object3D) {
     screen = find("Broadcast");
   if (screen) screen.visible = false;
   let amount = 0;
-  return (on: boolean, delta: number) => {
-    amount = MathUtils.damp(amount, on ? 1 : 0, 7, delta);
+  return (on: boolean, delta: number, reduced = false) => {
+    amount = reduced ? Number(on) : MathUtils.damp(amount, Number(on), 7, delta);
     if (drawer)
       drawer.position.z = amount * (drawer.name === "Storybook" ? 0.18 : 0.32);
     if (fridge) fridge.rotation.y = amount * 1.52;
@@ -65,11 +66,12 @@ function Steam({ offset }: { offset: number }) {
 }
 
 export function RoomAction({ asset }: { asset: InteriorAsset }) {
+  const reduced = useReducedMotion();
   switch (asset) {
     case "stove":
       return (
         <>
-          {[0, 0.25, 0.5, 0.75].map((t) => (
+          {!reduced && [0, 0.25, 0.5, 0.75].map((t) => (
             <Steam key={t} offset={t} />
           ))}
           {[-0.28, 0.28].map((x) => (

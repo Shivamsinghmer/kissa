@@ -203,8 +203,20 @@ On Dec 27 a laptop running Chrome and a Motorola Edge 70 Fusion running Android 
 
 ## December 28 · Prepare for a family session
 
-- [ ] Test touch selection, camera reset, long Hindi captions and keyboard focus on a real phone if available. Measure initial load and preview latency. Record device and network with results. Avoid claiming performance from a desktop resize alone.
-- [ ] Check supplied asset licences, scale and bounds. Keep original procedural fallbacks and share geometry. Respect reduced motion. Verify object markers remain readable behind foliage.
+### Measured early on December 27
+
+The local production build at `307f5e5` ran in fixture mode over USB port forwarding on a Motorola Edge 70 Fusion, Android Chrome 159, 452 × 854 CSS pixels. One run measured 238 ms to the load event and 574 ms until the demo canvas was present with the viewport reporting ready. Choosing a furnished courtyard took 6 ms from the selection event to insertion of the preview controls. These are local DOM timings. They do not measure final texture paint, network latency on a public connection or AI inference.
+
+- Android Chrome received touch events at both bed positions. Resetting the camera after inspecting bed two kept it selected. Tapping the original position selected bed one again. The marker form received input focus and [the saved marker](../docs/review/shivam/day4-phone.png) retained its Hindi name. The [211-character Hindi passage](../docs/review/shivam/day4-caption-phone.png) fit in 387 × 120 CSS pixels with matching content dimensions. No real family data was used.
+- The [canopy check](../docs/review/shivam/foliage.png) used desktop Chrome at 1100 × 760. The label remained visible over the neem leaves and its wrapper ignored pointer events. The [model test](../lib/placement/modelBounds.test.ts) checks all 24 GLBs against metre-based envelopes and ground pivots. See [source and bounds](../components/scene/models/README.md#source-and-use).
+- Reduced motion now takes the same checked route without intermediate walking frames, removes camera bob and looping steam, and switches furniture directly to its usable end state. Normal motion still uses the shared geometry and the existing loading fallbacks.
+
+### Four-person rehearsal still required
+
+Use a new fictional courtyard. Pair A creates a blank room. Pair B checks the invitation reveals no title before joining. Discard the first wall. Approve two beds, ask a question on bed two, reload both screens and answer it on the other device. Verify the reply is absent from bed one. Swap who operates each device, interrupt a save, reconnect and compare revision and object IDs. Check an expired invitation separately in practice mode. Stop on any lost edit. Record device, network, revision, action and observed result without private links. Confirm access and quotas with Nandi before a shared rehearsal deployment. The Dec 28 feature freeze remains at 20:00 IST.
+
+- [x] Test touch selection, camera reset, long Hindi captions and keyboard focus on a real phone. Measure initial load and preview latency. Record device and network with results.
+- [x] Check supplied asset licences, scale and bounds. Keep original procedural fallbacks and share geometry. Respect reduced motion. Verify object markers remain readable behind foliage.
 - [ ] Run the [two-person journey](../CONTRIBUTING.md#merge-sequence-and-fallback) with all four participants. Fix blocked saves and lost edits before visual polish. Prepare a preview deployment only after Nandi confirms access and quotas. Freeze features at 20:00.
 
 ## December 29 · Ship the verified experience

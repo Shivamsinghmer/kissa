@@ -30,6 +30,10 @@ Open the studio and choose **Add objects → Furnished courtyard → Keep change
 
 ## Source and use
 
+The courtyard recipes and Blender sources in this folder are the provenance for the project assets. The repository includes the SIL Open Font License 1.1 for [DM Sans](../../../app/fonts/dm-sans-LICENSE.txt) and [Fraunces](../../../app/fonts/fraunces-LICENSE.txt). These font licences do not grant a separate licence for the models. No external model or texture references were found in the 24 shipped GLBs.
+
+Run `npx vitest run lib/placement/modelBounds.test.ts` to compare transformed rest-pose bounds with the courtyard and interior catalogues. The floor top is at zero. The other models start within 2.5 cm of the ground. The 8 × 2 × 0.16 m wall also supplies the rotated side walls. Nominal envelopes include space for details such as appliance handles. The neem spans about 4.33 × 5.04 × 4.16 m including leaves. Do not use its canopy as a solid floor obstacle.
+
 The 12 courtyard GLBs and 12 house GLBs are in [public/models](../../../public/models). These files use metres, Y up and ground-level pivots. The floor surface sits at Y = 0. Each file contains its geometry, materials and textures. No third-party model, texture pack, remote decoder or Blender installation is required. The tuning scale uses system-rendered text baked into the image. The leaves use double-sided cutout cards. Repeated pieces share geometry and textures in the studio.
 
 | GLB     | Details                                                                                             |
