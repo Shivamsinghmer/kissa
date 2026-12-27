@@ -332,6 +332,7 @@
   );
 }
 
+.kissa-marker-wrapper { pointer-events: none; }
 .kissa-studio .marker-tag {
   display: block;
   width: max-content;
