@@ -1,5 +1,21 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+## Dec 27 · Family stories
+
+Shivam · [Day 3 demonstrations](docs/review/day3/README.md) · [PR #47](https://github.com/Shivamsinghmer/kissa/pull/47) · Public commit `7a4a895`, Dec 27 at 11:23 IST.
+
+At approximately 11:30 IST Sarvam had acknowledged a BRX Devs project update with the public repo, live link, [walkthrough](https://x.com/ShivamSinghMer/status/2136528289061847432) and all eleven listed products. The last visible baseline was 227 points, rank 114, with ten approved posts and two build days. New approvals, product credits, the third day and project reassessment are pending.
+
+Each X post below included a product screenshot, alt text, both tags and the event hashtag. Sarvam returned a separate “Post submitted” receipt for each link. Check approval before taking further action. Do not submit these URLs again.
+
+- [x] [Voice consent and withdrawal](https://x.com/ShivamSinghMer/status/2137065451046002764) · [Screenshot](docs/review/day3/voice.jpg)
+- [x] [Ask the room](https://x.com/ShivamSinghMer/status/2137065695217385777) · [Screenshot](docs/review/day3/ask.jpg)
+- [x] [Document AI recipe](https://x.com/ShivamSinghMer/status/2137065798523105579) · [Screenshot](docs/review/day3/document.jpg)
+- [x] [Bilingual reader](https://x.com/ShivamSinghMer/status/2137065986188882219) · [Screenshot](docs/review/day3/languages.jpg)
+- [x] [Token Factory search](https://x.com/ShivamSinghMer/status/2137066104946368925) · [Screenshot](docs/review/day3/search.jpg)
+
+- [ ] Documentation follow-up, unsent draft — “Try asking Kissa who planted the neem, then ask about a spaceship. The old answer clears, and Kissa tells you when it can’t find a match. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Five Day 3 claims already sent. No additional social claim or project update for the receipt log.
+
 **Team** BRX Devs · **Product** Kissa · [Current scoring](HACKATHON.md#current-scoring)
 
 ## Start here

@@ -1,4 +1,10 @@
-# Kissa handoff · Dec 26 · Day 2
+# Kissa handoff · Dec 27 · Day 3
+
+### Dec 27 · Courtyard questions and story tools
+
+Sarvam acknowledged the [five social claims and one project update](TASKS.md#dec-27--family-stories). Keep the receipts distinct from scoring decisions. The daily post allowance has been submitted. No further claims are due for these links.
+
+See the [six-step walkthrough](docs/review/day3/README.md) and [Chrome coverage](e2e/room-answers.spec.ts). The studio clears old answers on edits and resets the room reader and questions on sample changes. Signed-in live checks returned the expected radio, recipe and speech drafts. No additional schema or secrets are needed. Check the [submission ledger](TASKS.md#dec-27--family-stories) before repeating any claim.
 
 ### Shared-room voice notes · feat/private-audio-ui
 

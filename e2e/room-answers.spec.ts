@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+
+test("a courtyard answer follows the submitted question and stays in its room", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto("/demo");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const question = page.getByLabel("Ask about this room");
+  const answer = page.locator(".answer[role=status]");
+  await button("Sample courtyard").click();
+  await button("Ask the room").click();
+  await question.fill("Who planted the neem?");
+  await button("Ask").click();
+  await expect(answer).toContainText("Nani: यह नीम");
+  await question.fill("spaceship");
+  await expect(answer).toHaveCount(0);
+  await button("Ask").click();
+  await expect(answer).toContainText("No matching memory");
+  await question.fill("रेडियो");
+  await button("Ask").click();
+  await expect(answer).toContainText("Chacha: शाम को इसी रेडियो");
+  const reader = page.getByTitle("The whole room, in your language");
+  await reader.click();
+  const sheet = page.locator(".room-language");
+  await expect(sheet).toContainText("In the evenings this radio played Vividh Bharati.");
+  await expect(sheet).toContainText("शाम को इसी रेडियो");
+  await button("Exit sample").click();
+  await button("Sample courtyard").click();
+  await expect(sheet).toHaveCount(0);
+  await expect(answer).toHaveCount(0);
+  await button("Ask the room").click();
+  await expect(question).toHaveValue("");
+});
