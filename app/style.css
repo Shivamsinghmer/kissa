@@ -1522,3 +1522,10 @@ main.kissa-studio:has(> .studio-header) {
     max-height: 46%;
   }
 }
+
+/* A stranger who opens the sample should know why the describe box went away. */
+.kissa-studio > .studio-composer > .sample-hint {
+  margin: 0;
+  font: 500 12px/1.4 var(--font-ui);
+  color: #7a6a5c;
+}

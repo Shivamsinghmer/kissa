@@ -1575,6 +1575,13 @@ function Editor({
                 )}
               </div>
             )}
+            {sampling && (
+              <p className="sample-hint">
+                {locale === "hi"
+                  ? "यह उदाहरण है। अपना आँगन लिखने के लिए “उदाहरण बंद करें” चुनें।"
+                  : "This is the sample. To describe your own place, choose Exit sample."}
+              </p>
+            )}
             {!sampling && (
               <>
                 {!busy && !recording && engine && (
