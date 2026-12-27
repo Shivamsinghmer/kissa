@@ -291,6 +291,7 @@ test("RTL and long labels fit at narrow widths", async ({ page: p }) => {
       ["ur", "sd", "ks"].includes(lang) ? "rtl" : "ltr",
     );
     await expect(p.locator("main")).toHaveAttribute("lang", lang);
+    await expect(p.locator("html")).toHaveAttribute("lang", lang);
     const small = await p.locator("main a, main button, main summary").evaluateAll(
       (controls) => controls.filter((el) => {
         const rect = el.getBoundingClientRect();

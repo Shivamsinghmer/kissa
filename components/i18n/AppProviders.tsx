@@ -4,9 +4,12 @@ import {
   useState,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   type ReactNode,
 } from "react";
+import { NextIntlClientProvider } from "next-intl";
+import { studioMessages } from "../../lib/i18n/studioMessages";
 import { entryClient } from "../../lib/i18n/entryClient";
 import type { SessionUser } from "../../lib/contracts/rooms";
 import { languageSchema, type Language } from "../../lib/languages";
@@ -39,6 +42,10 @@ export function AppProviders({
   const [api] = useState(() => entryClient(live));
   const [user, setUser] = useState<SessionUser | null>();
   const [lang, choose] = useState<Language>("en");
+  const messages = useMemo(() => ({ studio: studioMessages(lang) }), [lang]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   const edits = useRef(0);
   function setLang(next: Language) {
     edits.current++;
@@ -90,7 +97,9 @@ export function AppProviders({
   }, [account, api, live]);
   return (
     <Context.Provider value={{ api, live, user, lang, setLang, languageVersion: () => edits.current }}>
-      {children}
+      <NextIntlClientProvider locale={lang} messages={messages} timeZone="Asia/Kolkata">
+        {children}
+      </NextIntlClientProvider>
     </Context.Provider>
   );
 }

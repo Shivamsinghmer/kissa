@@ -3,6 +3,22 @@ import { languages } from "../languages";
 import en from "../../messages/shell/en.json";
 import translations from "../../messages/shell/candidates.json";
 import { layoutKey, roomKey } from "../placement/roomStore";
+import { studioMessages } from "./studioMessages";
+import indic from "../../messages/studio/indic.json";
+
+it("resolves the studio catalogue from the interface and preserves English fallbacks", () => {
+  const defaults = studioMessages("en");
+  for (const lang of languages) {
+    const localized = studioMessages(lang);
+    for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
+      expect(localized[key]?.trim(), lang + "." + key).toBeTruthy();
+    }
+    if (lang === "hi" || lang === "en") continue;
+    expect(localized.hint).toBe(indic[lang].hint);
+    expect(localized.room).toBe(indic[lang].title);
+    expect(localized.sampleDraft).toBe(defaults.sampleDraft);
+  }
+});
 it("covers all interface languages and keeps interpolation fields", () => {
   expect(Object.keys(translations).sort()).toEqual(
     languages.filter((k) => k !== "en").sort(),

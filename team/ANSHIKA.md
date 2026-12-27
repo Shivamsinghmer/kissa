@@ -178,6 +178,12 @@ The four items above are implemented. Practice invitations work within the same 
 
 ## December 27 · Make language choices independent
 
+**Root messages and entry verification** · The shared provider now exposes the `studio` namespace and updates the document language separately from speech, prompt and caption settings. [Catalogue tests](../lib/i18n/shell.test.ts) check all 23 options and English fallback. Shivam can switch both studio consumers to `useTranslations("studio")` and remove the local provider together. The separate memories catalogue is still unavailable.
+
+A fresh 1280 px Chrome profile exercised all 23 menu choices, focus return, direction and page width. **Start a place** opened login, then focus moved from the email field to the practice code. Layout checks cannot confirm fluency. For each volunteer who consents, record only language, device class, whether the correct bed was selected, confusing labels and the retest result. Use the fictional prompts above. Review transcript correction, missing captions and withdrawal wording before recording a decision in [REVIEW.md](../REVIEW.md).
+
+**Unsent X draft** · “Kissa’s interface can stay in one language while a family member speaks another. We checked all 23 interface options for keyboard focus and text direction.” The existing five social claims and project update have credit. Hold both Sarvam submissions.
+
 - [x] Introduce `AppProviders` from `components/i18n/AppProviders.tsx` in the layout. Move your own visible copy to stable `shell` keys. Register `studio` and `memories` only after their files land. Keep English defaults. Coordinate removal of the nested studio provider with Shivam.
 - [x] Maintain a language registry for English and the 22 scheduled languages in [the plan](../PLAN.md). Track interface, speaking, caption and spoken prompt preferences separately. Include auto-detect for speech where supported. Show unavailable features honestly. Changing the interface must not change object IDs or overwrite original captions.
 - [x] Add English defaults and 22 candidate catalogues. [Shell tests](../lib/i18n/shell.test.ts) cover language keys and interpolation fields.
