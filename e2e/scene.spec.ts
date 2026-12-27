@@ -16,6 +16,104 @@ async function saved(page: Page) {
 }
 
 test.use({ hasTouch: true });
+
+test("the mobile command mic keeps dictation editable and cancellation preserves typing", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    class Speech {
+      onresult?: (event: { results: { transcript: string }[][] }) => void;
+      start() {}
+      stop() { this.onresult?.({ results: [[{ transcript: "Add a radio" }]] }); }
+      abort() { this.stop(); } // Some browsers deliver a late result after cancellation.
+    }
+    Object.defineProperty(window, "SpeechRecognition", { value: Speech });
+  });
+  await page.goto("/demo");
+  const mic = page.getByRole("button", { name: "Record scene command" });
+  const input = page.getByPlaceholder(/Describe a place/);
+  await input.fill("Keep this");
+  await expect(mic).toBeInViewport();
+  await mic.tap(); // No consent. Playwright dismisses unhandled dialogs.
+  await expect(input).toBeEnabled();
+  page.on("dialog", dialog => dialog.accept());
+  await mic.tap();
+  await expect(input).toBeDisabled();
+  await page.getByRole("button", { name: "Cancel recording" }).tap();
+  await expect(input).toHaveValue("Keep this");
+  await mic.tap();
+  await page.getByRole("button", { name: "Stop recording" }).tap();
+  await expect(input).toHaveValue("Add a radio");
+  await input.fill("Add a neem");
+  await expect(page.getByRole("button", { name: "Keep changes" })).toHaveCount(0);
+  expect(await saved(page)).toEqual([]);
+});
+
+test("a missing object needs a named preview before it can hold a memory on mobile", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/demo");
+  const action = (name: string) => page.getByRole("button", { name, exact: true });
+  const pick = page.getByRole("combobox", { name: "Objects", exact: true });
+  const input = page.getByPlaceholder(/Describe a place/);
+  await page.getByLabel("Add objects").selectOption("radio");
+  await action("Keep changes").click();
+  const before = await saved(page);
+  await input.fill("Add a sewing machine");
+  await action("Preview").click();
+  await action("Add a named marker").click();
+  const name = page.getByLabel("Object name");
+  await expect(name).toHaveValue("sewing machine");
+  await name.fill(" ");
+  await expect(action("Preview marker")).toBeDisabled();
+  await name.fill("सिलाई मशीन");
+  await action("Preview marker").click();
+  await expect(page.locator(".marker-tag")).toHaveText("सिलाई मशीन");
+  await expect(page.locator(".kissa-marker-wrapper")).toHaveCSS("pointer-events", "none");
+  expect(await saved(page)).toEqual(before);
+  await action("Discard").click();
+  await expect(page.locator(".marker-tag")).toHaveCount(0);
+  expect(await saved(page)).toEqual(before);
+  await page.getByLabel("Add objects").selectOption("marker");
+  await name.fill("सिलाई मशीन");
+  await action("Preview marker").click();
+  await action("Keep changes").click();
+  const id = await pick.inputValue();
+  expect(id).toMatch(/^marker-/);
+  await page.reload();
+  await pick.selectOption(id);
+  await action("Voices").click();
+  await expect(action("Add a memory")).toHaveCount(1);
+  await action("Add a memory").click();
+  await expect(page.getByRole("dialog")).toContainText("सिलाई मशीन");
+  await page.getByLabel("Describe a detail").fill("A little brass wheel");
+  await action("Save memory").click();
+  await expect(page.locator(".voice-card .original")).toHaveText("A little brass wheel");
+  await pick.selectOption("radio-1");
+  await expect(page.locator(".voice-card")).not.toContainText("A little brass wheel");
+  await action("Voices").click();
+  await page.getByTitle("Undo", { exact: true }).click();
+  expect(await saved(page)).toEqual(before);
+});
+
+test("empty, invalid and negated model replies leave the last approved layout alone", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByLabel("Add objects").selectOption("neem");
+  await page.getByText("Keep changes").click();
+  const original = await saved(page);
+  for (const [reply, message] of [
+    [{ actions: [] }, "Nothing changed."],
+    [{ actions: ["missing"] }, "Invalid response."],
+    [{ actions: [], clarification: "absence" }, "Nothing added."],
+  ] as const) {
+    await page.route("**/api/memory", (r) => r.fulfill({ json: reply }), { times: 1 });
+    await page.getByPlaceholder(/Describe a place/).fill("A swing");
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect(page.locator(".studio-composer")).toContainText(message);
+    await expect(page.getByText("Keep changes")).toHaveCount(0);
+    expect(await saved(page)).toEqual(original);
+  }
+});
+
 test("a practice host and invited guest compare, discard and approve after an interrupted write", async ({
   page, context,
 }) => {

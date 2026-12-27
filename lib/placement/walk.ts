@@ -1,7 +1,9 @@
 import type { Furniture } from "./interiors";
 import type { PlacedObject } from "../contracts/scene";
+import type { NamedMarker } from "./markers";
 
 export type Encounter =
+  | NamedMarker
   | PlacedObject
   | Furniture
   | (Omit<PlacedObject, "asset"> & {

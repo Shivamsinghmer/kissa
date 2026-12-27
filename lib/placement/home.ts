@@ -2,7 +2,7 @@ import { interiors, type InteriorAsset, type Furniture } from "./interiors";
 import { z } from "zod";
 import { place } from "./demo";
 import { assets } from "../scene";
-import type { PlacedObject } from "../contracts/scene";
+import type { DemoItem } from "./markers";
 
 export const roomType = z.enum(["kitchen", "bedroom", "living", "none"]);
 export type Room = z.infer<typeof roomType>;
@@ -155,8 +155,8 @@ const layouts: Record<Exclude<Room, "none">, { side: Layout; back: Layout }> = {
     ],
   },
 };
-export function furnished(home: Home, scene: PlacedObject[]) {
-  const items: (PlacedObject | Furniture)[] = scene.length
+export function furnished(home: Home, scene: DemoItem[]) {
+  const items: (DemoItem | Furniture)[] = scene.length
     ? scene.slice()
     : place([...assets, "charpai"]);
   if (!items.some((o) => o.asset === "floor")) items.push(...place(["floor"]));

@@ -1,0 +1,50 @@
+import { z } from "zod";
+import type { PlacedObject } from "../contracts/scene";
+
+// Markers belong to the courtyard editor. The shared layout and Sarvam
+// protocols only know catalogue assets, so neither accepts a marker.
+export const markerName = z.string().trim().min(1).max(48)
+  .regex(/[\p{L}\p{N}]/u)
+  .refine((s) => !/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(s));
+export const markerSchema = z.strictObject({
+  asset: z.literal("marker"),
+  id: z.string().regex(/^marker-[0-9a-f-]{36}$/),
+  label: markerName,
+  x: z.number().min(-3.5).max(3.5),
+  z: z.number().min(-2.5).max(2.5),
+  rotation: z.literal(0),
+  size: z.tuple([z.literal(0.6), z.literal(1), z.literal(0.6)]),
+});
+export type NamedMarker = z.infer<typeof markerSchema>;
+export type DemoItem = PlacedObject | NamedMarker;
+export const isMarker = (o: DemoItem): o is NamedMarker => o.asset === "marker";
+export const models = (items: DemoItem[]) => items.filter((o) => o.asset !== "marker");
+
+// Leave the default furniture positions clear, including the second bed.
+const sites = [[0, 0.5], [2.75, 2.25], [0, -1.5], [-3.25, 1.75]];
+export const markerLimit = sites.length;
+export function markerPosition(items: DemoItem[]) {
+  return sites.find(([x, z]) => !items.some((o) =>
+    !["floor", "left", "right", "back"].includes(o.asset) &&
+    Math.abs(x - o.x) < (o.asset === "neem" ? 0.6 : o.size[0] / 2 + 0.35) &&
+    Math.abs(z - o.z) < (o.asset === "neem" ? 0.6 : o.size[2] / 2 + 0.35)
+  ));
+}
+export function makeMarker(items: DemoItem[], name: string): NamedMarker | null {
+  const site = markerPosition(items);
+  const label = markerName.safeParse(name);
+  if (!site || !label.success) return null;
+  return {
+    asset: "marker", id: "marker-" + crypto.randomUUID(), label: label.data,
+    x: site[0], z: site[1], rotation: 0, size: [0.6, 1, 0.6],
+  };
+}
+
+// Suggestions are editable. A description is never accepted as a name silently.
+export function suggestedName(text: string) {
+  const name = text.trim()
+    .replace(/[.!?।]+$/u, "")
+    .replace(/^(?:.*?(?:there was|there is|add|place|put|a+ngan me(?:in)?|आ[ँं]गन में)\s+)?(?:an? |the |ek |एक )?/i, "")
+    .replace(/\s+(?:tha|thi|hai|था|थी|है)$/i, "");
+  return markerName.safeParse(name).success ? name : "";
+}

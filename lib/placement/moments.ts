@@ -1,6 +1,6 @@
 import { catalogue } from "../catalogue";
 import { assets } from "../scene";
-import type { PlacedObject } from "../contracts/scene";
+import { isMarker, type DemoItem } from "./markers";
 
 /** One remembered moment: which step it produced, what it changed, and the
  * sentence that made it when the person's own words are known. */
@@ -11,7 +11,7 @@ export type Moment = {
   note: string;
 };
 
-const assetsOf = (items: PlacedObject[]) => items.map((item) => item.asset);
+const assetsOf = (items: DemoItem[]) => items.map((item) => item.asset);
 
 function change(before: string[], after: string[]) {
   const added: string[] = [];
@@ -30,10 +30,13 @@ function change(before: string[], after: string[]) {
 /** The history a room carries: every step that changed it, in order. Steps
  * that changed nothing are left out so the list reads as moments, not frames.
  * `notes[at]` is what the person said to make step `at`, when it is known. */
-export function moments(steps: PlacedObject[][], notes: string[] = []): Moment[] {
+export function moments(steps: DemoItem[][], notes: string[] = []): Moment[] {
   const found: Moment[] = [];
   for (let at = 1; at < steps.length; at++) {
     const { added, removed } = change(assetsOf(steps[at - 1]), assetsOf(steps[at]));
+    for (const marker of steps[at].filter(isMarker)) {
+      if (!steps[at - 1].some((o) => o.id === marker.id)) added.push("“" + marker.label + "”");
+    }
     if (!added.length && !removed.length) continue;
     found.push({ at, added, removed, note: (notes[at] ?? "").trim() });
   }

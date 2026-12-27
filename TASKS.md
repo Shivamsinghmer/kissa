@@ -20,6 +20,16 @@ Each X post below included a product screenshot, alt text, both tags and the eve
 
 ## Start here
 
+### Day 3 phone and marker checks
+
+PR #48 review · Added a pointer-transparent wrapper to the 3D label and explicit mobile coverage for a single visible Add a memory action. Use the same unsent marker draft and two checks below. Five Day 3 post receipts already exist.
+
+- [x] [Production on Android and laptop](team/SHIVAM.md#live-phone-check) verified join, discard, approval, the second bed’s thread, offline undo and removal of one fictional guest. Dashboard title removal took longer than 50 seconds.
+- [ ] Anshika and Nandi · investigate dashboard freshness on Android after membership loss and review the permission policy.
+- [ ] X draft, unsent — “Dadi’s sewing machine isn’t in our 3D library yet. In our local Kissa build, we gave it a name, placed a marker and played its story in Hindi and English on a phone. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Sarvam social check, unsent. After publication approval, check the daily limit and submit the new URL once.
+- [ ] Sarvam project check, unsent. Link the [device results](team/SHIVAM.md#live-phone-check) when public. Verify deployment before listing markers as live. No new points confirmed.
+
 ### Resend sign-in delivery
 
 **Dec 26 review follow-up** · [#35](https://github.com/Shivamsinghmer/kissa/pull/35) clears keyboard search after dismissal, [#36](https://github.com/Shivamsinghmer/kissa/pull/36) checks the sender before writing SMTP settings, and [#39](https://github.com/Shivamsinghmer/kissa/pull/39) clears old engine labels. Evidence is in the picker, sender and studio regression tests on each branch.
@@ -39,7 +49,7 @@ Each X post below included a product screenshot, alt text, both tags and the eve
 - [x] Reconcile main with the room persistence work and preserve the optional sample courtyard. Check production login settings and leave previews in fixture mode.
 - [x] Deploy and [check the merged app](HANDOFF.md#production-check--dec-26) including #28–#32. Verify two-tab sync, comparison, discard, approval, empty memories, reload and undo on one laptop account.
 - [x] [Two live accounts](docs/day-2-live-check.md) verified invitation redemption, guest restrictions, proposal review, reload, undo, and reconnect. The guest viewport ran on the laptop.
-- [ ] Repeat on physical Android against production. Check actual membership removal across open screens with Nandi.
+- [x] Repeated on physical Android against production. Verified guest removal across the open room and dashboard. See the delay above.
 - [ ] X draft, unsent — “Two charpais, two different memories. We’re testing that Kissa keeps each draft on the right bed and reads back the one you saved. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Check the social claim and project update against [#36](https://github.com/Shivamsinghmer/kissa/pull/36) once CI passes. Both unsent.
 - [x] Published the [single-use invitation check](https://x.com/ShivamSinghMer/status/2136824839793164597) and [offline undo with a Marathi reply](https://x.com/ShivamSinghMer/status/2136824978075173359). Sarvam acknowledged both links separately on Dec 26. Reviews pending.
 - [ ] Project update, unsent. Verify the two-device result and attach the public PRs. Never include an invite link.
@@ -161,6 +171,11 @@ The author owns the draft. Janvi gathers evidence and Shivam coordinates authori
 
 ## Day 2 · Dec 26
 
+- [x] [Checkpoint 2](https://tally.so/r/q5Pq27) submitted for **Call Family More**. Tally displayed “Form submitted” at approximately 23:29 IST. The entry lists 12 products and models, including Indus Cowork as a manual handoff. Points remain unverified.
+- [15-second recording](https://cdn.jsdelivr.net/gh/Shivamsinghmer/kissa@b4cc15863fa8bb0b981f1999a7b1dfa95164159f/public/Kissa-Sarvam-105B.mp4) · `evidence/checkpoint-2` · `b4cc158` · `public/Kissa-Sarvam-105B.mp4`. The public MP4 matched the original byte for byte. The live Sarvam 105B response included the courtyard floor, a neem tree, two charpais and a radio.
+- [ ] X draft, unsent — “Where did Dadi keep the radio? We typed a Hindi memory into Kissa and Sarvam 105B helped turn it into a courtyard preview with a neem tree, two charpais and a radio. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Check the Sarvam social and project updates for this clip before sending anything. Neither was sent for this recording. If approved, submit the new post URL once and include the recording in the next project update.
+
 **Goal** — Two people on separate devices open one private room, agree on a change and reopen the same saved layout. Practice tabs alone cannot establish this.
 
 The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 combined for languages, live link, demo and README, 34/50 for the project, 10 for feedback and 20 for posts. Sarvam listed 10 Indian languages and five products (105B, Prism, Saaras, Bulbul and Mayura / Sarvam Translate). No separate Token Factory credit was visible.
@@ -173,11 +188,11 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [x] **Anshika** — [Production email and profile verification](docs/day-2-live-check.md) covered both new and returning users, preferences in fresh profiles, guest restrictions, reuse and logout with a memory open. Physical retest remains above.
 - [ ] **Janvi** — Add write, ask and answer to the panel. Key state by room and object, guard unsaved drafts and stale reads, and test retry without duplicate writes. Coordinate the overlay with Shivam. Collect fictional two-device evidence and draft the next post.
 - [x] **Shivam** — Confirmed a single accepted wall and no discarded wall on reload in the two-device run. Verified slow reads and reconnect in the client tests. In isolated PostgreSQL a story followed bed two and an unrelated account saw no room, events or stories. The public leaderboard confirms Building and two build days.
-- [x] **Together** — The second bed retained the same story and reply thread through movement, undo and reconnect across two isolated live sessions. Physical Android remains separate.
+- [x] **Together** — The second bed retained the same story and reply thread through movement, undo and reconnect across two isolated live sessions and again on physical Android.
 
 ## Day 3 · Dec 27
 - [x] Shivam · scene microphone, editable transcript and charpai clarification. Microphone tests use synthetic input and mocked replies.
-- [ ] Shivam · named placeholders and object panel integration when Janvi’s export lands
+- [x] Shivam · [named 3D markers and inline mic](team/SHIVAM.md#local-marker-and-voice-checks) in the local demo. Verified Janvi’s panel with confirmed shared objects on production.
 - [x] Nandi · memory, question, caption and contextual action routes added.
 - [ ] Nandi · verify object ownership, durable stories, answers and caption caching on an authorized development database.
 - [x] Anshika · language registry, shell candidates and separate language controls.
