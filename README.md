@@ -26,6 +26,16 @@ Open **Try a courtyard** from the landing page to reach [the studio](http://127.
 
 The full script for a recorded demo is in [docs/demo-script.md](docs/demo-script.md).
 
+## What is real in this build
+
+A judge should be able to tell the product from the stand-ins, so here is the line.
+
+**Real, on the live link, with a Sarvam key.** Scene commands go to Sarvam 105B, a possible denial is checked by Sarvam Prism first, transcripts come from Saaras, spoken memories from Bulbul, and captions from Mayura / Sarvam Translate. Each of those is a live call to `api.sarvam.ai`, and the preview sheet names the engine that answered, read from the server rather than written into the page.
+
+**Labelled stand-ins.** The four family voices in the sample courtyard are generated, not recordings of anyone's relatives, and the voice card says which engine spoke. Without `SARVAM_API_KEY` the studio falls back to a local parser and the browser voice, and both the sheet and the card say so instead of showing a Sarvam name.
+
+**Not proven, and not claimed.** The microphone path has been checked with a synthetic clip and in tests, not with a physical phone's microphone. The shared room has been exercised with two accounts and a real single-use invitation by a teammate on two devices; a run by the whole team on separate phones is still open.
+
 ## Build a two-storey house
 
 In the studio, type **Two-storey house, kitchen on the left, upstairs bedroom at the back**. Or open **Explore village** or **Explore city**, then **Build house → Storeys → Two storeys**. Switch between **Ground floor** and **Upstairs** to choose the three wings on each level. **Wall** closes a wing. Discard to leave the house alone, or keep the house to store a local revision. Earlier one-storey saves still open.
