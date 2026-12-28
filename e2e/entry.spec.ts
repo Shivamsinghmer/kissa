@@ -57,6 +57,7 @@ for (const width of [390, 1280])
       await trigger.click();
       await expect(p.getByRole("dialog").locator("input")).toHaveCount(0);
       await button(p, "Create invitation").click();
+      await expect(p.getByRole("dialog").getByRole("textbox")).toBeFocused();
       const revoked = await p.getByRole("dialog").locator("input").inputValue();
       await p.evaluate(() => Object.defineProperty(navigator, "clipboard", {
         configurable: true,
@@ -69,6 +70,7 @@ for (const width of [390, 1280])
       await p.evaluate(() => window.dispatchEvent(new Event("finish-copy")));
       await button(p, "Revoke link").click();
       await expect(p.getByRole("dialog").getByRole("status")).toContainText("revoked");
+      await expect(button(p, "Create invitation")).toBeFocused();
       await expect(p.getByRole("dialog").locator("input")).toHaveCount(0);
       const visitor = await p.context().newPage();
       await visitor.goto(revoked);
@@ -194,6 +196,7 @@ test("dashboard removes a lost membership and its open invitation on focus", asy
   });
   await page.reload();
   await button(page, "Invite").click();
+  await expect(page.getByRole("dialog")).toHaveAccessibleDescription("Fictional courtyard");
   await button(page, "Create invitation").click();
   await expect(page.getByRole("dialog").locator("input")).toBeVisible();
   const original = await page.getByRole("dialog").locator("input").inputValue();
@@ -210,6 +213,7 @@ test("dashboard removes a lost membership and its open invitation on focus", asy
   await page.evaluate(() => window.dispatchEvent(new Event("reconnect")));
   await expect(page.locator("main [role=alert]")).toHaveCount(0);
   await expect(page.getByRole("dialog").locator("input")).toHaveValue(original);
+  await expect(page.getByRole("dialog")).toHaveAccessibleDescription("Fictional courtyard");
   await page.evaluate(() => {
     localStorage.removeItem("kissa:practice:rooms");
     window.dispatchEvent(new Event("focus"));
@@ -734,6 +738,56 @@ test("entry links resolve and private routes stay protected after sign-out and B
   }
 });
 
+test("keyboard entry reaches a private invitation without exposing the place to a guest", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.goto("/");
+  await page.locator("#start").getByRole("link", { name: "Start a place" }).press("Enter");
+  const email = page.getByLabel("Email address");
+  await email.fill("day4@example.invalid");
+  await email.press("Enter");
+  const code = page.getByLabel("Email code");
+  await expect(code).toBeFocused();
+  await code.fill("123456");
+  await code.press("Enter");
+  const name = page.getByLabel("Display name");
+  await name.fill("Meera");
+  const controls = page.locator("form").locator("button:not(:disabled), input, [role=combobox]");
+  // The whole checkbox label is the touch target, not just the check mark.
+  for (const control of await controls.all()) {
+    await expect(control).toHaveAccessibleName(/\S/);
+    const size = await control.evaluate((el) => {
+      const target = el.matches('input[type="checkbox"]') ? el.closest("label")! : el;
+      const { width, height } = target.getBoundingClientRect();
+      return Math.min(width, height);
+    });
+    expect(size).toBeGreaterThanOrEqual(44);
+  }
+  await name.press("Tab");
+  await expect(page.locator("form").getByRole("combobox").first()).toBeFocused();
+  await button(page, "Continue").press("Enter");
+  await link(page, "Create a place").press("Enter");
+  const title = page.getByLabel("Place name");
+  await title.fill("A fictional summer terrace");
+  await title.press("Enter");
+  await button(page, "My places").press("Enter");
+  await button(page, "Invite").press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveAccessibleDescription("A fictional summer terrace");
+  await button(page, "Create invitation").press("Enter");
+  const field = dialog.getByRole("textbox");
+  await expect(field).toBeFocused();
+  const invitation = await field.inputValue();
+  const guest = await page.context().newPage();
+  await guest.goto(invitation);
+  const join = button(guest, "Join as a guest");
+  await expect(join).toBeEnabled();
+  await expect(guest.locator("main")).not.toContainText("A fictional summer terrace");
+  await join.press("Enter");
+  await expect(guest.getByText("Revision 0", { exact: true })).toBeVisible();
+  await expect(button(guest, "Invite")).toHaveCount(0);
+});
+
 test("large dashboard keeps long and duplicate names reachable in RTL and at 200% reflow", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await login(page);
@@ -761,8 +815,12 @@ test("large dashboard keeps long and duplicate names reachable in RTL and at 200
     await expect(last.getByRole("link")).toContainText("000059");
     await expect(last.getByRole("link")).toHaveAttribute("title", title);
     const invite = last.getByRole("button");
-    await invite.click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(invite).toHaveAccessibleDescription(title + " 000059");
+    await invite.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toHaveAccessibleDescription(title + " · 000059");
+    await expect(dialog.getByRole("textbox")).toHaveCount(0);
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await page.keyboard.press("Escape");
     await expect(invite).toBeFocused();
     await expect(invite).toBeInViewport();

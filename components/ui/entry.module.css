@@ -5,6 +5,7 @@
   --forest: #a43e1b;
   --paper: #fffbf2;
   --line: #77563a36;
+  --field-edge: #96775e;
   color: var(--ink);
   font:
     16px/1.5 var(--sans),
@@ -69,7 +70,7 @@
 .panel input {
   width: 100%;
   min-width: 0;
-  border: 1px solid #80573d63;
+  border: 1px solid var(--field-edge);
   padding: 13px 14px;
   border-radius: 15px;
   background: var(--paper);
@@ -192,6 +193,11 @@
 }
 .dialog h2 {
   font-size: 34px;
+}
+.invitePlace {
+  font-weight: 650;
+  color: var(--rust);
+  overflow-wrap: anywhere;
 }
 .dialog {
   margin: auto;
@@ -452,7 +458,7 @@
 .access .inputWrap input,
 .access button[data-variant="field"] {
   background: #fffdf7;
-  border: 1px solid #77563a55;
+  border: 1px solid var(--field-edge);
   color: var(--ink);
   border-radius: 16px;
   padding: 14px 16px;

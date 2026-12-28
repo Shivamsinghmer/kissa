@@ -5,16 +5,21 @@ import { useApp } from "../i18n/AppProviders";
 import s from "../ui/entry.module.css";
 export function InviteDialog({
   roomId,
+  roomTitle,
+  showSuffix,
   client,
   onClose,
 }: {
   roomId: string;
+  roomTitle?: string;
+  showSuffix?: boolean;
   client: KissaClient;
   onClose: () => void;
 }) {
   const { api, t, lang, dir } = useApp();
   const dialog = useRef<HTMLDialogElement>(null),
-    field = useRef<HTMLInputElement>(null);
+    field = useRef<HTMLInputElement>(null),
+    createButton = useRef<HTMLButtonElement>(null);
   const [link, set] = useState<Invite>(),
     [status, say] = useState(""),
     [busy, wait] = useState(false);
@@ -27,6 +32,12 @@ export function InviteDialog({
       if (trigger instanceof HTMLElement) trigger.focus();
     };
   }, []);
+  // The focused action is removed when the link is created or revoked.
+  // Leave focus alone if the user has already moved to Close.
+  useEffect(() => {
+    if (busy || !dialog.current?.open || dialog.current.contains(document.activeElement)) return;
+    (link ? field.current : createButton.current)?.focus();
+  }, [busy, link]);
   async function generate() {
     if (busy) return;
     wait(true);
@@ -71,6 +82,7 @@ export function InviteDialog({
       dir={dir}
       lang={lang}
       aria-labelledby="invite-title"
+      aria-describedby={roomTitle ? "invite-place" : undefined}
       className={s.dialog}
       onCancel={(e) => {
         e.preventDefault();
@@ -82,6 +94,12 @@ export function InviteDialog({
     >
       <div className={s.panel}>
         <h2 id="invite-title">{t.share}</h2>
+        {roomTitle && (
+          <p id="invite-place" className={s.invitePlace}>
+            <bdi>{roomTitle}</bdi>
+            {showSuffix && <> · <bdi dir="ltr">{roomId.slice(-6)}</bdi></>}
+          </p>
+        )}
         <p>{t.oneUse}</p>
         {client.mode === "fixture" && <p>{t.sameBrowser}</p>}
         {link ? (
@@ -105,7 +123,7 @@ export function InviteDialog({
             )}
           </>
         ) : (
-          <button disabled={busy} className={s.primary} onClick={generate}>
+          <button ref={createButton} disabled={busy} className={s.primary} onClick={generate}>
             {t.makeLink}
           </button>
         )}
