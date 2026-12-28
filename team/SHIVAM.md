@@ -1,5 +1,13 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Private editor access follow-up
+
+The local preview previously had Supabase credentials with shared layouts disabled. Verified the family layout function and authenticated grant, then enabled `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS=1` and `NEXT_PUBLIC_KISSA_REALTIME=1` in ignored local configuration and rebuilt. Both flags must be present at build and runtime for this configuration. No database changes. `components/studio/room/RoomEditor.tsx` now hides unavailable manual editing and offers reload for read-only views. Membership checks remain server-side.
+
+The combined production build, 236 unit tests and both guided editor Playwright cases passed. In the signed-in local preview the room showed Shared room, the setting selector, microphone, description and manual editing. No edits were submitted to the user's room. Check legacy read-only rooms separately before release.
+
+X draft — “Our latest Kissa preview lets family members start with a spoken detail or open the manual editor. We also fixed the misleading edit button on read-only rooms.” Unsent. Sarvam social claim pending a public post. Project update pending release and approval. No points claimed.
+
 ## Personalised home preview · feat/shivam-guided-home
 
 In private rooms, `RoomEditor.tsx` and `FamilyPlan.tsx` begin with no assigned rooms. The city option shows the Kissa city render. The furnished example stays behind manual editing. `lib/placement/guidedHome.ts` matches supported objects and room labels locally. Optional Sarvam processing uses the existing memory endpoint for speech and free-form layout interpretation. Recording requires permission. Check the editable transcript before previewing. An unsupported or unchanged description gets a correction prompt.

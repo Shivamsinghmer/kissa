@@ -118,7 +118,7 @@ function Editor({
   const [saved, setSaved] = useState(false);
   const [backdrop, setBackdrop] = useState<Home["setting"]>("village");
   const [manual, setManual] = useState(false);
-  const simple = guided && !manual;
+  const simple = guided && (!manual || !state.room?.canEdit);
   const [arrival, setArrival] = useState<{ id: string; tab: "stories" | "questions" }>();
   const [id, select] = useState<string | null>(null);
   const [walk, tour] = useState<number | null>(null);
@@ -522,7 +522,9 @@ function Editor({
                       </>
                     )
                   ) : (
-                    t("Let’s build your home", "चलिए, अपना घर बनाएँ")
+                    editable
+                      ? t("Let’s build your home", "चलिए, अपना घर बनाएँ")
+                      : t("This room is empty.", "यह कमरा खाली है।")
                   )}
                 </h1>
               </div>
@@ -592,9 +594,15 @@ function Editor({
           >
             {simple && !locked && <>
               {saved && <p className={styles.saved} role="status">{t("Home saved. You can add a memory now.", "घर सहेज लिया। अब आप अपनी यादें जोड़ सकते हैं।")}</p>}
-              <Prompt text={!floor
+              {!editable && (
+                <div className={styles.plan}>
+                  <p role="status">{t("Read only", "केवल देखें")}</p>
+                  <button onClick={reload}>{t("Reload room", "कमरा फिर खोलें")}</button>
+                </div>
+              )}
+              {(editable || !!floor) && <Prompt text={!floor
                 ? t("Where was your home?", "आपका घर कहाँ था?")
-                : t("What would you like to do?", "आप क्या करना चाहेंगे?")} />
+                : t("What would you like to do?", "आप क्या करना चाहेंगे?")} />}
               {!!targets.length && <MemoryIndex targets={targets.map(item => {
                 const obj = objects.find(o => o.id === item.id);
                 return obj ? { ...item, title: label(obj) } : item;
@@ -886,7 +894,7 @@ function Editor({
                 </fieldset>
               )}
             </>}
-            {guided && !locked && (
+            {guided && editable && !locked && (
               <button className={styles.switchMode} onClick={() => {
                 setManual(!manual);
                 toggle(false);
