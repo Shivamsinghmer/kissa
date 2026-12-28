@@ -194,6 +194,8 @@ A fresh 1280 px Chrome profile exercised all 23 menu choices, focus return, dire
 
 ## December 28 · Test the whole route
 
+[Day 4 checks](../TESTING.md#day-4-release-evidence) now target the dashboard card by title before pressing Invite. The outgoing room has its own Invite button during navigation. All three focused keyboard runs passed. Janvi’s [voice session](../tests/usability/2026-12-28-family-session.md) does not establish first-time onboarding. See the [current social credit total](../TASKS.md#day-4-x-posts) before using any draft.
+
 - [x] Check landing through guest join at 390 and 1280 pixels, 200% reflow, touch targets, labels, keyboard navigation, contrast, reduced motion and long dashboard scrolling. See the device and fixture evidence below.
 - [ ] Run the onboarding journey with someone unfamiliar with Kissa. Note where they hesitate without collecting private details. Give Janvi a short list of usability issues and retest the critical ones.
 - [x] Supply fictional screenshots for the demo and check visible entry links. No new pages are planned on this branch.

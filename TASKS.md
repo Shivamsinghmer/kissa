@@ -14,8 +14,8 @@
 - [x] Published the [family walkthrough on X](https://x.com/ShivamSinghMer/status/2137466672105852989) with four screenshots from the live practice room. The fictional example goes from a Hindi house description to a question and reply on the bedroom wardrobe. All four images have alt text.
 - [x] Sarvam acknowledged the social post and the separate BRX Devs project update around 14:03 IST. The project form included the [repo](https://github.com/Shivamsinghmer/kissa), [live app](https://kissa-sage.vercel.app), [existing video](https://x.com/ShivamSinghMer/status/2136528289061847432) and all 11 previously credited products. Cowork remains a manual handoff. Do not submit this permalink again.
 - [x] Check the [Sarvam leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard). The Dec 28 update at 16:43 IST showed BRX Devs at rank 140 with 281 points, 4 build days and 11 products. Project score increased from 39/50 to 46/50 since 14:49.
-- [ ] Recheck social credits around 17:30 IST. Still 15 approved posts worth 60 points at 16:43. No additional posts or submissions today.
-- [x] Fix repeated 3D canvas recreation after Janvi’s report. [Motorola retest](team/SHIVAM.md#floor-plan-return) passed on a local build.
+- [x] The 17:30 IST check confirmed [five more approved posts](#day-4-x-posts), worth 20 points. No further claims today.
+- [x] [#64](https://github.com/Shivamsinghmer/kissa/pull/64) preserved the canvas and selected object through three switches in the [live practice editor](TESTING.md#day-4-release-evidence) on Motorola and desktop Chrome.
 - [ ] After deployment, repeat on Janvi’s device in the same browser mode. Check the walls, tree and selected object on each return.
 - [x] Recheck Anshika’s entry flow after [#62](https://github.com/Shivamsinghmer/kissa/pull/62). Hindi captions, English interface, Start a place and email focus passed on Motorola and fresh desktop Chrome.
 - [ ] Anshika to run a [consenting newcomer session](team/ANSHIKA.md#janvis-usability-handoff), hand anonymous issues to Janvi, retest blockers and supply her separate [review decision](REVIEW.md#decision-for-anshika--pending).
@@ -24,19 +24,29 @@
 
 ### Day 4 X posts
 
+[Sarvam leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) · BRX Devs · December 28, 2026. Times are IST.
+
+| Board snapshot | Rank | Points | Project | Approved posts | Social points |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 14:49 | 161 | 274 | 39/50 | 15 | 60 |
+| 16:43 | 140 | 281 | 46/50 | 15 | 60 |
+| 17:08 | 69 | 301 | 46/50 | 20 | 80 |
+
+The latest snapshot showed 6,427 builders, four build days and 11 credited products. The 27-point gain comprises seven project points and 20 social points. The [wall](https://www.sarvam.ai/year-end-hackathon/wall) displayed Dec 25 entries during the check. The five additional approvals are confirmed in aggregate. Individual Dec 28 URLs below are submission receipts.
+
 By 14:25 IST on Dec 28, [Shivam’s X account](https://x.com/ShivamSinghMer) had published all five Kissa posts. Each has live-site screenshots with alt text and a separate [social acknowledgment](HACKATHON.md#daily-x-checklist). Skip the suggested afternoon and evening slots. Do not resubmit these URLs.
 
 | Slot | Topic and evidence | X | Sarvam social claim |
 | --- | --- | --- | --- |
-| 1 | Describe the house, walk to the wardrobe and open the family reply | [Published](https://x.com/ShivamSinghMer/status/2137466672105852989) | Received, awaiting review |
-| 2 | [Interrupted approval](TESTING.md#day-4-public-device-check) | [Published](https://x.com/ShivamSinghMer/status/2137471316219539908) | Received, awaiting review |
-| 3 | [Android keyboard fix](https://github.com/Shivamsinghmer/kissa/pull/59) | [Published](https://x.com/ShivamSinghMer/status/2137471637813633077) | Received, awaiting review |
-| 4 | [Private voice note](TESTING.md#day-4-public-device-check) | [Published](https://x.com/ShivamSinghMer/status/2137472119466566130) | Received, awaiting review |
-| 5 | [Captions and refresh](https://github.com/Shivamsinghmer/kissa/pull/56) | [Published](https://x.com/ShivamSinghMer/status/2137472253730439454) | Received, awaiting review |
+| 1 | Describe the house, walk to the wardrobe and open the family reply | [Published](https://x.com/ShivamSinghMer/status/2137466672105852989) | Received, see aggregate above |
+| 2 | [Interrupted approval](TESTING.md#day-4-public-device-check) | [Published](https://x.com/ShivamSinghMer/status/2137471316219539908) | Received, see aggregate above |
+| 3 | [Android keyboard fix](https://github.com/Shivamsinghmer/kissa/pull/59) | [Published](https://x.com/ShivamSinghMer/status/2137471637813633077) | Received, see aggregate above |
+| 4 | [Private voice note](TESTING.md#day-4-public-device-check) | [Published](https://x.com/ShivamSinghMer/status/2137472119466566130) | Received, see aggregate above |
+| 5 | [Captions and refresh](https://github.com/Shivamsinghmer/kissa/pull/56) | [Published](https://x.com/ShivamSinghMer/status/2137472253730439454) | Received, see aggregate above |
 
 Posts 2 and 3 show the public practice room, including the mobile browser layout. Posts 4 and 5 use the fictional sample courtyard. The [device test notes](TESTING.md#day-4-public-device-check) document the separate private tests.
 
-Check the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) and [wall](https://www.sarvam.ai/year-end-hackathon/wall) around 17:30 IST. The existing project receipt covers this build. The receipt log needs no extra project submission. Hold the next X draft for Dec 29 and verify new evidence first.
+The existing project receipt covers this build. Hold the [voice-note draft](tests/usability/2026-12-28-family-session.md) and the 3D draft for review on Dec 29. No further X post, social claim or project update was sent.
 
 ## Dec 28 · Memories fixes
 
@@ -62,7 +72,7 @@ Check the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) an
 ### Dec 27 · 14:36 IST leaderboard
 
 - [x] [Dashboard retest](HANDOFF.md#dashboard-and-languages) passed in production after #52. The guest dashboard cleared without refocusing. The host retained access. The separate sign-in test confirmed profile isolation.
-- [x] [Day 4 preparation](team/SHIVAM.md#december-28--prepare-for-a-family-session) covered physical touch, camera reset, caption fit, local timing, asset bounds and a foliage check. The four-person run, access and quota confirmation and scheduled freeze remain open.
+- [x] [Day 4 preparation](team/SHIVAM.md#december-28--prepare-for-a-family-session) covered physical touch, camera reset, caption fit, local timing, asset bounds and a foliage check. Shivam subsequently confirmed access and quotas. The four-person run and scheduled freeze remain open.
 - [ ] Unsent X draft for the integration and device checks — “We tested Kissa on a Motorola. We could pick either charpai by touch, reset the camera and still tell them apart. A Hindi story fit on screen, and the marker stayed readable against the neem leaves.” Use the fictional screenshots in the device notes. Both Sarvam checks completed against credited entries. No new submission.
 
 - [x] [Sarvam](https://www.sarvam.ai/year-end-hackathon#leaderboard) showed BRX Devs at rank **30**, **269 points**, 11 products, three build days, 15 posts and a project score of 39/50. The live link, demo, README and ten Indian languages were credited together for 45 points. This supersedes the 11:52 snapshot below. Keep earlier receipts and do not resubmit.
@@ -283,10 +293,14 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 ## Day 4 · Dec 28
 - [x] Shivam · [Motorola room checks](team/SHIVAM.md#december-28--prepare-for-a-family-session) and [live two-device flow](TESTING.md#day-4-public-device-check). The production keyboard retest passed on Dec 28.
 - [x] Shivam · access and quotas confirmed, [five social claims received](#day-4-x-posts) and the separate return-visit question verified on Charpai 2 only.
-- [ ] Shivam · check approvals at 17:30 IST, lead the [rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required), fix any lost edits and record the freeze at 20:00 IST.
-- [ ] Nandi · verify 60-second playback expiry, contributor deletion and abandoned upload cleanup on the deployment. Check concurrent approvals, unauthorized deletes, revoked access and mocked quota failures. Report blockers and confirm who can approve edits.
-- [ ] Anshika · finish manual entry and join checks at 390 and 1280 px. Cover zoom, contrast, labels, keyboard, motion, touch targets, dashboard scrolling and links. Observe a first-time user, pass issues to Janvi, retest and supply safe demo screenshots.
-- [ ] Janvi · test physical phone recording with Nandi and consent. Observe a volunteer creating, correcting, attaching and asking about a memory. Record anonymous observations and retest results in `tests/usability/`. Prepare evidence and feedback without publishing private stories.
+- [x] Shivam · [Social credit check](#day-4-x-posts), [merged verification and production 3D test](TESTING.md#day-4-release-evidence).
+- [ ] Shivam · lead the [rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required), address any lost edits and record the freeze at 20:00 IST.
+- [x] Nandi · [Production checks](TESTING.md#production-verification) cover link expiry, contributor deletion, outsider denial and abandoned uploads. [#63](https://github.com/Shivamsinghmer/kissa/pull/63) adds narration in 11 languages.
+- [ ] Nandi · verify simultaneous approval attempts, report any remaining blockers and confirm who can approve edits.
+- [x] Anshika · [Entry checks and captures](team/ANSHIKA.md#demo-captures) cover mobile, desktop, reflow, keyboard, contrast, scrolling and invitations.
+- [ ] Anshika · observe a consenting newcomer during onboarding, share anonymous issues with Janvi and retest any blockers. Language review remains open.
+- [x] Janvi · [Two-phone voice and participant session](tests/usability/2026-12-28-family-session.md) documented with an unsent draft.
+- [ ] Janvi · share results with Nandi and Shivam. Retest the 3D return in the original browser mode.
 - [ ] All four · run the host and guest journey in a fresh room. Record remaining [review decisions](REVIEW.md) and any critical fixes. Leave the Dec 29 question unanswered until the return visit.
 
 ## Day 5 · Dec 29

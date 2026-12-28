@@ -4,7 +4,7 @@
 
 Work on `feat/connected-family` includes `app/studio.tsx`, the memory and recent-story routes, the room editor, walk and memory components, placement contracts and prompts. Review the new [migration](../supabase/migrations/202612280100_family_homes.sql) alongside [the matching fixture](../supabase/tests/family_homes.sql). The fixed village walk and measured courtyard use the same saved piece IDs. Selecting the same item upstairs or in another wing must open a different story.
 
-[Verification](../TESTING.md#family-home-verification) covers the practice path, signed service calls and local SQL. The live migration and two-account check passed on Dec 28 with the PR build. Check [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) for production deployment evidence. [Both Sarvam submissions](../TASKS.md#dec-28--connected-family-home) were acknowledged and await review.
+[Verification](../TESTING.md#family-home-verification) covers the practice path, signed service calls and local SQL. The live migration and two-account check passed on Dec 28 with the PR build. Check [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) for production deployment evidence. The [17:08 IST leaderboard](../TASKS.md#day-4-x-posts) showed 301 points, rank 69 and 20 approved posts. Dec 28 outreach is complete.
 
 ## Household collection
 
@@ -231,7 +231,7 @@ Janvi saw incomplete walls and foliage for about ten seconds in a shared courtya
 
 On a Motorola Edge 70 Fusion at 452 × 854 over USB, the three local returns measured 332, 317 and 322 ms before the change and 22, 15 and 17 ms after. The probe measured from the 3D click to the animation frame following visibility of a sized canvas. It does not measure final GPU paint. The new touch run kept one canvas with no context loss. Desktop Chrome at 980 × 1690 also kept the canvas through three switches. Both showed the complete courtyard and a kitchen entrance preview. Discard left revision 1 unchanged. Temporary storage and USB forwarding were removed.
 
-`npm run verify -- -- --workers=3` passed 229 unit tests, the production build and 100 browser tests. After deployment, repeat on Janvi’s device with the same browser mode. Select Neem tree, orbit, alternate Floor plan and 3D three times, then preview a kitchen entrance and discard. Record any missing surfaces, camera jump or lost selection. See the [held draft and submission checks](../TASKS.md#dec-28--connected-family-home).
+`npm run verify -- -- --workers=3` passed 229 unit tests, the production build and 100 browser tests. The [live retest](../TESTING.md#day-4-release-evidence) on `b386b19` kept the canvas on all three Motorola returns at 22, 18 and 17 ms. The separate ten-second observation passed. Repeat on Janvi’s device with the same browser mode. Select Neem tree, orbit, alternate Floor plan and 3D three times, then preview a kitchen entrance and discard. Record any missing surfaces, camera jump or lost selection. See the [held draft and submission checks](../TASKS.md#dec-28--connected-family-home).
 
 ### Four-person rehearsal still required
 

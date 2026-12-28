@@ -1,6 +1,6 @@
 # Kissa database: migrations, environment and rollback
 
-The shared Kissa project has all nine migrations as of Dec 26. The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
+The shared Kissa project has [11 verified migrations](../TESTING.md#day-4-public-device-check) as of Dec 28. The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
 
 ## Migration order
 
@@ -17,6 +17,8 @@ For an empty development project, apply these files in timestamp order.
 | 7 | `202612261300_editor_layouts.sql` | Complete layouts, pending preview, bounded undo, revision guard and proposal events. |
 | 8 | `202612261500_family_integrity.sql` | Preserve active membership on join, reject withdrawn members, check recording access, scope cleanup and deduplicate story, question and reply submissions. |
 | 9 | `202612261510_layout_geometry.sql` | Validate confirmed and pending footprints, openings and clearance on write. No backfill. |
+| 10 | `202612270100_named_markers.sql` | Named markers with stable object identity. |
+| 11 | `202612280100_family_homes.sql` | Shared family layouts and object targets across rooms and floors. |
 
 ## Preflight for existing layouts
 
@@ -110,7 +112,7 @@ The [earlier two-device trial](../team/SHIVAM.md#two-device-check--dec-26) cover
 
 The encrypted backup covered existing layouts, stories, recording metadata, function definitions, grants and Storage policies. Both prior layouts passed a preflight on an isolated copy. A transactional rehearsal rolled back cleanly before the live commit. The two original layouts, revisions, history and one pending preview matched the backup after rollout. The audio bucket remains private.
 
-The production server has `KISSA_AUDIO=1`. Only enable it on another environment after repeating the [live checks](../TESTING.md#production-verification). To suspend the API, turn off the flag and redeploy that environment. Existing signed links expire separately. The UI still needs the private recording consent and playback controls. Keep test identities and recording links out of public evidence.
+The production server has `KISSA_AUDIO=1`. Only enable it on another environment after repeating the [live checks](../TESTING.md#production-verification). To suspend the API, turn off the flag and redeploy that environment. Existing signed links expire separately. The [Dec 28 phone session](../tests/usability/2026-12-28-family-session.md) verified the recording, consent and playback controls. Keep test identities and recording links out of public evidence.
 
 ## Failed checks so far
 

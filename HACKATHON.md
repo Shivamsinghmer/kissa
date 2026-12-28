@@ -2,7 +2,7 @@
 
 ### Connected family home evidence
 
-The [Dec 28 X post](https://x.com/ShivamSinghMer/status/2137466672105852989) uses four screenshots from the [live practice room](https://kissa-sage.vercel.app/room/demo-home) and a fictional family exchange. Sarvam acknowledged the [social claim and project update](TASKS.md#dec-28--connected-family-home). Wait for review before recording points. See [the family walkthrough](FLOW.md#connected-family-home) and [verification notes](TESTING.md#family-home-verification) for the separate two-account test. Indus Cowork is a manual exchange. The TV and album display files locally.
+The [Dec 28 X post](https://x.com/ShivamSinghMer/status/2137466672105852989) uses four screenshots from the [live practice room](https://kissa-sage.vercel.app/room/demo-home) and a fictional family exchange. Sarvam acknowledged the [social claim and project update](TASKS.md#dec-28--connected-family-home). The [Dec 28 score log](TASKS.md#day-4-x-posts) shows rank 69 with 301 points at 17:08 IST, including a 46/50 project score and 80 points for 20 approved posts. The five additional approvals reached today’s limit. No resubmission is needed. See [the family walkthrough](FLOW.md#connected-family-home) and [verification notes](TESTING.md#family-home-verification) for the separate two-account test. Indus Cowork is a manual exchange. The TV and album display files locally.
 
 Use **BRX Devs** for the team, **Kissa** for the product and the same Luma account for every update.
 

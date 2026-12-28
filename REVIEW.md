@@ -2,6 +2,8 @@
 
 ## Connected family home · review pending
 
+Review the [Dec 28 release checks](TESTING.md#day-4-release-evidence) and [two-phone session](tests/usability/2026-12-28-family-session.md). The voice test covers a required written story and explicit consent. The storage checks cover expiry and removal separately. Each reviewer still needs to record their decision and the commit reviewed.
+
 - Check the [revision and object identity contract](ARCHITECTURE.md#family-home-revision-contract) against a pre-existing room. A floor with no house must remain readable. Confirm that no older client in use will reject a new house plan before enabling writes.
 - Follow [the walkthrough](FLOW.md#connected-family-home) as a host and a guest. Compare a pending house to its saved version, approve it, ask about the wardrobe and check the two radios separately.
 - Confirm the distinction between sharing a take with family and sending a clip for processing. Check the selected story excerpts, the Cowork export and the generated voice label. Review [the release test](TESTING.md#family-home-verification) before marking approval.

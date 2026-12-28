@@ -771,7 +771,9 @@ test("keyboard entry reaches a private invitation without exposing the place to 
   await title.fill("A fictional summer terrace");
   await title.press("Enter");
   await button(page, "My places").press("Enter");
-  await button(page, "Invite").press("Enter");
+  // The outgoing room also has an Invite button while the dashboard loads.
+  const place = page.getByRole("listitem").filter({ hasText: "A fictional summer terrace" });
+  await place.getByRole("button", { name: "Invite", exact: true }).press("Enter");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveAccessibleDescription("A fictional summer terrace");
   await button(page, "Create invitation").press("Enter");
