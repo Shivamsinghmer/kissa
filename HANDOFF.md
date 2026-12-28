@@ -2,9 +2,9 @@
 
 ### Dec 28 · Connected family home
 
-Local branch `feat/connected-family` starts at `db01e91`, including the caption and refresh changes. Follow [the family walkthrough](FLOW.md#connected-family-home), then [verification](TESTING.md#family-home-verification). The next release step is to review the new SQL migration with the team, deploy compatible readers, apply it to a test project and repeat the invitation, approval, voice, withdrawal and return flow with two accounts before production rollout.
+[PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. The family homes migration is applied and verified. The live two-account test passed against Supabase with the PR build. See [the walkthrough](FLOW.md#connected-family-home) and [verification](TESTING.md#family-home-verification). After deployment, verify the production alias against the merge commit and repeat the check on the public build.
 
-The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. No public release or outreach has occurred for this work. [Draft and checks](TASKS.md#dec-28--connected-family-home).
+The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The branch test did not send any outreach. [Draft and checks](TASKS.md#dec-28--connected-family-home).
 
 ### Dec 28 · Memories follow-up to #55
 

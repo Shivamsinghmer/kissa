@@ -4,7 +4,7 @@
 
 Work on `feat/connected-family` includes `app/studio.tsx`, the memory and recent-story routes, the room editor, walk and memory components, placement contracts and prompts. Review the new [migration](../supabase/migrations/202612280100_family_homes.sql) alongside [the matching fixture](../supabase/tests/family_homes.sql). The fixed village walk and measured courtyard use the same saved piece IDs. Selecting the same item upstairs or in another wing must open a different story.
 
-[Verification](../TESTING.md#family-home-verification) covers the practice path, signed service calls and local SQL. Production and live two-account testing of the new schema are pending. [Outreach](../TASKS.md#dec-28--connected-family-home) is queued only.
+[Verification](../TESTING.md#family-home-verification) covers the practice path, signed service calls and local SQL. The live migration and two-account check passed on Dec 28 with the PR build. Check [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) for production deployment evidence. [Outreach](../TASKS.md#dec-28--connected-family-home) is queued only.
 
 ## Household collection
 

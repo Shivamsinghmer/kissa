@@ -1410,6 +1410,16 @@ function Editor({
                             : locale === "en"
                               ? "No matching memory yet. Try a person or an object in this room."
                               : t("undescribed")}
+                        {answer.found && (
+                          <>
+                            <br />
+                            <span className="answer-source">
+                              {locale === "hi"
+                                ? "यह आँगन सिर्फ़ वही बताता है जो परिवार ने कहा था।"
+                                : "The room answers only from what your family actually recorded."}
+                            </span>
+                          </>
+                        )}
                       </p>
                     )}
             {voiceView && !recording && !busy && (

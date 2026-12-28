@@ -2,7 +2,7 @@
 
 ## Try the connected family home locally
 
-On `feat/connected-family`, open [the practice room](http://127.0.0.1:3000/room/demo-home). Choose **Describe your home → Try a Hindi example → Preview description**. Use **Walk preview → Build house** to change a room or add a floor, then return and **Keep changes**. Select the radio, open Memories and save a story. Reload, choose **Search this home** and search for a word from the story.
+Open [the practice room](http://127.0.0.1:3000/room/demo-home). Choose **Describe your home → Try a Hindi example → Preview description**. Use **Walk preview → Build house** to change a room or add a floor, then return and **Keep changes**. Select the radio, open Memories and save a story. Reload, choose **Search this home** and search for a word from the story.
 
 To start with an existing studio plan, choose **Continue with family · layout only** in the studio, create or open a place and choose **Preview studio plan**. Only standard pieces and the room configuration transfer. Stories, speech, marker labels and exact courtyard positions stay behind. The practice flow uses the current browser.
 

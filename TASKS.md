@@ -5,7 +5,9 @@
 - [x] Connect the studio, approved family house, walk, invitation entry point, private recording review, captions, questions and return visits.
 - [x] Add saved targets for the courtyard, household models, openings and furnished wings on both floors. Include bilingual prompts, recipes, letters, dated entries and on-device media references.
 - [x] Connect consented house interpretation, same-take speech tools, follow-up question review and home-wide story search. See [verification](TESTING.md#family-home-verification).
-- [ ] Review and deploy compatible readers, validate the migration on staging and verify the signed-in flow on two devices. Keep the version gate until the database advertises support.
+- [x] [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) preserves #56 and #57. The new migration passed rollback rehearsal, deployment and source comparison. The signed-in two-account check passed with the branch build. See [test evidence](TESTING.md#family-home-verification).
+- [ ] Confirm the production deployment and repeat the account check there. Two physical devices remain a separate manual check.
+- [ ] Follow-up X draft, unsent. “Kissa’s latest family test followed a radio story from recording to playback in another account. Withdrawing permission stopped new playback and kept the words. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” The same two held checks below apply.
 - [ ] X draft, unsent. “A radio in the courtyard and a radio upstairs can hold different family stories. In Kissa’s latest local build, we described a home in Hindi, walked to a wardrobe and reopened a family reply. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - [ ] Sarvam social claim, unsent. Wait for permission and a unique published link. Check the daily limit and claim once.
 - [ ] Sarvam project update, unsent. Attach deployment and two-member evidence after verification and authorization. No points or approvals are assumed.

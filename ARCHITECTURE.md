@@ -31,7 +31,7 @@ The house lives on the floor as an optional, strictly validated `home`. That kee
 
 The recent-stories route checks membership and restricts the result to active targets. Search considers up to 12 recent excerpts of at most 500 characters each. The browser sends numbered excerpts to Sarvam only after permission. Answers, recording paths, room IDs and object IDs are excluded. Private recordings use their existing bucket and withdrawal checks. Client-side WAV conversion for a dub leaves the original blob unchanged.
 
-Deploy compatible readers before enabling house proposals. Earlier readers reject unknown layout fields. Older databases still allow existing editor actions and hide shared house creation. No production schema or hosting changes were made for this branch.
+Deploy compatible readers before enabling house proposals. Earlier readers reject unknown layout fields. Older databases still allow existing editor actions and hide shared house creation. The production migration was verified on Dec 28. The [release test](TESTING.md#family-home-verification) exercised the new layout contract with live Supabase.
 
 Decision requested from the four participants in [REVIEW.md](REVIEW.md). Read [FLOW.md](FLOW.md) for the user journeys. The original [brief](PLAN.md) describes the target pilot.
 
