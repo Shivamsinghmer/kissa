@@ -40,11 +40,9 @@ export function FamilyPlan({
   first = false,
   draftRef,
   onSetting,
-  knownModels = [],
-  markerSlots = 0,
+  supportsMarkers = false,
 }: {
-  knownModels?: string[];
-  markerSlots?: number;
+  supportsMarkers?: boolean;
   guided?: boolean;
   privateEditor?: boolean;
   first?: boolean;
@@ -98,29 +96,36 @@ export function FamilyPlan({
     guided && !consent && !overLimit && text.trim()
       ? localDescription(text, base, lang)
       : null;
-  const recognised = matched
-    ? [
-        ...[matched.plan, matched.plan?.upper].flatMap((level, i) =>
-          level
-            ? wings.flatMap((side) => {
-                const room = level[side];
-                if (room === "none" || room === (i ? home.upper : home)?.[side])
-                  return [];
-                return [
-                  (i ? t("Upstairs", "ऊपर") + " · " : "") +
-                    t(rooms[room][0], rooms[room][1]),
-                ];
-              })
-            : [],
-        ),
-        ...(matched.features ?? []).map((feature) => featureName(feature, hi)),
-        ...matched.actions.map((a) => t(catalogue[a].en, catalogue[a].hi)),
-        ...(matched.households ?? [])
-          .filter((key) => !knownModels.includes(key))
-          .slice(0, markerSlots)
-          .map((key) => householdLabel("household:" + key, hi)),
-      ]
-    : [];
+  const recognised =
+    matched && !matched.tooLarge
+      ? [
+          ...[matched.plan, matched.plan?.upper].flatMap((level, i) =>
+            level
+              ? wings.flatMap((side) => {
+                  const room = level[side];
+                  if (
+                    room === "none" ||
+                    room === (i ? home.upper : home)?.[side]
+                  )
+                    return [];
+                  return [
+                    (i ? t("Upstairs", "ऊपर") + " · " : "") +
+                      t(rooms[room][0], rooms[room][1]),
+                  ];
+                })
+              : [],
+          ),
+          ...(matched.features ?? []).map((feature) =>
+            featureName(feature, hi),
+          ),
+          ...[...matched.actions, ...(matched.copies ?? [])].map((a) =>
+            t(catalogue[a].en, catalogue[a].hi),
+          ),
+          ...(matched.households ?? []).map((key) =>
+            householdLabel("household:" + key, hi),
+          ),
+        ]
+      : [];
   async function describe() {
     if (busy || overLimit || !text.trim()) return;
     const job = new AbortController();
@@ -130,15 +135,21 @@ export function FamilyPlan({
     try {
       const details =
         matched ?? (privateEditor ? localDescription(text, base, lang) : null);
+      if (details?.tooLarge) {
+        warn(
+          hi
+            ? "एक बार में कम चीज़ें जोड़ें।"
+            : "This preview is too large. Add a smaller group at a time.",
+        );
+        return;
+      }
       let actions = details?.actions ?? fixture(text);
       let plan = details ? details.plan : describeHome(text, base);
       let positions = details?.positions ?? [];
       const features = details?.features ?? [];
-      let newFeatures = features.filter(
-        (f) => !knownModels.includes(featureName(f, false)),
-      );
-      let models =
-        details?.households?.filter((key) => !knownModels.includes(key)) ?? [];
+      let newFeatures = [...features];
+      let copies = details?.copies ?? [];
+      let models = details?.households ?? [];
       if (consent && (live || guided)) {
         const body = new FormData();
         body.set("text", text);
@@ -165,6 +176,7 @@ export function FamilyPlan({
           positions = [];
           models = [];
           newFeatures = [];
+          copies = [];
         } else {
           if (result.home) plan = homeSchema.strict().parse(result.home);
           if (details?.actions.includes("pump") && !actions.includes("pump"))
@@ -186,23 +198,24 @@ export function FamilyPlan({
       positions = positions.filter(
         (p) => assets.includes(p.asset) || actions.includes(p.asset),
       );
-      if (privateEditor && newFeatures.length + models.length > markerSlots) {
+      if (
+        privateEditor &&
+        !supportsMarkers &&
+        (newFeatures.length || models.length || copies.length)
+      ) {
         warn(
           t(
-            "Choose fewer details. Remaining spaces for special rooms and objects",
-            "कुछ कम चीज़ें बताइए। ख़ास कमरों और चीज़ों के लिए बची जगह",
-          ) +
-            " · " +
-            markerSlots,
+            "This room needs an update to add objects.",
+            "चीज़ें जोड़ने के लिए कमरा अपडेट करें।",
+          ),
         );
         return;
       }
       const markers = [
         ...newFeatures.map((f) => featureName(f, hi)),
+        ...copies.map((a) => (hi ? catalogue[a].hi : catalogue[a].en)),
         ...models.map((key) => householdLabel("household:" + key, hi)!),
-      ]
-        .slice(0, markerSlots)
-        .map((label) => ({ id: crypto.randomUUID(), label }));
+      ].map((label) => ({ id: crypto.randomUUID(), label }));
       const arranged = houses && (positions.length > 0 || markers.length > 0);
       if (
         privateEditor &&
@@ -361,7 +374,16 @@ export function FamilyPlan({
             </div>
             {recognised.length > 0 && (
               <p className={s.detected}>
-                {t("Preview", "झलक")} · {recognised.join(" · ")}
+                {t("Preview", "झलक")} ·{" "}
+                {Array.from(
+                  recognised.filter((label): label is string => !!label).reduce(
+                    (counts, label) =>
+                      counts.set(label, (counts.get(label) ?? 0) + 1),
+                    new Map<string, number>(),
+                  ),
+                  ([label, count]) =>
+                    count > 1 ? `${count} × ${label}` : label,
+                ).join(" · ")}
               </p>
             )}
             <div className={s.speak}>

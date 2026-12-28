@@ -10,14 +10,17 @@ Describe a dining room, study, puja room, bathroom, toilet, storeroom or wash ar
 
 “Water well”, “kuan” and “कुआँ” place the well outside. Visiting it in the walk raises the pail. Mango trees and wells stay on the ground level. The hand pump has its own placement slot and lever. The seven loose pieces in **Everyday essentials** use the same miniature stands as the other household objects.
 
-Each extra room, mango tree, well or separate household piece uses one of the four named markers in a saved place. The guided view projects their existing IDs into the building or outside it. The manual floor editor retains the original marker coordinates. The builder reserves occupied wings. Labels are durable English or Hindi names. A different vocabulary, exact dimensions, arbitrary floor counts and more than three wings per level are outside this format.
+![Mango tree with arching leaf clusters, a ridged trunk and ripening fruit](mango.jpg)
 
-Regenerate all 17 GLBs in Blender 5.3 from the repository root with the first command. The remaining commands also regenerate the two review images.
+Each extra room, tree, well or loose object gets a stable marker ID in a saved home. Repeated pieces can be added from the room editor. Each section has up to three wings on each of two floors. When a floor or courtyard runs out of space, the editor allocates another section. Use **Home section** to move between them and **Add a room** for another furnished space. The guided view and walk project marker IDs into that section. The manual floor editor shows the original marker anchors. Model names are matched in English or Hindi. See [migration 12](../../../supabase/README.md) for shared homes.
+
+Regenerate all 17 GLBs in Blender 5.3 from the repository root with the first command. The remaining commands also regenerate the review images.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P components/scene/models/everyday.py
 blender -b --factory-startup --python-exit-code 1 -P components/scene/models/everyday.py -- components/scene/models/everyday.jpg
 blender -b --factory-startup --python-exit-code 1 -P components/scene/models/everyday.py -- components/scene/models/kuan.jpg --well
+blender -b --factory-startup --python-exit-code 1 -P components/scene/models/everyday.py -- components/scene/models/mango.jpg --mango
 ```
 
 ## Household objects and childhood games
@@ -38,7 +41,7 @@ The rows match the picker, left to right. The sheet scales each object for inspe
 | Music and courtyard | Tabla, dholak, carrom board, clay gullak, woven moorha, hand chakki |
 | Childhood games | Badminton rackets and shuttle, cricket bat and ball, kite and firki, football, gilli danda, kanche and pouch |
 
-The games are keepsakes for stories. Each set is one placeable GLB. The existing four named marker slots are shared with custom labels. Furniture can block a placement site. Shared rooms require `markerVersion: 1`. The walk and courtyard renderers resolve the English or Hindi name through the [catalogue](../../../lib/placement/household.ts). Other interface languages use the English names. Exact matches on older named markers also show the model. Keep these names stable when editing translations. The stored ID still anchors memories. An unrecognized label or a failed load leaves the regular marker intact. No room migration is required.
+The games are keepsakes for stories. Each set is one placeable GLB. Only the standalone demo uses four fixed placement sites. Saved homes allocate additional sites automatically. Shared rooms require `markerVersion: 1`. The walk and courtyard renderers resolve the English or Hindi name through the [catalogue](../../../lib/placement/household.ts). Other interface languages use the English names. Exact matches on older named markers also show the model. Keep these names stable when editing translations. The stored ID still anchors memories. An unrecognized label or a failed load leaves the regular marker intact. Shared homes use migration 12 for extra sections.
 
 ### Regenerate the 42 models
 

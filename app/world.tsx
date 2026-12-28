@@ -332,7 +332,7 @@ export default function World({
                   <planeGeometry args={[item.size[0], item.size[2]]} />
                 </mesh>
               )}
-              {feature ? <HomeFeature kind={feature.kind}/> : item.asset === "marker" ? (
+              {feature ? <HomeFeature side={feature.side} kind={feature.kind}/> : item.asset === "marker" ? (
                 <MemoryMarker label={item.label} />
               ) : opening ? (
                 <RoomWall wall={item} opening={opening} hi={hi} />

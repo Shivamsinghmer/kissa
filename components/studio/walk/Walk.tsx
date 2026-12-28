@@ -330,7 +330,7 @@ export default function Walk({
                     if (!keys.current.drag && !draft && !active) walk(o, o);
                   }}
                 >
-                  {feature ? <HomeFeature kind={feature.kind} active={acting}/> : o.asset === "marker" ? (
+                  {feature ? <HomeFeature side={feature.side} kind={feature.kind} active={acting}/> : o.asset === "marker" ? (
                     <MemoryMarker label={o.label} />
                   ) : "name" in o ? (
                     <Neighbor

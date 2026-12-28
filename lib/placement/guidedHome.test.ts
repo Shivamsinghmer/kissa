@@ -193,8 +193,8 @@ test("explicit rooms and outdoor mango survive approval serialization on separat
         upper: { left: "living", back: "bedroom", right: "none" },
       },
       assets: [],
-    }),
-  ).toBeNull();
+    })?.find((o) => o.asset === "marker" && o.section === 1)?.id,
+  ).toBe(markers[2].id);
 });
 
 test("other tree species, explicit hall directions and negated models stay distinct", () => {

@@ -238,3 +238,52 @@ test("microphone requires consent and leaves the transcript editable before prev
     "Neem tree",
   );
 });
+
+test("a larger family home keeps extra sections after reload and a subsequent edit", async ({
+  page,
+}) => {
+  test.setTimeout(100000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click({ timeout: 14000 });
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("sections@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link", { name: "Create a place" }).click();
+  await page.getByLabel("Place name").fill("Garden home");
+  await press("Create a place");
+  await page
+    .getByLabel("What do you remember?")
+    .fill(
+      "6 bedrooms. Upstairs 4 bathrooms and a study. A mango tree and a well, a bucket, a stool, a water tap, a cooler and a lota.",
+    );
+  await press("Show me a preview");
+  const sections = page.getByLabel("Home section", { exact: true });
+  await expect(sections).toBeVisible();
+  await sections.selectOption("1");
+  await expect(
+    page.getByText(/Left · Bedroom.*Back · Bedroom.*Right · Bedroom/),
+  ).toBeVisible();
+  await press("Upper floor");
+  await expect(
+    page.locator("small").filter({ hasText: /Upstairs.*Bathroom.*Study/ }),
+  ).toBeVisible();
+  await press("Keep changes");
+  await expect(page.getByLabel("Add a room", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(sections).toBeVisible();
+  await page.getByLabel("Add a room", { exact: true }).selectOption("dining");
+  await expect(sections).toHaveValue("2");
+  await expect(page.getByText(/Left · Dining room/)).toBeVisible();
+  await press("Keep changes");
+  await page.reload();
+  await sections.selectOption("2");
+  await expect(page.getByText(/Left · Dining room/)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.body.scrollWidth))
+    .toBe(390);
+});

@@ -15,6 +15,7 @@ export const markerSchema = z.strictObject({
   size: z.tuple([z.literal(0.6), z.literal(1), z.literal(0.6)]),
 });
 export const roomMarkerSchema = markerSchema.extend({
+  section: z.number().int().positive().optional(),
   id: z.uuid(),
   x: z.number().min(-12).max(12),
   z: z.number().min(-12).max(12),

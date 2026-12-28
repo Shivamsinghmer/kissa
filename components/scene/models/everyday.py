@@ -113,11 +113,16 @@ def laundry():
     tube(dark,[(-1.51,.52,2.22),(1.51,.52,2.22)],.008)
     for i,c in enumerate([cream,blue,marigold,turq]):
         x=-1.075+i*.713
-        box(c,x,.493,1.777,.628,.05,.922)
+        # Suspending the fabric between two pins gives each hem a slight sag.
+        for k in range(16):
+            u=(k-7.5)/8
+            depth=.476+.026*cos(u*10+i)
+            sag=.045*(1-u*u)
+            box(c,x+u*.314,depth,1.777-sag,.044,.048,.922,.012,n=1)
+            for z in [1.365,1.416]:
+                box(linen,x+u*.314,depth-.026,z-sag,.044,.01,.017,.003,n=1)
         for dx in [-.231,.231]:
             box(cane,x+dx,.451,2.211,.042,.042,.124)
-        for z in [1.365,1.416]:
-            box(rust,x,.46,z,.62,.017,.024)
     bucket(.08,-.33)
     save("laundry")
 
@@ -131,6 +136,17 @@ def wet_rooms():
     tap(.632,.802)
     tube(steel,[(.632,.697,.86),(.632,.697,2.136),(.632,.162,2.136)],.029)
     disk(steel,.632,.162,2.065,.179,.072)
+    disk(stone,.632,.162,2.055,.157,.012)
+    for i in range(15):
+        disk(steel,.632+.119*cos(i*tau/15),.162+.119*sin(i*tau/15),2.048,.012,.009,8)
+    tube(steel,[(1.07,.731,1.75),(1.07,.55,1.75),(1.46,.55,1.75),(1.46,.731,1.75)],.019)
+    for i in range(10):
+        x=1.103+i*.035
+        box(denim,x,.523,1.413,.039,.044,.696,.007,n=1)
+        box(cream,x,.497,1.172,.037,.01,.037,.002,n=1)
+    disk(stone,.394,-.437,.012,.101,.016)
+    for i in range(-3,4):
+        box(steel,.394+i*.021,-.437,.023,.011,.138,.005,.002,n=1)
     box(teal,-.807,-.482,.019,1.141,.51,.036)
     save("bathroom")
     tiles()
@@ -239,24 +255,120 @@ def puja():
     save("puja")
 
 def mango():
-    disk(sage,0,0,0,1.029,.039)
-    tube(teak,[(0,0,.03),(.074,0,.835),(-.052,.08,1.671),(.1,0,3.213)],
-         [.27,.197,.183,.072],12)
+    # Deterministic branching, compound sprays and folded lanceolate leaves.
+    from random import Random
+    rng = Random(215)
+    rand = rng.uniform
+    bark = ["4a3327","61432c","73513c","392c23","533725"]
+    foliage = ["183f20","235322","346922","406d22","497d2b",
+               "699032","749939","829b35","8da73e"]
+    up = Vector((0,0,1))
+
+    def limb(points, widths, sides=8):
+        pts = [Vector(p) for p in points]
+        rings = []
+        ref = Vector((1,0,0))
+        for j,p in enumerate(pts):
+            axis = (pts[min(j+1,len(pts)-1)] - pts[max(j-1,0)]).normalized()
+            ref = (ref - axis * ref.dot(axis)).normalized()
+            cross = axis.cross(ref)
+            rings.append([p+(ref*cos(a*tau/sides)+cross*sin(a*tau/sides))*widths[j]*
+                          rand(.86,1.13) for a in range(sides)])
+        for ring in rings:
+            for point in ring:
+                point.z=max(0,point.z)
+        for i in range(sides):
+            tone = rng.choice(bark)
+            for j in range(len(rings)-1):
+                u,v=rings[j:j+2]
+                k=(i+1)%sides
+                kit.mesh(tone,[u[i],u[k],v[k],v[i]],[(0,1,2,3)])
+
+    def spray(p,a):
+        for j in range(11):
+            az = a + j*2.4
+            reach=Vector((cos(az),sin(az),0))
+            normal=Vector((-sin(az),cos(az),0))
+            length=rand(.27,.49)
+            bend=rand(-.58,.32)
+            tip=p+(reach*.89+up*bend)*length
+            across=(normal+up*rand(-.8,.8))*.108*length
+            tone=min(8,max(0,int((p.z-2)*2+rand(0,4))))
+            points=[p]
+            for progress,spread in [(.24,.79),(.53,1),(.77,.65)]:
+                mid=p.lerp(tip,progress)+up*length*(progress*(1-progress)*.86)
+                points.extend([mid-across*spread,mid+up*.012,mid+across*spread])
+            points.append(tip)
+            faces=[(0,1,2),(0,2,3),(7,10,8),(8,10,9)]
+            for v in [1,2,4,5]:
+                faces.append((v,v+3,v+4,v+1))
+            kit.mesh(foliage[tone],points,faces)
+            kit.mesh(foliage[max(0,tone-2)],points,[tuple(reversed(f)) for f in faces])
+
+    def fruit(p):
+        for j in range(rng.randint(2,4)):
+            a=tau*j/3
+            stem=p+Vector((.115*cos(a),.114*sin(a),-rand(.25,.53)))
+            tube("70702e",[p,stem],.009,5)
+            # A mango's shoulder is rounder than its tapering beak.
+            scale=rand(.82,1.12)
+            tones=rng.choice([("a1ab38","d6b82d","f6bb27"),("b5ab31","efa32b","eb811e"),
+                              ("608031","829730","aaa72b")])
+            rings=[]
+            for height,radius,skew in [(0,.018,0),(-.043,.076,.003),(-.12,.091,.016),
+                                       (-.211,.065,.035),(-.26,.008,.068)]:
+                rings.append([stem+Vector((radius*cos(i*tau/9)+skew,.84*radius*sin(i*tau/9),height))*scale
+                              for i in range(9)])
+            for n in range(4):
+                u,v=rings[n:n+2]
+                kit.mesh(tones[min(2,n)],u+v,[(i,i+9,9+(i+1)%9,(i+1)%9) for i in range(9)])
+    limb([(0,0,.038),(.04,-.03,.21),(.08,.02,.65),(.02,.068,1.1),
+          (-.115,.052,1.58),(.026,.069,2.09),(.1,0,2.87)],
+         [.32,.262,.21,.19,.197,.136,.061],15)
+    lathe("715238",(0,0,0),[(0,0),(.72,0),(.62,.032),(.45,.076),(.26,.115),(0,.116)],23)
     for j in range(9):
-        a=tau*j/9
-        x,y=cos(a),sin(a)
-        z=2.69+.247*sin(a*3)
-        tube(teak,[(0,0,1.29),(x*.682,y*.682,1.972),(x*1.12,y*1.12,z)],
-             [.144,.09,.037],9)
-        tube(teak,[(0,0,.57),(.252*x,.252*y,.144),(.66*x,.66*y,.035)],
-             [.116,.133,.025],7)
-        bead([leaf,"6d932c","315c28"][j%3],x,y,z,.963,.854)
-        bead("76a337",.682*x,.682*y,z+.602,.798)
-        for k in [-1,0,1]:
-            dx,dy,dz=x*1.632-.232*y*k,y*1.632+.232*x*k,z-.873+.127*k*k
-            tube(leaf,[(dx,dy,dz),(dx,dy,dz+.386)],.012,6)
-            bead("ffae1a" if k==0 else "f2ce47",dx,dy,dz,.099,1.52)
-    bead("548023",0,0,3.437,.942)
+        a=j*tau/9+rand(-.16,.16)
+        r=Vector((cos(a),sin(a),0))
+        t=Vector((-r.y,r.x,0))
+        limb([up*rand(.43,.69),r*.19+up*.212,r*.34+t*.049+up*.105,
+              r*.45+t*rand(-.045,.06)+up*.073,r*rand(.55,.71)+up*.026],
+             [.107,.111,.069,.033,.007],8)
+    for i in range(34):
+        a=i*2.4
+        r=Vector((cos(a),sin(a),0))
+        start=r*rand(.42,.71)+up*.024
+        for j in range(5):
+            axis=Vector((cos(a+j),sin(a+j),0))
+            tip=start+axis*.073+up*rand(.072,.21)
+            kit.mesh(rng.choice(foliage[2:7]),[start-axis.cross(up)*.014,start+axis.cross(up)*.014,tip],
+                     [(0,1,2)])
+    for i in range(27):
+        a=i*tau/27
+        r=Vector((cos(a),sin(a),0))
+        tube(rng.choice(bark),[r*.26+up*.235,Vector((.08,.02,.65))+r*.207,
+             Vector((.02,.068,1.1))+r*.191,Vector((-.115,.052,1.58))+r*.186],
+             [.011,.009,.014,.004],4)
+    for j in range(13):
+        a=j*2.4
+        r=Vector((cos(a),sin(a),0))
+        t=Vector((-sin(a),cos(a),0))
+        h=1.43+j*.1
+        base=Vector((-.056,.04,h))
+        length=rand(1.19,1.52) if j<8 else rand(.4,1.02)
+        fork=base+r*length*.58+t*rand(-.25,.25)+up*rand(.46,.81)
+        end=base+r*length+up*rand(.92,1.28)
+        limb([base,base+r*.24+up*.225,fork,end],[.107,.093,.061,.022])
+        for k in range(5):
+            origin=end if k<3 else fork
+            tip=origin+t*(k-2)*.28+r*rand(-.21,.27)+up*rand(-.13,.45)
+            tube(bark[0],[origin,tip],[.034,.009],5)
+            spray(tip,a)
+            for sign in [-1,1]:
+                bud=tip+t*sign*.21+r*rand(-.22,.26)+up*rand(-.28,.24)
+                tube(bark[1],[tip,bud],[.016,.006],4)
+                spray(bud,a+sign*1.25)
+            if j<9 and k==1:
+                fruit(tip)
     save("mango")
 
 
@@ -290,7 +402,17 @@ def handpump():
          [.031,.043,.038,.031,.027],12)
     tube(rust,[(.558,0,1.093),(.636,0,.887)],.043)
     bead(rust,.636,0,.887,.043)
+    for i in range(5):
+        tube(dark,[(.561+i*.014,0,1.089-i*.037),(.565+i*.014,0,1.08-i*.037)],.045)
     kit.part("Lever",pivot)
+    # Cast-iron mounting plate, galvanized collars and a ribbed grip.
+    for z in [.313,.343,.67,.698]:
+        hoop("263939",(x,0,z),.09,.006,18)
+    for z in [.19,.317]:
+        hoop(gold,(-.35,0,z),.13+(z-.19)*.24,.006)
+    for j in range(4):
+        disk(steel,.158+.126*cos(j*pi/2),.126*sin(j*pi/2),.193,.012,.009,6)
+    kit.part("Fasteners")
     save("handpump")
 
 
@@ -353,7 +475,7 @@ def well():
                 for r in ([.611,.927] if cap else [.634,.866]):
                     for t in [a-.191,a+.191]:
                         verts.append((r*cos(t),r*sin(t),z))
-            kit.mesh(linen if cap else ochres[(i+j*3)%5],verts,
+            kit.mesh(["e1c6a0","dcc19b","efd3aa","d7b792"][i%4] if cap else ochres[(i+j*3)%5],verts,
                      [(0,1,3,2),(4,6,7,5),(0,2,6,4),(1,5,7,3),(0,4,5,1),(2,3,7,6)])
     for s in [-1,1]:
         x=s*.983
@@ -378,6 +500,11 @@ def well():
     tube(rope,[(.895,0,1.165)]+arc,.016)
     for i in range(5):
         hoop(rope,(.985,0,1.104+i*.033),.136,.016,16)
+    for side in [-1,1]:
+        for i in range(4):
+            box("613821",side*.983+(i-1.5)*.029,-.104,1.26,.003,.005,1.43+.101*i,.001)
+        for z in [.427,2.167]:
+            button(stone,side*.983,-.11,z,.022)
     kit.part("Stonework")
     tube(rope,[(-.207,0,.873),(-.207,0,2.073)],.016)
     kit.part("Rope",(-.207,0,2.073))
@@ -433,7 +560,7 @@ def catalogue(path, single=False):
 
 kit.OUT=base/"rooms"
 kit.OUT.mkdir(exist_ok=True)
-single="--well" in sys.argv
+single="--well" in sys.argv or "--mango" in sys.argv
 if not single:
     storage()
     wet_rooms()
@@ -444,7 +571,9 @@ if not single:
     handpump()
     essentials()
     kit.OUT=base/"rooms"
-if single or "--" not in sys.argv:
+if "--mango" in sys.argv:
+    mango()
+elif single or "--" not in sys.argv:
     well()
 if "--" in sys.argv:
     catalogue(Path(sys.argv[sys.argv.index("--")+1]).resolve(),single)

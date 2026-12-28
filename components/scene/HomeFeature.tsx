@@ -3,10 +3,16 @@ import { useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "./useReducedMotion";
 import { Suspense, useMemo } from "react";
 import { featureName, type Feature } from "../../lib/placement/homeFeatures";
-import { Boundary, useModel } from "./Artifact";
+import { centers, furnished } from "../../lib/placement/home";
+import { place } from "../../lib/placement/demo";
+import { Artifact, Boundary, useModel } from "./Artifact";
 import { MemoryMarker } from "./MemoryMarker";
 
-type Props = { kind: Feature["kind"]; active?: boolean };
+type Props = {
+  side?: Feature["side"];
+  kind: Feature["kind"];
+  active?: boolean;
+};
 function Finished({ kind, active }: Props) {
   const model = useModel("rooms/" + kind);
   const reduced = useReducedMotion();
@@ -27,7 +33,37 @@ function Finished({ kind, active }: Props) {
   return <primitive object={model} dispose={null} />;
 }
 
-export function HomeFeature({ kind, active }: Props) {
+export function HomeFeature({ kind, active, side }: Props) {
+  if (side && (kind === "living" || kind === "kitchen" || kind === "bedroom")) {
+    const [x, z] = centers[side];
+    const pieces = furnished(
+      {
+        setting: "village",
+        finish: "ochre",
+        left: "none",
+        right: "none",
+        back: "none",
+        [side]: kind,
+      },
+      place(["floor"]),
+    );
+    return (
+      <group position={[-x, 0, -z + (side === "back" ? 1 : 2)]}>
+        {pieces.map((o) =>
+          o.asset === "floor" || o.asset === "marker" ? null : (
+            <group key={o.id} position={[o.x, 0, o.z]} rotation-y={o.rotation}>
+              <Artifact item={o}>
+                <mesh position-y={o.size[1] / 2}>
+                  <boxGeometry args={o.size} />
+                  <meshStandardMaterial color="#ac6c37" />
+                </mesh>
+              </Artifact>
+            </group>
+          ),
+        )}
+      </group>
+    );
+  }
   const fallback = (
     <MemoryMarker label={featureName({ kind, upper: false }, false)} />
   );

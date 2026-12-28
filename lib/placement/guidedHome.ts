@@ -107,16 +107,48 @@ const down = /\b(downstairs|ground floor|ground level|neeche)\b|नीचे|भ
 const two =
   /(?:\b(?:2|two|do)|दो|२)\s+(?:\w+\s+)?(?:charpai|charpoy|khat|cot|bed\b|beds\b|चारपाई|चारपाइ|खाट|पलंग)/;
 const roomWords =
-  /\b(kitchens?|rasoi|bed\s?rooms?|living room|living area|sitting room|drawing room|lounge|hall|baithak)\b|रसोई|किचन|शयनकक्ष|बेडरूम|बैठक|हॉल|सोने का कमरा/gu;
+  /\b(kitchens?|rasoi|bed\s?rooms?|living rooms?|living areas?|sitting rooms?|drawing rooms?|lounges?|halls?|baithak)\b|रसोई|किचन|शयनकक्ष|बेडरूम|बैठक|हॉल|सोने का कमरा/gu;
 type Details = {
   actions: Scene;
+  copies?: Scene;
   plan: Home | null;
   positions?: Position[];
+  tooLarge?: boolean;
   households?: string[];
   features?: Feature[];
 };
+function howMany(prefix: string) {
+  const match = prefix.match(
+    /(?:\b(two|three|four|five|six|seven|eight|nine|ten|do|teen|\d+)|(दो|तीन|चार|पाँच|२|३))\s*$/,
+  );
+  if (!match) return 1;
+  const counts: Record<string, number> = {
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+    do: 2,
+    teen: 3,
+    दो: 2,
+    तीन: 3,
+    चार: 4,
+    पाँच: 5,
+    "२": 2,
+    "३": 3,
+  };
+  return counts[match[1] ?? match[2]] ?? Number(match[1]);
+}
 function parseDetails(input: string, base: Home): Details {
   const parts = input
+    .replace(
+      /\b(bathrooms|toilets|storerooms|studies|washrooms|puja rooms|dining rooms|store rooms|wash areas)\b/g,
+      (word) => (word === "studies" ? "study" : word.slice(0, -1)),
+    )
     .replace(/\b(?:water |garden )?taps?\b/g, "water tap")
     .replace(/\b(?:plastic |water )?buckets?\b/g, "bucket")
     .replace(/\b(?:water |bath )?mugs?\b/g, "water mug")
@@ -127,8 +159,11 @@ function parseDetails(input: string, base: Home): Details {
       /\b(hall|living room|sitting room|lounge)\s*,?\s+(?:which\s+)?(?:is|was)\s+(?:very\s+)?(big|large|spacious|huge|wide)\b/g,
       "$2 $1",
     )
-    .replace(/\b([1-3])\s*bhk\b/g, "$1 bedrooms, living room, kitchen")
-    .replace(/\b(one|two|three|1|2|3)-(bedrooms?)\b/g, "$1 $2")
+    .replace(/\b([1-9]\d*)\s*bhk\b/g, "$1 bedrooms, living room, kitchen")
+    .replace(
+      /\b(one|two|three|four|five|six|seven|eight|nine|ten|\d+)-(bedrooms?)\b/g,
+      "$1 $2",
+    )
     .replace(
       /\b(bed|living|sitting|drawing)\s+room(s?)\b/g,
       (_, type: string, plural: string) =>
@@ -158,15 +193,20 @@ function parseDetails(input: string, base: Home): Details {
   const plan: Home = { ...(meta ?? base) };
   if (plan.upper) plan.upper = { ...plan.upper };
   const features: Feature[] = [];
+  // Bound work while typing a single description, independently of the saved home.
+  const batchSize = 5000;
+  let requestedRooms = 0;
+  let quantity = 1;
+  let tooLarge = false;
   function remember(feature: Feature) {
-    if (
-      !features.some(
-        (f) => f.kind === feature.kind && f.upper === feature.upper,
-      )
-    )
-      features.push(feature);
+    if (features.length + quantity > batchSize) {
+      tooLarge = true;
+      return;
+    }
+    for (let i = 0; i < quantity; i++) features.push(feature);
   }
   const actions: Scene = [];
+  const copies: Scene = [];
   const positions: Position[] = [];
   const add = (a: Scene[number]) => {
     if (!actions.includes(a)) actions.push(a);
@@ -202,6 +242,11 @@ function parseDetails(input: string, base: Home): Details {
         : x === "middle"
           ? "middle"
           : undefined;
+    quantity = howMany(
+      part.split(
+        /\b(?:bathroom|washroom|store ?room|toilet|dining|puja|pooja|study|wash area|mango trees?|wells?)\b|स्नानघर|भंडार|कुआँ/,
+      )[0],
+    );
     const side = x && x !== "middle" ? x : z === "back" ? "back" : undefined;
     if (
       /\b(?:dining(?:[ -]?(?:area|room|hall|table))?)\b|भोजन कक्ष|डाइनिंग/.test(
@@ -246,7 +291,7 @@ function parseDetails(input: string, base: Home): Details {
       "",
     );
     if (
-      /^(?:well|wells)$|\b(?:an?|our|the|old|stone|water|village|family|brick|near|outside|beside|big|deep|small) wells?\b|\bwells? (?:near|by|beside|at|in|outside|on|with)\b|\bku(?:a+n?|wa+n?|e+n?)\b|कु(?:आ[ँं]?|ंआ|ए[ँं]?|ँआ)/u.test(
+      /^(?:well|wells)$|\b(?:an?|our|the|old|stone|water|village|family|brick|near|outside|beside|big|deep|small|two|three|four|five|six|seven|eight|nine|ten|\d+) wells?\b|\bwells? (?:near|by|beside|at|in|outside|on|with)\b|\bku(?:a+n?|wa+n?|e+n?)\b|कु(?:आ[ँं]?|ंआ|ए[ँं]?|ँआ)/u.test(
         nouns,
       )
     )
@@ -271,11 +316,12 @@ function parseDetails(input: string, base: Home): Details {
           ? "bedroom"
           : "living";
       const prefix = part.slice(0, match.index);
-      const count = /(\b(?:two|2|do)|दो|२)\s*$/.test(prefix)
-        ? 2
-        : /(\b(?:three|3|teen)|तीन|३)\s*$/.test(prefix)
-          ? 3
-          : 1;
+      const count = howMany(prefix);
+      if (requestedRooms + count > batchSize) {
+        tooLarge = true;
+        continue;
+      }
+      requestedRooms += count;
       requests.push({
         wide:
           room === "living" &&
@@ -301,7 +347,16 @@ function parseDetails(input: string, base: Home): Details {
     }
     for (const [asset, pattern] of props) {
       if (!pattern.test(otherObjects)) continue;
-      const double = asset === "charpai" && two.test(part);
+      const requested = howMany(
+        otherObjects.slice(0, otherObjects.search(pattern)),
+      );
+      if (requested + copies.length > batchSize) {
+        tooLarge = true;
+        continue;
+      }
+      for (let i = asset === "charpai" ? 2 : 1; i < requested; i++)
+        copies.push(asset);
+      const double = asset === "charpai" && (two.test(part) || requested >= 2);
       const second = asset === "charpai" && /\bsecond\b|दूसरी/.test(part);
       add(asset);
       if ((double || second) && actions.filter((a) => a === asset).length < 2)
@@ -328,22 +383,38 @@ function parseDetails(input: string, base: Home): Details {
           ? "back"
           : wings.find((w) => level[w] === "none");
       if (free) level[free] = room;
+      else if (room !== "none") features.push({ kind: room, upper });
     }
     roomsChanged = true;
   }
   const found: string[] = [];
   for (const [, , entries] of households)
     for (const [key, en, hi] of entries) {
-      if (
-        new RegExp("\\b" + en.toLowerCase() + "\\b").test(clean) ||
-        clean.includes(hi.normalize())
-      )
-        found.push(key);
+      const matches = [
+        ...clean.matchAll(
+          new RegExp(
+            "\\b" + en.toLowerCase() + "s?\\b|" + hi.normalize(),
+            "gu",
+          ),
+        ),
+      ];
+      for (const match of matches) {
+        const count = howMany(clean.slice(0, match.index));
+        if (count + found.length > batchSize) {
+          tooLarge = true;
+          break;
+        }
+        for (let i = 0; i < count; i++) found.push(key);
+      }
     }
   return {
     actions,
     plan: meta || roomsChanged || !samePlan(plan, base) ? plan : null,
     ...(positions.length ? { positions } : {}),
+    ...(copies.length ? { copies } : {}),
+    ...(tooLarge || found.length + features.length + copies.length > batchSize
+      ? { tooLarge: true }
+      : {}),
     ...(features.length ? { features } : {}),
     ...(found.length ? { households: found } : {}),
   };

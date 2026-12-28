@@ -2,7 +2,12 @@ import { centers, type Home } from "./home";
 import type { DemoItem, NamedMarker } from "./markers";
 
 type Wing = keyof NonNullable<Home["upper"]>;
-type Kind = keyof typeof names;
+export const extraRooms = {
+  bedroom: ["Bedroom", "शयनकक्ष"],
+  living: ["Sitting room", "बैठक"],
+  kitchen: ["Kitchen", "रसोई"],
+};
+type Kind = keyof typeof names | keyof typeof extraRooms;
 export type Feature = { kind: Kind; upper: boolean; side?: Wing };
 const names = {
   dining: ["Dining room", "भोजन कक्ष"],
@@ -19,15 +24,16 @@ const names = {
 export const featureKinds = Object.keys(names) as Kind[];
 export type PlacedFeature = Feature & { item: NamedMarker };
 
+const labels = { ...names, ...extraRooms };
 export function featureName(feature: Feature, hi: boolean) {
   const prefix = feature.upper ? (hi ? "ऊपर · " : "Upstairs · ") : "";
-  return prefix + names[feature.kind][hi ? 1 : 0];
+  return prefix + labels[feature.kind][hi ? 1 : 0];
 }
 
 // The shared editor supports named landmarks with stable memory IDs. Only
 // these exact built-in names have a special model in a guided home.
 const features = new Map<string, Feature>();
-for (const kind of featureKinds) {
+for (const kind of Object.keys(labels) as Kind[]) {
   for (const upper of kind === "mango" || kind === "well"
     ? [false]
     : [false, true]) {
@@ -38,6 +44,17 @@ for (const kind of featureKinds) {
   }
 }
 export const featureFor = (label: string) => features.get(label.normalize());
+
+export function sectionPlan(home: Home, section: number): Home {
+  if (!section) return home;
+  const blank = { left: "none", back: "none", right: "none" } as const;
+  return {
+    setting: home.setting,
+    finish: home.finish,
+    ...blank,
+    ...(home.upper ? { upper: { ...blank } } : {}),
+  };
+}
 
 export function placeFeatures(home: Home, markers: NamedMarker[]) {
   // Occupancy for walls and navigation only. Never serialize this copy or
