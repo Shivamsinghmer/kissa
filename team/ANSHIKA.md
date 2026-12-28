@@ -109,7 +109,7 @@ Other paths you can create are `components/ui/`, `components/onboarding/`, `comp
 
 - [x] Open the current `/` first. Read the original browser tests. Ask Shivam when the global CSS scoping change is merging. Build your landing component with its own CSS module so it can be reviewed independently.
 - [x] Merge the redesigned entry flow and room editor. Automated checks cover desktop and mobile layouts in fresh browser contexts.
-- [ ] Repeat on a physical phone and a fresh desktop profile. Check focus, clipping, language selection and the transition from **Start a place** to login.
+- [x] Repeat on a physical phone and a fresh desktop profile. See the [Dec 28 retest](#entry-retest-and-review-evidence) for language selection, login, overflow and focus.
 - [ ] Collect consented volunteer descriptions alongside the synthetic cases. Include Hindi, English, Hinglish and another language with a fluent speaker. Keep private input out of Git. Record your [review](../REVIEW.md).
 - [x] Move today’s root rendering to `/demo`, make `/` the landing page and update every navigation in `e2e/studio.spec.ts` from `/` to `/demo`. Preserve all assertions. Do not duplicate the root with `app/(marketing)/page.tsx`. Keep the existing `Studio` props until a coordinated change lands.
 - [x] Build login and onboarding using a fixture adapter in your own folder while waiting for Nandi. Distinguish “email sent” from “session verified”. Support pasting a code, resend cooldown and expired-code recovery. Preserve the default export used by the current studio and keep imports that need keys out of the fixture render.
@@ -216,9 +216,25 @@ Use these fictional screens in sequence. Stop before generating an invitation on
 3. [Find it on the dashboard](../docs/review/entry/day4/dashboard-1280.jpg)
 4. [Confirm the host’s choice](../docs/review/entry/day4/invite-390.jpg) and [show the guest’s private join screen](../docs/review/entry/day4/join-390.jpg)
 
+### Entry retest and review evidence
+
+After [#62](https://github.com/Shivamsinghmer/kissa/pull/62), the [room fix branch](https://github.com/Shivamsinghmer/kissa/pull/64) left entry code unchanged. The local fixture build ran in fresh desktop Chrome at 980 × 1690 and in a temporary Motorola Chrome tab at 452 × 854. The caption picker set the current story to Hindi while the page stayed in English. **Start a place** opened login. The email field accepted focus and was in the viewport. Neither page had horizontal overflow. The first probe expected a particular story even though the gallery rotates. The repeat checked the selected caption language independently of the current slide.
+
+The full run passed 229 unit tests, the production build and 100 Chrome tests. Use these cases for the [pending decision](../REVIEW.md#decision-for-anshika--pending) on the wording people see.
+
+| Case | Evidence to inspect | Question for review |
+| --- | --- | --- |
+| Correct a transcript | [Edit a sample before saving](../e2e/memory-tools.spec.ts) | Can the speaker tell which words will be saved? |
+| Caption unavailable | [Keep the original on failure](../e2e/memories-room.spec.ts) | Is it clear that this is the original text? |
+| Voice sharing | [Separate transcription, upload consent and withdrawal](../e2e/private-audio.spec.ts) | Does the warning explain what happens to text and previously issued playback links? |
+
+Record the reviewer’s own decision and tested commit in REVIEW.md once supplied. Keep the [existing draft](#janvis-usability-handoff) on hold. No new social claim or project submission for this retest.
+
 ### Janvi’s usability handoff
 
 These are engineering observations. A first-time participant has not tested the flow yet.
+
+For each observed obstacle, record the step, what the person tried, whether they asked for help, whether it blocked completion and the retest outcome. Use a fresh practice profile for the repeat. A teammate’s report of a partial 3D render is tracked in [#64](https://github.com/Shivamsinghmer/kissa/pull/64) separately.
 
 | Risk | Retest |
 | --- | --- |
