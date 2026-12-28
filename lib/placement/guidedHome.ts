@@ -2,6 +2,7 @@ import { catalogue } from "../catalogue";
 import { assets, propose, type Scene } from "../scene";
 import { describeHome, wings, type Home, type Room } from "./home";
 import type { Position } from "./description";
+import { type Feature } from "./homeFeatures";
 import { households } from "./household";
 import guided from "../../messages/studio/guided.json";
 import labels from "../../messages/studio/room.json";
@@ -89,7 +90,10 @@ const props: [Position["asset"], RegExp][] = [
   ["radio", /\bradios?\b|रेडियो/],
   ["matka", /\b(matka|matki|water pot|ghada)\b|मटका|घड़ा|मटकी/],
   ["tulsi", /\b(tulsi|tulasi|holy basil)\b|तुलसी/],
-  ["pump", /\b(hand[ -]?pump|pump)\b|हैंडपंप|हैंड पंप|नलका/],
+  [
+    "pump",
+    /\b(hand[ -]?pumps?|pumps?|nalka|chapakal|chapa[ -]?kal)\b|हैंडपंप|हैंड पंप|हैण्डपम्प|चापाकल|नलका/,
+  ],
   ["trunk", /\b(trunk|storage chest|sandook|sanduk)\b|संदूक|बक्सा/],
   ["chair", /\b(chairs?|kursi)\b|कुर्सी/],
   ["lantern", /\b(lantern|la+lte+n)\b|लालटेन/],
@@ -109,9 +113,20 @@ type Details = {
   plan: Home | null;
   positions?: Position[];
   households?: string[];
+  features?: Feature[];
 };
 function parseDetails(input: string, base: Home): Details {
   const parts = input
+    .replace(/\b(?:water |garden )?taps?\b/g, "water tap")
+    .replace(/\b(?:plastic |water )?buckets?\b/g, "bucket")
+    .replace(/\b(?:water |bath )?mugs?\b/g, "water mug")
+    .replace(/\b(?:air |desert )?coolers?\b/g, "air cooler")
+    .replace(/\b(?:plastic )?stools?\b/g, "plastic stool")
+    .replace(/\bbed[ -]?r{1,2}o{1,2}m(s?)\b/g, "bedroom$1")
+    .replace(
+      /\b(hall|living room|sitting room|lounge)\s*,?\s+(?:which\s+)?(?:is|was)\s+(?:very\s+)?(big|large|spacious|huge|wide)\b/g,
+      "$2 $1",
+    )
     .replace(/\b([1-3])\s*bhk\b/g, "$1 bedrooms, living room, kitchen")
     .replace(/\b(one|two|three|1|2|3)-(bedrooms?)\b/g, "$1 $2")
     .replace(
@@ -142,6 +157,15 @@ function parseDetails(input: string, base: Home): Details {
   );
   const plan: Home = { ...(meta ?? base) };
   if (plan.upper) plan.upper = { ...plan.upper };
+  const features: Feature[] = [];
+  function remember(feature: Feature) {
+    if (
+      !features.some(
+        (f) => f.kind === feature.kind && f.upper === feature.upper,
+      )
+    )
+      features.push(feature);
+  }
   const actions: Scene = [];
   const positions: Position[] = [];
   const add = (a: Scene[number]) => {
@@ -153,6 +177,7 @@ function parseDetails(input: string, base: Home): Details {
     upper: boolean;
     room: Room;
     side?: (typeof wings)[number];
+    wide: boolean;
     count: number;
   }[] = [];
   for (const part of parts) {
@@ -178,8 +203,68 @@ function parseDetails(input: string, base: Home): Details {
           ? "middle"
           : undefined;
     const side = x && x !== "middle" ? x : z === "back" ? "back" : undefined;
+    if (
+      /\b(?:dining(?:[ -]?(?:area|room|hall|table))?)\b|भोजन कक्ष|डाइनिंग/.test(
+        part,
+      )
+    )
+      remember({ kind: "dining", upper: upstairs });
+    if (
+      /\b(?:study(?: room)?|home office|reading room)\b|पढ़ाई का कमरा|अध्ययन कक्ष/.test(
+        part,
+      )
+    )
+      remember({ kind: "study", upper: upstairs });
+    if (
+      /\b(?:(?:pooja|puja)(?!\s+thali)|mandir|prayer room|temple)\b|पूजा घर|पूजाघर|मंदिर/.test(
+        part,
+      )
+    )
+      remember({ kind: "puja", upper: upstairs });
+    if (
+      /\b(?:laundry|wash area|utility room|washing (?:area|machine))\b|धुलाई|वॉशिंग मशीन|कपड़े धोने की जगह/.test(
+        part,
+      )
+    )
+      remember({ kind: "laundry", upper: upstairs });
+    if (/\b(?:toilet|wc|latrine)\b|शौचालय/.test(part))
+      remember({ kind: "toilet", upper: upstairs });
+    if (
+      /\b(?:bath[ -]?room|wash[ -]?room|bath)\b|बाथरूम|स्नानघर|गुसलखाना/.test(
+        part,
+      )
+    )
+      remember({ kind: "bathroom", upper: upstairs });
+    if (
+      /\b(?:store|storage)[ -]?room\b|स्टोर\s*रूम|भंडार\s*(?:कक्ष|घर)/.test(
+        part,
+      )
+    )
+      remember({ kind: "storeroom", upper: upstairs });
+    const nouns = part.replace(
+      /\b(?:as well|well[ -](?:lit|ventilated|kept|built|maintained|stocked|furnished|designed|known|decorated|organised|organized))\b/g,
+      "",
+    );
+    if (
+      /^(?:well|wells)$|\b(?:an?|our|the|old|stone|water|village|family|brick|near|outside|beside|big|deep|small) wells?\b|\bwells? (?:near|by|beside|at|in|outside|on|with)\b|\bku(?:a+n?|wa+n?|e+n?)\b|कु(?:आ[ँं]?|ंआ|ए[ँं]?|ँआ)/u.test(
+        nouns,
+      )
+    )
+      remember({ kind: "well", upper: false });
+    const otherObjects = part.replace(
+      /\b(?:mango[ -]+trees?|aam ka ped)\b|आम\s*का\s*पेड़/gu,
+      () => {
+        remember({ kind: "mango", upper: false });
+        return "";
+      },
+    );
     const matches = Array.from(part.matchAll(roomWords));
     for (const match of matches) {
+      if (
+        match[0] === "hall" &&
+        /\bdining[ -]$/.test(part.slice(0, match.index))
+      )
+        continue;
       const room = /kitchen|rasoi|रसोई|किचन/.test(match[0])
         ? "kitchen"
         : /bed|बेड|शयन|सोने/.test(match[0])
@@ -192,6 +277,9 @@ function parseDetails(input: string, base: Home): Details {
           ? 3
           : 1;
       requests.push({
+        wide:
+          room === "living" &&
+          /\b(big|large|spacious|wide|huge)\b|बड़ा|बड़ी/.test(prefix),
         upper: upstairs,
         room,
         side: matches.length === 1 ? side : undefined,
@@ -212,7 +300,7 @@ function parseDetails(input: string, base: Home): Details {
       else add(side ?? "back");
     }
     for (const [asset, pattern] of props) {
-      if (!pattern.test(part)) continue;
+      if (!pattern.test(otherObjects)) continue;
       const double = asset === "charpai" && two.test(part);
       const second = asset === "charpai" && /\bsecond\b|दूसरी/.test(part);
       add(asset);
@@ -224,8 +312,9 @@ function parseDetails(input: string, base: Home): Details {
     }
   }
   // Explicit locations take priority over suggestions for unassigned rooms.
-  for (const { upper, room, side, count } of requests.sort(
-    (a, b) => Number(!!b.side) - Number(!!a.side),
+  for (const { upper, room, side, count, wide } of requests.sort(
+    (a, b) =>
+      Number(!!b.side) - Number(!!a.side) || Number(b.wide) - Number(a.wide),
   )) {
     const level = upper ? plan.upper! : plan;
     if (side) level[side] = room;
@@ -234,7 +323,10 @@ function parseDetails(input: string, base: Home): Details {
       n < count;
       n++
     ) {
-      const free = wings.find((w) => level[w] === "none");
+      const free =
+        wide && level.back === "none"
+          ? "back"
+          : wings.find((w) => level[w] === "none");
       if (free) level[free] = room;
     }
     roomsChanged = true;
@@ -252,6 +344,7 @@ function parseDetails(input: string, base: Home): Details {
     actions,
     plan: meta || roomsChanged || !samePlan(plan, base) ? plan : null,
     ...(positions.length ? { positions } : {}),
+    ...(features.length ? { features } : {}),
     ...(found.length ? { households: found } : {}),
   };
 }

@@ -3,6 +3,8 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls, Shadow, useProgress } from "@react-three/drei";
 import { Artifact } from "../components/scene/Artifact";
 import { centers, furnished, wings, type Home } from "../lib/placement/home";
+import { HomeFeature } from "../components/scene/HomeFeature";
+import type { PlacedFeature } from "../lib/placement/homeFeatures";
 import { MemoryMarker } from "../components/scene/MemoryMarker";
 import type { DemoItem } from "../lib/placement/markers";
 import { householdModel } from "../lib/placement/household";
@@ -196,6 +198,7 @@ export default function World({
   overhead = false,
   upstairs = false,
   plan,
+  features = [],
   items,
   reset,
   selectedObjectId,
@@ -211,6 +214,7 @@ export default function World({
   upstairs?:boolean;
   overhead?:boolean;
   plan?: Home;
+  features?: PlacedFeature[];
   openings?: Opening[];
   hi?: boolean;
   previewIds?: string[];
@@ -283,14 +287,19 @@ export default function World({
           sectionColor="#ccb99c"
           fadeDistance={34}
         />
-        {plan && floor && <RoomWings plan={plan} floor={floor}
+        {plan && floor && <RoomWings plan={plan} floor={floor} extra={features.map(f=>f.side)}
           visit={id => { if (!gesture.current.drag) onSelect(floor.id.replaceAll("-","")+"-"+(upstairs?"upper-":"")+id); }} />}
         {items.map((item) => {
+          const feature = features.find(f=>f.item.id===item.id);
+          const dx = floor && feature && feature.side !== "back"
+            ? Math.sign(item.x) * (floor.size[0] - 8) / 2 : 0;
+          const dz = floor && feature
+            ? (feature.side === "back" ? -1 : !feature.side ? 1 : 0) * (floor.size[2] - 6) / 2 : 0;
           const opening = openings.find((o) => o.wallId === item.id);
           return (
             <group
               key={item.id}
-              position={[item.x, 0, item.z]}
+              position={[item.x + dx, 0, item.z + dz]}
               rotation={[0, item.rotation, 0]}
               onClick={(event) => {
                 event.stopPropagation();
@@ -323,12 +332,12 @@ export default function World({
                   <planeGeometry args={[item.size[0], item.size[2]]} />
                 </mesh>
               )}
-              {item.asset === "marker" ? (
+              {feature ? <HomeFeature kind={feature.kind}/> : item.asset === "marker" ? (
                 <MemoryMarker label={item.label} />
               ) : opening ? (
                 <RoomWall wall={item} opening={opening} hi={hi} />
               ) : (
-                <Artifact item={item}>
+                <Artifact item={item} guided={!!plan}>
                   <Model item={item} />
                 </Artifact>
               )}
@@ -350,12 +359,12 @@ export default function World({
 
 // Reuse the walk's ground-floor furniture and stable memory IDs. Extend
 // the sides from the actual courtyard edge, including after a resize.
-function RoomWings({plan,floor,visit}:{plan:Home;floor:DemoItem;visit:(id:string)=>void}) {
+function RoomWings({plan,floor,extra,visit}:{plan:Home;extra:(string|undefined)[];floor:DemoItem;visit:(id:string)=>void}) {
   const furniture = furnished(plan,[floor]).slice(1);
   const [width,,depth]=floor.size;
   const finish={ochre:"#e3b76f",rose:"#d9917a",blue:"#659b9f"}[plan.finish];
   return wings.map(side=>{
-    if(plan[side]==="none") return null;
+    if(plan[side]==="none" && !extra.includes(side)) return null;
     const back=side==="back";
     const [x,z] = centers[side];
     const offsetX=Math.sign(x)*(width-8)/2;

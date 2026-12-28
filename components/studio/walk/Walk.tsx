@@ -20,6 +20,8 @@ import { WalkCamera, type Journey } from "../../scene/WalkCamera";
 import { District } from "../../scene/District";
 import { Model } from "../../../app/world";
 import type { DemoItem } from "../../../lib/placement/markers";
+import { HomeFeature } from "../../scene/HomeFeature";
+import { featureName, placeFeatures } from "../../../lib/placement/homeFeatures";
 import { MemoryMarker } from "../../scene/MemoryMarker";
 import {
   type Home,
@@ -100,11 +102,13 @@ export default function Walk({
   const [editFloor, setEditFloor] = useState(!!initialDraft?.upper);
   const upstairs = !!plan.upper && (draft ? editFloor : floor);
   const level = upstairs && plan.upper ? plan.upper : plan;
+  const features=useMemo(()=>placeFeatures(plan,guided ? scene.filter(o=>o.asset==="marker") : []),[plan,scene,guided]);
+  const floorFeatures=features.onLevel(upstairs);
   const ground = useMemo(
-    () => [...furnished(plan, scene), ...vendors],
-    [plan, scene],
+    () => [...furnished(plan, features.project(scene,false)), ...vendors],
+    [plan, scene,features],
   );
-  const upper = useMemo(() => upperItems(plan), [plan]);
+  const upper = useMemo(() => [...upperItems(plan), ...features.project([],true)], [plan,features]);
   const items = upstairs ? upper : ground;
   const visible = overhead ? items : [...ground, ...upper];
   const props = useMemo(() => items.filter(landmark), [items]);
@@ -118,6 +122,8 @@ export default function Walk({
   const [lightweight, simplify] = useState(false);
   const [switched, setSwitched] = useState<Record<string, boolean>>({});
   function roomName(side: (typeof wings)[number]) {
+    const feature=floorFeatures.find(f=>f.side===side);
+    if(feature)return featureName({...feature,upper:false},hi);
     const room = level[side];
     return copy && room !== "none" ? copy[room] : rooms[room][hi ? 1 : 0];
   }
@@ -241,7 +247,7 @@ export default function Walk({
   const roomStops = new Set<string>();
   wings.forEach((side) => {
     const [x, z] = centers[side];
-    if (level[side] !== "none") {
+    if (level[side] !== "none" || floorFeatures.some(f=>f.side===side)) {
       const key =
         roomName(side) +
         " · " +
@@ -280,7 +286,7 @@ export default function Walk({
             shadow-camera-bottom={-16}
             shadow-mapSize={[1536, 1536]}
           />
-          <District upstairs={upstairs} home={plan} map={overhead} hi={hi} />
+          <District upstairs={upstairs} home={features.shell} roomName={roomName} map={overhead} hi={hi} />
           <mesh
             rotation-x={-Math.PI / 2}
             position-y={0.016 + (upstairs ? rise : 0)}
@@ -308,21 +314,23 @@ export default function Walk({
           {visible
             .filter((o) => o.asset === "floor" || landmark(o))
             .map((o) => {
+              const feature=features.placed.get(o.id);
+              const onUpper=feature?.upper ?? o.id.startsWith("upper-");
               const acting =
                 "interior" in o ? !!switched[o.id] : o.id === active?.id;
               return (
                 <group
                   key={o.id}
-                  position={[o.x, o.id.startsWith("upper-") ? rise : 0, o.z]}
+                  position={[o.x, onUpper ? rise : 0, o.z]}
                   rotation-y={o.rotation}
                   onClick={(event) => {
-                    if (!landmark(o) || o.id.startsWith("upper-") !== upstairs)
+                    if (!landmark(o) || onUpper !== upstairs)
                       return;
                     event.stopPropagation();
                     if (!keys.current.drag && !draft && !active) walk(o, o);
                   }}
                 >
-                  {o.asset === "marker" ? (
+                  {feature ? <HomeFeature kind={feature.kind} active={acting}/> : o.asset === "marker" ? (
                     <MemoryMarker label={o.label} />
                   ) : "name" in o ? (
                     <Neighbor
@@ -330,7 +338,7 @@ export default function Walk({
                       talking={acting}
                     />
                   ) : (
-                    <Artifact item={o} active={acting}>
+                    <Artifact item={o} active={acting} guided={guided}>
                       {"interior" in o ? (
                         <mesh position-y={o.size[1] / 2}>
                           <boxGeometry args={o.size} />
@@ -392,7 +400,7 @@ export default function Walk({
                   )}
                   {!active &&
                     !draft &&
-                    upstairs === o.id.startsWith("upper-") &&
+                    upstairs === onUpper &&
                     landmark(o) && (
                       <mesh
                         position={[
@@ -420,7 +428,7 @@ export default function Walk({
             }}
             items={props}
             controls={keys}
-            home={plan}
+            home={features.shell}
             overhead={overhead}
             active={active}
             near={setNear}
@@ -485,6 +493,8 @@ export default function Walk({
           hi={hi}
           live={live}
           draft={draft}
+          reserved={Object.fromEntries(floorFeatures.filter(f=>f.side).map(f=>[f.side,featureName({...f,upper:false},hi)]))}
+          needsUpper={features.onLevel(true).length>0}
           upstairs={upstairs}
           setUpstairs={setEditFloor}
           update={preview}

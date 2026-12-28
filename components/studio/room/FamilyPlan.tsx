@@ -18,6 +18,7 @@ import {
   descriptionLimit,
   positionsSchema,
 } from "../../../lib/placement/description";
+import { featureName } from "../../../lib/placement/homeFeatures";
 import { householdLabel } from "../../../lib/placement/household";
 import { fixture, schema, type Scene } from "../../../lib/scene";
 import { forgetPlan, studioPlan } from "../../../lib/placement/transfer";
@@ -112,6 +113,7 @@ export function FamilyPlan({
               })
             : [],
         ),
+        ...(matched.features ?? []).map((feature) => featureName(feature, hi)),
         ...matched.actions.map((a) => t(catalogue[a].en, catalogue[a].hi)),
         ...(matched.households ?? [])
           .filter((key) => !knownModels.includes(key))
@@ -131,6 +133,10 @@ export function FamilyPlan({
       let actions = details?.actions ?? fixture(text);
       let plan = details ? details.plan : describeHome(text, base);
       let positions = details?.positions ?? [];
+      const features = details?.features ?? [];
+      let newFeatures = features.filter(
+        (f) => !knownModels.includes(featureName(f, false)),
+      );
       let models =
         details?.households?.filter((key) => !knownModels.includes(key)) ?? [];
       if (consent && (live || guided)) {
@@ -158,16 +164,45 @@ export function FamilyPlan({
           actions = [];
           positions = [];
           models = [];
-        } else if (result.home) plan = homeSchema.strict().parse(result.home);
+          newFeatures = [];
+        } else {
+          if (result.home) plan = homeSchema.strict().parse(result.home);
+          if (details?.actions.includes("pump") && !actions.includes("pump"))
+            actions = [...actions, "pump"];
+          if (features.length && details) {
+            // The provider schema knows only three standard room types.
+            // Reconcile explicit local rooms before projecting named rooms.
+            if (details.plan) plan = details.plan;
+
+            if (
+              features.some((f) => f.kind === "mango") &&
+              !details.actions.includes("neem")
+            )
+              actions = actions.filter((a) => a !== "neem");
+          }
+        }
       }
       if (job.signal.aborted) return;
       positions = positions.filter(
         (p) => assets.includes(p.asset) || actions.includes(p.asset),
       );
-      const markers = models.slice(0, markerSlots).map((key) => ({
-        id: crypto.randomUUID(),
-        label: householdLabel("household:" + key, hi)!,
-      }));
+      if (privateEditor && newFeatures.length + models.length > markerSlots) {
+        warn(
+          t(
+            "Choose fewer details. Remaining spaces for special rooms and objects",
+            "कुछ कम चीज़ें बताइए। ख़ास कमरों और चीज़ों के लिए बची जगह",
+          ) +
+            " · " +
+            markerSlots,
+        );
+        return;
+      }
+      const markers = [
+        ...newFeatures.map((f) => featureName(f, hi)),
+        ...models.map((key) => householdLabel("household:" + key, hi)!),
+      ]
+        .slice(0, markerSlots)
+        .map((label) => ({ id: crypto.randomUUID(), label }));
       const arranged = houses && (positions.length > 0 || markers.length > 0);
       if (
         privateEditor &&

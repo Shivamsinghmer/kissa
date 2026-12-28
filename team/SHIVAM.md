@@ -1,5 +1,15 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Everyday rooms and the village well · feat/shivam-guided-home
+
+The [Blender catalogue and rebuild instructions](../components/scene/models/README.md) cover 17 new GLBs. `everyday.py` exports seven furnished spaces, a mango tree, a water well, a hand pump and seven loose pieces. The guided editor recognises the new English and Hindi names, common variants of hand pump, “kuan” and bedroom typos. A large hall prefers the wider back wing unless a direction was given. Use the named spaces when a stated room count is inconsistent.
+
+`guidedHome.ts`, `homeFeatures.ts`, `FamilyPlan.tsx`, the memory route, the private room editor and the walk share the new placement rules. `HomeFeature.tsx` lifts the pail when visiting the well. The saved layout keeps existing IDs and uses one named marker per extra room, tree, well or loose item. The three standard room types and the pump retain their original contracts. Manual floor editing uses the marker anchors. Each furnished set has one memory target. Four marker slots total, three wings per floor, two floors. New set names use English or Hindi. The client has no unrestricted building generator. No schema or hosted data changes.
+
+244 unit tests passed on this branch. With the family welcome branch included, 245 tests, the production build and both guided Chrome tests passed. A separate Chrome run loaded all 17 new models across fictional homes, reloaded a saved layout, visited the well and showed the raised bucket and its memory question. Provider replies were mocked in the consent test. Next verify live collaborative approvals on an authorised test room and review the limited marker capacity with Nandi.
+
+X draft — “Who drew water from the well? In our Kissa development build, walk past the mango tree, visit the कुआँ and save the story there. We also modelled a hand pump and seven furnished spaces in Blender.” Candidate evidence includes the two Blender renders and the fictional local walk. Unsent. Sarvam social claim awaits a public post. Project update awaits deployment and approval. No points claimed.
+
 ## Long descriptions and distinct previews
 
 `FamilyPlan.tsx`, `Voice.tsx`, `lib/placement/description.ts` and the memory route now support 8,000 characters for private home descriptions. The counter shows overflow without cutting pasted text. Device matching shows recognised details while typing. Giving permission sends the description to Sarvam for interpretation. Discarding a draft keeps the text and setting for corrections within the same room.

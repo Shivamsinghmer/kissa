@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { Box3, Matrix4, Quaternion, Vector3 } from "three";
 import { expect, it } from "vitest";
+import {featureKinds} from "./homeFeatures";
 import { catalogue } from "../catalogue";
 import { interiors } from "./interiors";
 import { householdLabel, householdModel, households } from "./household";
@@ -101,5 +102,25 @@ it("ships self-contained models with metre-scale bounds and grounded pivots", ()
       const allowance = name === "neem" && axis !== 1 ? 0.35 : 0.12;
       expect(Math.abs(size - item.size[axis]), name + " axis " + axis).toBeLessThan(allowance);
     });
+  }
+});
+
+it("grounds the private room sets and keeps the animated pump within its original footprint",()=>{
+  const models = [...featureKinds, "handpump"];
+  expect(readdirSync("public/models/rooms").sort()).toEqual(models.map(k=>k+".glb").sort());
+  for (const k of models) {
+    const box = bounds("rooms/"+k);
+    expect(Math.abs(box.min.y), k).toBeLessThan(.01);
+    if (k === "mango") continue;
+    if(k==="well"){
+      expect(box.max.y).toBeLessThan(2.6);
+      expect(box.min.z).toBeGreaterThan(-1.2);
+      continue;
+    }
+    const [w,h,d]= k === "handpump" ? catalogue.pump.size : [3.8,2.65,2.7];
+    expect(Math.max(box.max.x,-box.min.x), k).toBeLessThanOrEqual(w/2+.01);
+    expect(box.max.y, k).toBeLessThanOrEqual(h);
+    expect(-box.min.z, k).toBeLessThanOrEqual(k==="handpump" ? d/2 : .9);
+    expect(box.max.z, k).toBeLessThanOrEqual(d/2);
   }
 });

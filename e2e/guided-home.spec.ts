@@ -36,6 +36,38 @@ test("a family member can build, find a memory and revisit it without manual edi
   );
   const intro = "We returned to this old house every summer. ".repeat(36);
   const field = page.getByLabel("What do you remember?");
+  await field.fill(
+    "A two-storey cottage. Ground floor had a hall, which was big, a kitchen and a bedrroom. A mango tree beside it and on the first floor a store room and a bathroom. A well outside.",
+  );
+  await press("Show me a preview");
+  await expect(
+    page.getByText("Left · Kitchen / Back · Sitting room / Right · Bedroom", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Upstairs · Left · Storeroom \/ Right · Bathroom/),
+  ).toBeVisible();
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Mango tree",
+  );
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Water well",
+  );
+  await press("Upper floor");
+  await press("Ground floor");
+  await press("Keep it as before");
+  await field.fill(
+    "Dining hall and puja room. A hand pump. Upstairs a study and wash area.",
+  );
+  await press("Show me a preview");
+  await expect(
+    page.getByRole("button", { name: "Ground floor" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Hand pump",
+  );
+  await press("Keep it as before");
   const first =
     intro +
     "Bedroom on the right. Upstairs there was a kitchen at the back and a sewing machine.";
@@ -191,4 +223,18 @@ test("microphone requires consent and leaves the transcript editable before prev
   expect(sent).toContain("a neem tree and a radio");
   expect(sent).toContain('"setting":"city"');
   expect(sent).not.toContain('"kitchen"');
+  await press("Keep it as before");
+  await field.fill(
+    "Kitchen, large hall and bedrroom. A mango tree. Upstairs a bathroom and a store room.",
+  );
+  await press("Show me a preview");
+  await expect(
+    page.getByText(/Upstairs · Left · Bathroom \/ Right · Storeroom/),
+  ).toBeVisible();
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Mango tree",
+  );
+  await expect(page.getByText(/Does this look right/)).not.toContainText(
+    "Neem tree",
+  );
 });

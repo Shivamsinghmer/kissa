@@ -57,6 +57,15 @@ export const households = [
     ["gilli-danda", "Gilli danda", "गिल्ली डंडा"],
     ["kanche", "Kanche", "कंचे"],
   ]],
+  ["Everyday essentials", "रोज़मर्रा का सामान", [
+    ["bucket", "Bucket", "बाल्टी"],
+    ["water-mug", "Water mug", "मग्गा"],
+    ["lota", "Lota", "लोटा"],
+    ["plastic-stool", "Plastic stool", "प्लास्टिक का स्टूल"],
+    ["water-drum", "Water drum", "पानी का ड्रम"],
+    ["water-tap","Water tap","पानी का नल"],
+    ["air-cooler", "Air cooler", "कूलर"],
+  ]],
 ] as const;
 
 export type Household = (typeof households)[number][2][number];

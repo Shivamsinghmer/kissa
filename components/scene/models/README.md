@@ -1,5 +1,25 @@
 # Kissa house and courtyard models
 
+## Guided homes and everyday objects
+
+![Seven furnished spaces, a mango tree, a hand pump and seven household objects](everyday.jpg)
+
+Describe a dining room, study, puja room, bathroom, toilet, storeroom or wash area. Use “upstairs” before the list for that floor. The guided view and walk use empty wings on the requested floor. Each set has a single memory target. Individual fittings inside a set stay together. The kitchen, bedroom and sitting room retain their existing individual targets.
+
+![Sandstone well with a wooden frame, pulley, rope and bucket](kuan.jpg)
+
+“Water well”, “kuan” and “कुआँ” place the well outside. Visiting it in the walk raises the pail. Mango trees and wells stay on the ground level. The hand pump has its own placement slot and lever. The seven loose pieces in **Everyday essentials** use the same miniature stands as the other household objects.
+
+Each extra room, mango tree, well or separate household piece uses one of the four named markers in a saved place. The guided view projects their existing IDs into the building or outside it. The manual floor editor retains the original marker coordinates. The builder reserves occupied wings. Labels are durable English or Hindi names. A different vocabulary, exact dimensions, arbitrary floor counts and more than three wings per level are outside this format.
+
+Regenerate all 17 GLBs in Blender 5.3 from the repository root with the first command. The remaining commands also regenerate the two review images.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P components/scene/models/everyday.py
+blender -b --factory-startup --python-exit-code 1 -P components/scene/models/everyday.py -- components/scene/models/everyday.jpg
+blender -b --factory-startup --python-exit-code 1 -P components/scene/models/everyday.py -- components/scene/models/kuan.jpg --well
+```
+
 ## Household objects and childhood games
 
 In the demo, open **Add objects**. In the room editor, open **Add to room**. Scroll past the original furnishings, choose an object, then keep or discard the preview. In the demo, **View up close** tilts down towards the object. In a room, choose the saved object to add a memory.

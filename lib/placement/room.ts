@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Position } from "./description";
+import { placeFeatures } from "./homeFeatures";
 import type { Home } from "./home";
 import { catalogue } from "../catalogue";
 import {
@@ -169,6 +170,10 @@ export function preview(items: Layout, edit: Edit): Layout | null {
     for(const marker of edit.markers??[]){
       if(!arranged)return null;
       arranged=preview(arranged,{type:"marker",...marker});
+    }
+    if (arranged) {
+      const markers = arranged.filter(o => o.asset === "marker");
+      if (placeFeatures(edit.home, markers).missing.length) return null;
     }
     const parsed = layoutSchema.safeParse(arranged);
     return parsed.success ? parsed.data : null;

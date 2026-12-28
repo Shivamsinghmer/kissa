@@ -43,6 +43,7 @@ import { objectLabel } from "../ObjectPicker";
 import { MarkerDialog } from "../MarkerDialog";
 import { HouseholdOptions } from "../HouseholdOptions";
 import { householdLabel, householdModel } from "../../../lib/placement/household";
+import { featureName, featureFor, placeFeatures } from "../../../lib/placement/homeFeatures";
 import { markerLimit } from "../../../lib/placement/markers";
 import { MemoryPanel } from "../../memories/MemoryPanel";
 import { practiceMemories } from "../../../lib/memories/practice";
@@ -202,8 +203,13 @@ function Editor({
   const level = upstairs && home ? {...home,...home.upper} : home;
   const guidedMap = simple && showingPlan && !!home;
   const markers=objects.filter(o=>o.asset==="marker");
+  const features = simple && home ? placeFeatures(home,markers) : undefined;
+  const showing = features?.onLevel(upstairs) ?? [];
   const pieces={
-    knownModels:markers.map(m=>householdModel(m.label)??m.label),
+    knownModels: markers.map(m => {
+      const feature = featureFor(m.label);
+      return feature ? featureName(feature, false) : householdModel(m.label) ?? m.label;
+    }),
     markerSlots:supportsMarkers?Math.max(0,markerLimit-markers.length):0,
   };
   const targets =
@@ -289,8 +295,11 @@ function Editor({
     }
     warn(null);
     if (simple && edit.type==="house") {
-      showUpper(!!edit.home.upper && wings.some(side=>edit.home.upper![side]!=="none") &&
-        wings.every(side=>edit.home[side]==="none"));
+      const view = placeFeatures(edit.home, proposal.objects.filter(o=>o.asset==="marker"));
+      const { shell } = view;
+      showUpper(!!shell.upper && wings.some(side=>shell.upper![side]!=="none") &&
+        wings.every(side=>shell[side]==="none") && !view.onLevel(false).length &&
+        !edit.assets.some(a=>a!=="floor"));
       toggle(false);
     }
     stage(proposal);
@@ -393,11 +402,11 @@ function Editor({
       left:t("Left","बाएँ"),right:t("Right","दाएँ"),back:t("Back","पीछे")
     };
     const row = (level: Pick<Home, "left" | "right" | "back">) =>
-      wings
-        .filter(side=>!simple || level[side]!=="none")
-        .map(
-          (side) => directions[side] + " · " + t(rooms[level[side]][0],rooms[level[side]][1]),
-        )
+      wings.flatMap(side=>{
+          const feature=features?.onLevel(level===plan.upper).find(f=>f.side===side);
+          if(simple && level[side]==="none" && !feature) return [];
+          return [directions[side] + " · " + (feature ? featureName({...feature,upper:false},hi) : t(rooms[level[side]][0],rooms[level[side]][1]))];
+        })
         .join(" / ");
     return (
       <div className={styles.plan}>
@@ -455,8 +464,9 @@ function Editor({
               preview({
                 type: "house",
                 home: next,
-                assets:
-                  current?.edit.type === "house" ? current.edit.assets : [],
+                assets: current?.edit.type === "house" ? current.edit.assets : [],
+                markers: current?.edit.type === "house" ? current.edit.markers : undefined,
+                positions: current?.edit.type === "house" ? current.edit.positions : undefined,
               });
           }}
           family={
@@ -555,7 +565,8 @@ function Editor({
                 paused={showingPlan && !guidedMap}
                 overhead={guidedMap}
                 upstairs={upstairs}
-                items={upstairs && floor ? [floor] : objects}
+                items={features ? features.project(upstairs && floor ? [floor] : objects,upstairs) : objects}
+                features={showing}
                 reset={reset}
                 selectedObjectId={selected?.id ?? null}
                 onSelect={key => {
@@ -570,7 +581,7 @@ function Editor({
                 openings={ports}
                 hi={hi}
                 plan={simple ? level : undefined}
-                scale={Math.max(simple && level && wings.some(side=>level[side]!=="none") ? (guidedMap?1.85:1.56) : 1, width / 8, depth / 7)}
+                scale={Math.max(simple && level && (showing.length || wings.some(side=>level[side]!=="none")) ? (guidedMap?1.85:1.56) : 1, width / 8, depth / 7)}
                 previewIds={changed.map((o) => o.id)}
               />
             )}
@@ -768,7 +779,7 @@ function Editor({
                     </option>
                   ))}
                   {supportsMarkers && (
-                    <HouseholdOptions hi={hi} disabled={markersFull} />
+                    <HouseholdOptions hi={hi} disabled={markersFull} everyday={guided} />
                   )}
                 </select>
               </>

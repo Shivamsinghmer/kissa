@@ -691,11 +691,13 @@ function Sign({
 }
 export function District({
   home,
+  roomName,
   upstairs,
   map,
   hi,
 }: {
   home: Home;
+  roomName?:(side: (typeof wings)[number])=>string;
   upstairs: boolean;
   map: boolean;
   hi: boolean;
@@ -732,7 +734,7 @@ export function District({
                 <Sign
                   key={side}
                   label={
-                    rooms[(upstairs && home.upper ? home.upper : home)[side]][
+                    roomName?.(side) ?? rooms[(upstairs && home.upper ? home.upper : home)[side]][
                       hi ? 1 : 0
                     ]
                   }
