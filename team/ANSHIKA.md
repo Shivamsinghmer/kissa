@@ -194,9 +194,41 @@ A fresh 1280 px Chrome profile exercised all 23 menu choices, focus return, dire
 
 ## December 28 · Test the whole route
 
-- [ ] Walk from landing to join at 390 and 1280 pixels. Check 200% zoom, large touch targets, form labels, keyboard navigation, contrast, reduced motion and the mobile keyboard. Confirm the dashboard still scrolls when content is long.
+- [x] Check landing through guest join at 390 and 1280 pixels, 200% reflow, touch targets, labels, keyboard navigation, contrast, reduced motion and long dashboard scrolling. See the device and fixture evidence below.
 - [ ] Run the onboarding journey with someone unfamiliar with Kissa. Note where they hesitate without collecting private details. Give Janvi a short list of usability issues and retest the critical ones.
-- [ ] Supply fictional screenshots for the demo. Check every visible link. Freeze new pages by 20:00.
+- [x] Supply fictional screenshots for the demo and check visible entry links. No new pages are planned on this branch.
+- [ ] Confirm the team freeze with Shivam at 20:00 IST.
+
+### Dec 28 verification · `feat/anshika-day4-entry-checks`
+
+- **Regression results.** `npm run verify -- -- --workers=3` passed 229 unit tests, the production build and 99 Chrome tests. The first focused run caught a lost link on a temporary dashboard read failure. After the fix, the same link survived reconnect and the dialog closed on membership loss.
+- **Browser walkthrough.** Chrome used the local production build with fixture data. At 390 × 820, 1280 × 820 and 640 × 410, the journey covered landing, sign-in, verification, onboarding, empty dashboard, settings, create, populated dashboard, invitation before and after generation, and guest join. The guest reached revision 0. Visible entry links resolved, including the seven local route destinations and in-page section anchors. No external mail or live invitation was sent.
+- **Accessibility.** The 33 page states had no horizontal overflow or measured control targets below 44 × 44 CSS pixels, counting the clickable checkbox labels. The local axe-core 4.14.1 scan reported no violations in its selected WCAG A and AA rules. Automated coverage cannot establish full accessibility. The field edge now contrasts about 4:1 against the paper background. [Entry tests](../e2e/entry.spec.ts) also cover 640 × 360 reflow for 200% desktop zoom, 2× magnification on the picker, reduced motion, keyboard focus, RTL and duplicate names.
+- **Physical phone.** Motorola Edge 70 Fusion, Chrome over temporary USB forwarding, local fixtures. At 452 CSS pixels wide, the visible height fell from 854 to 436 during email entry and 500 during name entry. The sign-in and onboarding actions worked with touch. The last of 60 same-name places opened the correct invitation dialog, with no horizontal overflow. Temporary practice storage and USB forwarding were cleared.
+- **Files.** The dashboard in `components/ui/Entry.tsx` and `components/invites/InviteDialog.tsx` identify the host’s selected place, including the existing short suffix for duplicate names. Guest join still withholds the title. The entry and language picker CSS modules adjust field borders. No backend, schema, translation or canvas changes.
+
+### Demo captures
+
+Use these fictional screens in sequence. Stop before generating an invitation on camera.
+
+1. [Landing on desktop](../docs/review/entry/day4/landing-1280.jpg) or [landing on mobile](../docs/review/entry/day4/landing-390.jpg)
+2. [Choose languages](../docs/review/entry/day4/onboarding-390.jpg) and [name the courtyard](../docs/review/entry/day4/create-390.jpg)
+3. [Find it on the dashboard](../docs/review/entry/day4/dashboard-1280.jpg)
+4. [Confirm the host’s choice](../docs/review/entry/day4/invite-390.jpg) and [show the guest’s private join screen](../docs/review/entry/day4/join-390.jpg)
+
+### Janvi’s usability handoff
+
+These are engineering observations. A first-time participant has not tested the flow yet.
+
+| Risk | Retest |
+| --- | --- |
+| Two places with the same name made it hard to confirm which one would be shared. | Compare the short identifier beside the date with the one in the host dialog. Check the guest sees neither name nor identifier before joining. |
+| Generating or revoking an invite replaced the focused button. | Use the keyboard. Focus should follow the generated link, return to Create invitation on revocation and return to Invite after Escape. |
+| A temporary dashboard refresh failure could lose an open link during the first implementation. | Recover the same link after reconnecting. Losing host rights must still close the dialog. |
+
+Ask a consenting newcomer to use a fresh practice profile. Give them a goal without coaching them through the controls — “Make a place for Dadi, choose different speaking and caption languages, then invite a cousin.” Use fictional details. Let them try guest entry in a second tab in that same profile. Note the screen, hesitation, whether help was needed and the outcome. Hand only anonymous observations to Janvi, then repeat any blocked steps after a fix. Keep names, emails, codes, URLs and recordings out of the notes.
+
+**Outreach, held.** Dec 28 already has [five receipts](../TASKS.md#day-4-x-posts). After merge and live verification, consider this draft for Dec 29 — “Two places called Dadi’s courtyard? Kissa now shows which one you’re inviting family into. The guest sees the name only after joining. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” No extra submission today. Verify new project evidence and claim any authorized new post URL once.
 
 ## December 29 · Final pass
 

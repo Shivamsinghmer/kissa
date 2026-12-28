@@ -580,6 +580,8 @@ function List() {
   const host = api.canCreate(user);
   const counts = new Map<string, number>();
   rooms?.forEach((r) => counts.set(r.title, (counts.get(r.title) ?? 0) + 1));
+  const invitedRoom = rooms?.find((r) => r.id === dialog && r.role === "host");
+  const duplicate = (room: RoomSummary) => (counts.get(room.title) ?? 0) > 1;
   return (
     <main className={`${s.entry} ${d.dashboard}`} lang={lang} dir={dir}>
       <header className={d.header}>
@@ -666,10 +668,10 @@ function List() {
                           year: "numeric",
                         })}
                       </time>
-                      {counts.get(r.title)! > 1 && (
+                      {duplicate(r) && (
                         <>
                           {" "}
-                          · <bdi dir="ltr">{r.id.slice(-6)}</bdi>
+                          · <bdi id={"suffix-" + r.id} dir="ltr">{r.id.slice(-6)}</bdi>
                         </>
                       )}
                     </small>
@@ -679,7 +681,10 @@ function List() {
                 {r.role === "host" && (
                   <button
                     className={d.invite}
-                    aria-describedby={"room-" + r.id}
+                    aria-describedby={
+                      duplicate(r) ? `room-${r.id} suffix-${r.id}` : "room-" + r.id
+                    }
+                    aria-haspopup="dialog"
                     onClick={() => open(r.id)}
                   >
                     <UserPlus size={17} />
@@ -692,9 +697,13 @@ function List() {
         )}
         {lang !== "en" && <footer>{t.unreviewed}</footer>}
       </section>
+      {/* A transient list error must not discard a generated one-use link. */}
       {dialog && (
         <InviteDialog
+          key={dialog}
           roomId={dialog}
+          roomTitle={invitedRoom?.title}
+          showSuffix={invitedRoom && duplicate(invitedRoom)}
           client={api.client}
           onClose={() => open("")}
         />

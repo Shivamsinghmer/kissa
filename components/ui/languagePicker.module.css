@@ -40,7 +40,7 @@
   width: 100%;
   padding: 13px 14px;
   justify-content: space-between;
-  border: 1px solid #80573d63;
+  border: 1px solid var(--field-edge, #96775e);
   border-radius: 15px;
   color: var(--ink);
   background: var(--paper);
