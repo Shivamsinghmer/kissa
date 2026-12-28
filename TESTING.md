@@ -2,6 +2,8 @@
 
 ## Guided family homes
 
+PR [#68](https://github.com/Shivamsinghmer/kissa/pull/68) combines both UX branches. The local production build and 249 unit tests passed. Four guided Chrome journeys passed, including a saved rooftop clothesline, intact upstairs rooms after reload and the roof walk. The wider local pass exposed an old assumption that a new home opens in manual mode. The corrected two-tab test opens manual editing explicitly and checks guided approval after reload. It passed with the interrupted write, unchanged revision, retry and undo assertions. See the PR for the full CI result.
+
 - Run `npm run verify` on a clean checkout with `KISSA_FIXTURE_MODE=1`. Entry, dictation and playback cases live in [entry](e2e/entry.spec.ts) and [place listening](e2e/place-listen.spec.ts). [Guided home cases](e2e/guided-home.spec.ts) cover revising a description, microphone consent, an editable transcript, reopening a memory and growing a house across three sections at 390 CSS pixels.
 - [Placement tests](lib/placement/sections.test.ts) cover 210 markers, repeated outdoor models, stable IDs, independent footprints and rejection of invalid sections. [SQL trial](supabase/tests/home_sections.sql) checks authenticated approval and undo with a story on the final marker. [Rollout evidence](supabase/README.md#larger-homes) includes the existing-layout checks.
 - For deployment verification use only a fictional account and the [example](README.md#build-your-family-home). Confirm each section, the outdoor GLBs and the saved result after reload. Add another room, reload and verify it remains. Check the dashboard and remove only the temporary records. Record results in the release PR. Browser fixtures alone do not verify production persistence or pronunciation.

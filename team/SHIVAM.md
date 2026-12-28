@@ -2,7 +2,7 @@
 
 ## Rooftop and combined release
 
-See [the full change list](../GUIDED-HOMES.md). The guided editor, room projections, walk and camera support a roof above the living floors. The separate Blender generator exports a terrace and clothesline. See the placement, bounds and guided Chrome tests. Record final GitHub and live evidence in the PR. Next collect real-device feedback on roof navigation.
+See [the full change list](../GUIDED-HOMES.md). The guided editor, room projections, walk and camera support a roof above the living floors. The separate Blender generator exports a terrace and clothesline. See the placement, bounds and guided Chrome tests. The interrupted-save test in `e2e/scene.spec.ts` passed after exercising manual editing and guided retry together. Record final GitHub and live evidence in [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68). Next collect real-device feedback on roof navigation.
 
 X draft — “Where did your family hang the washing? Describe the chhat in Kissa and check the clothesline above the upstairs rooms.” Candidate evidence is a fictional terrace preview. Unsent. Sarvam social claim awaits publication and project update awaits approval. No points claimed.
 
