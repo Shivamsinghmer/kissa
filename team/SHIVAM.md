@@ -225,6 +225,8 @@ The local production build at `307f5e5` ran in fixture mode over USB port forwar
 
 ### Four-person rehearsal still required
 
+The [automated laptop and Motorola check](../TESTING.md#day-4-public-device-check) reached revision 5 on the public site. Both test accounts and the room were removed. Start the human rehearsal with a new room. The keyboard change in `app/room/[roomId]/page.tsx` and regression in `e2e/scene.spec.ts` passed locally on `fix/day4-room-keyboard`. Review the change and repeat the keyboard check after rollout. The [post and both Sarvam checks](../TASKS.md#dec-28--connected-family-home) are held.
+
 Use a new fictional courtyard. Pair A creates a blank room. Pair B checks the invitation reveals no title before joining. Discard the first wall. Approve two beds, ask a question on bed two, reload both screens and answer it on the other device. Verify the reply is absent from bed one. Swap who operates each device, interrupt a save, reconnect and compare revision and object IDs. Check an expired invitation separately in practice mode. Stop on any lost edit. Record device, network, revision, action and observed result without private links. Confirm access and quotas with Nandi before a shared rehearsal deployment. The Dec 28 feature freeze remains at 20:00 IST.
 
 - [x] Test touch selection, camera reset, long Hindi captions and keyboard focus on a real phone. Measure initial load and preview latency. Record device and network with results.

@@ -1,8 +1,10 @@
-# Kissa handoff · Dec 27 · Day 3
+# Kissa handoff · Dec 28 · Day 4
 
 ### Dec 28 · Connected family home
 
-[PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. The family homes migration is applied and verified. The live two-account test passed against Supabase with the PR build. See [the walkthrough](FLOW.md#connected-family-home) and [verification](TESTING.md#family-home-verification). After deployment, verify the production alias against the merge commit and repeat the check on the public build.
+[PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. Migration 11 matched the live database. Laptop Chrome and a physical Motorola completed the [public two-account check](TESTING.md#day-4-public-device-check) through revision 5. GitHub reports a successful deployment for `d3703eb`. Confirm the exact alias binding with a Vercel project member.
+
+The room keyboard fix on `fix/day4-room-keyboard` passed on the Motorola against a local build. Review it before rollout. Nandi still needs to confirm access and quotas before a shared preview. All four people should run the [rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required) and record the 20:00 IST freeze.
 
 The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The branch test did not send any outreach. [Draft and checks](TASKS.md#dec-28--connected-family-home).
 

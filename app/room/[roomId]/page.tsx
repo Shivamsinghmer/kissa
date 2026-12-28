@@ -1,7 +1,11 @@
+import type { Viewport } from "next";
 import { PracticeRoom } from "../../../components/invites/RoomNavigation";
 import RoomEditor from "../../../components/studio/room/RoomEditor";
 import { FIXTURE_ROOM_ID } from "../../../lib/contracts/rooms";
 export const dynamic = "force-dynamic";
+// Keep the scrollable memory panel above the Android keyboard while editing.
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
+
 export default async function RoomPage({
   params,
 }: {

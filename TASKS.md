@@ -6,7 +6,10 @@
 - [x] Add saved targets for the courtyard, household models, openings and furnished wings on both floors. Include bilingual prompts, recipes, letters, dated entries and on-device media references.
 - [x] Connect consented house interpretation, same-take speech tools, follow-up question review and home-wide story search. See [verification](TESTING.md#family-home-verification).
 - [x] [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) preserves #56 and #57. The new migration passed rollback rehearsal, deployment and source comparison. The signed-in two-account check passed with the branch build. See [test evidence](TESTING.md#family-home-verification).
-- [ ] Confirm the production deployment and repeat the account check there. Two physical devices remain a separate manual check.
+- [x] Verify production behavior on a laptop and a physical Motorola. The [two accounts](TESTING.md#day-4-public-device-check) reopened revision 5 after retrying one interrupted approval. Test data was removed.
+- [x] Fix the Android keyboard covering Save in rooms. The local build passed on the Motorola, 229 unit tests and 98 browser tests.
+- [ ] Confirm the alias SHA with a Vercel project member. Review and release the keyboard fix, confirm access and quotas with Nandi, run the four-person rehearsal and record the 20:00 IST freeze.
+- [ ] X draft, unsent. “We interrupted an approval in Kissa. The laptop and phone both stayed on the previous revision. One retry later, both reopened the same charpai with its story and reply. We also tested a fix for Save hiding behind the Android keyboard. @SarvamAI #SarvamYearEndHackathon” Use the two held checks below.
 - [ ] Follow-up X draft, unsent. “Kissa’s latest family test followed a radio story from recording to playback in another account. Withdrawing permission stopped new playback and kept the words. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” The same two held checks below apply.
 - [ ] X draft, unsent. “A radio in the courtyard and a radio upstairs can hold different family stories. In Kissa’s latest local build, we described a home in Hindi, walked to a wardrobe and reopened a family reply. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - [ ] Sarvam social claim, unsent. Wait for permission and a unique published link. Check the daily limit and claim once.
@@ -256,7 +259,8 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [ ] Anshika · fluent review and conversation checks. Janvi · verify saved stories and answers, then collect evidence for the next update.
 
 ## Day 4 · Dec 28
-- [ ] Shivam and Anshika · mobile and accessibility checks. Nandi and Janvi · verify voice notes on physical phones with consent. Bulbul if ready.
+- [x] Shivam · [Motorola room checks](team/SHIVAM.md#december-28--prepare-for-a-family-session) and [live two-device flow](TESTING.md#day-4-public-device-check). Retest keyboard behavior on production after release.
+- [ ] Anshika · confirm remaining mobile and accessibility checks. Nandi and Janvi · verify voice notes on physical phones with consent. Bulbul if ready.
 - [ ] Independent family test, feedback form, family test update, deploy and freeze features
 
 ## Day 5 · Dec 29
