@@ -9,10 +9,11 @@
 - [x] Verify production behavior on a laptop and a physical Motorola. The [two accounts](TESTING.md#day-4-public-device-check) reopened revision 5 after retrying one interrupted approval. Test data was removed.
 - [x] Fix the Android keyboard covering Save in rooms. The local build passed on the Motorola, 229 unit tests and 98 browser tests.
 - [x] [PR #59](https://github.com/Shivamsinghmer/kissa/pull/59) merged at `950b692`. The [main verification](https://github.com/Shivamsinghmer/kissa/actions/runs/52252756831) passed. On the public practice site, Motorola Chrome saved once with the keyboard open and reloaded the story on Charpai 2 only.
-- [ ] Confirm access and quotas with Nandi, run the four-person rehearsal and record the 20:00 IST freeze.
+- [x] Shivam confirmed Nandi verified access and quotas. Verified production at `77a1afc` and saved a separate fictional question for the return visit.
+- [ ] Run the [four-person rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required) and record the 20:00 IST freeze.
 - [x] Published the [family walkthrough on X](https://x.com/ShivamSinghMer/status/2137466672105852989) with four screenshots from the live practice room. The fictional example goes from a Hindi house description to a question and reply on the bedroom wardrobe. All four images have alt text.
 - [x] Sarvam acknowledged the social post and the separate BRX Devs project update around 14:03 IST. The project form included the [repo](https://github.com/Shivamsinghmer/kissa), [live app](https://kissa-sage.vercel.app), [existing video](https://x.com/ShivamSinghMer/status/2136528289061847432) and all 11 previously credited products. Cowork remains a manual handoff. Do not submit this permalink again.
-- [ ] Check [Sarvam](https://www.sarvam.ai/year-end-hackathon#leaderboard) after review. The 13:43 IST snapshot showed rank 128, 274 points, 39/50 project score and 15 approved posts. Both new receipts are pending review. No new points confirmed.
+- [ ] Check [Sarvam](https://www.sarvam.ai/year-end-hackathon#leaderboard) after review. The 14:49 IST snapshot showed rank 161, 274 points, 39/50 project score and 15 approved posts. No new points confirmed.
 
 ### Day 4 X posts
 
@@ -274,17 +275,18 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 
 ## Day 4 · Dec 28
 - [x] Shivam · [Motorola room checks](team/SHIVAM.md#december-28--prepare-for-a-family-session) and [live two-device flow](TESTING.md#day-4-public-device-check). The production keyboard retest passed on Dec 28.
-- [ ] Shivam · confirm access and quotas with Nandi. Coordinate the [four-person rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required), fix any lost edits and record the 20:00 IST freeze. Check pending receipts and the [daily X target](#day-4-x-posts).
+- [x] Shivam · access and quotas confirmed, [five social claims received](#day-4-x-posts) and the separate return-visit question verified on Charpai 2 only.
+- [ ] Shivam · check approvals at 17:30 IST, lead the [rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required), fix any lost edits and record the freeze at 20:00 IST.
 - [ ] Nandi · verify 60-second playback expiry, contributor deletion and abandoned upload cleanup on the deployment. Check concurrent approvals, unauthorized deletes, revoked access and mocked quota failures. Report blockers and confirm who can approve edits.
 - [ ] Anshika · finish manual entry and join checks at 390 and 1280 px. Cover zoom, contrast, labels, keyboard, motion, touch targets, dashboard scrolling and links. Observe a first-time user, pass issues to Janvi, retest and supply safe demo screenshots.
 - [ ] Janvi · test physical phone recording with Nandi and consent. Observe a volunteer creating, correcting, attaching and asking about a memory. Record anonymous observations and retest results in `tests/usability/`. Prepare evidence and feedback without publishing private stories.
-- [ ] All four · run the host and guest journey together. Record remaining [review decisions](REVIEW.md) and any critical fixes. Keep a fictional question for the Dec 29 return visit in a separate rehearsal room. The earlier automated test room was removed.
+- [ ] All four · run the host and guest journey in a fresh room. Record remaining [review decisions](REVIEW.md) and any critical fixes. Leave the Dec 29 question unanswered until the return visit.
 
 ## Day 5 · Dec 29
 
-Unsent X draft for the return visit, pending rehearsal evidence and authorization — “Which charpai did Dadi mean? Today we’re reopening a Kissa courtyard to see whether yesterday’s question and the family’s reply are still on the right bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+Unsent X draft for the return visit, pending rehearsal evidence and authorization — “Which charpai did Dadi mean? Today we’re reopening a Kissa courtyard to see whether we can answer yesterday’s question and find the reply on the right bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 
-- [ ] Check the return visit in the rehearsal room. Submit a new social URL only after publication. Check for new project evidence before sending a project update.
+- [ ] Open the separate Dec 29 return room, answer the saved Charpai 2 question and verify the reply stays off Charpai 1 after reloading. Submit a new social URL only after publication. Check for new project evidence before sending a project update.
 - [ ] 08:00 return visit, 10:00 fixes, noon setup and 13:00 two-minute video. Track five [daily X posts](HACKATHON.md#daily-x-checklist) separately, including the final post. Use verified outcomes only.
 - [ ] Submit via Discord instructions by 16:00 IST, then update Shipped separately
 - [ ] Verify approvals and demo access by 20:00 before midnight deadline

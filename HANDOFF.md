@@ -2,9 +2,11 @@
 
 ### Dec 28 · Connected family home
 
-[PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. Migration 11 matched the live database. Laptop Chrome and a physical Motorola completed the [public two-account check](TESTING.md#day-4-public-device-check) through revision 5. GitHub reports a successful deployment for `d3703eb`. Confirm the exact alias binding with a Vercel project member.
+[PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. Migration 11 matched the live database. Laptop Chrome and a physical Motorola completed the [public two-account check](TESTING.md#day-4-public-device-check) through revision 5.
 
-[PR #59](https://github.com/Shivamsinghmer/kissa/pull/59) is live. Saving with the Android keyboard open passed on the Motorola and the story survived a reload. Nandi still needs to confirm access and quotas before a shared preview. All four people should run the [rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required) and record the 20:00 IST freeze.
+[PR #59](https://github.com/Shivamsinghmer/kissa/pull/59) fixed the Android keyboard issue. After [#60](https://github.com/Shivamsinghmer/kissa/pull/60) merged, the [Vercel dashboard](https://vercel.com/shivamsinghmers-projects/kissa/AFMSGXF8LKeDr7pH7XtVsU5eBH4J) showed `77a1afc` as Ready and Current for [production](https://kissa-sage.vercel.app). Shivam confirmed Nandi checked deployment access and quotas. The local verification suite passed on that commit.
+
+For the [four-person rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required), create a fresh place on production. Leave the separate return-visit room intact. Its second charpai has one unanswered fictional question after reload. Check again on Dec 29 at 08:00 IST. Record the actual freeze commit at 20:00 IST on Dec 28 and list any critical exceptions.
 
 The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The [family post](https://x.com/ShivamSinghMer/status/2137466672105852989) is live. Sarvam acknowledged [both submissions](TASKS.md#dec-28--connected-family-home). Check approval after review and avoid duplicate submissions.
 

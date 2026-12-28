@@ -227,11 +227,26 @@ The local production build at `307f5e5` ran in fixture mode over USB port forwar
 
 The [automated laptop and Motorola check](../TESTING.md#day-4-public-device-check) reached revision 5 on the public site. Both test accounts and the room were removed. Start the human rehearsal with a new room. The keyboard change in `app/room/[roomId]/page.tsx` and regression in `e2e/scene.spec.ts` shipped in [PR #59](https://github.com/Shivamsinghmer/kissa/pull/59). The public Motorola test saved one story with the keyboard open and found it only on Charpai 2 after reloading. Check the [post and both Sarvam receipts](../TASKS.md#dec-28--connected-family-home) before any follow-up.
 
-Use a new fictional courtyard. Pair A creates a blank room. Pair B checks the invitation reveals no title before joining. Discard the first wall. Approve two beds, ask a question on bed two, reload both screens and answer it on the other device. Verify the reply is absent from bed one. Swap who operates each device, interrupt a save, reconnect and compare revision and object IDs. Check an expired invitation separately in practice mode. Stop on any lost edit. Record device, network, revision, action and observed result without private links. Confirm access and quotas with Nandi before a shared rehearsal deployment. The Dec 28 feature freeze remains at 20:00 IST.
+Shivam confirmed Nandi checked access and quotas. [PR #60](https://github.com/Shivamsinghmer/kissa/pull/60) passed all four checks and merged as `77a1afc`. Vercel showed that commit on [production](https://kissa-sage.vercel.app). The local run of `npm run verify -- -- --workers=3` passed 229 unit tests, the production build and 98 fixture browser tests, including expired invitations and interrupted approval. The public landing page opened the demo and its room plan.
+
+**Keep tomorrow’s room separate.** In the signed-in dashboard, Shivam has a fictional Dec 29 return room. The approved furnished courtyard reopened at revision 1. After a full reload, Charpai 1 had zero questions and Charpai 2 had one unanswered question. No invites were sent. At 08:00 IST tomorrow, reopen it from My places, answer on Charpai 2 and check both beds after reload.
+
+Use a different blank room on the live site for this rehearsal. Use two signed-in accounts. A practice preview only shares data within one browser profile.
+
+| Step | Action and expected result | Observed result |
+| --- | --- | --- |
+| Join | Shivam and Anshika host on the laptop. Nandi and Janvi check on the phone that the private invite hides the title until joining. Share the invite privately. | Pending |
+| Edit | Discard the first wall and confirm an empty room. Preview two charpais on the laptop and approve on the phone. Compare revision and bed identities. | Pending |
+| Reply | Ask a fictional question on Charpai 2, reload both devices, answer on the phone and check the reply is absent from Charpai 1. | Pending |
+| Recover | Swap operators on both devices. Interrupt one save, reconnect, check the revision before retrying and verify a single change with the same bed and thread after reload. | Pending |
+
+Record the time, devices, network, revision, object match and result without private links. Stop on lost edits or access leaks. At 20:00 IST record the actual main commit, deployment, blockers and any critical fixes permitted after the freeze.
 
 - [x] Test touch selection, camera reset, long Hindi captions and keyboard focus on a real phone. Measure initial load and preview latency. Record device and network with results.
 - [x] Check supplied asset licences, scale and bounds. Keep original procedural fallbacks and share geometry. Respect reduced motion. Verify object markers remain readable behind foliage.
-- [ ] Run the [two-person journey](../CONTRIBUTING.md#merge-sequence-and-fallback) with all four participants. Fix blocked saves and lost edits before visual polish. Prepare a preview deployment only after Nandi confirms access and quotas. Freeze features at 20:00.
+- [x] Confirm access and quotas, verify deployment and prepare the next-day question.
+- [ ] Run the [two-person journey](../CONTRIBUTING.md#merge-sequence-and-fallback) with all four participants. Fix blocked saves and lost edits before visual polish.
+- [ ] Record freeze evidence at 20:00 IST. Keep the rehearsal result separate from automated checks.
 
 ## December 29 · Ship the verified experience
 
