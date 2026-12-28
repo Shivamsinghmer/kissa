@@ -6,7 +6,7 @@ test("a family member can build, find a memory and revisit it without manual edi
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
   const press = (name: string) =>
-    page.getByRole("button", { name, exact: true }).click();
+    page.getByRole("button", { name, exact: true }).click({ timeout: 15000 });
   await page.goto("/login");
   await page.getByLabel("Email address").fill("summer@example.invalid");
   await press("Send code");

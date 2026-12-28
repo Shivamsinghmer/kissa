@@ -958,7 +958,7 @@ function Editor({
                 </p>
                 <div className={styles.line}>
                   <button disabled={busy} onClick={() => decide("discard")}>
-                    {t("Discard", "हटाएँ")}
+                    {simple ? t("Keep it as before", "पहले जैसा रखें") : t("Discard", "हटाएँ")}
                   </button>
                   {pending ? null : stale ? (
                     <button disabled={busy} onClick={() => preview(draft.edit)}>
