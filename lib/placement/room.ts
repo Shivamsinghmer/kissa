@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Position } from "./description";
-import { featureFor, placeFeatures, sectionPlan } from "./homeFeatures";
+import { featureFor, placeFeatures, rooftop, sectionPlan } from "./homeFeatures";
 import type { Home } from "./home";
 import { catalogue } from "../catalogue";
 import {
@@ -198,6 +198,11 @@ function appendMarkers(items:Layout, additions:{id:string;label:string}[]) {
     if(!parsed.success)return null;
     const marker=parsed.data;
     const feature=featureFor(marker.label);
+    if (feature && rooftop(feature.kind) && result.some(o => {
+      if (o.asset !== "marker") return false;
+      const existing = featureFor(o.label);
+      return existing?.kind === feature.kind || (existing?.kind === "clothesline" && feature.kind === "terrace");
+    })) continue;
     if(feature?.upper && floor.home && !floor.home.upper)return null;
     const key=feature ? (feature.kind==="mango" || feature.kind==="well" ? feature.kind : feature.upper?"upper":"room") : "loose";
     for(let section=cursors.get(key)??0;;section++){

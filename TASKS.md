@@ -1,5 +1,12 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+## Guided homes release
+
+- [x] Combine the family entry and private editor changes with main. See the [change list](GUIDED-HOMES.md).
+- [x] Verify migration 12, existing layout compatibility, shared approval, undo and the last object's story.
+- [ ] Record GitHub checks, the production release and a fictional save and reload check in the release PR.
+- [ ] Review pronunciation on real devices and run a consenting first-time session. Social updates remain queued in [Shivam's guide](team/SHIVAM.md) and [Anshika's guide](team/ANSHIKA.md).
+
 ## Dec 28 · Connected family home
 
 - [x] Connect the studio, approved family house, walk, invitation entry point, private recording review, captions, questions and return visits.

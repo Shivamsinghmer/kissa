@@ -1,5 +1,9 @@
 # Kissa house and courtyard models
 
+## Roof terrace and clothesline
+
+Run `blender -b --factory-startup --python-exit-code 1 -P components/scene/models/terrace.py` to regenerate two separate GLBs in `public/models/rooms`. The terrace is an eight by six metre tiled deck with a parapet, drain and planters. The clothesline adds two suspended wires with pegs and folded cloth. Both share the same origin. A plain roof has no clothesline. Use **Rooftop** in the saved home to inspect this level.
+
 ## Guided homes and everyday objects
 
 ![Seven furnished spaces, a mango tree, a hand pump and seven household objects](everyday.jpg)

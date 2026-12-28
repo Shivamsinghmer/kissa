@@ -18,7 +18,7 @@ import {
   descriptionLimit,
   positionsSchema,
 } from "../../../lib/placement/description";
-import { featureName } from "../../../lib/placement/homeFeatures";
+import { featureName, rooftop } from "../../../lib/placement/homeFeatures";
 import { householdLabel } from "../../../lib/placement/household";
 import { fixture, schema, type Scene } from "../../../lib/scene";
 import { forgetPlan, studioPlan } from "../../../lib/placement/transfer";
@@ -170,7 +170,13 @@ export function FamilyPlan({
             positions = positionsSchema.parse(result.positions);
         }
         actions = schema.parse(result.actions);
-        if (result.clarification) {
+        // Roof markers are outside the provider's room schema. Keep a
+        // concrete local match even if the provider asks which wing to use.
+        if (details && features.some(f => rooftop(f.kind))) {
+          plan = details.plan;
+          actions = details.actions;
+          positions = details.positions ?? [];
+        } else if (result.clarification) {
           plan = null;
           actions = [];
           positions = [];

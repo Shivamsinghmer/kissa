@@ -1,5 +1,11 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Rooftop and combined release
+
+See [the full change list](../GUIDED-HOMES.md). The guided editor, room projections, walk and camera support a roof above the living floors. The separate Blender generator exports a terrace and clothesline. See the placement, bounds and guided Chrome tests. Record final GitHub and live evidence in the PR. Next collect real-device feedback on roof navigation.
+
+X draft — “Where did your family hang the washing? Describe the chhat in Kissa and check the clothesline above the upstairs rooms.” Candidate evidence is a fictional terrace preview. Unsent. Sarvam social claim awaits publication and project update awaits approval. No points claimed.
+
 ## Larger homes and courtyard models · Dec 28
 
 Saved homes can grow past four markers and 18 entries. `lib/placement/{room,markers,homeFeatures,guidedHome}.ts` allocates independent footprints while retaining IDs. Use **Add a room** on the desired floor or describe repeated objects. **Home section** switches the preview, floor plan and walk when space runs out. `RoomEditor`, `FamilyPlan`, `HomeFeature`, `MemoryMarker`, `HouseholdOptions`, `world` and `Walk` use the new paths. Each section retains up to three wings per floor and two floors. Repeated furniture uses named miniature models. The standalone demo is unchanged. Very large descriptions should be split into smaller batches. Supabase guards the whole proposed layout at 1 MiB.

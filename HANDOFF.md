@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 28 · Day 4
 
+## Guided homes release
+
+[Release notes](GUIDED-HOMES.md) cover the combined family entry and guided home branches on top of #67. Migration 12 is already on the shared database. Do not replay it. Follow the [release checks](TESTING.md#guided-family-homes) and consult the release PR for CI and production verification. Earlier checkpoints below describe previous builds.
+
 ### Dec 28 · Connected family home
 
 [Release evidence](TESTING.md#day-4-release-evidence) · [PR #67 checks](https://github.com/Shivamsinghmer/kissa/actions/runs/52305480217) passed 232 unit tests, the production build and 100 browser tests. [#64](https://github.com/Shivamsinghmer/kissa/pull/64) fixed canvas recreation. The deployed practice room kept its walls, neem and selection through three returns to 3D on Motorola and desktop.

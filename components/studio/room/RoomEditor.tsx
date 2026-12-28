@@ -43,7 +43,7 @@ import { objectLabel } from "../ObjectPicker";
 import { MarkerDialog } from "../MarkerDialog";
 import { HouseholdOptions } from "../HouseholdOptions";
 import { householdLabel } from "../../../lib/placement/household";
-import { featureName, featureFor, featureKinds, placeFeatures, sectionPlan } from "../../../lib/placement/homeFeatures";
+import { featureName, featureFor, featureKinds, placeFeatures, rooftop, sectionPlan } from "../../../lib/placement/homeFeatures";
 import { sectionOf, sectionItems } from "../../../lib/placement/room";
 import { MemoryPanel } from "../../memories/MemoryPanel";
 import { practiceMemories } from "../../../lib/memories/practice";
@@ -138,6 +138,7 @@ function Editor({
   const [draft, stage] = useState<Draft | null>(null);
   const [compare, setCompare] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const [roofSelected, selectRoof] = useState(false);
   const [upper, showUpper] = useState(false);
   const [map, toggle] = useState(false);
   const [reset, center] = useState(0);
@@ -210,12 +211,13 @@ function Editor({
   const supportsHouse = local || room?.homeVersion === 1;
   const baseHome = floor?.asset === "floor" ? floor.home : undefined;
   const home = baseHome ? sectionPlan(baseHome,section) : undefined;
-  const upstairs = !!(simple && upper && home?.upper);
-  const level = upstairs && home ? {...home,...home.upper} : home;
-  const guidedMap = simple && showingPlan && !!home;
   const markers=objects.filter(o=>o.asset==="marker");
   const features = simple && home ? placeFeatures(home,markers) : undefined;
-  const showing = features?.onLevel(upstairs) ?? [];
+  const roof = roofSelected ? features?.roof : undefined;
+  const upstairs = !!(!roof && simple && upper && home?.upper);
+  const level = upstairs && home ? {...home,...home.upper} : home;
+  const guidedMap = simple && showingPlan && !!home;
+  const showing = roof ? [roof] : features?.onLevel(upstairs) ?? [];
   const pieces={supportsMarkers};
   const targets =
     status === "ready" && room ? familyTargets(room.objects, hi, ui) : [];
@@ -302,7 +304,9 @@ function Editor({
     const existing = new Set(room.objects.map((item) => item.id));
     const latest = proposal.objects.filter((o) => o.asset === "marker" && !existing.has(o.id));
     if (edit.type==="marker" || edit.type==="house") {
-      const next = latest.length && room.objects.length ? sectionOf(latest[latest.length-1]) : 0;
+      const newRoof = latest.find(o => o.asset === "marker" && rooftop(featureFor(o.label)?.kind));
+      selectRoof(!!newRoof && (!!room.objects.length || latest.length === 1));
+      const next = newRoof ? sectionOf(newRoof) : latest.length && room.objects.length ? sectionOf(latest[latest.length-1]) : 0;
       setPage(next);
       select(null);
     }
@@ -427,12 +431,14 @@ function Editor({
           {plan.setting === "city" ? t("City","शहर") : t("Village","गाँव")} ·{" "}
           {{blue:t("Blue","नीला"),rose:t("Pink","गुलाबी"),ochre:t("Yellow","पीला")}[plan.finish]}
         </strong>
-        {simple && plan.upper && <div className={styles.levels}>
-          <button aria-pressed={!upstairs} onClick={()=>showUpper(false)}>
+        {simple && (plan.upper || features?.roof) && <div className={styles.levels}>
+          <button aria-pressed={!upstairs && !roof} onClick={()=>{selectRoof(false);showUpper(false)}}>
             {ui==="hi"?"भूतल":ui==="en"?"Ground floor":indic[ui].ground}
           </button>
-          <button aria-pressed={upstairs} onClick={()=>showUpper(true)}>{t("Upper floor","ऊपरी मंज़िल")}</button>
+          {plan.upper && <button aria-pressed={upstairs} onClick={()=>{selectRoof(false);showUpper(true)}}>{t("Upper floor","ऊपरी मंज़िल")}</button>}
+          {features?.roof && <button aria-pressed={!!roof} onClick={()=>selectRoof(true)}>{hi ? "छत" : "Rooftop"}</button>}
         </div>}
+        {features?.roof && <small>{featureName(features.roof,hi)}</small>}
         <small>{row(plan)}</small>
         {plan.upper && (
           <small>
@@ -461,6 +467,7 @@ function Editor({
       >
         <Walk
           guided={guided}
+          onRoof={!!roof}
           scene={objects.length ? objects : place(["floor"])}
           home={home ?? (guided ? emptyHome : defaultHome)}
           hi={hi}
@@ -468,7 +475,7 @@ function Editor({
           live={false}
           temporary={false}
           exit={() => tour(null)}
-          readOnly={section>0 || (locked && !editingPlan) || !editable}
+          readOnly={!!roof || section>0 || (locked && !editingPlan) || !editable}
           canUndo={false}
           undo={() => {}}
           commit={(next) => {
@@ -578,7 +585,7 @@ function Editor({
                 paused={showingPlan && !guidedMap}
                 overhead={guidedMap}
                 upstairs={upstairs}
-                items={features ? features.project(upstairs && floor ? [floor] : objects,upstairs) : objects}
+                items={roof ? [roof.item] : features ? features.project(upstairs && floor ? [floor] : objects,upstairs) : objects}
                 features={showing}
                 reset={reset}
                 selectedObjectId={selected?.id ?? null}
@@ -682,7 +689,7 @@ function Editor({
             {pages.length>1 && <div className={styles.levels}>
               <label>{hi?"घर का हिस्सा":"Home section"}
                 <select aria-label={hi?"घर का हिस्सा":"Home section"} value={section}
-                  onChange={e=>{const next=Number(e.target.value); setPage(next); select(null);
+                  onChange={e=>{const next=Number(e.target.value); setPage(next); selectRoof(false); select(null);
                     const extras=sectionItems(layout,next).filter(o=>o.asset==="marker");
                     showUpper(next>0 && extras.length>0 && extras.every(o=>featureFor(o.label)?.upper));
                   }}>
@@ -699,10 +706,10 @@ function Editor({
               <select aria-label={hi?"कमरा जोड़ें":"Add a room"} value="" onChange={e=>{
                 const kind=roomChoices.find(k=>k===e.target.value);
                 if(!kind)return;
-                preview({type:"house",home:baseHome,assets:[],markers:[{id:crypto.randomUUID(),label:featureName({kind,upper:upstairs},hi)}]});
+                preview({type:"house",home:baseHome,assets:[],markers:[{id:crypto.randomUUID(),label:featureName({kind,upper:upstairs && !rooftop(kind)},hi)}]});
               }}>
                 <option value="" disabled>{hi?"कमरा चुनें":"Choose a room"}</option>
-                {roomChoices.map(kind=><option key={kind} value={kind}>{featureName({kind,upper:upstairs},hi)}</option>)}
+                {roomChoices.filter(kind => !rooftop(kind) || (!features?.roof || (features.roof.kind==="terrace" && kind==="clothesline"))).map(kind=><option key={kind} value={kind}>{featureName({kind,upper:upstairs && !rooftop(kind)},hi)}</option>)}
               </select>
             </label>}
             {current?.edit.type === "house" && (

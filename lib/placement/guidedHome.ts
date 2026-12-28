@@ -178,6 +178,11 @@ function parseDetails(input: string, base: Home): Details {
     .filter((part) => part && !no.test(part));
   const clean = parts.join(", ");
   // Match only whole words for broad terms such as city, floor and tree.
+  // "chat" is also a conversation. Require physical context for that spelling.
+  const drying = /\b(?:clothes[ -]?lines?|washing lines?|dry(?:ing)? (?:the |our )?(?:clothes|laundry)|hang(?:ing)? (?:up )?(?:the |our )?(?:clothes|laundry)|kapde sukha\w*|kapde ki taar)\b|कपड़[ेों]+.{0,12}सुखा|कपडे.{0,12}सुखा|कपड़[ेों]+.{0,10}तार/u.test(clean);
+  const terrace = /\b(?:roof(?:[ -]?top)?|terrace|chh?atth?|chhat|chath|chhat par)\b|छत/u.test(clean) ||
+    (/\bchat\b/.test(clean) && (drying || /\babove (?:the )?(?:first|upper|top) floor\b/.test(clean)));
+  const roofFeature = terrace ? (drying ? "clothesline" : "terrace") : null;
   const shell = clean.replace(/[a-z]+/g, (word) =>
     /city|town|village|blue|pink|rose|yellow/.test(word) &&
     !/^(city|town|village|blue|pink|rose|yellow)$/.test(word)
@@ -196,6 +201,7 @@ function parseDetails(input: string, base: Home): Details {
   // Bound work while typing a single description, independently of the saved home.
   const batchSize = 5000;
   let requestedRooms = 0;
+  if (roofFeature) features.push({kind: roofFeature, upper: false});
   let quantity = 1;
   let tooLarge = false;
   function remember(feature: Feature) {
@@ -212,7 +218,7 @@ function parseDetails(input: string, base: Home): Details {
     if (!actions.includes(a)) actions.push(a);
   };
   let upstairs = false;
-  let roomsChanged = false;
+  let roomsChanged = !!roofFeature;
   const requests: {
     upper: boolean;
     room: Room;
@@ -267,7 +273,7 @@ function parseDetails(input: string, base: Home): Details {
     )
       remember({ kind: "puja", upper: upstairs });
     if (
-      /\b(?:laundry|wash area|utility room|washing (?:area|machine))\b|धुलाई|वॉशिंग मशीन|कपड़े धोने की जगह/.test(
+      !(drying && terrace && !/wash area|washing machine|laundry room/.test(part)) && /\b(?:laundry|wash area|utility room|washing (?:area|machine))\b|धुलाई|वॉशिंग मशीन|कपड़े धोने की जगह/.test(
         part,
       )
     )

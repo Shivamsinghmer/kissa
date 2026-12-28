@@ -110,6 +110,14 @@ it("grounds the private room sets and keeps the animated pump within its origina
   expect(readdirSync("public/models/rooms").sort()).toEqual(models.map(k=>k+".glb").sort());
   for (const k of models) {
     const box = bounds("rooms/"+k);
+    if (k === "terrace" || k === "clothesline") {
+      const deck = k === "terrace";
+      expect(box.min.y).toBeCloseTo(deck ? -.155 : .025, 2);
+      expect(box.max.y).toBeLessThan(deck ? 1.2 : 2.25);
+      expect(box.max.x - box.min.x).toBeCloseTo(deck ? 8.09 : 6.1, 1);
+      expect(box.max.z - box.min.z).toBeLessThan(deck ? 6.1 : 1.7);
+      continue;
+    }
     expect(Math.abs(box.min.y), k).toBeLessThan(.01);
     if (k === "mango") continue;
     if(k==="well"){

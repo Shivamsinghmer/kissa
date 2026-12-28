@@ -63,6 +63,7 @@ export default function Walk({
   home,
   initialDraft,
   guided = false,
+  onRoof = false,
   family,
   readOnly,
   commit,
@@ -75,6 +76,7 @@ export default function Walk({
 }: {
   initialDraft: Home | null;
   guided?: boolean;
+  onRoof?: boolean;
   family?: (id: string, reply?: string) => void;
   readOnly?: boolean;
   scene: DemoItem[];
@@ -109,8 +111,9 @@ export default function Walk({
     [plan, scene,features],
   );
   const upper = useMemo(() => [...upperItems(plan), ...features.project([],true)], [plan,features]);
-  const items = upstairs ? upper : ground;
-  const visible = overhead ? items : [...ground, ...upper];
+  const roof = onRoof && features.roof;
+  const items = roof ? [roof.item] : upstairs ? upper : ground;
+  const visible = roof || overhead ? items : [...ground, ...upper];
   const props = useMemo(() => items.filter(landmark), [items]);
   const [active, open] = useState<Encounter>(),
     [near, setNear] = useState<Encounter>();
@@ -164,7 +167,7 @@ export default function Walk({
     go({ to, object, room });
   }
   function stairs() {
-    if (!home.upper || draft || active || journey) return;
+    if (roof || !home.upper || draft || active || journey) return;
     stop();
     showMap(false);
     go({ to: upstairs ? landing : foot, stairs: true });
@@ -233,7 +236,7 @@ export default function Walk({
       window.removeEventListener("blur", release);
     };
   });
-  const destinations: Record<string, Spot> = upstairs
+  const destinations: Record<string, Spot> = roof ? { [hi ? "छत" : "Rooftop"]: {x:0,z:2.15} } : upstairs
     ? {
         [hi ? "छत" : (copy?.terrace ?? "Gallery")]: { x: 0, z: 0.43 },
         [hi ? "सीढ़ियाँ" : (copy?.stairs ?? "Stairs")]: landing,
@@ -247,7 +250,7 @@ export default function Walk({
   const roomStops = new Set<string>();
   wings.forEach((side) => {
     const [x, z] = centers[side];
-    if (level[side] !== "none" || floorFeatures.some(f=>f.side===side)) {
+    if (!roof && (level[side] !== "none" || floorFeatures.some(f=>f.side===side))) {
       const key =
         roomName(side) +
         " · " +
@@ -286,7 +289,7 @@ export default function Walk({
             shadow-camera-bottom={-16}
             shadow-mapSize={[1536, 1536]}
           />
-          <District upstairs={upstairs} home={features.shell} roomName={roomName} map={overhead} hi={hi} />
+          {!roof && <District upstairs={upstairs} home={features.shell} roomName={roomName} map={overhead} hi={hi} />}
           <mesh
             rotation-x={-Math.PI / 2}
             position-y={0.016 + (upstairs ? rise : 0)}
@@ -298,7 +301,7 @@ export default function Walk({
             <planeGeometry args={[60, 30]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
-          {plan.upper && !overhead && (
+          {!roof && plan.upper && !overhead && (
             <mesh
               position={[5.85, rise / 2, 3.8]}
               rotation-z={-Math.atan(rise / 4.25)}
@@ -420,6 +423,7 @@ export default function Walk({
             })}
           <WalkCamera
             key={start}
+            onRoof={!!roof}
             upstairs={upstairs}
             changeFloor={() => {
               stop();
@@ -532,7 +536,7 @@ export default function Walk({
       ) : (
         <>
           <div className={ui.travel}>
-            {plan.upper && !journey && (
+            {!roof && plan.upper && !journey && (
               <button className={ui.green} onClick={stairs}>
                 {upstairs
                   ? hi

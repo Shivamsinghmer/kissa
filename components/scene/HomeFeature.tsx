@@ -70,6 +70,7 @@ export function HomeFeature({ kind, active, side }: Props) {
   return (
     <Boundary key={kind} fallback={fallback}>
       <Suspense fallback={fallback}>
+        {kind === "clothesline" && <Finished kind="terrace" />}
         <Finished kind={kind} active={active} />
       </Suspense>
     </Boundary>

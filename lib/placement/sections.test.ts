@@ -122,3 +122,21 @@ test("repeated yard models keep separate anchors and huge batches fail safely", 
       .tooLarge,
   ).toBe(true);
 });
+
+test("a clothesline goes on the roof without displacing the upper rooms",()=>{
+ const home={...emptyHome,left:"kitchen" as const,upper:{left:"bedroom",back:"living",right:"bedroom"} as const};
+ for(const words of ["above the upper floor we have a big chat, where a wires to dry clothes were hanging", "छत पर कपड़े सुखाने की तार थी", "A clothesline on the roof terrace", "Chhat par kapde sukhane ki taar"]){
+   const d=localDescription(words,home,"en");
+   expect(d.plan).toEqual(home);
+   expect(d.features).toEqual([{kind:"clothesline",upper:false}]);
+   const marker={label:featureName(d.features![0],true),id:crypto.randomUUID()};
+   const saved=preview([],{type:"house",home:d.plan!,assets:d.actions,markers:[marker]})!;
+   const view=placeFeatures(home,saved.filter(o=>o.asset==="marker"));
+   expect(view.shell).toEqual(home);
+   expect(view.roof?.item.id).toBe(marker.id);
+   expect(view.onLevel(true)).toEqual([]);
+   expect(view.onLevel(false)).toEqual([]);
+ }
+ expect(localDescription("We had a chat after dinner",home,"en").features).toBeUndefined();
+ expect(localDescription("An open terrace",home,"en").features).toEqual([{kind:"terrace",upper:false}]);
+});

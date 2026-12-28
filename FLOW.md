@@ -1,5 +1,14 @@
 # End-to-end flow
 
+## Guided private homes
+
+1. Choose an interface language on entry. Confirm a name by typing or reviewing optional dictation. If joining by invitation, stay in the original tab for email code entry and explicitly join.
+2. Open an existing home, follow an activity shortcut or create a place. **Listen** reads a typed place name when the matching local voice is available. Check the spelling before continuing.
+3. Choose the setting. Describe the rooms by floor and the objects outside. Type for local matching or consent to processing, record and review the transcript. Correct unsupported details or open the manual editor.
+4. Inspect the preview from each **Home section** and floor. Switch between plan and 3D or walk through a room. Discard a draft to correct the text. A shared proposal must be decided before the next edit.
+5. After approval use **Add a room** on the desired floor or add named pieces. Open a saved object to attach a memory or question. Reload to return to the same object. Undo affects the saved layout.
+6. The dashboard shows recent activity on active targets. An expired membership or a missing target cannot be used to bypass the room checks. Read-only views offer a reload instead of editing controls.
+
 ## Connected family home
 
 1. In the studio, explore the village or city and keep a house plan. Continue with family, sign in and open or create a place. In the room, preview the studio plan or start with a description. Studio transfer is optional and limited to the current tab.

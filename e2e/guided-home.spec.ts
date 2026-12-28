@@ -287,3 +287,38 @@ test("a larger family home keeps extra sections after reload and a subsequent ed
     .poll(() => page.evaluate(() => document.body.scrollWidth))
     .toBe(390);
 });
+
+test("a remembered clothesline opens above the living floors and survives reload", async ({page}) => {
+  test.setTimeout(90000);
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click({timeout:12000});
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("terrace@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link",{name:"Create a place"}).click();
+  await page.getByLabel("Place name").fill("Summer terrace");
+  await press("Create a place");
+  const input=page.getByLabel("What do you remember?");
+  await input.fill("A kitchen. Upstairs a storeroom and a bathroom.");
+  await press("Show me a preview");
+  await press("Keep changes");
+  await press("Describe your home");
+  await input.fill("Above the upper floor we have a big chat, where a wires to dry clothes were hanging");
+  const models = ["terrace","clothesline"].map(name=>page.waitForResponse(r=>r.url().endsWith("/rooms/"+name+".glb") && r.ok()));
+  await press("Show me a preview");
+  const roof=page.getByRole("button",{name:"Rooftop",exact:true});
+  await expect(roof).toHaveAttribute("aria-pressed","true");
+  await Promise.all(models);
+  await press("Keep changes");
+  await expect(page.getByLabel("Add a room",{exact:true})).toBeVisible();
+  await page.reload();
+  await press("Upper floor");
+  await expect(page.locator("small").filter({hasText:/Upstairs.*Storeroom.*Bathroom/})).toBeVisible();
+  await roof.click();
+  await press("Walk through home");
+  await press("Visit a room");
+  await expect(page.getByRole("dialog").getByRole("button",{name:"Rooftop",exact:true})).toBeVisible();
+});

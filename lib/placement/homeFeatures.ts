@@ -17,10 +17,13 @@ const names = {
   laundry: ["Wash area", "कपड़े धोने की जगह"],
   bathroom: ["Bathroom", "स्नानघर"],
   storeroom: ["Storeroom", "भंडार कक्ष"],
+  terrace: ["Roof terrace", "छत"],
+  clothesline: ["Rooftop clothesline", "छत पर कपड़े की तार"],
   mango: ["Mango tree", "आम का पेड़"],
   well: ["Water well", "कुआँ"],
 };
 
+export const rooftop = (kind?: Kind) => kind === "terrace" || kind === "clothesline";
 export const featureKinds = Object.keys(names) as Kind[];
 export type PlacedFeature = Feature & { item: NamedMarker };
 
@@ -34,7 +37,7 @@ export function featureName(feature: Feature, hi: boolean) {
 // these exact built-in names have a special model in a guided home.
 const features = new Map<string, Feature>();
 for (const kind of Object.keys(labels) as Kind[]) {
-  for (const upper of kind === "mango" || kind === "well"
+  for (const upper of rooftop(kind) || kind === "mango" || kind === "well"
     ? [false]
     : [false, true]) {
     for (const hi of [false, true]) {
@@ -68,6 +71,12 @@ export function placeFeatures(home: Home, markers: NamedMarker[]) {
   for (const marker of markers) {
     const feature = featureFor(marker.label);
     if (!feature) continue;
+    if (rooftop(feature.kind)) {
+      const visit = {width: 5.7, depth: 1, height: 1.25, distance: 2.7};
+      const item = { ...marker, x: 0, z: 0, rotation: 0, visit };
+      placed.set(marker.id, { ...feature, item });
+      continue;
+    }
     // The walk uses the full model footprint and a reachable camera stop.
     // The original marker and its saved dimensions remain untouched.
     const visit =
@@ -103,8 +112,9 @@ export function placeFeatures(home: Home, markers: NamedMarker[]) {
     placed.set(item.id, { ...feature, item, side });
   }
   const all = Array.from(placed.values());
+  const roof = all.find(entry => entry.kind === "clothesline") ?? all.find(entry => entry.kind === "terrace");
   function onLevel(upper: boolean) {
-    return all.filter((entry) => entry.upper === upper);
+    return all.filter((entry) => !rooftop(entry.kind) && entry.upper === upper);
   }
   function project(scene: DemoItem[], upper: boolean) {
     return [
@@ -112,5 +122,5 @@ export function placeFeatures(home: Home, markers: NamedMarker[]) {
       ...onLevel(upper).map((entry) => entry.item),
     ];
   }
-  return { shell, placed, onLevel, project, missing };
+  return { roof, shell, placed, onLevel, project, missing };
 }
