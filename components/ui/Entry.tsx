@@ -33,7 +33,7 @@ import { InviteDialog } from "../invites/InviteDialog";
 import s from "./entry.module.css";
 import "./welcomeMotion.css";
 import d from "./places.module.css";
-import { Welcome, Listen } from "./Welcome";
+import { Welcome, Listen, SpeakName } from "./Welcome";
 import { FamilyHighlights, PlanPrint, useOverview } from "./FamilyHighlights";
 import { Doorway } from "./Doorway";
 function Frame({ children, onSignIn }: { children: ReactNode; onSignIn?: () => void }) {
@@ -398,6 +398,7 @@ function PreferencesForm({ first }: { first: boolean }) {
   const [name, write] = useState(""),
     [prefs, change] = useState(() => inLanguage(lang)),
     [auto, detect] = useState(true);
+  const [speaking, speak] = useState(false);
   const [custom, customize] = useState(!first);
   const [busy, wait] = useState(false),
     [error, say] = useState(""),
@@ -424,7 +425,7 @@ function PreferencesForm({ first }: { first: boolean }) {
     };
   }, [api, retry]);
   async function submit() {
-    if (!name.trim() || busy || !ready) return;
+    if (!name.trim() || speaking || busy || !ready) return;
     wait(true);
     say("");
     try {
@@ -494,12 +495,14 @@ function PreferencesForm({ first }: { first: boolean }) {
                   required
                   maxLength={80}
                   value={name}
+                  readOnly={speaking || busy}
                   dir="auto"
                   onChange={(e) => write(e.target.value)}
                   placeholder="Riya"
                 />
               </span>
             </label>
+            {first && <SpeakName write={write} limit={80} active={speaking} onActive={speak} busy={busy} />}
             {first && <>
               <label>{t.language}
                 <LanguagePicker variant="field" label={t.language} value={prefs.interface}
@@ -540,7 +543,7 @@ function PreferencesForm({ first }: { first: boolean }) {
             </div>}
             <div className={first ? d.continue : d.commit}>
               {!first && <Link href="/dashboard">{t.cancel}</Link>}
-              <button className={s.primary} disabled={busy || !name.trim()}>
+              <button className={s.primary} disabled={speaking || busy || !name.trim()}>
                 {first ? t.continue : t.save}
                 {busy ? (
                   <LoaderCircle className={s.spinner} size={19} />
@@ -746,12 +749,13 @@ export function Dashboard() {
 function CreateForm() {
   const { api, t, live, lang } = useApp(),
     router = useRouter();
+  const [speaking, speak] = useState(false);
   const [title, edit] = useState(""),
     [busy, wait] = useState(false),
     [error, say] = useState("");
   const locked = useRef(false);
   async function submit() {
-    if (locked.current || !title.trim() || title.trim().length > 120) return;
+    if (locked.current || speaking || !title.trim() || title.trim().length > 120) return;
     locked.current = true;
     wait(true);
     say("");
@@ -808,19 +812,20 @@ function CreateForm() {
                 dir="auto"
                 maxLength={120}
                 value={title}
-                readOnly={busy}
+                readOnly={busy || speaking}
                 onChange={(e) => edit(e.target.value)}
                 placeholder={t.hint}
               />
             </span>
           </label>
+          <SpeakName write={edit} limit={120} active={speaking} onActive={speak} busy={busy} />
           <Listen text={t.title + ". " + t.hint} />
           <small className={d.privacy}>
             {live ? <LockKeyhole size={16} /> : <Monitor size={16} />}{" "}
             {live ? t.privacy : t.sample}
           </small>
           <Feedback error={error} />
-          <button className={s.primary} disabled={!title.trim() || busy}>
+          <button className={s.primary} disabled={!title.trim() || speaking || busy}>
             {t.newPlace}
             {busy ? (
               <LoaderCircle className={s.spinner} size={19} />

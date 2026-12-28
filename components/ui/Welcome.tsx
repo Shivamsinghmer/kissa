@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Volume2, Square } from "lucide-react";
+import { Mic, Volume2, Square } from "lucide-react";
 import { useApp } from "../i18n/AppProviders";
+import { Voice } from "../studio/walk/Voice";
 import s from "./entry.module.css";
 
 // Only Kissa's instructions. Never speak an address, OTP or private name.
@@ -57,6 +58,71 @@ export function Welcome() {
         </button>
       ))}
       <Listen text={[t.signPrompt, t.email, t.send].join(". ")} />
+    </div>
+  );
+}
+
+/** A short, opt-in Saaras clip only fills the field. The user still submits it. */
+export function SpeakName({
+  write,
+  limit,
+  active,
+  onActive,
+  busy,
+}: {
+  write: (value: string) => void;
+  limit: number;
+  active: boolean;
+  onActive: (active: boolean) => void;
+  busy: boolean;
+}) {
+  const { lang, live } = useApp();
+  const hi = lang === "hi";
+  const [open, expand] = useState(false);
+  const [review, showReview] = useState(false);
+  if (!live) return null;
+  return (
+    <div className={s.sayName}>
+      <button
+        type="button"
+        disabled={busy || active}
+        aria-expanded={open}
+        onClick={() => expand(!open)}
+      >
+        <Mic size={21} />
+        {open
+          ? hi
+            ? "लिखें"
+            : "Use keyboard"
+          : hi
+            ? "नाम बोलें"
+            : "Say the name"}
+      </button>
+      {open && !busy && (
+        <>
+          <p>
+            {hi
+              ? "माइक दबाएँ और नाम बोलें। दोबारा दबाने पर आवाज़ को शब्दों में बदलने के लिए Sarvam को भेजा जाएगा।"
+              : "Tap the mic, say the name, then tap again to send the clip to Sarvam for transcription."}
+          </p>
+          <Voice
+            hi={hi}
+            onActive={onActive}
+            onText={(text) => {
+              write(text.trim().slice(0, limit));
+              expand(false);
+              showReview(true);
+            }}
+          />
+        </>
+      )}
+      {review && !open && (
+        <p role="status">
+          {hi
+            ? "आगे बढ़ने से पहले नाम जाँच लें।"
+            : "Check the name above before continuing."}
+        </p>
+      )}
     </div>
   );
 }
