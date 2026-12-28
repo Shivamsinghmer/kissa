@@ -1,5 +1,13 @@
 # Anshika · Kissa · December 25–29, 2026
 
+## Place name playback
+
+`components/ui/Entry.tsx` and `Welcome.tsx` use the current place name for explicit Listen requests. Empty fields read the instruction. A change or recording stops playback. For names the device must offer a local voice for the detected or interface language. A missing voice shows a notice. Sign-in information stays out of playback.
+
+The combined production build and 236 unit tests passed. `e2e/place-listen.spec.ts` passed with mocked speech, including changes, cancellation and missing voices. Real device pronunciation still needs review.
+
+X draft — “In Kissa’s Create a place screen, Listen now reads back the name you entered. Edit the name and the next tap reads your correction.” Unsent. The Sarvam social claim awaits publication. The project update awaits release and approval. No points claimed.
+
 ## Language picker follow-up
 
 The sign-in form and header share the 23-language picker. `components/ui/Welcome.tsx`, `Entry.tsx`, `FamilyHighlights.tsx` and `entryPhrase.ts` use the selected language for name dictation guidance, invitation instructions and recent family activity. `entry.module.css` and `languagePicker.module.css` leave space for vowel marks. The new copy in `messages/shell/family.json` is machine translated and awaits fluent review. Confirm speech on a real device with an installed voice.

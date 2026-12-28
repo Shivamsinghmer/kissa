@@ -751,6 +751,8 @@ function CreateForm() {
   const { api, t, live, lang } = useApp(),
     router = useRouter();
   const [speaking, speak] = useState(false);
+  const [spokenLanguage, setSpokenLanguage] = useState<typeof lang>();
+  const instruction = lang === "en" ? "Give it a name your family will recognise." : t.emptyNote;
   const [title, edit] = useState(""),
     [busy, wait] = useState(false),
     [error, say] = useState("");
@@ -790,11 +792,7 @@ function CreateForm() {
               t.newPlace
             )}
           </h1>
-          <p>
-            {lang === "en"
-              ? "Give it a name your family will recognise."
-              : t.emptyNote}
-          </p>
+          <p>{instruction}</p>
         </div>
         <form
           aria-busy={busy}
@@ -814,13 +812,20 @@ function CreateForm() {
                 maxLength={120}
                 value={title}
                 readOnly={busy || speaking}
-                onChange={(e) => edit(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (!next.trim()) setSpokenLanguage(undefined);
+                  edit(next);
+                }}
                 placeholder={t.hint}
               />
             </span>
           </label>
-          <SpeakName write={edit} limit={120} active={speaking} onActive={speak} busy={busy} />
-          <Listen text={t.title + ". " + t.hint} />
+          <SpeakName
+            write={(value, language) => { edit(value); setSpokenLanguage(language); }}
+            limit={120} active={speaking} onActive={speak} busy={busy}
+          />
+          <Listen text={instruction} place={{ value: title, language: spokenLanguage }} disabled={speaking || busy} />
           <small className={d.privacy}>
             {live ? <LockKeyhole size={16} /> : <Monitor size={16} />}{" "}
             {live ? t.privacy : t.sample}
