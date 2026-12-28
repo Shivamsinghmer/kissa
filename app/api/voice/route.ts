@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { languageSchema, providerCode, speaksWith } from "../../../lib/languages";
 
 /**
  * Speak stored text with Sarvam, for a memory that has no recording of its own.
@@ -8,7 +9,7 @@ import { z } from "zod";
  */
 const request = z.object({
   text: z.string().trim().min(1).max(500),
-  language: z.enum(["hi", "en"]),
+  language: languageSchema,
 });
 
 export async function POST(req: Request) {
@@ -17,6 +18,17 @@ export async function POST(req: Request) {
   if (!parsed.success)
     return Response.json(
       { error: "invalid", message: "Send the words to speak." },
+      { status: 400 },
+    );
+  // The model reads eleven languages. Anything else belongs to the browser
+  // voice, and saying so here keeps the card honest about who spoke.
+  const speaker = speaksWith(parsed.data.language);
+  if (!speaker)
+    return Response.json(
+      {
+        error: "unsupported",
+        message: "This language has no Sarvam voice yet.",
+      },
       { status: 400 },
     );
   const key = process.env.SARVAM_API_KEY;
@@ -40,8 +52,8 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({
         inputs: [parsed.data.text],
-        target_language_code: parsed.data.language === "hi" ? "hi-IN" : "en-IN",
-        speaker: parsed.data.language === "hi" ? "ritu" : "priya",
+        target_language_code: providerCode(parsed.data.language),
+        speaker,
         model: "bulbul:v3",
         speech_sample_rate: 22050,
       }),

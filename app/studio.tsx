@@ -15,7 +15,7 @@ import {
   commandText,
   translate as captionText,
 } from "../components/studio/StoryLanguage";
-import { type Language, names, languageSchema } from "../lib/languages";
+import { type Language, names, languageSchema, speaksWith } from "../lib/languages";
 import { roomText } from "../components/studio/roomText";
 import { useApp } from "../components/i18n/AppProviders";
 import { Badge } from "./Badge";
@@ -357,7 +357,7 @@ function VoiceCard({
     stop();
     const controller = new AbortController();
     request.current = controller;
-    if (live && (voice.language === "hi" || voice.language === "en"))
+    if (live && speaksWith(voice.language))
       try {
         const res = await fetch("/api/voice", {
           signal: controller.signal,

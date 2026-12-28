@@ -76,7 +76,7 @@ The [studio](app/studio.tsx) calls a [server route](app/api/memory/route.ts). Se
 
 | Product | What to try with a configured key | Where it lives |
 |---|---|---|
-| Bulbul v3 | Play the generated demo clips, or read an added Hindi or English memory aloud with the [voice route](app/api/voice/route.ts). Browser fallback is labelled. | [app/api/voice/route.ts](app/api/voice/route.ts) |
+| Bulbul v3 | Play the generated demo clips, or read an added memory aloud in any of the eleven languages the model speaks: Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and English, with the [voice route](app/api/voice/route.ts). The other eleven languages the app captions fall back to the browser voice, and the card labels which one spoke. | [app/api/voice/route.ts](app/api/voice/route.ts) |
 | Saaras v4 | Upload a short fictional speech clip and check the editable transcript. | [app/api/memory/route.ts](app/api/memory/route.ts) |
 | Sarvam 105B | Preview “Neem ke ped ke neeche do charpai thi.” Check for a neem tree and two charpais before accepting. | [app/api/memory/route.ts](app/api/memory/route.ts) |
 | Mayura / Sarvam Translate | Enter “आँगन में एक रेडियो था।” and use the translation button for the English caption. | [lib/server/captions.ts](lib/server/captions.ts) |
