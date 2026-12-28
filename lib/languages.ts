@@ -29,6 +29,29 @@ export const names = {
 export type Language = keyof typeof names;
 export const languages = Object.keys(names) as Language[];
 export const languageSchema = z.enum(languages as [Language, ...Language[]]);
+/* Which languages Sarvam's speech model can read aloud, and the speaker used for
+   each. These are the model's own Indian languages, not the 22 the app can
+   caption: anything absent here is read by the browser voice instead, and the
+   card says which one spoke. Every pair below was checked against the live
+   speech endpoint. */
+export const speakers = {
+  hi: "ritu",
+  bn: "neha",
+  gu: "priya",
+  kn: "kavya",
+  ml: "neha",
+  mr: "ritu",
+  or: "priya",
+  pa: "ritu",
+  ta: "kavya",
+  te: "priya",
+  en: "priya",
+} as const satisfies Partial<Record<Language, string>>;
+export type SpokenLanguage = keyof typeof speakers;
+export function speaksWith(lang: Language): string | undefined {
+  return speakers[lang as SpokenLanguage];
+}
+
 export function providerCode(lang: Language) {
   return (lang === "or" ? "od" : lang) + "-IN";
 }

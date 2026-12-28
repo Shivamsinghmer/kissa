@@ -1,5 +1,6 @@
 import { it, expect, vi, afterEach } from "vitest";
 import { POST } from "../app/api/memory/route";
+import { POST as voice } from "../app/api/voice/route";
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -101,4 +102,55 @@ it.each([0.94, 0.08, null])("checks possible negation before extracting scene ob
   if (probability === null) expect(response.status).toBe(502);
   else if (probability === 0.08) expect(await response.json()).toEqual({ actions: ["radio"], engine: "105b" });
   else expect(await response.json()).toEqual({ actions: [], clarification: "absence", engine: "prism" });
+});
+
+it("reads a memory aloud in the language it was spoken in, not only Hindi", async () => {
+  vi.stubEnv("SARVAM_API_KEY", "test-only");
+  const mock = vi
+    .fn()
+    .mockResolvedValue(Response.json({ audios: [Buffer.from("RIFF").toString("base64")] }));
+  vi.stubGlobal("fetch", mock);
+  const response = await voice(
+    new Request("http://localhost/api/voice", {
+      method: "POST",
+      body: JSON.stringify({ text: "எங்கள் வீட்டில் ஒரு முற்றம் இருந்தது.", language: "ta" }),
+    }),
+  );
+  expect(response.status).toBe(200);
+  expect(response.headers.get("Content-Type")).toBe("audio/wav");
+  expect(mock.mock.calls[0][0]).toBe("https://api.sarvam.ai/text-to-speech");
+  const sent = JSON.parse(mock.mock.calls[0][1].body);
+  expect(sent.target_language_code).toBe("ta-IN");
+  expect(sent.speaker).toBe("kavya");
+  expect(await response.arrayBuffer()).toHaveProperty("byteLength", 4);
+});
+
+it("sends Odia with the REST code the speech model expects", async () => {
+  vi.stubEnv("SARVAM_API_KEY", "test-only");
+  const mock = vi
+    .fn()
+    .mockResolvedValue(Response.json({ audios: [Buffer.from("RIFF").toString("base64")] }));
+  vi.stubGlobal("fetch", mock);
+  await voice(
+    new Request("http://localhost/api/voice", {
+      method: "POST",
+      body: JSON.stringify({ text: "ଆମ ଘରେ ଏକ ଅଗଣା ଥିଲା।", language: "or" }),
+    }),
+  );
+  expect(JSON.parse(mock.mock.calls[0][1].body).target_language_code).toBe("od-IN");
+});
+
+it("leaves a language the speech model does not read to the browser voice", async () => {
+  vi.stubEnv("SARVAM_API_KEY", "unused");
+  const mock = vi.fn();
+  vi.stubGlobal("fetch", mock);
+  const response = await voice(
+    new Request("http://localhost/api/voice", {
+      method: "POST",
+      body: JSON.stringify({ text: "کٲشُر", language: "ks" }),
+    }),
+  );
+  expect(response.status).toBe(400);
+  expect(await response.json()).toMatchObject({ error: "unsupported" });
+  expect(mock).not.toHaveBeenCalled();
 });
