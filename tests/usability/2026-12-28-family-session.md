@@ -12,10 +12,14 @@ Janvi reported testing in a private Kissa test room on her Motorola. Participant
 
 ## Observation and retest
 
-During setup, **Save with voice** stayed disabled with a recording and consent selected while **Your story** was blank. Janvi later confirmed that Participant A saved the recording and that she could hear it clearly on her Motorola. No Sarvam provider issue was reported in this session.
+**Phone observation.** With a recording attached and consent checked, **Save with voice** stayed disabled while **Your story** was blank. Janvi confirmed a later successful save and playback. The notes do not identify what changed immediately before that save. No Sarvam provider issue was reported.
+
+**Separate browser retest.** With the same synthetic take and consent still checked, [the Chrome test](../../e2e/private-audio.spec.ts) cleared the story, entered spaces, then entered a short sentence. The button stayed disabled for both blank inputs. Adding the sentence enabled the button. Saving succeeded on retry using the same upload. The test passed three times.
+
+**What withdrawal means.** The listener lost the player after reload and could still read the story. Withdrawal blocks new playback links for that contributor’s recordings in the room. A previously issued link can still work for up to 60 seconds. Withdrawal alone does not delete the stored audio. [Expiry and cleanup](../../TESTING.md#production-verification) were tested separately.
 
 ## Unsent X draft
 
-I played my friend’s neem voice note in Kissa. She withdrew consent. On reload, her written story stayed. The audio was gone. We built a room, fixed a preview, added a thali, asked a question, saved text-only and cancelled a take.
+On two phones, we tested a voice note on Kissa’s neem tree. After consent was withdrawn, the player disappeared on reload and the written story stayed. Existing playback links can work for up to a minute.
 
 @SarvamAI @SarvamForDevs #SarvamYearEndHackathon

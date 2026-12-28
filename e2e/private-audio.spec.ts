@@ -135,6 +135,13 @@ test("a private take needs consent, retries reuse its upload, playback is on dem
   await button(page, "Pause preview").click();
   await page.getByRole("checkbox").press("Space");
   await expect(page.getByRole("checkbox")).toBeChecked();
+  const story = page.getByRole("textbox");
+  await story.clear();
+  await expect(button(page, "Save with voice")).toBeDisabled();
+  await story.fill("   ");
+  await expect(button(page, "Save with voice")).toBeDisabled();
+  await story.fill("Dadi told us stories here.");
+  await expect(button(page, "Save with voice")).toBeEnabled();
   expect(await calls(page)).toEqual(["mic"]);
   await button(page, "Save with voice").click();
   await button(page, "Retry save").click();

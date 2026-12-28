@@ -1,5 +1,7 @@
 # Kissa
 
+[Try the courtyard](https://kissa-sage.vercel.app/room/demo-home) · [Device tests and release evidence](TESTING.md#day-4-release-evidence) · [BRX Devs score history](TASKS.md#day-4-x-posts)
+
 ## Try the connected family home locally
 
 Open [the practice room](http://127.0.0.1:3000/room/demo-home). Choose **Describe your home → Try a Hindi example → Preview description**. Use **Walk preview → Build house** to change a room or add a floor, then return and **Keep changes**. Select the radio, open Memories and save a story. Reload, choose **Search this home** and search for a word from the story.
@@ -132,7 +134,7 @@ In a shared room, select a saved object such as a courtyard radio, neem tree or 
 
 Only room members can request playback. **Voice privacy → Withdraw my consent** blocks new links to all your existing recordings in that room, including after you grant consent again. The text stays. An already issued link can work for up to a minute. The author can also delete an individual story with its voice note. These controls prevent new playback through Kissa. Storage cleanup is separate.
 
-The shared database has all nine migrations. Production supports consent, private uploads and signed playback through the room API. This branch adds voice notes to shared room stories. See [deployment checks](TESTING.md#production-verification) and [database setup](supabase/README.md).
+The shared database has all 11 migrations as of Dec 28. Production supports consent, private uploads and signed playback. See the [two-phone session](tests/usability/2026-12-28-family-session.md), [deployment checks](TESTING.md#production-verification) and [database setup](supabase/README.md).
 
 In the [main studio](http://127.0.0.1:3000), add **Neem + two charpais** and keep the preview. Type “Move the charpai right”, press Preview, and choose **Charpai 2**. With Sarvam enabled, **Record scene command** sends a short clip when you stop or after 24 seconds. Cancel before stopping to avoid sending. Correct the transcript before previewing. A failed clip can be retried without recording again.
 

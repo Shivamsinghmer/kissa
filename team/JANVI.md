@@ -116,7 +116,7 @@ The [browser cases](../e2e/memories-room.spec.ts) exercise Hindi controls with E
 
 ## December 28 · Record with consent and run the family test
 
-Implemented locally on `feat/private-audio-ui` in [PrivateAudio](../components/memories/PrivateAudio.tsx), [MemoryPanel](../components/memories/MemoryPanel.tsx), their CSS modules and StoryCard. The shared client, contracts and memories read supply consent status and available playback. Scene commands run in a separate view. See [tests](../TESTING.md#private-voice-notes). Physical phones and an observed participant session remain open.
+[PrivateAudio](../components/memories/PrivateAudio.tsx) and [MemoryPanel](../components/memories/MemoryPanel.tsx) use the shared client for consent and playback. The [two-phone report](../tests/usability/2026-12-28-family-session.md) covers saving, listening, withdrawal, text-only saving and cancellation. The separate [browser test](../e2e/private-audio.spec.ts) confirmed that a nonblank story enables saving when a take and consent are present.
 
 - [x] Request microphone access only on **Record**. Show a timer and **Stop**. Let the person listen locally, re-record or discard. Stop all tracks on cancel, close and unmount. Release temporary object URLs. Offer a written story when recording is unavailable.
 - [x] Ask separately before uploading audio. If consent is declined, allow text only. Use `uploadRecording` and the returned private reference, then request short-lived playback access. Confirm deletion with the contributor and let Nandi handle removal. Disable recording persistence if the private path is not ready.
@@ -125,7 +125,8 @@ Implemented locally on `feat/private-audio-ui` in [PrivateAudio](../components/m
 ### Day 4 follow-up · `feat/janvi-private-audio-ui`
 
 - [x] Janvi confirmed the physical-phone voice-note checks and the participant session. The [anonymous notes](../tests/usability/2026-12-28-family-session.md) record the results, the save-button observation and the retest.
-- [x] Prepared an unsent X draft in the session notes. No Sarvam provider issue was reported.
+- [x] Prepared an unsent X draft in the session notes. No Sarvam provider issue was reported. The [Day 4 total](../TASKS.md#day-4-x-posts) already includes five additional credits. Hold the draft and both submission checks.
+- [ ] Retest Floor plan → 3D on the original device and browser mode. Compare with the [live Motorola run](../TESTING.md#day-4-release-evidence). Use a fictional room.
 - [ ] Share the phone-test results with Nandi and Shivam and confirm the 20:00 feature freeze with the team.
 
 ## December 29 · Return visit and demonstration

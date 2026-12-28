@@ -1,5 +1,21 @@
 # Verification
 
+## Day 4 release evidence
+
+| Check | Result and limits |
+| --- | --- |
+| Merged build | [GitHub verification for `b386b19`](https://github.com/Shivamsinghmer/kissa/actions/runs/52288997221) passed 232 unit tests, a production build and 100 browser tests. This commit includes [#63](https://github.com/Shivamsinghmer/kissa/pull/63), [#65](https://github.com/Shivamsinghmer/kissa/pull/65) and [#64](https://github.com/Shivamsinghmer/kissa/pull/64). |
+| Floor plan → 3D | After [deployment](https://vercel.com/shivamsinghmers-projects/kissa/8rsi75Cg15C6F8PZcqbRgdBZHhLH), three touch returns on Motorola Edge 70 Fusion Chrome at 452 × 854 took 22, 18 and 17 ms from click to the frame after the canvas became visible. This measures browser visibility. Screenshots showed intact walls and neem foliage on return and ten seconds later. Selection and the WebGL context survived. Discarding a kitchen entrance kept revision 1. |
+| Scope of the 3D retest | The [live practice editor](https://kissa-sage.vercel.app/room/demo-home) also passed at 980 × 1690 in desktop Chrome. The previous build replaced the canvas on all three desktop returns. Janvi’s original shared room and device still need confirmation. The [two-account check](#day-4-public-device-check) was a separate run. |
+| Physical voice notes | [Janvi’s Samsung and Motorola session](tests/usability/2026-12-28-family-session.md) used separate accounts. After withdrawal and reload, the player disappeared and the text remained on the neem. See [separate storage tests](#production-verification) for expiry and cleanup. |
+| Entry and consent | [#66](https://github.com/Shivamsinghmer/kissa/pull/66) initially [failed on keyboard entry](https://github.com/Shivamsinghmer/kissa/actions/runs/52291452183). The test now targets Invite in the named dashboard card, avoiding the outgoing room button. The voice test varies the text with consent held constant. Both cases passed three consecutive local runs each. |
+
+The revised branch passed `npm run verify -- -- --workers=3` locally with 232 unit tests, a production build and 100 Chrome cases. Repeat the focused checks with a production build and port 3189 free.
+
+```sh
+npm run test:e2e -- e2e/entry.spec.ts e2e/private-audio.spec.ts -g "keyboard entry reaches|a private take needs" --repeat-each=3 --workers=2
+```
+
 ## Family home verification
 
 On `feat/connected-family`, use fictional examples only. Keep the standard browser run in fixture mode and use three or fewer workers for the 3D scenes. The live suite consumes provider credits. Never include session values, private URLs, or a family’s original clips in reports.

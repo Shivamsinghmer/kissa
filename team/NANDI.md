@@ -93,9 +93,10 @@ The tree has “Who planted it?” and both beds start empty. Janvi should add t
 ## December 28 · Privacy and failure testing
 
 - [x] Added consent, private upload, signed playback and cleanup code behind the audio flag.
-- [ ] After durable text works, verify the private bucket, revocation, playback expiry, deletion and abandoned upload cleanup on the test deployment.
-- [ ] Run the [SQL isolation checks](../supabase/tests/rooms.sql) and extend them for revoked guests, simultaneous accepts, replayed invites and unauthorized deletes. Test quota errors with mocks. Report the results and deployment blockers to Shivam.
-- [ ] Four prerecorded Bulbul samples are in [the demo](../public/demo/README.md). If time remains, add on-demand prompts with text fallback. Verify the actual supported languages. Leave phone agents and document ingestion for later.
+- [x] [Production checks](../TESTING.md#production-verification) covered the private bucket, withdrawal, 60-second link expiry, contributor deletion and abandoned guest upload cleanup. [Janvi’s two-phone session](../tests/usability/2026-12-28-family-session.md) confirmed the player disappeared while text remained.
+- [x] [Five SQL suites](../TESTING.md#day-4-public-device-check) passed in isolation. Revocation, invite replay, unauthorized deletion and [mocked HTTP 429 handling](../lib/memoryTools.test.ts) have evidence.
+- [ ] Check two simultaneous approvals of one proposal against the same revision. Report any remaining blockers and record the [access decision](../REVIEW.md#decision-for-nandi--pending).
+- [x] [#63](https://github.com/Shivamsinghmer/kissa/pull/63) reports WAV responses for 11 languages and a browser fallback for unsupported narration. [The merged run](../TESTING.md#day-4-release-evidence) includes route tests.
 
 ## December 29 · Validate production readiness
 
@@ -137,10 +138,10 @@ Only the original rooms migration has recorded application evidence on the share
 
 Two decisions worth knowing. Deleting a memory is the contributor's own act; a host cannot delete a relative's words. And while `room_scene_objects` is empty the server cannot check an object ID, so the actions route reports `checkedAgainst: "legacy_scene"` instead of claiming the ID was verified.
 
-## Day 4 note · private audio, written and switched off
+## Day 4 note · private audio in production
 
-Consent, a private bucket and short-lived playback links are written and off. `supabase/migrations/202612251800_private_audio.sql` creates the private `kissa-audio` bucket, `room_audio_consents` and `room_audio_objects`, plus storage policies that only let a member touch `rooms/<room id>/…` and only let a contributor upload after recording consent. Revoking consent marks that contributor's recordings deleted, so a signed link cannot be minted for withdrawn audio. Playback is a signed URL that expires in 60 seconds; nothing public is ever created, and no service key is used anywhere.
+The shared deployment enables private audio. [Migration 5](../supabase/migrations/202612251800_private_audio.sql) creates the private `kissa-audio` bucket, `room_audio_consents`, `room_audio_objects` and room-scoped storage policies. Contributors must consent before uploading. Withdrawal marks their recording metadata unavailable for new playback requests.
 
 Everything sits behind `KISSA_AUDIO=1`. Without it the audio routes answer "unavailable", so a deployment that has not applied the migration refuses instead of pretending to save a voice. Cleanup for recordings uploaded and never attached to a story is a host-only route, `POST /api/rooms/[roomId]/audio/cleanup`, and it removes the blob before marking the row gone.
 
-**Team item for whoever owns the Kissa Supabase project:** apply `202612251600_memories.sql` and then `202612251800_private_audio.sql`, check that the `kissa-audio` bucket exists and is private, and only then set `KISSA_AUDIO=1`. Until that happens no recording can be stored, and the fixture client remains the only working path.
+The [shared database](../supabase/README.md#migration-order) has 11 migrations. Do not replay them. Withdrawal prevents issuing new links. A previously issued link can still work for up to 60 seconds. Physical deletion is separate.

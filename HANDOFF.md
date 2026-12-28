@@ -2,9 +2,9 @@
 
 ### Dec 28 · Connected family home
 
-Janvi reported a partially drawn courtyard for about ten seconds after switching from Floor plan to 3D. The [local fix and measurements](team/SHIVAM.md#floor-plan-return) cover an Android phone and a tall desktop viewport. Recheck on her original device after deployment. Use a fictional room and keep private screenshots out of Git.
+[Release evidence](TESTING.md#day-4-release-evidence) · The merged build at `b386b19` passed 232 unit tests, the production build and 100 browser tests. [#64](https://github.com/Shivamsinghmer/kissa/pull/64) fixed canvas recreation. The deployed practice room kept its walls, neem and selection through three returns to 3D on Motorola and desktop. Retest in Janvi’s original browser mode.
 
-[Anshika’s entry checks](team/ANSHIKA.md#dec-28-verification--featanshika-day4-entry-checks) shipped in [#62](https://github.com/Shivamsinghmer/kissa/pull/62). A consenting first visit, language feedback, review decisions and the four-person rehearsal still need people. [Sarvam](TASKS.md#dec-28--connected-family-home) showed 46/50 for the project and 15 approved posts at 16:43 IST.
+[Anshika’s checks](team/ANSHIKA.md#entry-retest-and-review-evidence) cover entry and login on mobile and desktop. [Janvi’s session](tests/usability/2026-12-28-family-session.md) covers a participant using private voice notes, consent withdrawal and text fallback. The separate first-time onboarding session, fluent-speaker feedback, review decisions and four-person rehearsal remain open.
 
 [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. Migration 11 matched the live database. Laptop Chrome and a physical Motorola completed the [public two-account check](TESTING.md#day-4-public-device-check) through revision 5.
 
@@ -12,9 +12,9 @@ Janvi reported a partially drawn courtyard for about ten seconds after switching
 
 For the [four-person rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required), create a fresh place on production. Leave the separate return-visit room intact. Its second charpai has one unanswered fictional question after reload. Check again on Dec 29 at 08:00 IST. Record the actual freeze commit at 20:00 IST on Dec 28 and list any critical exceptions.
 
-The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The [family post](https://x.com/ShivamSinghMer/status/2137466672105852989) is live. Sarvam acknowledged [both submissions](TASKS.md#dec-28--connected-family-home). Check approval after review and avoid duplicate submissions.
+The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The [family post](https://x.com/ShivamSinghMer/status/2137466672105852989) is live. Sarvam acknowledged [both submissions](TASKS.md#dec-28--connected-family-home). Keep the existing submission receipts.
 
-The [daily X tracker](TASKS.md#day-4-x-posts) has five published posts and five Sarvam social acknowledgments for Dec 28. Stop for today. Check approval and points around 17:30 IST. Start a fresh tracker on Dec 29.
+[Day 4 standings](TASKS.md#day-4-x-posts) · At 17:08 IST BRX Devs ranked 69 of 6,427 with 301 points, a 46/50 project score and 20 approved posts worth 80 points. The five new approvals were visible in aggregate. Start a fresh tracker on Dec 29.
 
 ### Dec 28 · Memories follow-up to #55
 
