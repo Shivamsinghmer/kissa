@@ -15,6 +15,8 @@ import ui from "./walk.module.css";
 
 export function Builder({
   draft,
+  reserved = {},
+  needsUpper = false,
   upstairs,
   setUpstairs,
   update,
@@ -24,6 +26,8 @@ export function Builder({
   live,
 }: {
   draft: Home;
+  reserved?: Partial<Record<(typeof wings)[number], string>>;
+  needsUpper?: boolean;
   upstairs: boolean;
   setUpstairs: (value: boolean) => void;
   update: (home: Home) => void;
@@ -169,7 +173,7 @@ export function Builder({
             setUpstairs(!!next.upper);
           }}
         >
-          <option value="1">
+          <option value="1" disabled={needsUpper}>
             {hi ? "केवल नीचे" : (copy?.only ?? "Ground only")}
           </option>
           <option value="2">
@@ -190,7 +194,7 @@ export function Builder({
       {wings.map((side) => (
         <label key={side}>
           {labels[side]}
-          <select disabled={busy}
+          {reserved[side] ? <strong>{reserved[side]}</strong> : <select disabled={busy}
             value={(upstairs && draft.upper ? draft.upper : draft)[side]}
             onChange={(e) =>
               update(
@@ -212,7 +216,7 @@ export function Builder({
                     : rooms[room][hi ? 1 : 0]}
               </option>
             ))}
-          </select>
+          </select>}
         </label>
       ))}
       <div className={ui.row}>

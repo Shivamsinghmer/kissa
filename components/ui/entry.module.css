@@ -432,7 +432,7 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
-.intro bdi {
+.intro bdi:not(button bdi) {
   display: block;
   font-weight: 600;
   color: var(--ink);
@@ -780,3 +780,67 @@
     rotate: 1turn;
   }
 }
+
+.access .welcome, .entry .listen {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.access .welcome { margin-block: 14px 10px; }
+.access .welcome button, .entry button.listen, .entry button.options {
+  color: #244c40;
+  background: transparent;
+  border: 1px solid #ad9e84;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 28px;
+  padding: 9px 17px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.access .welcome [aria-pressed="true"] { color: #fffdf7; background: #23493f; border-color: #23493f; }
+.entry button.listen, .entry button.options { border-color: transparent; padding-inline: 5px; justify-self: start; }
+.entry .listen:hover, .entry .options:hover { text-decoration: underline; }
+.entry .sheet .primary, .entry .body .primary { font-size: 18px; min-height: 56px; }
+.entry .sheet input:not([type="checkbox"]) { font-size: 18px; }
+.entry .sheet .intro p { font-size: 17px; line-height: 1.45; }
+
+.sayName { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.access .sayName > button {
+  display: inline-flex; gap: 8px; align-items: center; justify-content: center;
+  color: #214c3e; background: #eef0df; font-size: 17px; font-weight: 600;
+  border-radius: 32px; padding: 9px 16px; min-height: 48px;
+}
+.sayName p { width: 100%; line-height: 1.45; font-size: 17px; }
+.access .sayName button[aria-pressed] {
+  background: #a83916; color: white; width: 76px; min-height: 76px;
+  border-radius: 50%;
+}
+
+.access .mast button[data-variant="header"] {
+  width: auto;
+  max-width: 55%;
+  min-height: 48px;
+  padding: 5px 12px;
+  background: #fffaf0ed;
+  border: 1px solid #d7c8b2;
+  font-size: 16px;
+}
+.access .mast button[data-variant="header"] bdi {
+  position: static; clip-path: none; width: auto;
+}
+.access .welcome button[data-variant="field"] {
+  width: auto;
+  min-width: min(165px, 100%);
+  max-width: 100%;
+  color: #fffdf7;
+  background: #23493f;
+  border-color: #23493f;
+  padding-block: 6px;
+  gap: 18px;
+  font-size: 17px;
+}
+.access:not(:lang(en)) .intro h1 { line-height: 1.5; overflow-wrap: anywhere; }
+.access .panel :is(label, p, button) { overflow-wrap: anywhere; }
+.access .panel :is(button, .tag) { line-height: 1.55; }

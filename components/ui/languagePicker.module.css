@@ -17,10 +17,11 @@
   flex: none;
 }
 .trigger bdi {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 115px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  padding-block: 0.12em;
+  max-width: 145px;
 }
 .trigger[data-variant="header"]:hover {
   text-decoration: none;
@@ -156,3 +157,5 @@
     scale: 0.97;
   }
 }
+
+.list bdi { line-height: 1.65; padding-block: .1em; }

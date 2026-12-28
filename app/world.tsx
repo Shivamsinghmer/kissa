@@ -2,6 +2,9 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls, Shadow, useProgress } from "@react-three/drei";
 import { Artifact } from "../components/scene/Artifact";
+import { centers, furnished, wings, type Home } from "../lib/placement/home";
+import { HomeFeature } from "../components/scene/HomeFeature";
+import type { PlacedFeature } from "../lib/placement/homeFeatures";
 import { MemoryMarker } from "../components/scene/MemoryMarker";
 import type { DemoItem } from "../lib/placement/markers";
 import { householdModel } from "../lib/placement/household";
@@ -47,10 +50,12 @@ function Bed() {
 function Controls({
   reset,
   focus,
+  overhead,
   scale,
 }: {
   reset: number;
   focus?: DemoItem;
+  overhead: boolean;
   scale: number;
 }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
@@ -78,19 +83,20 @@ function Controls({
         .multiplyScalar(span * 2.48)
         .add(orbit.target);
     } else {
-      orbit.target.set(0, 0, 0);
+      orbit.target.set(0, 0, overhead ? -1.8 : 0);
       camera.position
-        .set(9, 9, 13)
+        .set(overhead ? 0 : 9, overhead ? 17 : 9, overhead ? .01 : 13)
         .multiplyScalar(scale * Math.max(1, 0.94 * ratio));
     }
     camera.lookAt(orbit.target);
     orbit.update();
-  }, [camera, focus, reset, size.width, size.height, scale]);
+  }, [camera, focus, reset, size.width, size.height, scale, overhead]);
   return (
     <OrbitControls
       ref={controls}
       makeDefault
       enablePan={false}
+      enableRotate={!overhead}
       minDistance={0.65}
       maxDistance={52 * scale}
       maxPolarAngle={1.48}
@@ -189,6 +195,10 @@ function Highlight({ item }: { item: DemoItem }) {
 
 export default function World({
   paused = false,
+  overhead = false,
+  upstairs = false,
+  plan,
+  features = [],
   items,
   reset,
   selectedObjectId,
@@ -201,6 +211,10 @@ export default function World({
   scale = 1,
 }: {
   paused?: boolean;
+  upstairs?:boolean;
+  overhead?:boolean;
+  plan?: Home;
+  features?: PlacedFeature[];
   openings?: Opening[];
   hi?: boolean;
   previewIds?: string[];
@@ -213,6 +227,7 @@ export default function World({
   selectFloor?: boolean;
 }) {
   // Track the whole gesture, including orbits that end where they started.
+  const floor = items.find(item=>item.asset==="floor");
   const loading = useProgress((state) => state.active);
   const gesture = useRef({ x: 0, y: 0, drag: false });
   return (
@@ -272,12 +287,19 @@ export default function World({
           sectionColor="#ccb99c"
           fadeDistance={34}
         />
+        {plan && floor && <RoomWings plan={plan} floor={floor} extra={features.map(f=>f.side)}
+          visit={id => { if (!gesture.current.drag) onSelect(floor.id.replaceAll("-","")+"-"+(upstairs?"upper-":"")+id); }} />}
         {items.map((item) => {
+          const feature = features.find(f=>f.item.id===item.id);
+          const dx = floor && feature && feature.side !== "back"
+            ? Math.sign(item.x) * (floor.size[0] - 8) / 2 : 0;
+          const dz = floor && feature
+            ? (feature.side === "back" ? -1 : !feature.side ? 1 : 0) * (floor.size[2] - 6) / 2 : 0;
           const opening = openings.find((o) => o.wallId === item.id);
           return (
             <group
               key={item.id}
-              position={[item.x, 0, item.z]}
+              position={[item.x + dx, 0, item.z + dz]}
               rotation={[0, item.rotation, 0]}
               onClick={(event) => {
                 event.stopPropagation();
@@ -310,12 +332,12 @@ export default function World({
                   <planeGeometry args={[item.size[0], item.size[2]]} />
                 </mesh>
               )}
-              {item.asset === "marker" ? (
+              {feature ? <HomeFeature side={feature.side} kind={feature.kind}/> : item.asset === "marker" ? (
                 <MemoryMarker label={item.label} />
               ) : opening ? (
                 <RoomWall wall={item} opening={opening} hi={hi} />
               ) : (
-                <Artifact item={item}>
+                <Artifact item={item} guided={!!plan}>
                   <Model item={item} />
                 </Artifact>
               )}
@@ -325,6 +347,7 @@ export default function World({
           );
         })}
         <Controls
+          overhead={overhead}
           reset={reset}
           scale={scale}
           focus={items.find((o) => o.id === focusId)}
@@ -332,4 +355,30 @@ export default function World({
       </Canvas>
     </div>
   );
+}
+
+// Reuse the walk's ground-floor furniture and stable memory IDs. Extend
+// the sides from the actual courtyard edge, including after a resize.
+function RoomWings({plan,floor,extra,visit}:{plan:Home;extra:(string|undefined)[];floor:DemoItem;visit:(id:string)=>void}) {
+  const furniture = furnished(plan,[floor]).slice(1);
+  const [width,,depth]=floor.size;
+  const finish={ochre:"#e3b76f",rose:"#d9917a",blue:"#659b9f"}[plan.finish];
+  return wings.map(side=>{
+    if(plan[side]==="none" && !extra.includes(side)) return null;
+    const back=side==="back";
+    const [x,z] = centers[side];
+    const offsetX=Math.sign(x)*(width-8)/2;
+    const offsetZ=back ? -(depth-6)/2 : 0;
+    const w=back?8:4, d=back?4:6;
+    return <group key={side} position={[offsetX,0,offsetZ]}>
+      <Box p={[x,-.08,z]} s={[w,.16,d]} c={plan.setting==="city"?"#d3c4ae":"#cd976b"}/>
+      <Box p={[x,.57,z-d/2]} s={[w,1.14,.12]} c={finish}/>
+      <Box p={[x,1.16,z-d/2]} s={[w,.06,.18]} c="#944934"/>
+      {furniture.map(item=>item.asset==="marker" || !item.id.startsWith(side+"-") ? null :
+        <group key={item.id} position={[item.x,0,item.z]} rotation-y={item.rotation}
+          onClick={event=>{event.stopPropagation();if(event.delta<=5)visit(item.id);}}>
+          <Artifact item={item}><Box p={[0,item.size[1]/2,0]} s={item.size} c="#a17655"/></Artifact>
+        </group>)}
+    </group>;
+  })
 }

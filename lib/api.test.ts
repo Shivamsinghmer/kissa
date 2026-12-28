@@ -154,3 +154,24 @@ it("leaves a language the speech model does not read to the browser voice", asyn
   expect(await response.json()).toMatchObject({ error: "unsupported" });
   expect(mock).not.toHaveBeenCalled();
 });
+
+it("passes the complete home description to 105B and validates returned object directions",async()=>{
+  vi.stubEnv("SARVAM_API_KEY","unused");
+  vi.stubEnv("KISSA_FIXTURE_MODE","0");
+  const home={setting:"city",finish:"blue",left:"none",back:"none",right:"none"};
+  const output={actions:["neem"],home,positions:[{asset:"neem",x:"right"}]};
+  const mock=vi.fn(async (_url:string,_init:RequestInit)=>Response.json({choices:[{message:{content:JSON.stringify(output)}}]}));
+  vi.stubGlobal("fetch",mock);
+  const text="We used to come here every summer. ".repeat(80)+"Place a neem tree on the right.";
+  const body=new FormData();
+  body.set("home",JSON.stringify(home));
+  body.set("text",text);
+  const send=()=>POST(new Request("http://localhost/api/memory",{method:"POST",body}));
+  expect(await (await send()).json()).toEqual({...output,engine:"105b"});
+  expect(JSON.parse(String(mock.mock.calls[0][1].body)).messages.at(-1).content).toBe(text);
+  output.positions[0].x="somewhere";
+  expect((await send()).status).toBe(502);
+  body.set("text","a".repeat(8001));
+  expect((await send()).status).toBe(400);
+  expect(mock).toHaveBeenCalledTimes(2);
+});

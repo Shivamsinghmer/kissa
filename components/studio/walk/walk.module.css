@@ -383,3 +383,31 @@
     max-height: 48dvh;
   }
 }
+
+.walk[data-guided="true"] :is(button, select) {
+  min-height: 48px;
+  font-size: 16px;
+}
+.walk .directory {
+  margin: auto;
+  width: min(390px, 92vw);
+  max-height: 84dvh;
+  overflow: auto;
+  padding: 22px;
+  border: 0;
+  border-radius: 24px;
+  color: #38251b;
+  background: #fff9ed;
+}
+.directory::backdrop { background: #20130e80; }
+.directory h2 { font-size: 26px; line-height: 1.2; margin-bottom: 20px; }
+.walk .directory button { width: 100%; margin-block: 4px; min-height: 54px; }
+
+.directory summary { min-height: 48px; cursor: pointer; font-size: 17px; padding-block: 14px; }
+@media (max-width: 800px) {
+  .walk[data-guided="true"] .title { display: none; }
+  .walk[data-guided="true"] .bottom { max-width: calc(100% - 24px); }
+  .walk[data-guided="true"] .top { display: grid; grid-template-columns: 1fr auto 1fr; width: calc(100% - 20px); }
+  .walk[data-guided="true"] .top button { min-width: 0; line-height: 1.15; padding: 6px 8px; }
+  .walk[data-guided="true"] .travel { top: 88px; }
+}

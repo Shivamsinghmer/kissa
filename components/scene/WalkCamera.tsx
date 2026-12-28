@@ -113,7 +113,7 @@ export function WalkCamera({
       pos = m.pos;
     if (camera instanceof PerspectiveCamera) {
       // Widen the lens for close furniture on portrait displays only.
-      const inspecting = active && "interior" in active && !overhead;
+      const inspecting = active && ("interior" in active || (active.asset === "marker" && active.visit)) && !overhead;
       const goal = inspecting
         ? MathUtils.clamp(68 + (1 - camera.aspect) * 42, 68, 94)
         : 68;
@@ -225,7 +225,7 @@ export function WalkCamera({
       m.yaw += reduced ? turn : turn * (1 - Math.exp(-dt * 7));
       const pitch =
         Math.atan2(
-          ("name" in target
+          (target.asset === "marker" && target.visit ? target.visit.height : "name" in target
             ? 1.28
             : Math.min(
                 2.3,

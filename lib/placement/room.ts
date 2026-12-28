@@ -1,4 +1,6 @@
 import { z } from "zod";
+import type { Position } from "./description";
+import { featureFor, placeFeatures, sectionPlan } from "./homeFeatures";
 import type { Home } from "./home";
 import { catalogue } from "../catalogue";
 import {
@@ -6,7 +8,7 @@ import {
   type SceneObject,
   sceneObjectSchema,
 } from "../contracts/scene";
-import { markerLimit, models, roomMarkerSchema, type DemoItem } from "./markers";
+import { models, roomMarkerSchema, type DemoItem, type NamedMarker } from "./markers";
 import { place, assetNames } from "./demo";
 import { propose, schema, type Scene } from "../scene";
 import type { SceneSnapshot } from "../contracts/rooms";
@@ -26,7 +28,7 @@ export const isKitchen = (o: Opening) =>
   o.asset === "door" && (o.kitchen === true || o.id.startsWith("kitchen-"));
 
 export type Edit =
-  | { type: "house"; home: Home; assets: Scene }
+  | { type: "house"; home: Home; assets: Scene; positions?: Position[]; markers?: {id:string;label:string}[] }
   | { type: "marker"; id: string; label: string }
   | { type: "add"; assets: Scene }
   | { type: "resize"; width: number; depth: number }
@@ -74,7 +76,25 @@ function bounds(o: DemoItem) {
     (s * o.size[0] + c * o.size[2]) / 2,
   ];
 }
-export function fits(items: Layout) {
+export const sectionOf = (o: Layout[number]) => o.asset==="marker" ? o.section ?? 0 : 0;
+export function sectionItems(layout:Layout, index:number) {
+  return layout.filter(o=>o.asset==="floor" || sectionOf(o)===index);
+}
+export function fits(items:Layout) {
+  const groups = new Map<number,Layout>();
+  const floor = items.find(o=>o.asset==="floor");
+  if(!floor)return !items.length;
+  for(const item of items){
+    if(item===floor)continue;
+    const section=sectionOf(item);
+    if(section>items.length)return false;
+    const group=groups.get(section)??[floor];
+    group.push(item);
+    groups.set(section,group);
+  }
+  return [...groups.values()].every(fitsSection);
+}
+function fitsSection(items: Layout) {
   const floor = items.find((o) => o.asset === "floor");
   if (!floor) return items.length === 0;
   const furniture = solids(items).filter(movable);
@@ -105,11 +125,10 @@ export function fits(items: Layout) {
   });
 }
 
-export const layoutSchema = z.array(z.union([sceneObjectSchema, roomMarkerSchema])).max(18).refine(
+export const layoutSchema = z.array(z.union([sceneObjectSchema, roomMarkerSchema])).refine(
   (items) => {
     const assets = items.filter((o) => o.asset !== "marker");
-    return items.length - assets.length <= markerLimit &&
-      new Set(items.map(o => o.id)).size === items.length &&
+    return new Set(items.map(o => o.id)).size === items.length &&
       sceneObjectsSchema.safeParse(assets).success && fits(items);
   },
 );
@@ -124,6 +143,105 @@ export const roomHistory = z.object({
   pending: pendingSchema.optional(),
 });
 
+// Keep the requested side, preferring the nearest safe quarter-metre spot.
+// An impossible placement fails the preview instead of moving another object.
+function arrange(layout: Layout, requests: Position[]): Layout | null {
+  const floor = layout.find(o=>o.asset==="floor");
+  if(!floor || !requests.length) return layout;
+  const [width,,depth] = floor.size;
+  const targets = new Map<string,Position>();
+  for(const request of requests) {
+    const item = layout.filter(o=>o.asset===request.asset)[(request.index??1)-1];
+    if(item)targets.set(item.id,request);
+  }
+  const placed=layout.filter(o=>!targets.has(o.id));
+  for(const item of layout.filter(o=>targets.has(o.id))){
+    const {x,z}=targets.get(item.id)!;
+    const tx=x?({left:-.32,middle:0,right:.32}[x]*width):item.x;
+    const tz=z?({back:-.32,middle:0,front:.32}[z]*depth):item.z;
+    let best:typeof item|undefined;
+    let score=Infinity;
+    for(let a=-width/2;a<=width/2;a+=.25)for(let b=-depth/2;b<=depth/2;b+=.25){
+      if((x==="left"&&a>=0)||(x==="right"&&a<=0)||(z==="back"&&b>=0)||(z==="front"&&b<=0)) continue;
+      const distance=(a-tx)**2+(b-tz)**2;
+      if(distance>=score)continue;
+      const candidate={...item,x:a,z:b};
+      if(fits([...placed,candidate])){best=candidate;score=distance}
+    }
+    if(!best)return null;
+    placed.push(best);
+  }
+  return layout.map(o=>placed.find(p=>p.id===o.id)!);
+}
+
+// Fill one courtyard at a time. Check one new footprint against occupied
+// cells, rather than revalidating the entire saved house for every point.
+function appendMarkers(items:Layout, additions:{id:string;label:string}[]) {
+  const floor=items.find(o=>o.asset==="floor");
+  if(floor?.asset!=="floor")return null;
+  const [w,,d]=floor.size;
+  if(w<.8 || d<.8)return null;
+  const result=[...items];
+  const sections=new Map<number,Layout>();
+  for(const item of items){
+    if(item===floor) continue;
+    const key=sectionOf(item);
+    const group=sections.get(key)??[floor];
+    group.push(item);
+    sections.set(key,group);
+  }
+  const full = new Set<number>();
+  const cursors = new Map<string,number>();
+  const sites = new Map<number,number>();
+  for(const addition of additions){
+    const parsed=roomMarkerSchema.safeParse({asset:"marker", id:addition.id,label:addition.label,x:0,z:0,rotation:0,size:[.6,1,.6]});
+    if(!parsed.success)return null;
+    const marker=parsed.data;
+    const feature=featureFor(marker.label);
+    if(feature?.upper && floor.home && !floor.home.upper)return null;
+    const key=feature ? (feature.kind==="mango" || feature.kind==="well" ? feature.kind : feature.upper?"upper":"room") : "loose";
+    for(let section=cursors.get(key)??0;;section++){
+      if(full.has(section))continue;
+      const group=sections.get(section)??[floor];
+      if(feature && floor.home){
+        const current=group.filter(o=>o.asset==="marker");
+        if((feature.kind==="mango" || feature.kind==="well") && current.some(m=>featureFor(m.label)?.kind===feature.kind))continue;
+        if(placeFeatures(sectionPlan(floor.home,section),[...current,marker]).missing.length)continue;
+      }
+      const clear=(x:number,z:number)=>group.every(o=>{
+        if(isOpening(o)){
+          if(o.asset!=="door")return true;
+          const half=o.size[0]/2;
+          return Math.abs(o.x-x)>=(o.rotation===0?half:.8)+.3 || Math.abs(o.z-z)>=(o.rotation===0 ? .8:half)+.3;
+        }
+        if(!movable(o))return true;
+        const [a,b]=bounds(o);
+        return Math.abs(o.x-x)>=a+.3-1e-6 || Math.abs(o.z-z)>=b+.3-1e-6;
+      });
+      if(!clear(0,0)){
+        const columns=Math.floor((w-.8)*4)+1;
+        const rows=Math.floor((d-.8)*4)+1;
+        let index=sites.get(section)??0;
+        for(;index<rows*columns;index++){
+          const x=Math.ceil((-w/2+.4)*4)/4+(index%columns)*.25;
+          const z=Math.ceil((-d/2+.4)*4)/4+Math.floor(index/columns)*.25;
+          if(x>w/2-.4 || z>d/2-.4 || !clear(x,z))continue;
+          marker.x=x;marker.z=z;
+          sites.set(section,index+1);
+          break;
+        }
+        if(index===rows*columns){full.add(section);continue;}
+      }
+      cursors.set(key,section);
+      if(section)marker.section=section;
+      group.push(marker);sections.set(section,group);
+      result.push(marker);
+      break;
+    }
+  }
+  return layoutSchema.safeParse(result).success?result:null;
+}
+
 export function preview(items: Layout, edit: Edit): Layout | null {
   let objects = solids(items);
   const ports = items.filter(isOpening);
@@ -133,29 +251,27 @@ export function preview(items: Layout, edit: Edit): Layout | null {
     const base = preview(items, { type: "add", assets: edit.assets });
     if (!base && (!floor || propose(assetNames(objects), edit.assets).length > models(objects).length)) return null;
     const plan = (base ?? items).map(o => o.asset === "floor" ? { ...o, home: edit.home } : o);
-    const parsed = layoutSchema.safeParse(plan);
-    return parsed.success ? parsed.data : null;
+    const arranged=arrange(plan,edit.positions??[]);
+    if(!arranged)return null;
+    // If a new standard room occupies a saved wing, move its old room
+    // landmark into the next section while preserving its identity.
+    const displaced=new Set<string>();
+    const groups=new Map<number,NamedMarker[]>();
+    for(const item of arranged){
+      if(item.asset!=="marker")continue;
+      const feature=featureFor(item.label);
+      if(!feature)continue;
+      if(feature.upper&&!edit.home.upper)return null;
+      const index=sectionOf(item);
+      const group=groups.get(index)??[];
+      if(placeFeatures(sectionPlan(edit.home,index),[...group,item]).missing.length)displaced.add(item.id);
+      else {group.push(item);groups.set(index,group);}
+    }
+    const move=arranged.filter((m):m is NamedMarker=>m.asset==="marker" && displaced.has(m.id));
+    return appendMarkers(arranged.filter(m=>!displaced.has(m.id)),[...move,...(edit.markers??[])]);
   }
   if (edit.type === "marker") {
-    const base = floor ? items : place(["floor"]);
-    const marker = roomMarkerSchema.safeParse({
-      asset: "marker", id: edit.id, label: edit.label, x: 0, z: 0, rotation: 0, size: [0.6, 1, 0.6],
-    });
-    if (!marker.success || base.length >= 18 ||
-        base.filter(o => o.asset === "marker").length >= markerLimit) return null;
-    // Prefer the centre, then search the same quarter-metre grid as furniture.
-    const candidate = [...base, marker.data];
-    if (!fits(candidate)) {
-      const [w, , d] = (floor ?? base[0]).size;
-      outer: for (let z = -d / 2; z <= d / 2; z += 0.25) {
-        for (let x = -w / 2; x <= w / 2; x += 0.25) {
-          marker.data.x = snap(x);
-          marker.data.z = snap(z);
-          if (fits(candidate)) break outer;
-        }
-      }
-    }
-    return layoutSchema.safeParse(candidate).success ? candidate : null;
+    return appendMarkers(floor ? items : place(["floor"]),[edit]);
   }
   if (!floor && edit.type !== "add") return null;
   let w = floor?.size[0] ?? 8,

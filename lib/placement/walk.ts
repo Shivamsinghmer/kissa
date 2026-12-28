@@ -3,7 +3,7 @@ import type { PlacedObject } from "../contracts/scene";
 import type { NamedMarker } from "./markers";
 
 export type Encounter =
-  | NamedMarker
+  | (NamedMarker & { visit?: { width:number; depth:number; height:number; distance:number } })
   | PlacedObject
   | Furniture
   | (Omit<PlacedObject, "asset"> & {
@@ -94,9 +94,10 @@ export function canStand(
     !items.some((o) => {
       if (!landmark(o)) return false;
       if (o.asset === "neem") return distance(at, o) < 0.46;
+      const space = o.asset === "marker" ? o.visit : undefined;
       return (
-        Math.abs(at.x - o.x) < o.size[0] / 2 + 0.17 &&
-        Math.abs(at.z - o.z) < o.size[2] / 2 + 0.17
+        Math.abs(at.x - o.x) < (space?.width ?? o.size[0]) / 2 + 0.17 &&
+        Math.abs(at.z - o.z) < (space?.depth ?? o.size[2]) / 2 + 0.17
       );
     })
   );
@@ -126,7 +127,7 @@ export function pathTo(
     score = Infinity;
   for (let i = 0; i < queue.length; i++) {
     const p = queue[i];
-    const range = object
+    const range = object?.asset === "marker" && object.visit ? object.visit.distance : object
       ? Math.max(
           1.1,
           Math.min(

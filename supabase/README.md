@@ -1,6 +1,6 @@
 # Kissa database: migrations, environment and rollback
 
-The shared Kissa project has [11 verified migrations](../TESTING.md#day-4-public-device-check) as of Dec 28. The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
+The shared Kissa project has 12 verified migrations as of Dec 28. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
 
 ## Migration order
 
@@ -19,6 +19,17 @@ For an empty development project, apply these files in timestamp order.
 | 9 | `202612261510_layout_geometry.sql` | Validate confirmed and pending footprints, openings and clearance on write. No backfill. |
 | 10 | `202612270100_named_markers.sql` | Named markers with stable object identity. |
 | 11 | `202612280100_family_homes.sql` | Shared family layouts and object targets across rooms and floors. |
+| 12 | [`202612280200_home_sections.sql`](migrations/202612280200_home_sections.sql) | Replace the editor and geometry functions to allow additional rooms and objects in separate sections. |
+
+### Larger homes
+
+Migration 12 was applied to the shared Kissa database on Dec 28. Verified an encrypted snapshot, rehearsed the two-function restore and rolled back fictional changes before committing only the functions. Permissions and all eight stored layouts, pending previews and histories matched after commit.
+
+The first section retains the original layout. Additional markers may specify a positive integer `section`. Each section reuses floor dimensions and validates collisions independently. The editor still checks membership, IDs, object types, revisions and a 1 MiB serialized layout budget. There is no four-marker or 18-entry ceiling. The existing structure and furniture types retain their original identities. Extra copies use markers.
+
+Run [the rollback test](tests/home_sections.sql) with fictional accounts after the previous migrations. It covers 210 objects, approval by a second member, a story on the last object, undo, read denial and malformed proposals. For a shared project, preserve the previous function definitions, permissions and layouts including pending changes and history first. Check that all three layout states pass geometry validation before committing.
+
+Deploy a section-aware client before sharing expanded homes with older clients. Older parsers can reject larger layouts. If reverting, pause writes and check saved, pending and historical layouts for compatibility before restoring previous functions. Keep expanded layouts intact and use a compatible client to recover them.
 
 ## Preflight for existing layouts
 

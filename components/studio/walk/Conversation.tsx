@@ -383,6 +383,8 @@ export function Conversation({
                 ? hi
                   ? "आवाज़ और बातचीत Sarvam को भेजी जाती हैं।"
                   : "Recording sends audio to Sarvam. Sending shares this conversation with Sarvam."
+                : family
+                  ? hi ? "जवाब इस सैर तक रहेगा। सहेजने के लिए यादें खोलें।" : "Replies last for this walk. Open memories to save a story."
                 : hi
                   ? "डेमो के सवाल · बातें केवल इस सैर तक।"
                   : "Guided demo · replies last only for this walk."}

@@ -1,13 +1,30 @@
 "use client";
+import { catalogue } from "../../../lib/catalogue";
+import { wings, rooms } from "../../../lib/placement/home";
+import { roomText } from "../roomText";
+import { useApp } from "../../i18n/AppProviders";
+import {
+  localDescription,
+  addsDetail,
+  samePlan,
+} from "../../../lib/placement/guidedHome";
 import { useEffect, useRef, useState } from "react";
 import {
   describeHome,
   homeSchema,
   type Home,
 } from "../../../lib/placement/home";
+import {
+  descriptionLimit,
+  positionsSchema,
+} from "../../../lib/placement/description";
+import { featureName } from "../../../lib/placement/homeFeatures";
+import { householdLabel } from "../../../lib/placement/household";
 import { fixture, schema, type Scene } from "../../../lib/scene";
 import { forgetPlan, studioPlan } from "../../../lib/placement/transfer";
 import type { Edit } from "../../../lib/placement/room";
+import { Mic, MapPin, Building2, Trees } from "lucide-react";
+import { Disclosure } from "./Guide";
 import { Voice } from "../walk/Voice";
 import s from "./room.module.css";
 
@@ -18,7 +35,25 @@ export function FamilyPlan({
   assets,
   preview,
   houses,
+  guided = false,
+  privateEditor = guided,
+  first = false,
+  draftRef,
+  onSetting,
+  supportsMarkers = false,
 }: {
+  supportsMarkers?: boolean;
+  guided?: boolean;
+  privateEditor?: boolean;
+  first?: boolean;
+  onSetting?: (setting: Home["setting"]) => void;
+  draftRef?: {
+    current: {
+      text: string;
+      setting: Home["setting"];
+      consent?: boolean;
+    } | null;
+  };
   hi: boolean;
   live: boolean;
   home: Home;
@@ -26,11 +61,24 @@ export function FamilyPlan({
   houses: boolean;
   preview: (edit: Edit) => void;
 }) {
-  const [text, write] = useState("");
-  const [consent, allow] = useState(false);
+  const { lang } = useApp();
+  const t = (en: string, hindi: string) => roomText(lang, en, hindi);
+  const [setting, setSetting] = useState(
+    () => draftRef?.current?.setting ?? home.setting,
+  );
+  const base = guided ? { ...home, setting } : home;
+  const [consent, allow] = useState(() => draftRef?.current?.consent ?? false);
+  const [text, write] = useState(() => draftRef?.current?.text ?? "");
+  useEffect(() => {
+    onSetting?.(setting);
+    if (draftRef) draftRef.current = { text, setting, consent };
+  }, [draftRef, setting, text, onSetting, consent]);
+  const limit = privateEditor ? descriptionLimit : 500;
+  const overLimit = text.length > limit;
   const [busy, wait] = useState(false);
   const [speaking, speak] = useState(false);
   const [error, warn] = useState("");
+  useEffect(() => warn(""), [lang]);
   const [carry, load] = useState<ReturnType<typeof studioPlan>>(null);
   const task = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -44,19 +92,68 @@ export function FamilyPlan({
   );
   const example =
     "गाँव में बाईं ओर रसोई, दाईं ओर शयनकक्ष, आँगन में नीम और रेडियो था।";
+  const matched =
+    guided && !consent && !overLimit && text.trim()
+      ? localDescription(text, base, lang)
+      : null;
+  const recognised =
+    matched && !matched.tooLarge
+      ? [
+          ...[matched.plan, matched.plan?.upper].flatMap((level, i) =>
+            level
+              ? wings.flatMap((side) => {
+                  const room = level[side];
+                  if (
+                    room === "none" ||
+                    room === (i ? home.upper : home)?.[side]
+                  )
+                    return [];
+                  return [
+                    (i ? t("Upstairs", "ऊपर") + " · " : "") +
+                      t(rooms[room][0], rooms[room][1]),
+                  ];
+                })
+              : [],
+          ),
+          ...(matched.features ?? []).map((feature) =>
+            featureName(feature, hi),
+          ),
+          ...[...matched.actions, ...(matched.copies ?? [])].map((a) =>
+            t(catalogue[a].en, catalogue[a].hi),
+          ),
+          ...(matched.households ?? []).map((key) =>
+            householdLabel("household:" + key, hi),
+          ),
+        ]
+      : [];
   async function describe() {
-    if (busy || !text.trim()) return;
+    if (busy || overLimit || !text.trim()) return;
     const job = new AbortController();
     task.current = job;
     wait(true);
     warn("");
     try {
-      let actions = fixture(text);
-      let plan = describeHome(text, home);
-      if (consent && live) {
+      const details =
+        matched ?? (privateEditor ? localDescription(text, base, lang) : null);
+      if (details?.tooLarge) {
+        warn(
+          hi
+            ? "एक बार में कम चीज़ें जोड़ें।"
+            : "This preview is too large. Add a smaller group at a time.",
+        );
+        return;
+      }
+      let actions = details?.actions ?? fixture(text);
+      let plan = details ? details.plan : describeHome(text, base);
+      let positions = details?.positions ?? [];
+      const features = details?.features ?? [];
+      let newFeatures = [...features];
+      let copies = details?.copies ?? [];
+      let models = details?.households ?? [];
+      if (consent && (live || guided)) {
         const body = new FormData();
         body.set("text", text);
-        if (houses) body.set("home", JSON.stringify(home));
+        if (houses) body.set("home", JSON.stringify(base));
         for (const a of assets) body.append("asset", a);
         const response = await fetch("/api/memory", {
           method: "POST",
@@ -65,32 +162,116 @@ export function FamilyPlan({
         });
         if (!response.ok) throw Error();
         const result = await response.json();
+        if (privateEditor && !result.clarification && result.engine !== "105b")
+          throw Error();
+        if (privateEditor) {
+          plan = null;
+          if (result.positions?.length)
+            positions = positionsSchema.parse(result.positions);
+        }
         actions = schema.parse(result.actions);
         if (result.clarification) {
           plan = null;
           actions = [];
-        } else if (result.home) plan = homeSchema.strict().parse(result.home);
+          positions = [];
+          models = [];
+          newFeatures = [];
+          copies = [];
+        } else {
+          if (result.home) plan = homeSchema.strict().parse(result.home);
+          if (details?.actions.includes("pump") && !actions.includes("pump"))
+            actions = [...actions, "pump"];
+          if (features.length && details) {
+            // The provider schema knows only three standard room types.
+            // Reconcile explicit local rooms before projecting named rooms.
+            if (details.plan) plan = details.plan;
+
+            if (
+              features.some((f) => f.kind === "mango") &&
+              !details.actions.includes("neem")
+            )
+              actions = actions.filter((a) => a !== "neem");
+          }
+        }
       }
       if (job.signal.aborted) return;
-      if (!actions.length && !(houses && plan)) {
+      positions = positions.filter(
+        (p) => assets.includes(p.asset) || actions.includes(p.asset),
+      );
+      if (
+        privateEditor &&
+        !supportsMarkers &&
+        (newFeatures.length || models.length || copies.length)
+      ) {
         warn(
-          hi
-            ? "क्या जोड़ना है? एक चीज़ का नाम बताइए।"
-            : "What should we add? Name a piece or describe one side of the house.",
+          t(
+            "This room needs an update to add objects.",
+            "चीज़ें जोड़ने के लिए कमरा अपडेट करें।",
+          ),
+        );
+        return;
+      }
+      const markers = [
+        ...newFeatures.map((f) => featureName(f, hi)),
+        ...copies.map((a) => (hi ? catalogue[a].hi : catalogue[a].en)),
+        ...models.map((key) => householdLabel("household:" + key, hi)!),
+      ].map((label) => ({ id: crypto.randomUUID(), label }));
+      const arranged = houses && (positions.length > 0 || markers.length > 0);
+      if (
+        privateEditor &&
+        !arranged &&
+        !addsDetail(assets, actions, base, houses ? plan : null)
+      ) {
+        if (
+          !first &&
+          houses &&
+          setting !== home.setting &&
+          plan &&
+          samePlan(plan, base)
+        ) {
+          preview({ type: "house", home: base, assets: [] });
+          return;
+        }
+        warn(
+          actions.length
+            ? t(
+                "This is already in your home. Describe another detail.",
+                "यह पहले से आपके घर में है। कुछ और बताइए।",
+              )
+            : t(
+                "No matching room or object. Try a kitchen, a tree or a bed.",
+                "कोई कमरा या चीज़ नहीं मिली। रसोई, पेड़ या चारपाई बताकर देखें।",
+              ),
+        );
+        return;
+      }
+      if (!actions.length && !arranged && !(houses && plan)) {
+        warn(
+          t(
+            "What should we add? Name a piece or describe one side of the house.",
+            "क्या जोड़ना है? एक चीज़ का नाम बताइए।",
+          ),
         );
         return;
       }
       preview(
         houses
-          ? { type: "house", home: plan ?? home, assets: actions }
+          ? {
+              type: "house",
+              home: plan ?? base,
+              assets: actions,
+              positions,
+              markers,
+            }
           : { type: "add", assets: actions },
       );
     } catch {
       if (!job.signal.aborted)
         warn(
-          hi
-            ? "फिर कोशिश करें या खुद जोड़ें।"
-            : "Couldn’t read that. Try again or add pieces by hand.",
+          t(
+            "Couldn’t read that. Try again or add pieces by hand.",
+            "फिर कोशिश करें या खुद जोड़ें।",
+          ),
         );
     } finally {
       if (!job.signal.aborted) wait(false);
@@ -101,16 +282,17 @@ export function FamilyPlan({
       {houses && carry && (
         <div className={s.family}>
           <small>
-            {hi
-              ? "सिर्फ़ घर और सामान। आवाज़, नाम और कहानियाँ शामिल नहीं हैं।"
-              : "Studio plan and standard pieces only. No stories, custom markers or recordings. Existing pieces stay put."}
+            {t(
+              "Studio plan and standard pieces only. No stories, custom markers or recordings. Existing pieces stay put.",
+              "सिर्फ़ घर और सामान। आवाज़, नाम और कहानियाँ शामिल नहीं हैं।",
+            )}
           </small>
           <button
             onClick={() =>
               preview({ type: "house", ...carry, assets: missing ?? [] })
             }
           >
-            {hi ? "नक्शा देखें" : "Preview studio plan"}
+            {t("Preview studio plan", "नक्शा देखें")}
           </button>
           <button
             onClick={() => {
@@ -118,57 +300,218 @@ export function FamilyPlan({
               load(null);
             }}
           >
-            {hi ? "हटाएँ" : "Forget studio plan"}
+            {t("Forget studio plan", "हटाएँ")}
           </button>
         </div>
       )}
-      <details className={s.family}>
-        <summary>
-          {hi ? "अपने घर के बारे में बताइए" : "Describe your home"}
-        </summary>
-        <textarea
-          aria-label={hi ? "घर का विवरण" : "House description"}
-          placeholder={example}
-          dir="auto"
-          maxLength={500}
-          value={text}
-          disabled={busy || speaking}
-          onChange={(e) => write(e.target.value)}
-        />
-        <button disabled={busy || speaking} onClick={() => write(example)}>
-          {hi ? "उदाहरण" : "Try a Hindi example"}
-        </button>
-        {live && (
-          <label>
-            <input
-              type="checkbox"
-              checked={consent}
-              disabled={busy || speaking}
-              onChange={(e) => allow(e.target.checked)}
-            />
-            {hi
-              ? "आवाज़, विवरण और नक्शा Sarvam को भेजने की अनुमति है।"
-              : "I have permission to send speech, the description and layout to Sarvam."}
-          </label>
-        )}
-        {consent && live ? (
-          <Voice hi={hi} command onActive={speak} onText={write} />
-        ) : (
-          <small>
-            {hi
-              ? "इस डिवाइस पर हिन्दी या अंग्रेज़ी में लिखें।"
-              : "Basic Hindi and English commands work on this device."}
-          </small>
-        )}
-        <button
-          className={s.primary}
-          disabled={!text.trim() || busy || speaking}
-          onClick={describe}
+      {guided ? (
+        <Disclosure
+          title={t("Describe your home", "घर के बारे में बताइए")}
+          icon={<Mic />}
+          active={speaking || busy}
+          startOpen={(first || !!text) && !carry}
         >
-          {busy ? "…" : hi ? "झलक बनाएँ" : "Preview description"}
-        </button>
-        {error && <p role="alert">{error}</p>}
-      </details>
+          <div className={s.compose}>
+            {houses && (
+              <>
+                <div
+                  className={s.places}
+                  role="group"
+                  aria-label={t("Setting", "जगह")}
+                >
+                  {(["village", "city"] as const).map((place) => (
+                    <button
+                      type="button"
+                      key={place}
+                      disabled={busy || speaking}
+                      data-place={place}
+                      aria-pressed={setting === place}
+                      onClick={() => setSetting(place)}
+                    >
+                      {place === "village" ? <Trees /> : <Building2 />}
+                      {place === "village"
+                        ? t("Village", "गाँव")
+                        : t("City", "शहर")}
+                    </button>
+                  ))}
+                </div>
+                {first && !text && (
+                  <p>
+                    {t(
+                      "Start with one detail. Try “The kitchen was on the left.”",
+                      "एक बात से शुरू करें। जैसे, ‘बाईं ओर रसोई थी।’",
+                    )}
+                  </p>
+                )}
+              </>
+            )}
+            <label>
+              {t("What do you remember?", "आपको क्या याद है?")}
+              <textarea
+                dir="auto"
+                value={text}
+                maxLength={privateEditor ? undefined : 500}
+                disabled={busy || speaking}
+                placeholder={t(
+                  "We had a neem tree…",
+                  "आँगन में नीम का पेड़ था…",
+                )}
+                onChange={(e) => {
+                  write(e.target.value);
+                  warn("");
+                }}
+              />
+            </label>
+            <div className={s.mode}>
+              <span>
+                {consent
+                  ? "Sarvam 105B"
+                  : t("This browser only", "सिर्फ़ इस ब्राउज़र में")}
+              </span>
+              <bdi role={overLimit ? "alert" : undefined} dir="ltr">
+                {text.length} / {limit}
+              </bdi>
+            </div>
+            {recognised.length > 0 && (
+              <p className={s.detected}>
+                {t("Preview", "झलक")} ·{" "}
+                {Array.from(
+                  recognised.filter((label): label is string => !!label).reduce(
+                    (counts, label) =>
+                      counts.set(label, (counts.get(label) ?? 0) + 1),
+                    new Map<string, number>(),
+                  ),
+                  ([label, count]) =>
+                    count > 1 ? `${count} × ${label}` : label,
+                ).join(" · ")}
+              </p>
+            )}
+            <div className={s.speak}>
+              <Voice
+                hi={hi}
+                command
+                uiLanguage={lang}
+                guided
+                enabled={consent}
+                disabled={busy}
+                onActive={speak}
+                onText={(value) => {
+                  write((previous) =>
+                    [previous.trim(), value.trim()].filter(Boolean).join(" "),
+                  );
+                  warn("");
+                }}
+              />
+            </div>
+            <label className={s.permission}>
+              <input
+                type="checkbox"
+                checked={consent}
+                disabled={busy || speaking}
+                onChange={(e) => {
+                  allow(e.target.checked);
+                  warn("");
+                }}
+              />
+              {t(
+                "Allow Sarvam to process my voice, description and layout.",
+                "मेरी आवाज़, विवरण और नक्शा समझने के लिए Sarvam को भेजने दें।",
+              )}
+            </label>
+            <button
+              className={s.primary}
+              disabled={
+                busy ||
+                overLimit ||
+                speaking ||
+                (!text.trim() && (!houses || first || setting === home.setting))
+              }
+              onClick={() =>
+                text.trim()
+                  ? describe()
+                  : preview({ type: "house", home: base, assets: [] })
+              }
+            >
+              <MapPin size={19} />
+              {busy ? "…" : t("Show me a preview", "पहले देख लें")}
+            </button>
+            {error && <p role="alert">{error}</p>}
+          </div>
+        </Disclosure>
+      ) : (
+        <details className={s.family}>
+          <summary>
+            {t("Describe your home", "अपने घर के बारे में बताइए")}
+          </summary>
+          <textarea
+            aria-label={t("House description", "घर का विवरण")}
+            placeholder={
+              privateEditor
+                ? t("We had a neem tree…", "आँगन में नीम का पेड़ था…")
+                : example
+            }
+            dir="auto"
+            maxLength={privateEditor ? undefined : 500}
+            value={text}
+            disabled={busy || speaking}
+            onChange={(e) => write(e.target.value)}
+          />
+          {privateEditor && (
+            <bdi role={overLimit ? "alert" : undefined} dir="ltr">
+              {text.length} / {limit}
+            </bdi>
+          )}
+          {!privateEditor && (
+            <button disabled={busy || speaking} onClick={() => write(example)}>
+              {t("Try a Hindi example", "उदाहरण")}
+            </button>
+          )}
+          {live && (
+            <label>
+              <input
+                type="checkbox"
+                checked={consent}
+                disabled={busy || speaking}
+                onChange={(e) => allow(e.target.checked)}
+              />
+              {t(
+                "Allow Sarvam to process my voice, description and layout.",
+                "आवाज़, विवरण और नक्शा Sarvam को भेजने की अनुमति है।",
+              )}
+            </label>
+          )}
+          {consent && live ? (
+            <Voice
+              hi={hi}
+              uiLanguage={lang}
+              disabled={busy}
+              command
+              onActive={speak}
+              onText={write}
+            />
+          ) : (
+            <small>
+              {privateEditor
+                ? t(
+                    "Start typing or tap the microphone.",
+                    "लिखें या माइक दबाएँ।",
+                  )
+                : t(
+                    "Basic Hindi and English commands work on this device.",
+                    "इस डिवाइस पर हिन्दी या अंग्रेज़ी में लिखें।",
+                  )}
+            </small>
+          )}
+          <button
+            className={s.primary}
+            disabled={!text.trim() || overLimit || busy || speaking}
+            onClick={describe}
+          >
+            {busy ? "…" : t("Preview description", "झलक बनाएँ")}
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </details>
+      )}
     </>
   );
 }

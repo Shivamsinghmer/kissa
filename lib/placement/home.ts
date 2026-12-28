@@ -24,6 +24,7 @@ export function describeHome(
   text: string,
   home: Home,
   editingUpper = false,
+  guided = false,
 ): Home | null {
   const s = text.toLowerCase(),
     next = { ...home };
@@ -39,7 +40,7 @@ export function describeHome(
   )
     return null;
   if (downsize) delete next.upper;
-  else if (multi.test(s)) next.upper = { ...(home.upper ?? firstFloor) };
+  else if (multi.test(s)) next.upper = { ...(home.upper ?? (guided ? {left:'none',right:'none',back:'none'} : firstFloor)) };
   let matched =
     downsize ||
     multi.test(s) ||
@@ -73,7 +74,14 @@ export function describeHome(
       /upstairs|upper floor|first floor|second floor|top floor|upper level|on top|ऊपर|ऊपरी|पहली मंज़?िल/.test(
         part,
       );
-    if (room && upstairs && next.upper) {
+    if (guided && room && room !== "none" && !side) {
+      const level = upstairs ? next.upper : next;
+      if (!level || wings.some(w => level[w] === room)) continue;
+      const available = wings.find(w => level[w] === "none");
+      if (!available) continue;
+      level[available] = room;
+      matched = true;
+    } else if (room && upstairs && next.upper) {
       next.upper = { ...next.upper, [side ?? "back"]: room };
       matched = true;
     } else if (room && side) {
