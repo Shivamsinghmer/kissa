@@ -17,6 +17,24 @@ async function saved(page: Page) {
 
 test.use({ hasTouch: true });
 
+test("room story can be saved with a phone keyboard reducing the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 854 });
+  await page.goto("/room/demo-home");
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    "content", /interactive-widget=resizes-content/,
+  );
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await button("Try a furnished courtyard").click();
+  await button("Keep changes").click();
+  await page.getByLabel("Select object").selectOption({ label: "Charpai 2" });
+  await button("Open memories").click();
+  await button("Add a story").click();
+  await page.getByLabel("Your story").fill("We read under the neem tree.");
+  await page.setViewportSize({ width: 412, height: 460 });
+  await button("Save").tap();
+  await expect(page.getByRole("article").getByText("We read under the neem tree.", { exact: true })).toBeVisible();
+});
+
 test("the games picker loads only the selected model and keeps it after reload", async ({ page }) => {
   const models = new Set<string>();
   page.on("request", request => {

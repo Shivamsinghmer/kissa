@@ -14,6 +14,26 @@ On `feat/connected-family`, use fictional examples only. Keep the standard brows
 
 A host and guest signed in separately against live Supabase with the PR build. The guest approved a two-storey home, answered the host’s question in Hindi, recorded synthetic microphone audio at phone width and reviewed consent. The host reloaded at desktop width and played the original. The test also checked a cached Hindi caption, member-only search, non-member denial, replay rejection, withdrawal blocking new playback while retaining text, and undo. All temporary users, recordings and the test room were removed. The mobile and desktop checks used isolated Chrome contexts on one computer.
 
+### Day 4 public device check
+
+On Dec 28, GitHub reported a [successful deployment](https://vercel.com/shivamsinghmers-projects/kissa/6FX4mTCq85gLwLgub7Mizk2amsxK) for main at `d3703eb`. The [public demo](https://kissa-sage.vercel.app/demo) served #57’s source note and stylesheet. The public room served #58’s family controls and recent-stories API. The Vercel account available for this check could not confirm the alias SHA directly.
+
+Read-only checks matched the deployed editor body to migration 11. Anonymous execution was denied, authenticated execution was granted, all three layout and story triggers were enabled and the audio bucket was private. No migration was reapplied. All 11 migrations and five SQL suites passed in disposable PGlite.
+
+Two fictional accounts used the public HTTPS site in laptop Chrome and Motorola Chrome. USB carried the test controls. The phone used tab-scoped storage to isolate the guest from an existing session. The run used browser automation, including keyboard and programmatic button activation. It did not measure network type or speed.
+
+| Revision | Observed result |
+| --- | --- |
+| 0 | The invite withheld the title until explicit join. Replay returned 409. Discarding the wall left the room blank. |
+| 1 | The guest approved two beds. A phone story, laptop question and Marathi reply belonged to the second bed after reload. |
+| 2–3 | Both clients reopened the moved bed with the same ID. The guest undid the move while the laptop was offline. Reconnect and reload restored the position and thread. |
+| 4 | The phone approved a two-storey Hindi layout. An upstairs wardrobe reply in Hindi stayed separate from the downstairs wardrobe. The phone streamed a synthetic radio note saved by the laptop. |
+| 4–5 | The harness dropped one approval request. Both screens stayed at 4. After reloading, approval succeeded once. Both reopened 5 with the same bed ID and the thread intact. |
+
+The uploader removed the synthetic blob before withdrawing consent. Withdrawal marked the recording unavailable and a fresh playback request returned 404. The phone still showed the text. The earlier SQL and PR tests cover withdrawal independently. Search required separate consent, so the device run did not send the query to Sarvam. No uncaught page errors were observed. Both test accounts signed out. Cleanup verified removal of the scoped accounts, room and audio. Temporary USB forwarding was removed.
+
+**Keyboard follow-up** — On the public room the Save button began around 656 CSS pixels down with only 500 visible above the keyboard. The room now requests `interactive-widget=resizes-content`. On the local fixture build the same Motorola scrolled Save into view with its bottom at 484 of 500 pixels and saved with the keyboard open. `npm run verify -- -- --workers=3` passed 229 unit tests, production build and 98 browser tests, including practice invitation expiry and the new reduced-height test. Repeat the keyboard check on the public site after release.
+
 ## Private voice notes
 
 The [first review rerun](https://github.com/Shivamsinghmer/kissa/actions/runs/51943657142) timed out waiting for the second narration in the courtyard. The test now uses the same timing fix as `9d34b59` from #36. Chrome finishes the first clip naturally and holds the second on playback to check Escape. No product playback behavior changed. The [next run](https://github.com/Shivamsinghmer/kissa/actions/runs/51946977776) passed narration and hit the 30-second overall deadline at the last click of the two-bed draft test. The same CI-only allowance as `8debf01` gives that test 90 seconds on hosted Chrome and retains every assertion.
