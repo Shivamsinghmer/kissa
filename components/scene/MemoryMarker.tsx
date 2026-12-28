@@ -75,8 +75,8 @@ function ExtraPiece({asset}:{asset:Scene[number]}){
   return <primitive object={model} dispose={null} scale={scale}/>;
 }
 
-export function MemoryMarker({ label }: { label: string }) {
-  // Always mount the label in this canvas's own wrapper, even during loading.
+export function MemoryMarker({ label, caption = label }: { label: string; caption?: string | null }) {
+  // Labels live in this canvas's wrapper, separate from model lookup.
   const wrapper = useThree((state) => state.gl.domElement.parentElement);
   const id = householdModel(label);
   const extra=assets.find(a=>catalogue[a].placement==="ground" && (catalogue[a].en===label || catalogue[a].hi===label));
@@ -92,9 +92,9 @@ export function MemoryMarker({ label }: { label: string }) {
           </Suspense>
         </Boundary>
       ) : extra ? <Boundary key={extra} fallback={fallback}><Suspense fallback={fallback}><ExtraPiece asset={extra}/></Suspense></Boundary> : <Pin />}
-      <Html wrapperClass="kissa-marker-wrapper" portal={wrapper ? { current: wrapper } : undefined} center position={[0, 1.28, 0]} zIndexRange={[1, 0]} pointerEvents="none">
-        <span className="marker-tag" data-model={mounted === id ? id : undefined} dir="auto">{label}</span>
-      </Html>
+      {caption && <Html wrapperClass="kissa-marker-wrapper" portal={wrapper ? { current: wrapper } : undefined} center position={[0, 1.28, 0]} zIndexRange={[1, 0]} pointerEvents="none">
+        <span className="marker-tag" data-model={mounted === id ? id : undefined} dir="auto">{caption}</span>
+      </Html>}
     </group>
   );
 }

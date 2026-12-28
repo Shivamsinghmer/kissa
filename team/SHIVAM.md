@@ -1,5 +1,9 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Repeated labels in the guided home
+
+The editor and walk now use `markerCaptions` to show one count on repeated pieces. Selecting a copy moves the label to that piece. The description and review summaries group identical text. The 250 unit tests include the count and selection case. Check the repeated bucket example on the deployed client. X draft — “Twelve buckets used to give us twelve overlapping labels. Now one count follows the bucket you pick.” Evidence is the fictional local preview and placement test. Unsent. Sarvam social and project forms await approval.
+
 ## Rooftop and combined release
 
 See [the full change list](../GUIDED-HOMES.md). The guided editor, room projections, walk and camera support a roof above the living floors. The separate Blender generator exports a terrace and clothesline. See the placement, bounds and guided Chrome tests. The interrupted-save test in `e2e/scene.spec.ts` passed after exercising manual editing and guided retry together. Record final GitHub and live evidence in [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68). Next collect real-device feedback on roof navigation.

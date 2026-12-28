@@ -44,6 +44,7 @@ import { MarkerDialog } from "../MarkerDialog";
 import { HouseholdOptions } from "../HouseholdOptions";
 import { householdLabel } from "../../../lib/placement/household";
 import { featureName, featureFor, featureKinds, placeFeatures, rooftop, sectionPlan } from "../../../lib/placement/homeFeatures";
+import { groupLabels } from "../../../lib/placement/markers";
 import { sectionOf, sectionItems } from "../../../lib/placement/room";
 import { MemoryPanel } from "../../memories/MemoryPanel";
 import { practiceMemories } from "../../../lib/memories/practice";
@@ -380,7 +381,7 @@ function Editor({
             " m · " +
             Math.round((selected.rotation * 180) / Math.PI) +
             "°"
-          : changed
+          : groupLabels(changed
               .map((o) => {
                 const port = ports.find((p) => p.wallId === o.id);
                 const feature =
@@ -412,7 +413,7 @@ function Editor({
                     "°)"
                   );
                 return label(o);
-              })
+              }))
               .join(", ");
   function houseName(plan: Home) {
     const directions = {
@@ -712,7 +713,7 @@ function Editor({
                 {roomChoices.filter(kind => !rooftop(kind) || (!features?.roof || (features.roof.kind==="terrace" && kind==="clothesline"))).map(kind=><option key={kind} value={kind}>{featureName({kind,upper:upstairs && !rooftop(kind)},hi)}</option>)}
               </select>
             </label>}
-            {current?.edit.type === "house" && (
+            {current?.edit.type === "house" && !roof && section === 0 && (
               <small>
                 {t("Choose Build house inside the walk to adjust rooms before approval.", "झलक में घर बनाएँ चुनकर कमरे बदलें।")}
               </small>

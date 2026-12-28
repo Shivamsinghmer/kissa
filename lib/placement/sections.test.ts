@@ -1,3 +1,4 @@
+import { markerCaptions, groupLabels } from "./markers";
 import { expect, test } from "vitest";
 import { emptyHome, localDescription } from "./guidedHome";
 import { featureName, placeFeatures, sectionPlan } from "./homeFeatures";
@@ -139,4 +140,11 @@ test("a clothesline goes on the roof without displacing the upper rooms",()=>{
  }
  expect(localDescription("We had a chat after dinner",home,"en").features).toBeUndefined();
  expect(localDescription("An open terrace",home,"en").features).toEqual([{kind:"terrace",upper:false}]);
+});
+
+test("identical objects get one caption, which follows the selected object", () => {
+  const items = Array.from({ length: 12 }, (_, i) => ({ asset: "marker", id: String(i), label: "Bucket" }));
+  expect(groupLabels(items.map(item => item.label))).toEqual(["12 × Bucket"]);
+  expect([...markerCaptions(items)]).toEqual([["0", "12 × Bucket"]]);
+  expect([...markerCaptions(items, "8")]).toEqual([["8", "Bucket · 9/12"]]);
 });

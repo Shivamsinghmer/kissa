@@ -6,7 +6,7 @@ import { centers, furnished, wings, type Home } from "../lib/placement/home";
 import { HomeFeature } from "../components/scene/HomeFeature";
 import type { PlacedFeature } from "../lib/placement/homeFeatures";
 import { MemoryMarker } from "../components/scene/MemoryMarker";
-import type { DemoItem } from "../lib/placement/markers";
+import { markerCaptions, type DemoItem } from "../lib/placement/markers";
 import { householdModel } from "../lib/placement/household";
 import { RoomWall } from "../components/scene/RoomWall";
 import type { Opening } from "../lib/placement/room";
@@ -227,6 +227,7 @@ export default function World({
   selectFloor?: boolean;
 }) {
   // Track the whole gesture, including orbits that end where they started.
+  const captions = plan ? markerCaptions(items, selectedObjectId) : null;
   const floor = items.find(item=>item.asset==="floor");
   const loading = useProgress((state) => state.active);
   const gesture = useRef({ x: 0, y: 0, drag: false });
@@ -333,7 +334,7 @@ export default function World({
                 </mesh>
               )}
               {feature ? <HomeFeature side={feature.side} kind={feature.kind}/> : item.asset === "marker" ? (
-                <MemoryMarker label={item.label} />
+                <MemoryMarker label={item.label} caption={captions ? captions.get(item.id) ?? null : item.label} />
               ) : opening ? (
                 <RoomWall wall={item} opening={opening} hi={hi} />
               ) : (

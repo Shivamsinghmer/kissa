@@ -24,7 +24,7 @@ This release combines [family entry](team/ANSHIKA.md) and [private home editing]
 
 ## Boundaries and release checks
 
-- A section contains up to three wings per living floor, a ground and optional upper floor. A roof is an outdoor space. Extra sections share the saved home and its history. A furnished extra room is one memory target. Duplicate props can use miniature models.
+- A section contains up to three wings per living floor, a ground and optional upper floor. A roof is an outdoor space. Extra sections share the saved home and its history. A furnished extra room is one memory target. Duplicate props can use miniature models. Identical names share one count label in the guided view. Selecting a piece shows its position in the group and keeps its own memory target.
 - Local matching recognises supported vocabulary. Exact plans and dimensions are not inferred. Some model names and controls use English or Hindi. Device voices and transcription support vary by language.
 - Recent activity covers up to 24 memberships and 60 recent records per category. These are dashboard summaries. They do not limit how many rooms can be added to a home.
 - [Migration 12](supabase/README.md#larger-homes) replaces two functions. It is already applied on Kissa. It removes both the four-marker and 18-entry limits from shared layouts. A proposed layout must fit within 1 MiB. Existing homes need no conversion. Use the current client for expanded layouts.

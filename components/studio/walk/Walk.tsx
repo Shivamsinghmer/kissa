@@ -19,7 +19,7 @@ import { Artifact } from "../../scene/Artifact";
 import { WalkCamera, type Journey } from "../../scene/WalkCamera";
 import { District } from "../../scene/District";
 import { Model } from "../../../app/world";
-import type { DemoItem } from "../../../lib/placement/markers";
+import { markerCaptions, type DemoItem } from "../../../lib/placement/markers";
 import { HomeFeature } from "../../scene/HomeFeature";
 import { featureName, placeFeatures } from "../../../lib/placement/homeFeatures";
 import { MemoryMarker } from "../../scene/MemoryMarker";
@@ -117,6 +117,7 @@ export default function Walk({
   const props = useMemo(() => items.filter(landmark), [items]);
   const [active, open] = useState<Encounter>(),
     [near, setNear] = useState<Encounter>();
+  const captions = guided ? markerCaptions(visible, active?.id ?? near?.id) : null;
   const [journey, go] = useState<Journey | null>(null);
   const [turns, remember] = useState<Record<string, Turn[]>>({});
   const keys = useRef({ keys: new Set<string>(), drag: false });
@@ -334,7 +335,7 @@ export default function Walk({
                   }}
                 >
                   {feature ? <HomeFeature side={feature.side} kind={feature.kind} active={acting}/> : o.asset === "marker" ? (
-                    <MemoryMarker label={o.label} />
+                    <MemoryMarker label={o.label} caption={captions ? captions.get(o.id) ?? null : o.label} />
                   ) : "name" in o ? (
                     <Neighbor
                       flowers={o.asset === "flowers"}

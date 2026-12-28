@@ -54,3 +54,33 @@ export function suggestedName(text: string) {
     .replace(/\s+(?:tha|thi|hai|था|थी|है)$/i, "");
   return markerName.safeParse(name).success ? name : "";
 }
+
+// Group text only. Each mesh keeps its own placement and memory ID.
+export function groupLabels(labels: (string | undefined)[]) {
+  const counts = new Map<string, number>();
+  for (const label of labels) {
+    if (label) counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return Array.from(counts, ([label, n]) => n === 1 ? label : `${n} × ${label}`);
+}
+
+export function markerCaptions(
+  items: readonly { id: string; asset: string; label?: string }[],
+  selected?: string | null,
+) {
+  const groups = new Map<string, string[]>();
+  for (const item of items) {
+    if (item.asset !== "marker" || !item.label) continue;
+    const ids = groups.get(item.label) ?? [];
+    ids.push(item.id);
+    groups.set(item.label, ids);
+  }
+  const captions = new Map<string, string>();
+  for (const [name, ids] of groups) {
+    const selectedIndex = selected ? ids.indexOf(selected) : -1;
+    if (ids.length === 1) captions.set(ids[0], name);
+    else if (selectedIndex >= 0) captions.set(ids[selectedIndex], `${name} · ${selectedIndex + 1}/${ids.length}`);
+    else captions.set(ids[0], `${ids.length} × ${name}`);
+  }
+  return captions;
+}

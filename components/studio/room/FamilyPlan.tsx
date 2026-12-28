@@ -19,6 +19,7 @@ import {
   positionsSchema,
 } from "../../../lib/placement/description";
 import { featureName, rooftop } from "../../../lib/placement/homeFeatures";
+import { groupLabels } from "../../../lib/placement/markers";
 import { householdLabel } from "../../../lib/placement/household";
 import { fixture, schema, type Scene } from "../../../lib/scene";
 import { forgetPlan, studioPlan } from "../../../lib/placement/transfer";
@@ -381,15 +382,7 @@ export function FamilyPlan({
             {recognised.length > 0 && (
               <p className={s.detected}>
                 {t("Preview", "झलक")} ·{" "}
-                {Array.from(
-                  recognised.filter((label): label is string => !!label).reduce(
-                    (counts, label) =>
-                      counts.set(label, (counts.get(label) ?? 0) + 1),
-                    new Map<string, number>(),
-                  ),
-                  ([label, count]) =>
-                    count > 1 ? `${count} × ${label}` : label,
-                ).join(" · ")}
+                {groupLabels(recognised).join(" · ")}
               </p>
             )}
             <div className={s.speak}>
