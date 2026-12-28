@@ -4,6 +4,9 @@
 
 ### Household models and childhood games
 
+- [x] #53 merged. For #54 with #55, wait for the saved object ID before switching from Urdu to Bengali. Keep the identity and revision checks in `e2e/room.spec.ts`.
+- [ ] Unsent X draft for this integration — “A sewing machine named सिलाई मशीन can keep that name while you switch Kissa’s room controls from Urdu to Bengali to English. We’re testing that the same object stays selected after saving.” Hold both Sarvam checks with the collection draft below. No new submission.
+
 - [x] [Rendered 42 additions](components/scene/models/household.jpg) in Blender. Khronos glTF Validator checked 66 distinct files without errors or warnings. The catalogue includes six sets of childhood games.
 - [ ] Unsent X draft for review with the Blender sheet — “Who held the firki while you flew the kite? We added 42 objects to Kissa, from a masala dabba to a pouch of kanche. Choose one in the courtyard, look closer and save the story it brings back. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - [ ] Sarvam social check held until a public post exists. Project check held until review and deployment. Keep the existing Day 3 receipts and avoid duplicate claims. No new post, submission or points recorded.

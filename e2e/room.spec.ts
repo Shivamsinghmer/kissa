@@ -34,8 +34,10 @@ test("switching room languages preserves the draft and the selected object", asy
   await change("ur");
   await expect(page.locator("[data-kissa-room]")).toHaveAttribute("dir", "rtl");
   await button(page, roomLabels.ur["Keep changes"]).click();
-  const selection = await page.getByLabel(roomLabels.ur["Select object"]).inputValue();
-  expect(selection).toMatch(/^[a-f0-9-]{36}$/);
+  // The picker exists during preview. Its selection follows the async Web Lock save.
+  const picker = page.getByLabel(roomLabels.ur["Select object"]);
+  await expect(picker).toHaveValue(/^[a-f0-9-]{36}$/);
+  const selection = await picker.inputValue();
   await change("bn");
   await expect(page.getByLabel(roomLabels.bn["Select object"])).toHaveValue(selection);
   await expect(page.locator("option:checked").filter({ hasText: "सिलाई मशीन" })).toHaveCount(1);

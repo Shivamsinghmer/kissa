@@ -13,6 +13,7 @@ async function mount(page: Page, mode = "ready") {
       resolveDir: process.cwd(), loader: "tsx",
       contents: `
         import { createRoot } from "react-dom/client";
+        import { AppProviders } from "./components/i18n/AppProviders";
         import { MemoryPanel } from "./components/memories/MemoryPanel";
         const mode = ${JSON.stringify(mode)};
         const calls = window.calls = [];
@@ -64,8 +65,10 @@ async function mount(page: Page, mode = "ready") {
         };
         if (mode === "off") delete client.setAudioConsent;
         const root = createRoot(document.querySelector("main"));
-        root.render(<MemoryPanel roomId="home" objectId="bed" objectLabel="Charpai"
-          client={client} onClose={() => root.unmount()} onChanged={() => {}} />);
+        root.render(<AppProviders live={false}>
+          <MemoryPanel roomId="home" objectId="bed" objectLabel="Charpai"
+            client={client} onClose={() => root.unmount()} onChanged={() => {}} />
+        </AppProviders>);
       `,
     },
     jsx: "automatic", bundle: true, write: false, outdir: "out",
