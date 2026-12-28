@@ -4,6 +4,8 @@
 
 ### Household models and childhood games
 
+- [x] #54 delayed-save coverage in `e2e/room.spec.ts` distinguishes the draft field from a saved story card. Unsent X draft — “We held up a practice save on purpose and checked that the story appeared on the same pouch of kanche after reload.” Keep both Sarvam submissions on hold.
+
 - [x] #54 practice check — two saved Kanche sets have separate stories. A broken model leaves a compact pin in close-up. The Chrome cases in `e2e/room.spec.ts` and `e2e/scene.spec.ts` check saved stories and loaded models.
 - [ ] Unsent X draft — “Two identical pouches of kanche, two different childhood stories. We checked that one pouch can hold a story while the other stays empty, even when both have the same name.” Hold the social and project submissions with the collection draft.
 
