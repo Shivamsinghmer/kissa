@@ -152,5 +152,5 @@ live(
 
 live("Prism asks for clarification when the speaker denies an object was there", async () => {
   const answer = await memory({ text: "There was no radio in the room." });
-  expect(answer).toEqual({ actions: [], clarification: "absence" });
+  expect(answer).toEqual({ actions: [], clarification: "absence", engine: "prism" });
 }, 25000);

@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 27 · Day 3
 
+### Dec 28 · Memories follow-up to #55
+
+On `fix/memories-refresh-and-captions`, every Memories read has a 12-second deadline. A failed background check leaves the current stories and draft visible. Polling resumes on the next five-second tick. Going offline cancels the pending check so reconnect can refresh immediately. Readers using Hindi controls can request English captions when English is their saved caption language. See [Janvi’s regression notes](team/JANVI.md#dec-28--memories-regression-checks).
+
 ### Household collection for review
 
 Review `feat/indian-household-models` after [#53](https://github.com/Shivamsinghmer/kissa/pull/53). The [Blender catalogue and build instructions](components/scene/models/README.md#household-objects-and-childhood-games) cover 42 additions to the 24 original models. The demo and room editor use existing named markers, including the same shared limit of four. Try a kite in the courtyard, inspect it, reload and add a story. In a practice room discard gilli danda, keep kanche, reopen the room and check the memory target. Old clients can still show the name as a pin.
@@ -8,7 +12,7 @@ Review `feat/indian-household-models` after [#53](https://github.com/Shivamsingh
 
 **Production retest, Dec 27** · [#52](https://github.com/Shivamsinghmer/kissa/pull/52) merged and deployed at `87f36e3`. Two isolated Chrome sessions (1366 × 900 and 390 × 844 touch) used new fictional email accounts. A non-member could not see the room. Explicit join replaced the invitation address and replay failed. Removing only that guest cleared the open dashboard in 8.54 seconds with no focus event. Reload stayed empty, the open room lost access, and the host retained revision zero. The same browser then verified the guest and host profiles in sequence, including their correct room visibility and caption preference. Both signed out. The fictional room and accounts remain. This timing is from a laptop. The earlier physical Motorola retest used simulated responses.
 
-**Follow-up for Nandi** · The dashboard rejects late results after timeout. The shared `routeCall` helper does not accept an abort signal, so a stalled request can continue while a retry begins. Coordinate cancellation support before threading it into the entry adapter. This is separate from enforcing membership on the server.
+**Follow-up for Nandi** · The dashboard rejects late results after timeout. The shared `routeCall` helper now accepts an optional abort signal for Memories. The dashboard entry adapter still needs to pass a signal to cancel stalled reads. Server membership checks remain independent.
 
 **Family-session preparation** · [Shivam’s device measurements and rehearsal](team/SHIVAM.md#december-28--prepare-for-a-family-session) cover local timings and the remaining human session. [#53](https://github.com/Shivamsinghmer/kissa/pull/53) is the review branch. A Vercel PR preview does not confirm access or service quotas for a four-person session.
 
