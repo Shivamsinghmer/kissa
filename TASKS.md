@@ -16,27 +16,24 @@
 
 ### Day 4 X posts
 
-The daily target is five distinct Kissa posts on Shivam’s X account. At 14:07 IST on Dec 28 the [profile](https://x.com/ShivamSinghMer) showed one today. Janvi collects evidence and Shivam tracks each [submission](HACKATHON.md#daily-x-checklist). Times below are suggested IST slots. No posts are scheduled automatically.
+By 14:25 IST on Dec 28, [Shivam’s X account](https://x.com/ShivamSinghMer) had published all five Kissa posts. Each has live-site screenshots with alt text and a separate [social acknowledgment](HACKATHON.md#daily-x-checklist). Skip the suggested afternoon and evening slots. Do not resubmit these URLs.
 
 | Slot | Topic and evidence | X | Sarvam social claim |
 | --- | --- | --- | --- |
 | 1 | Describe the house, walk to the wardrobe and open the family reply | [Published](https://x.com/ShivamSinghMer/status/2137466672105852989) | Received, awaiting review |
-| 2 · 15:00 | [Interrupted approval](TESTING.md#day-4-public-device-check) | Draft | Unsent |
-| 3 · 17:00 | [Android keyboard fix](https://github.com/Shivamsinghmer/kissa/pull/59) | Draft | Unsent |
-| 4 · 19:00 | [Private voice note](TESTING.md#day-4-public-device-check) | Draft | Unsent |
-| 5 · 21:00 | [Captions and refresh](https://github.com/Shivamsinghmer/kissa/pull/56) | Draft | Unsent |
+| 2 | [Interrupted approval](TESTING.md#day-4-public-device-check) | [Published](https://x.com/ShivamSinghMer/status/2137471316219539908) | Received, awaiting review |
+| 3 | [Android keyboard fix](https://github.com/Shivamsinghmer/kissa/pull/59) | [Published](https://x.com/ShivamSinghMer/status/2137471637813633077) | Received, awaiting review |
+| 4 | [Private voice note](TESTING.md#day-4-public-device-check) | [Published](https://x.com/ShivamSinghMer/status/2137472119466566130) | Received, awaiting review |
+| 5 | [Captions and refresh](https://github.com/Shivamsinghmer/kissa/pull/56) | [Published](https://x.com/ShivamSinghMer/status/2137472253730439454) | Received, awaiting review |
 
-2. We interrupted a family edit in Kissa. The laptop and phone both stayed on revision 4. One retry later, both reopened the same charpai on revision 5, with its story still there. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
-3. On our Motorola, the keyboard left 500 pixels of screen and Kissa’s Save button started at 656. We fixed the room layout and saved a story with the keyboard still open. It survived a reload. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
-4. In a Kissa test, we saved a synthetic voice note on the radio from a laptop and played it on a phone. After cleanup and consent withdrawal, the phone could still read the story but couldn’t request new playback. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
-5. A family can read Kissa in Hindi and still want English captions. We fixed that choice and tested what happens when a refresh stalls. The story stays on screen while Kissa retries. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+Posts 2 and 3 show the public practice room, including the mobile browser layout. Posts 4 and 5 use the fictional sample courtyard. The [device test notes](TESTING.md#day-4-public-device-check) document the separate private tests.
 
-The Dec 28 project receipt above covers the deployed build. Check for new project evidence before sending another update. Each new post needs its own social receipt.
+Check the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) and [wall](https://www.sarvam.ai/year-end-hackathon/wall) around 17:30 IST. The existing project receipt covers this build. The receipt log needs no extra project submission. Hold the next X draft for Dec 29 and verify new evidence first.
 
 ## Dec 28 · Memories fixes
 
 - [x] [Regression checks](team/JANVI.md#dec-28--memories-regression-checks) cover stalled reads, reconnect, late results and English captions with Hindi controls.
-- [ ] Use [slot 5](#day-4-x-posts) for the captions post. Record its permalink and social receipt in that row only.
+- [x] Recorded the captions post and its social receipt in [slot 5](#day-4-x-posts).
 
 ## Dec 27 · Family stories
 
@@ -284,6 +281,10 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [ ] All four · run the host and guest journey together. Record remaining [review decisions](REVIEW.md) and any critical fixes. Keep a fictional question for the Dec 29 return visit in a separate rehearsal room. The earlier automated test room was removed.
 
 ## Day 5 · Dec 29
+
+Unsent X draft for the return visit, pending rehearsal evidence and authorization — “Which charpai did Dadi mean? Today we’re reopening a Kissa courtyard to see whether yesterday’s question and the family’s reply are still on the right bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+
+- [ ] Check the return visit in the rehearsal room. Submit a new social URL only after publication. Check for new project evidence before sending a project update.
 - [ ] 08:00 return visit, 10:00 fixes, noon setup and 13:00 two-minute video. Track five [daily X posts](HACKATHON.md#daily-x-checklist) separately, including the final post. Use verified outcomes only.
 - [ ] Submit via Discord instructions by 16:00 IST, then update Shipped separately
 - [ ] Verify approvals and demo access by 20:00 before midnight deadline

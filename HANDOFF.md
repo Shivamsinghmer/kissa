@@ -8,7 +8,7 @@
 
 The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The [family post](https://x.com/ShivamSinghMer/status/2137466672105852989) is live. Sarvam acknowledged [both submissions](TASKS.md#dec-28--connected-family-home). Check approval after review and avoid duplicate submissions.
 
-The [daily X tracker](TASKS.md#day-4-x-posts) has one published post and four drafts for Dec 28. Record five distinct posts per IST day during the hackathon. Keep the publication, claim and approval states separate.
+The [daily X tracker](TASKS.md#day-4-x-posts) has five published posts and five Sarvam social acknowledgments for Dec 28. Stop for today. Check approval and points around 17:30 IST. Start a fresh tracker on Dec 29.
 
 ### Dec 28 · Memories follow-up to #55
 
