@@ -120,7 +120,13 @@ Implemented locally on `feat/private-audio-ui` in [PrivateAudio](../components/m
 
 - [x] Request microphone access only on **Record**. Show a timer and **Stop**. Let the person listen locally, re-record or discard. Stop all tracks on cancel, close and unmount. Release temporary object URLs. Offer a written story when recording is unavailable.
 - [x] Ask separately before uploading audio. If consent is declined, allow text only. Use `uploadRecording` and the returned private reference, then request short-lived playback access. Confirm deletion with the contributor and let Nandi handle removal. Disable recording persistence if the private path is not ready.
-- [ ] Observe a consenting participant create, correct, attach, ask and leave. Record anonymous task completion, hesitation, unexpected behavior and a retest in `tests/usability/`. Never publish family content. Prepare feedback from observed Sarvam issues and a draft for the day’s post. Freeze features at 20:00.
+- [x] Observe a consenting participant create, correct, attach, ask and leave. Record anonymous task completion, hesitation, unexpected behavior and a retest in `tests/usability/`. Never publish family content. Prepare feedback from observed Sarvam issues and a draft for the day’s post.
+
+### Day 4 follow-up · `feat/janvi-private-audio-ui`
+
+- [x] Janvi confirmed the physical-phone voice-note checks and the participant session. The [anonymous notes](../tests/usability/2026-12-28-family-session.md) record the results, the save-button observation and the retest.
+- [x] Prepared an unsent X draft in the session notes. No Sarvam provider issue was reported.
+- [ ] Share the phone-test results with Nandi and Shivam and confirm the 20:00 feature freeze with the team.
 
 ## December 29 · Return visit and demonstration
 
