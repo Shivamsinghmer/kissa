@@ -284,9 +284,9 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 
 ## Day 5 · Dec 29
 
-Unsent X draft for the return visit, pending rehearsal evidence and authorization — “Which charpai did Dadi mean? Today we’re reopening a Kissa courtyard to see whether yesterday’s question and the family’s reply are still on the right bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+Unsent X draft for the return visit, pending rehearsal evidence and authorization — “Which charpai did Dadi mean? Today we’re reopening a Kissa courtyard to see whether we can answer yesterday’s question and find the reply on the right bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 
-- [ ] Check the return visit in the rehearsal room. Submit a new social URL only after publication. Check for new project evidence before sending a project update.
+- [ ] Open the separate Dec 29 return room, answer the saved Charpai 2 question and verify the reply stays off Charpai 1 after reloading. Submit a new social URL only after publication. Check for new project evidence before sending a project update.
 - [ ] 08:00 return visit, 10:00 fixes, noon setup and 13:00 two-minute video. Track five [daily X posts](HACKATHON.md#daily-x-checklist) separately, including the final post. Use verified outcomes only.
 - [ ] Submit via Discord instructions by 16:00 IST, then update Shipped separately
 - [ ] Verify approvals and demo access by 20:00 before midnight deadline
