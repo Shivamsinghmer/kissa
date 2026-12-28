@@ -1,11 +1,18 @@
 import { Billboard, Html } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { householdModel, type Household } from "../../lib/placement/household";
 import { Boundary, useModel } from "./Artifact";
 
-function Keepsake({ id }: { id: Household[0] }) {
+function Keepsake({ id, onMount }: {
+  id: Household[0];
+  onMount: (model: Household[0] | undefined) => void;
+}) {
   const model = useModel("household/" + id);
+  useEffect(() => {
+    onMount(id);
+    return () => onMount(undefined);
+  }, [id, onMount]);
   return (
     <group>
       {/* A low wooden chowki raises the small pieces and gives touch a broad target. */}
@@ -63,17 +70,20 @@ export function MemoryMarker({ label }: { label: string }) {
   // Always mount the label in this canvas's own wrapper, even during loading.
   const wrapper = useThree((state) => state.gl.domElement.parentElement);
   const id = householdModel(label);
+  const [mounted, setMounted] = useState<Household[0]>();
+  // A known keepsake gets a close-up camera even if its file fails to load.
+  const fallback = <group scale={0.42}><Pin /></group>;
   return (
     <group>
       {id ? (
-        <Boundary key={id} fallback={<Pin />}>
-          <Suspense fallback={<Pin />}>
-            <Keepsake id={id} />
+        <Boundary key={id} fallback={fallback}>
+          <Suspense fallback={fallback}>
+            <Keepsake id={id} onMount={setMounted} />
           </Suspense>
         </Boundary>
       ) : <Pin />}
       <Html wrapperClass="kissa-marker-wrapper" portal={wrapper ? { current: wrapper } : undefined} center position={[0, 1.28, 0]} zIndexRange={[1, 0]} pointerEvents="none">
-        <span className="marker-tag" dir="auto">{label}</span>
+        <span className="marker-tag" data-model={mounted === id ? id : undefined} dir="auto">{label}</span>
       </Html>
     </group>
   );

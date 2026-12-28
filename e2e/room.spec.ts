@@ -18,7 +18,24 @@ test("childhood objects use the room preview and retain their memory target", as
   await page.reload();
   await pick(page, id);
   await button(page, "Open memories").click();
-  await expect(page.getByRole("dialog")).toContainText("Kanche");
+  const panel = page.getByRole("dialog", { name: "Kanche" });
+  await expect(panel.getByText("No stories for this object yet.")).toBeVisible();
+  await button(page, "Add a story").click();
+  const story = "We counted the green marbles twice.";
+  await panel.getByLabel("Your story").fill(story);
+  await button(page, "Save").click();
+  await expect(panel.getByText(story)).toBeVisible();
+  await page.reload();
+  await pick(page, id);
+  await button(page, "Open memories").click();
+  await expect(panel.getByText(story)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await add.selectOption("household:kanche");
+  await button(page, "Keep changes").click();
+  await expect(page.getByText("Revision 2")).toBeVisible();
+  await button(page, "Open memories").click();
+  await expect(panel.getByText("No stories for this object yet.")).toBeVisible();
+  await expect(panel.getByText(story)).toHaveCount(0);
 });
 test("switching room languages preserves the draft and the selected object", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

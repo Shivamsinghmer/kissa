@@ -4,6 +4,9 @@
 
 ### Household models and childhood games
 
+- [x] #54 practice check — two saved Kanche sets have separate stories. A broken model leaves a compact pin in close-up. The Chrome cases in `e2e/room.spec.ts` and `e2e/scene.spec.ts` check saved stories and loaded models.
+- [ ] Unsent X draft — “Two identical pouches of kanche, two different childhood stories. We checked that one pouch can hold a story while the other stays empty, even when both have the same name.” Hold the social and project submissions with the collection draft.
+
 - [x] #53 merged. For #54 with #55, wait for the saved object ID before switching from Urdu to Bengali. Keep the identity and revision checks in `e2e/room.spec.ts`.
 - [ ] Unsent X draft for this integration — “A sewing machine named सिलाई मशीन can keep that name while you switch Kissa’s room controls from Urdu to Bengali to English. We’re testing that the same object stays selected after saving.” Hold both Sarvam checks with the collection draft below. No new submission.
 

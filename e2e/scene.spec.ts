@@ -32,10 +32,12 @@ test("the games picker loads only the selected model and keeps it after reload",
   await add.selectOption("household:kite");
   await loaded;
   await expect(page.locator(".marker-tag")).toHaveText("Kite");
+  await expect(page.locator(".marker-tag")).toHaveAttribute("data-model", "kite");
   expect(await saved(page)).toEqual([]);
   await page.getByRole("button", { name: "Keep changes" }).click();
   await page.reload();
   await expect(page.locator(".marker-tag")).toHaveText("Kite");
+  await expect(page.locator(".marker-tag")).toHaveAttribute("data-model", "kite");
   expect([...models]).toEqual([kite]);
 });
 
