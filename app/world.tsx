@@ -2,6 +2,7 @@
 import { Canvas, useThree } from "@react-three/fiber";
 import { Grid, OrbitControls, Shadow, useProgress } from "@react-three/drei";
 import { Artifact } from "../components/scene/Artifact";
+import { centers, furnished, wings, type Home } from "../lib/placement/home";
 import { MemoryMarker } from "../components/scene/MemoryMarker";
 import type { DemoItem } from "../lib/placement/markers";
 import { householdModel } from "../lib/placement/household";
@@ -189,6 +190,7 @@ function Highlight({ item }: { item: DemoItem }) {
 
 export default function World({
   paused = false,
+  plan,
   items,
   reset,
   selectedObjectId,
@@ -201,6 +203,7 @@ export default function World({
   scale = 1,
 }: {
   paused?: boolean;
+  plan?: Home;
   openings?: Opening[];
   hi?: boolean;
   previewIds?: string[];
@@ -213,6 +216,7 @@ export default function World({
   selectFloor?: boolean;
 }) {
   // Track the whole gesture, including orbits that end where they started.
+  const floor = items.find(item=>item.asset==="floor");
   const loading = useProgress((state) => state.active);
   const gesture = useRef({ x: 0, y: 0, drag: false });
   return (
@@ -272,6 +276,8 @@ export default function World({
           sectionColor="#ccb99c"
           fadeDistance={34}
         />
+        {plan && floor && <RoomWings plan={plan} floor={floor}
+          visit={id => { if (!gesture.current.drag) onSelect(id); }} />}
         {items.map((item) => {
           const opening = openings.find((o) => o.wallId === item.id);
           return (
@@ -332,4 +338,30 @@ export default function World({
       </Canvas>
     </div>
   );
+}
+
+// Reuse the walk's ground-floor furniture and stable memory IDs. Extend
+// the sides from the actual courtyard edge, including after a resize.
+function RoomWings({plan,floor,visit}:{plan:Home;floor:DemoItem;visit:(id:string)=>void}) {
+  const furniture = furnished(plan,[floor]).slice(1);
+  const [width,,depth]=floor.size;
+  const finish={ochre:"#e3b76f",rose:"#d9917a",blue:"#659b9f"}[plan.finish];
+  return wings.map(side=>{
+    if(plan[side]==="none") return null;
+    const back=side==="back";
+    const [x,z] = centers[side];
+    const offsetX=Math.sign(x)*(width-8)/2;
+    const offsetZ=back ? -(depth-6)/2 : 0;
+    const w=back?8:4, d=back?4:6;
+    return <group key={side} position={[offsetX,0,offsetZ]}>
+      <Box p={[x,-.08,z]} s={[w,.16,d]} c={plan.setting==="city"?"#d3c4ae":"#cd976b"}/>
+      <Box p={[x,.57,z-d/2]} s={[w,1.14,.12]} c={finish}/>
+      <Box p={[x,1.16,z-d/2]} s={[w,.06,.18]} c="#944934"/>
+      {furniture.map(item=>item.asset==="marker" || !item.id.startsWith(side+"-") ? null :
+        <group key={item.id} position={[item.x,0,item.z]} rotation-y={item.rotation}
+          onClick={event=>{event.stopPropagation();if(event.delta<=5)visit(floor.id.replaceAll("-","")+"-"+item.id);}}>
+          <Artifact item={item}><Box p={[0,item.size[1]/2,0]} s={item.size} c="#a17655"/></Artifact>
+        </group>)}
+    </group>;
+  })
 }

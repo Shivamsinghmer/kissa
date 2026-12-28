@@ -52,6 +52,7 @@ import styles from "./room.module.css";
 import { FamilySearch } from "./FamilySearch";
 import { MemoryIndex, Prompt } from "./Guide";
 import { FamilyPlan } from "./FamilyPlan";
+import { emptyHome } from "../../../lib/placement/guidedHome";
 import { familyTargets } from "../../../lib/placement/family";
 import {
   defaultHome,
@@ -115,6 +116,7 @@ function Editor({
   const guided = roomId !== FIXTURE_ROOM_ID;
   const description = useRef<{ text: string; setting: Home["setting"] } | null>(null);
   const [saved, setSaved] = useState(false);
+  const [backdrop, setBackdrop] = useState<Home["setting"]>("village");
   const [manual, setManual] = useState(false);
   const simple = guided && !manual;
   const [arrival, setArrival] = useState<{ id: string; tab: "stories" | "questions" }>();
@@ -194,7 +196,7 @@ function Editor({
   const supportsHouse = local || room?.homeVersion === 1;
   const home = floor?.asset === "floor" ? floor.home : undefined;
   const targets =
-    status === "ready" && room ? familyTargets(room.objects, hi) : [];
+    status === "ready" && room ? familyTargets(room.objects, hi, ui) : [];
   // A dashboard shortcut is only a hint. Match against the authenticated
   // room's saved objects before mounting a memory panel or reading anything.
   useEffect(() => {
@@ -371,27 +373,26 @@ function Editor({
               })
               .join(", ");
   function houseName(plan: Home) {
-    const directions = hi
-      ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }
-      : { left: "Left", right: "Right", back: "Back" };
+    const directions = {
+      left:t("Left","बाएँ"),right:t("Right","दाएँ"),back:t("Back","पीछे")
+    };
     const row = (level: Pick<Home, "left" | "right" | "back">) =>
       wings
+        .filter(side=>!simple || level[side]!=="none")
         .map(
-          (side) => directions[side] + " · " + rooms[level[side]][hi ? 1 : 0],
+          (side) => directions[side] + " · " + t(rooms[level[side]][0],rooms[level[side]][1]),
         )
         .join(" / ");
     return (
       <div className={styles.plan}>
         <strong>
-          {hi ? (plan.setting === "city" ? "शहर" : "गाँव") : plan.setting} ·{" "}
-          {hi
-            ? { blue: "नीला", rose: "गुलाबी", ochre: "पीला" }[plan.finish]
-            : plan.finish}
+          {plan.setting === "city" ? t("City","शहर") : t("Village","गाँव")} ·{" "}
+          {{blue:t("Blue","नीला"),rose:t("Pink","गुलाबी"),ochre:t("Yellow","पीला")}[plan.finish]}
         </strong>
         <small>{row(plan)}</small>
         {plan.upper && (
           <small>
-            {hi ? "ऊपर" : "Upstairs"} · {row(plan.upper)}
+            {t("Upstairs", "ऊपर")} · {row(plan.upper)}
           </small>
         )}
       </div>
@@ -417,9 +418,9 @@ function Editor({
         <Walk
           guided={guided}
           scene={objects.length ? objects : place(["floor"])}
-          home={home ?? defaultHome}
+          home={home ?? (guided ? emptyHome : defaultHome)}
           hi={hi}
-          initialDraft={home ? null : defaultHome}
+          initialDraft={home ? null : guided ? emptyHome : defaultHome}
           live={false}
           temporary={false}
           exit={() => tour(null)}
@@ -502,12 +503,12 @@ function Editor({
         <>
           <section className={styles.view}>
             {!items.length ? (
-              <div className={styles.introduction}>
+              <div className={styles.introduction} data-city={simple && backdrop === "city"}>
                 <Image
-                  src="/story/summer.webp"
+                  src={simple && backdrop === "city" ? "/story/city.webp" : "/story/summer.webp"}
                   alt=""
-                  width={1672}
-                  height={941}
+                  width={simple && backdrop==="city" ? 1760 : 1672}
+                  height={simple && backdrop==="city" ? 720 : 941}
                   priority
                   unoptimized
                 />
@@ -542,7 +543,8 @@ function Editor({
                 focusId={null}
                 openings={ports}
                 hi={hi}
-                scale={Math.max(1, width / 8, depth / 7)}
+                plan={simple ? home : undefined}
+                scale={Math.max(simple && home && wings.some(side=>home[side]!=="none") ? 1.56 : 1, width / 8, depth / 7)}
                 previewIds={changed.map((o) => o.id)}
               />
             )}
@@ -589,13 +591,11 @@ function Editor({
             data-object-label={memoryTarget?.objectLabel}
           >
             {simple && !locked && <>
-              {saved && <p className={styles.saved} role="status">{hi
-                ? "घर सहेज लिया। अब आप अपनी यादें जोड़ सकते हैं।"
-                : "Home saved. You can add a memory now."}</p>}
-              <Prompt hi={hi} text={!floor
+              {saved && <p className={styles.saved} role="status">{t("Home saved. You can add a memory now.", "घर सहेज लिया। अब आप अपनी यादें जोड़ सकते हैं।")}</p>}
+              <Prompt text={!floor
                 ? t("Where was your home?", "आपका घर कहाँ था?")
                 : t("What would you like to do?", "आप क्या करना चाहेंगे?")} />
-              {!!targets.length && <MemoryIndex hi={hi} targets={targets.map(item => {
+              {!!targets.length && <MemoryIndex targets={targets.map(item => {
                 const obj = objects.find(o => o.id === item.id);
                 return obj ? { ...item, title: label(obj) } : item;
               })} visit={key => { seed(undefined); setMemoryObjectId(key); }}>
@@ -603,13 +603,9 @@ function Editor({
                   targets={targets} visit={key => { seed(undefined); setMemoryObjectId(key); }} />
               </MemoryIndex>}
               {editable && <FamilyPlan key={room.revision} hi={hi} live={!local}
-                guided draftRef={description} first={!floor} home={home ?? defaultHome} houses={supportsHouse}
+                guided onSetting={setBackdrop} draftRef={description} first={!floor} home={home ?? emptyHome} houses={supportsHouse}
                 assets={assetNames(objects)} preview={preview}/>}
-              {editable && !floor && (
-                <button onClick={() => preview({ type: "add", assets: starter })}>
-                  <Landmark size={19}/>{t("Try a furnished courtyard", "सजा हुआ आँगन देखें")}
-                </button>
-              )}
+
 
             </>}
             {!simple && <div className={styles.line}>
@@ -627,12 +623,10 @@ function Editor({
                 </button>
               )}
             </div>}
-            {home && (!simple || locked) && houseName(home)}
+            {home && houseName(home)}
             {current?.edit.type === "house" && (
               <small>
-                {hi
-                  ? "झलक में घर बनाएँ चुनकर कमरे बदलें।"
-                  : "Choose Build house inside the walk to adjust rooms before approval."}
+                {t("Choose Build house inside the walk to adjust rooms before approval.", "झलक में घर बनाएँ चुनकर कमरे बदलें।")}
               </small>
             )}
             {supportsHouse && (home || (editable && !locked && (!simple || floor))) && (
@@ -685,8 +679,9 @@ function Editor({
                 <FamilyPlan
                   key={room.revision}
                   hi={hi}
-                  live={!local}
-                  home={home ?? defaultHome}
+                  live={guided || !local}
+                  privateEditor={guided}
+                  home={home ?? (guided ? emptyHome : defaultHome)}
                   houses={supportsHouse}
                   assets={assetNames(objects)}
                   preview={preview}
@@ -942,7 +937,7 @@ function Editor({
             )}
             {draft && editable && (
               <section className={styles.review}>
-                {simple && !local && <p>{hi ? "पहले परिवार को दिखाएँ। मंज़ूरी के बाद ही घर बदलेगा।" : "Show your family first. The home changes only after approval."}</p>}
+                {simple && !local && <p>{t("Show your family first. The home changes only after approval.", "पहले परिवार को दिखाएँ। मंज़ूरी के बाद ही घर बदलेगा।")}</p>}
                 <p role="status">
                   {pending
                     ? t(

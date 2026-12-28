@@ -11,6 +11,7 @@ import {
   Footprints,
   Undo2,
 } from "lucide-react";
+import {roomText} from "../roomText";
 import { useStoryLanguage } from "../StoryLanguage";
 import { interiors } from "../../../lib/placement/interiors";
 import { RoomAction } from "../../scene/RoomAction";
@@ -84,7 +85,11 @@ export default function Walk({
   hi: boolean;
   temporary: boolean;
 }) {
-  const { copy } = useStoryLanguage();
+  const { copy, ui:locale } = useStoryLanguage();
+  const t=(en:string,hindi:string)=>roomText(locale,en,hindi);
+  function direction(side:"left"|"right"|"back") {
+    return locale==="en" ? side : {left:t("Left","बाएँ"),right:t("Right","दाएँ"),back:t("Back","पीछे")}[side];
+  }
   const directory = useRef<HTMLDialogElement>(null);
   const [stopIndex, setStopIndex] = useState(0);
   const [draft, preview] = useState<Home | null>(initialDraft),
@@ -129,9 +134,9 @@ export default function Walk({
         ? (copy?.[`${o.asset}label`] ?? interiors[o.asset].label[hi ? 1 : 0])
         : copy && o.asset in copy
           ? copy[o.asset as keyof typeof copy]
-          : objectLabel(o, hi ? "hi" : "en");
+          : objectLabel(o,locale);
     if (!wing) return title;
-    const side = hi ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }[wing] : wing;
+    const side = direction(wing);
     return roomName(wing) + " (" + side + ") · " + title.replace(/ [345]$/, "");
   }
   function stop() {
@@ -240,7 +245,7 @@ export default function Walk({
       const key =
         roomName(side) +
         " · " +
-        (hi ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }[side] : side);
+        (direction(side));
       roomStops.add(key);
       destinations[key] = { x, z: z + 0.47 };
     }
@@ -428,7 +433,7 @@ export default function Walk({
         <div className={ui.top}>
           <button onClick={exit}>
             <ArrowLeft />
-            {guided ? (hi ? "घर पर लौटें" : "Back to home") : family ? hi ? "कमरा" : "Room" : hi ? "स्टूडियो" : (copy?.studio ?? "Studio")}
+            {guided ? (t("Back to home", "घर पर लौटें")) : family ? hi ? "कमरा" : "Room" : hi ? "स्टूडियो" : (copy?.studio ?? "Studio")}
           </button>
           <span className={ui.title}>
             {plan.setting === "village"
@@ -539,10 +544,10 @@ export default function Walk({
             )}
             {guided && <>
               <button className={ui.green} onClick={() => directory.current?.showModal()}>
-                <Map/>{hi ? "कहाँ चलें?" : "Visit a room"}
+                <Map/>{t("Visit a room", "कहाँ चलें?")}
               </button>
               <dialog className={ui.directory} ref={directory} aria-labelledby="destinations" onKeyDown={event => event.stopPropagation()}>
-                <h2 id="destinations">{hi ? "कहाँ चलें?" : "Where would you like to go?"}</h2>
+                <h2 id="destinations">{t("Where would you like to go?", "कहाँ चलें?")}</h2>
                 {[...roomStops, ...Object.keys(destinations).filter(key => !roomStops.has(key))].map(key =>
                   <button key={key} onClick={() => {
                     directory.current?.close();
@@ -550,7 +555,7 @@ export default function Walk({
                   }}><Footprints/>{key}</button>
                 )}
                 <details>
-                  <summary>{hi ? "किसी चीज़ के पास जाएँ" : "Walk to an object"}</summary>
+                  <summary>{t("Walk to an object", "किसी चीज़ के पास जाएँ")}</summary>
                   {props.map(item => (
                     <button key={item.id} onClick={() => {
                       directory.current?.close();
@@ -559,13 +564,13 @@ export default function Walk({
                   ))}
                 </details>
                 <button className={ui.green} onClick={() => directory.current?.close()}>
-                  {hi ? "बंद करें" : "Close"}
+                  {t("Close", "बंद करें")}
                 </button>
               </dialog>
             </>}
             {!guided && <select
               value=""
-              aria-label={hi ? "जगह चुनें" : "Walk to"}
+              aria-label={t("Walk to", "जगह चुनें")}
               onChange={(event) => {
                 const key = event.target.value;
                 event.target.blur();
@@ -623,12 +628,12 @@ export default function Walk({
                 const stops = Array.from(roomStops);
                 walk(destinations[stops[stopIndex % stops.length]], undefined, true);
                 setStopIndex(stopIndex + 1);
-              }}><Footprints/>{hi ? "अगला कमरा" : "Next room"} · {Array.from(roomStops)[stopIndex % roomStops.size]}</button>
+              }}><Footprints/>{t("Next room", "अगला कमरा")} · {Array.from(roomStops)[stopIndex % roomStops.size]}</button>
             ) : map ? (
               <span>
                 {hi
                   ? "चलने के लिए ज़मीन या वस्तु चुनें"
-                  : "Tap the ground or an object to walk there"}
+                  : (copy?.tap ?? "Tap the ground or an object to walk there")}
               </span>
             ) : near ? (
               <button className={ui.green} onClick={() => walk(near, near)}>

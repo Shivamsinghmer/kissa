@@ -1,12 +1,16 @@
 "use client";
 
+import { roomText } from "../roomText";
+import { useApp } from "../../i18n/AppProviders";
 import { useEffect, useState, type ReactNode } from "react";
 import { Volume2, ChevronDown, BookHeart, ArrowRight } from "lucide-react";
 import type { FamilyTarget } from "../../../lib/placement/family";
 import s from "./room.module.css";
 import "./guided-motion.css";
 
-export function Prompt({ text, hi }: { text: string; hi: boolean }) {
+export function Prompt({ text }: { text: string }) {
+  const { lang } = useApp();
+  const t = (en: string, hindi: string) => roomText(lang, en, hindi);
   const [enabled, enable] = useState(false);
   const [playing, play] = useState(false);
   useEffect(() => {
@@ -14,7 +18,7 @@ export function Prompt({ text, hi }: { text: string; hi: boolean }) {
     enable(true);
     play(false);
     return () => speechSynthesis.cancel();
-  }, [text, hi]);
+  }, [text, lang]);
   return (
     <div className={s.prompt}>
       <h2>{text}</h2>
@@ -27,7 +31,7 @@ export function Prompt({ text, hi }: { text: string; hi: boolean }) {
               return;
             }
             const words = new SpeechSynthesisUtterance(text);
-            words.lang = hi ? "hi-IN" : "en-IN";
+            words.lang = lang + "-IN";
             words.rate = 0.88;
             words.onend = words.onerror = () => play(false);
             play(true);
@@ -35,7 +39,7 @@ export function Prompt({ text, hi }: { text: string; hi: boolean }) {
           }}
         >
           <Volume2 size={19} />
-          {playing ? (hi ? "रोकें" : "Stop") : hi ? "सुनें" : "Listen"}
+          {playing ? t("Stop", "रोकें") : t("Listen", "सुनें")}
         </button>
       )}
     </div>
@@ -80,23 +84,23 @@ export function Disclosure({
 
 export function MemoryIndex({
   targets,
-  hi,
   visit,
   children,
 }: {
   targets: FamilyTarget[];
-  hi: boolean;
   visit: (id: string) => void;
   children: ReactNode;
 }) {
+  const { lang } = useApp();
+  const t = (en: string, hindi: string) => roomText(lang, en, hindi);
   return (
     <Disclosure
-      title={hi ? "यादें सुनें या सुनाएँ" : "Hear or share a memory"}
+      title={t("Hear or share a memory", "यादें सुनें या सुनाएँ")}
       icon={<BookHeart />}
     >
       <div className={s.index}>
         <p>
-          {hi ? "किस चीज़ से आपकी याद जुड़ी है?" : "What is the memory about?"}
+          {t("What is the memory about?", "किस चीज़ से आपकी याद जुड़ी है?")}
         </p>
         {children}
         {targets.map((item) => (

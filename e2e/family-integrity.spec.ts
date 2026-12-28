@@ -99,9 +99,9 @@ test("practice stories, failed saves and multilingual replies stay with the conf
   await page.getByRole("link", { name: "Create a place", exact: true }).click();
   await page.getByLabel("Place name").fill("Fictional courtyard");
   await button(page, "Create a place").click();
+  await button(page, "Edit house manually").click();
   await button(page, "Try a furnished courtyard").click();
   await button(page, "Keep changes").click();
-  await button(page, "Edit house manually").click();
   await expect(page.getByText("Revision 1", { exact: true })).toBeVisible();
   const open = async (id: string) => {
     await page.getByLabel("Select object").selectOption(id);

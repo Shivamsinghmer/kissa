@@ -24,15 +24,27 @@ test("a family member can build, find a memory and revisit it without manual edi
   await expect
     .poll(() => page.evaluate(() => document.body.scrollWidth))
     .toBe(390);
+  await expect(page.locator('img[src="/story/summer.webp"]')).toBeVisible();
   await press("City");
+  await expect(page.locator('img[src="/story/city.webp"]')).toBeVisible();
+  await press("Tap to speak");
+  await expect(page.getByText(/Allow access to speak/)).toBeVisible();
+  await page.getByLabel("What do you remember?").fill("zzzzzz");
+  await press("Show me a preview");
+  await expect(page.locator("aside").getByRole("alert")).toContainText("No matching");
+  await page.getByLabel("What do you remember?").fill("Bedroom on the right");
+  await press("Show me a preview");
+  await expect(page.getByText("Right · Bedroom")).toBeVisible();
+  await expect(page.getByText(/Kitchen/)).toHaveCount(0);
+  await press("Keep it as before");
   await page
     .getByLabel("What do you remember?")
-    .fill("A neem tree in the courtyard");
+    .fill("A neem tree in the courtyard and a kitchen on the left");
   await press("Show me a preview");
   await expect(page.getByText(/Does this look right/)).toBeVisible();
   await press("Keep it as before");
   await expect(page.getByLabel("What do you remember?")).toHaveValue(
-    "A neem tree in the courtyard",
+    "A neem tree in the courtyard and a kitchen on the left",
   );
   await expect(
     page.getByRole("button", { name: "City", exact: true }),
@@ -72,4 +84,78 @@ test("a family member can build, find a memory and revisit it without manual edi
   await expect
     .poll(() => page.evaluate(() => document.body.scrollWidth))
     .toBe(390);
+});
+
+test.use({
+  permissions: ["microphone"],
+  launchOptions: {
+    args: ["--use-fake-device-for-media-stream", "--enable-unsafe-swiftshader"],
+  },
+});
+test("microphone requires consent and leaves the transcript editable before preview", async ({
+  page,
+}) => {
+  test.setTimeout(80000);
+  let recordings = 0;
+  let sent = "";
+  await page.route("**/api/memory", async (route) => {
+    const body = route.request().postDataBuffer()!;
+    if (body.includes('name="file"')) {
+      recordings++;
+      return route.fulfill({ json: { text: "a radio", engine: "saaras" } });
+    }
+    sent = body.toString();
+    return route.fulfill({
+      json: {
+        actions: ["neem", "radio"],
+        home: {
+          setting: "city",
+          finish: "ochre",
+          left: "none",
+          back: "none",
+          right: "none",
+        },
+        engine: "105b",
+      },
+    });
+  });
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click({ timeout: 10000 });
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("speech@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Nani");
+  await press("Continue");
+  await page.getByRole("link", { name: "Create a place" }).click();
+  await page.getByLabel("Place name").fill("A quiet home");
+  await press("Create a place");
+  await press("City");
+  const field = page.getByLabel("What do you remember?");
+  await field.fill("a tree and");
+  await press("Tap to speak");
+  await expect(page.getByText(/Allow access to speak/)).toBeVisible();
+  await page.getByLabel(/Allow Sarvam to process/).check();
+  await press("Tap to speak");
+  await expect(
+    page.getByRole("button", { name: "Tap again to stop" }),
+  ).toBeVisible();
+  await press("Cancel recording");
+  expect(recordings).toBe(0);
+  await press("Tap to speak");
+  await expect(
+    page.getByRole("button", { name: "Tap again to stop" }),
+  ).toBeVisible();
+  await page.waitForTimeout(420); // Let the synthetic audio encoder produce a frame.
+  await press("Tap again to stop");
+  await expect(field).toHaveValue("a tree and a radio");
+  expect(recordings).toBe(1);
+  expect(sent).toBe("");
+  await field.fill("a neem tree and a radio");
+  await press("Show me a preview");
+  await expect(page.getByText(/Does this look right/)).toBeVisible();
+  expect(sent).toContain("a neem tree and a radio");
+  expect(sent).toContain('"setting":"city"');
+  expect(sent).not.toContain('"kitchen"');
 });

@@ -1,5 +1,15 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Personalised home preview · feat/shivam-guided-home
+
+In private rooms, `RoomEditor.tsx` and `FamilyPlan.tsx` begin with no assigned rooms. The city option shows the Kissa city render. The furnished example stays behind manual editing. `lib/placement/guidedHome.ts` matches supported objects and room labels locally. Optional Sarvam processing uses the existing memory endpoint for speech and free-form layout interpretation. Recording requires permission. Check the editable transcript before previewing. An unsupported or unchanged description gets a correction prompt.
+
+`app/world.tsx` shows the selected ground-floor wings using the same furniture and object IDs as the walk. Upper rooms remain available in the walk. `Guide.tsx`, `FamilySearch.tsx`, `Voice.tsx`, `Walk.tsx`, `roomText.ts` and `messages/studio/guided.json` carry the interface language through this flow. Personal names and stories remain verbatim. New translations await fluent review.
+
+Standalone checks passed with 235 unit tests, a production build, practice stories, transfer, guided navigation and simulated dictation. With Anshika’s entry changes, 236 unit tests, a production build and four targeted Chrome tests passed. The 390 px sign-in and guided-home sweep covered all 23 interface languages without horizontal overflow. See `lib/placement/guidedHome.test.ts` and `e2e/guided-home.spec.ts`. Repeat with a real microphone, live Sarvam interpretation and a consenting first-time user. No live family data was needed for the browser checks.
+
+X draft — “Tell Kissa there was a kitchen on the left and a neem tree outside. You can check the words, look around the preview and change your mind before sharing it with family.” Unsent. The Sarvam social claim awaits a published link and the project update awaits deployment and approval. No points claimed.
+
 ## Guided private homes · feat/shivam-guided-home
 
 `components/studio/room` gives a new family home a guided description, setting choice, preview, saved confirmation and an object list. The manual editor remains available. `components/studio/walk` offers a room directory and successive room visits. `MemoryPanel.tsx` can open the story or question identified by Anshika’s dashboard after matching the saved object. The public studio and demo room retain their controls.

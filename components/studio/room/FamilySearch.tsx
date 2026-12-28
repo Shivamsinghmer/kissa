@@ -1,4 +1,5 @@
 "use client";
+import { roomText } from "../roomText";
 import { useState } from "react";
 import { routeCall } from "../../../lib/client/kissa";
 import { practiceMemories } from "../../../lib/memories/practice";
@@ -20,7 +21,7 @@ export function FamilySearch({
   visit: (id: string) => void;
 }) {
   const { api, lang } = useApp();
-  const hi = lang === "hi";
+  const t = (en: string, hindi: string) => roomText(lang, en, hindi);
   const [stories, show] = useState<Story[]>();
   const [busy, wait] = useState(false);
   const [error, fail] = useState(false);
@@ -71,16 +72,12 @@ export function FamilySearch({
         {busy
           ? "…"
           : stories
-            ? hi
-              ? "खोज बंद करें"
-              : "Close search"
-            : hi
-              ? "घर में कहानियाँ खोजें"
-              : "Search this home"}
+            ? t("Close search", "खोज बंद करें")
+            : t("Search this home", "घर में कहानियाँ खोजें")}
       </button>
       {error && (
         <small role="alert">
-          {hi ? "फिर कोशिश करें।" : "Couldn’t load stories. Please retry."}
+          {t("Couldn’t load stories. Please retry.", "फिर कोशिश करें।")}
         </small>
       )}
       {stories &&
@@ -101,9 +98,10 @@ export function FamilySearch({
           />
         ) : (
           <small>
-            {hi
-              ? "पहली कहानी जोड़ें।"
-              : "Save a story on an object to find it here."}
+            {t(
+              "Save a story on an object to find it here.",
+              "पहली कहानी जोड़ें।",
+            )}
           </small>
         ))}
     </div>

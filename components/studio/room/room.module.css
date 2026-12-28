@@ -516,7 +516,7 @@
 .room[data-simple="true"] {
   grid-template-columns: minmax(0, 1fr) clamp(375px, 33vw, 510px);
 }
-.room[data-simple="true"] aside { gap: 14px; justify-content: center; }
+.room[data-simple="true"] aside { gap: 14px; justify-content: safe center; }
 .room[data-simple="true"] aside > button,
 .room[data-simple="true"] .disclosure > button,
 .room[data-simple="true"] aside .primary {
@@ -535,7 +535,7 @@
 }
 .prompt { display: flex; align-items: center; gap: 12px; margin-bottom: 5px; }
 .room .prompt h2 { font-size: clamp(28px, 2vw, 36px); line-height: 1.12; }
-.room aside .prompt button { background: transparent; border-color: transparent; color: var(--green); padding: 4px; }
+.room aside .prompt button { flex: none; max-width: 42%; background: transparent; border-color: transparent; color: var(--green); padding: 4px; }
 .disclosure { min-width: 0; border-radius: 24px; background: #fffdf7; border: 1px solid #dac9b1; }
 .disclosure[data-open="true"] { box-shadow: var(--shadow-1); }
 .room .disclosure > button { width: 100%; border: none; color: var(--green); background: transparent; text-align: start; font-weight: 650; }
@@ -565,8 +565,6 @@
 .permission { display: flex; gap: 12px; align-items: center; font-size: 16px; cursor: pointer; }
 .room .permission input { width: 24px; flex: none; }
 .speak { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--green); }
-.room .speak button:first-child { width: 76px; min-height: 76px; border-radius: 50%; background: var(--rust); color: white; }
-.room .speak button:first-child svg { width: 30px; height: 30px; }
 @media (max-width: 800px) {
   .room[data-simple="true"] { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(215px, 34dvh) auto; }
   .room[data-simple="true"] .view { min-height: 210px; }
@@ -587,3 +585,36 @@
 .room[data-simple="true"] .review button { min-width: 130px; }
 
 .room[data-simple="false"] .switchMode { order: -1; }
+
+.room[data-simple="true"] .introduction[data-city="true"] { background: #fff1d7; }
+.introduction[data-city="true"] img {
+  object-fit: cover;
+  object-position: center;
+  mask-image: linear-gradient(transparent 6%, #000 53%);
+}
+.room[data-simple="true"]:not(:lang(en)) :is(.introduction h1,.prompt h2,button) {
+  line-height: 1.45;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.room[data-simple="true"]:not(:lang(en)) .introduction h1 {
+  font-size: clamp(30px, 4.1vw, 78px);
+  text-wrap: balance;
+}
+.room .speak button:first-child { color: white; width: auto; flex: 1; min-height: 52px; border-radius: 16px; font-size: 17px; background: var(--green); }
+.room .speak button[aria-pressed="true"] { background: var(--rust); }
+.room .speak button:first-child svg { width: 22px; height: 22px; flex: none; }
+.speak small { flex-basis: 100%; }
+.room .permission input { accent-color: var(--green); height: 24px; }
+@media (max-width:800px) {
+  .room[data-simple="true"] aside { justify-content:flex-start; }
+  .room[data-simple="true"] .introduction h1 { padding-top: 18px; }
+  .room[data-simple="true"] .introduction img { mask-image: linear-gradient(transparent 3%, #0003 28%, black 65%); }
+}
+
+.room[data-guided="true"] header button[role="combobox"] {
+  width: auto; max-width: 100%; min-height: 46px; height: auto;
+}
+.room[data-guided="true"] header button[role="combobox"] bdi {
+  position: static; clip-path: none; width: auto; line-height: 1.65; padding-block: .12em;
+}

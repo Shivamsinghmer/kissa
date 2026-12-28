@@ -144,7 +144,7 @@ export async function POST(req: Request) {
             (home
               ? ". Also return home, the full updated plan based on " +
                 JSON.stringify(home.data) +
-                ". Keep unmentioned fields. setting village|city, finish ochre|blue|rose. left,right,back each kitchen|bedroom|living|none. Optional upper with those three wings for two storeys. Do not add beds just because a bedroom is mentioned."
+                ". Keep unmentioned fields. If a room has no direction, assign it to the first empty wing (left, back, right). Do not create rooms the user did not mention. For unrelated text return unchanged home and empty actions. setting village|city, finish ochre|blue|rose. left,right,back each kitchen|bedroom|living|none. Optional upper with those three wings for two storeys. Do not add beds just because a bedroom is mentioned."
               : ""),
         },
         ...(home
