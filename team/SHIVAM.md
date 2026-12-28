@@ -4,7 +4,7 @@
 
 Work on `feat/connected-family` includes `app/studio.tsx`, the memory and recent-story routes, the room editor, walk and memory components, placement contracts and prompts. Review the new [migration](../supabase/migrations/202612280100_family_homes.sql) alongside [the matching fixture](../supabase/tests/family_homes.sql). The fixed village walk and measured courtyard use the same saved piece IDs. Selecting the same item upstairs or in another wing must open a different story.
 
-[Verification](../TESTING.md#family-home-verification) covers the practice path, signed service calls and local SQL. The live migration and two-account check passed on Dec 28 with the PR build. Check [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) for production deployment evidence. [Outreach](../TASKS.md#dec-28--connected-family-home) is queued only.
+[Verification](../TESTING.md#family-home-verification) covers the practice path, signed service calls and local SQL. The live migration and two-account check passed on Dec 28 with the PR build. Check [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) for production deployment evidence. [Both Sarvam submissions](../TASKS.md#dec-28--connected-family-home) were acknowledged and await review.
 
 ## Household collection
 
@@ -225,7 +225,7 @@ The local production build at `307f5e5` ran in fixture mode over USB port forwar
 
 ### Four-person rehearsal still required
 
-The [automated laptop and Motorola check](../TESTING.md#day-4-public-device-check) reached revision 5 on the public site. Both test accounts and the room were removed. Start the human rehearsal with a new room. The keyboard change in `app/room/[roomId]/page.tsx` and regression in `e2e/scene.spec.ts` passed locally on `fix/day4-room-keyboard`. Review the change and repeat the keyboard check after rollout. The [post and both Sarvam checks](../TASKS.md#dec-28--connected-family-home) are held.
+The [automated laptop and Motorola check](../TESTING.md#day-4-public-device-check) reached revision 5 on the public site. Both test accounts and the room were removed. Start the human rehearsal with a new room. The keyboard change in `app/room/[roomId]/page.tsx` and regression in `e2e/scene.spec.ts` shipped in [PR #59](https://github.com/Shivamsinghmer/kissa/pull/59). The public Motorola test saved one story with the keyboard open and found it only on Charpai 2 after reloading. Check the [post and both Sarvam receipts](../TASKS.md#dec-28--connected-family-home) before any follow-up.
 
 Use a new fictional courtyard. Pair A creates a blank room. Pair B checks the invitation reveals no title before joining. Discard the first wall. Approve two beds, ask a question on bed two, reload both screens and answer it on the other device. Verify the reply is absent from bed one. Swap who operates each device, interrupt a save, reconnect and compare revision and object IDs. Check an expired invitation separately in practice mode. Stop on any lost edit. Record device, network, revision, action and observed result without private links. Confirm access and quotas with Nandi before a shared rehearsal deployment. The Dec 28 feature freeze remains at 20:00 IST.
 

@@ -8,18 +8,35 @@
 - [x] [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) preserves #56 and #57. The new migration passed rollback rehearsal, deployment and source comparison. The signed-in two-account check passed with the branch build. See [test evidence](TESTING.md#family-home-verification).
 - [x] Verify production behavior on a laptop and a physical Motorola. The [two accounts](TESTING.md#day-4-public-device-check) reopened revision 5 after retrying one interrupted approval. Test data was removed.
 - [x] Fix the Android keyboard covering Save in rooms. The local build passed on the Motorola, 229 unit tests and 98 browser tests.
-- [ ] Confirm the alias SHA with a Vercel project member. Review and release the keyboard fix, confirm access and quotas with Nandi, run the four-person rehearsal and record the 20:00 IST freeze.
-- [ ] X draft, unsent. “We interrupted an approval in Kissa. The laptop and phone both stayed on the previous revision. One retry later, both reopened the same charpai with its story and reply. We also tested a fix for Save hiding behind the Android keyboard. @SarvamAI #SarvamYearEndHackathon” Use the two held checks below.
-- [ ] Follow-up X draft, unsent. “Kissa’s latest family test followed a radio story from recording to playback in another account. Withdrawing permission stopped new playback and kept the words. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” The same two held checks below apply.
-- [ ] X draft, unsent. “A radio in the courtyard and a radio upstairs can hold different family stories. In Kissa’s latest local build, we described a home in Hindi, walked to a wardrobe and reopened a family reply. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
-- [ ] Sarvam social claim, unsent. Wait for permission and a unique published link. Check the daily limit and claim once.
-- [ ] Sarvam project update, unsent. Attach deployment and two-member evidence after verification and authorization. No points or approvals are assumed.
+- [x] [PR #59](https://github.com/Shivamsinghmer/kissa/pull/59) merged at `950b692`. The [main verification](https://github.com/Shivamsinghmer/kissa/actions/runs/52252756831) passed. On the public practice site, Motorola Chrome saved once with the keyboard open and reloaded the story on Charpai 2 only.
+- [ ] Confirm access and quotas with Nandi, run the four-person rehearsal and record the 20:00 IST freeze.
+- [x] Published the [family walkthrough on X](https://x.com/ShivamSinghMer/status/2137466672105852989) with four screenshots from the live practice room. The fictional example goes from a Hindi house description to a question and reply on the bedroom wardrobe. All four images have alt text.
+- [x] Sarvam acknowledged the social post and the separate BRX Devs project update around 14:03 IST. The project form included the [repo](https://github.com/Shivamsinghmer/kissa), [live app](https://kissa-sage.vercel.app), [existing video](https://x.com/ShivamSinghMer/status/2136528289061847432) and all 11 previously credited products. Cowork remains a manual handoff. Do not submit this permalink again.
+- [ ] Check [Sarvam](https://www.sarvam.ai/year-end-hackathon#leaderboard) after review. The 13:43 IST snapshot showed rank 128, 274 points, 39/50 project score and 15 approved posts. Both new receipts are pending review. No new points confirmed.
+
+### Day 4 X posts
+
+The daily target is five distinct Kissa posts on Shivam’s X account. At 14:07 IST on Dec 28 the [profile](https://x.com/ShivamSinghMer) showed one today. Janvi collects evidence and Shivam tracks each [submission](HACKATHON.md#daily-x-checklist). Times below are suggested IST slots. No posts are scheduled automatically.
+
+| Slot | Topic and evidence | X | Sarvam social claim |
+| --- | --- | --- | --- |
+| 1 | Describe the house, walk to the wardrobe and open the family reply | [Published](https://x.com/ShivamSinghMer/status/2137466672105852989) | Received, awaiting review |
+| 2 · 15:00 | [Interrupted approval](TESTING.md#day-4-public-device-check) | Draft | Unsent |
+| 3 · 17:00 | [Android keyboard fix](https://github.com/Shivamsinghmer/kissa/pull/59) | Draft | Unsent |
+| 4 · 19:00 | [Private voice note](TESTING.md#day-4-public-device-check) | Draft | Unsent |
+| 5 · 21:00 | [Captions and refresh](https://github.com/Shivamsinghmer/kissa/pull/56) | Draft | Unsent |
+
+2. We interrupted a family edit in Kissa. The laptop and phone both stayed on revision 4. One retry later, both reopened the same charpai on revision 5, with its story still there. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+3. On our Motorola, the keyboard left 500 pixels of screen and Kissa’s Save button started at 656. We fixed the room layout and saved a story with the keyboard still open. It survived a reload. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+4. In a Kissa test, we saved a synthetic voice note on the radio from a laptop and played it on a phone. After cleanup and consent withdrawal, the phone could still read the story but couldn’t request new playback. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+5. A family can read Kissa in Hindi and still want English captions. We fixed that choice and tested what happens when a refresh stalls. The story stays on screen while Kissa retries. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon
+
+The Dec 28 project receipt above covers the deployed build. Check for new project evidence before sending another update. Each new post needs its own social receipt.
 
 ## Dec 28 · Memories fixes
 
 - [x] [Regression checks](team/JANVI.md#dec-28--memories-regression-checks) cover stalled reads, reconnect, late results and English captions with Hindi controls.
-- [ ] Unsent X draft — “Read Kissa in Hindi and want a family story captioned in English? We fixed that choice, and tested that an interrupted refresh can recover while the story stays on screen. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
-- [ ] Sarvam social check awaits an authorized public post. Project update awaits deployment evidence and approval. Neither form has been submitted for this change.
+- [ ] Use [slot 5](#day-4-x-posts) for the captions post. Record its permalink and social receipt in that row only.
 
 ## Dec 27 · Family stories
 
@@ -259,11 +276,14 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [ ] Anshika · fluent review and conversation checks. Janvi · verify saved stories and answers, then collect evidence for the next update.
 
 ## Day 4 · Dec 28
-- [x] Shivam · [Motorola room checks](team/SHIVAM.md#december-28--prepare-for-a-family-session) and [live two-device flow](TESTING.md#day-4-public-device-check). Retest keyboard behavior on production after release.
-- [ ] Anshika · confirm remaining mobile and accessibility checks. Nandi and Janvi · verify voice notes on physical phones with consent. Bulbul if ready.
-- [ ] Independent family test, feedback form, family test update, deploy and freeze features
+- [x] Shivam · [Motorola room checks](team/SHIVAM.md#december-28--prepare-for-a-family-session) and [live two-device flow](TESTING.md#day-4-public-device-check). The production keyboard retest passed on Dec 28.
+- [ ] Shivam · confirm access and quotas with Nandi. Coordinate the [four-person rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required), fix any lost edits and record the 20:00 IST freeze. Check pending receipts and the [daily X target](#day-4-x-posts).
+- [ ] Nandi · verify 60-second playback expiry, contributor deletion and abandoned upload cleanup on the deployment. Check concurrent approvals, unauthorized deletes, revoked access and mocked quota failures. Report blockers and confirm who can approve edits.
+- [ ] Anshika · finish manual entry and join checks at 390 and 1280 px. Cover zoom, contrast, labels, keyboard, motion, touch targets, dashboard scrolling and links. Observe a first-time user, pass issues to Janvi, retest and supply safe demo screenshots.
+- [ ] Janvi · test physical phone recording with Nandi and consent. Observe a volunteer creating, correcting, attaching and asking about a memory. Record anonymous observations and retest results in `tests/usability/`. Prepare evidence and feedback without publishing private stories.
+- [ ] All four · run the host and guest journey together. Record remaining [review decisions](REVIEW.md) and any critical fixes. Keep a fictional question for the Dec 29 return visit in a separate rehearsal room. The earlier automated test room was removed.
 
 ## Day 5 · Dec 29
-- [ ] 08:00 return visit, 10:00 fixes, noon setup and final post, 13:00 two-minute video
+- [ ] 08:00 return visit, 10:00 fixes, noon setup and 13:00 two-minute video. Track five [daily X posts](HACKATHON.md#daily-x-checklist) separately, including the final post. Use verified outcomes only.
 - [ ] Submit via Discord instructions by 16:00 IST, then update Shipped separately
 - [ ] Verify approvals and demo access by 20:00 before midnight deadline

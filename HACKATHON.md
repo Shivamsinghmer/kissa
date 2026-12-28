@@ -2,7 +2,7 @@
 
 ### Connected family home evidence
 
-Use [the family walkthrough](FLOW.md#connected-family-home) and [verification notes](TESTING.md#family-home-verification) to prepare the next update. Distinguish local approval and simulated recording tests from the live provider checks. Indus Cowork is a manual exchange. The TV and album display files locally. Hold the [draft and both submission checks](TASKS.md#dec-28--connected-family-home) pending release evidence and authorization.
+The [Dec 28 X post](https://x.com/ShivamSinghMer/status/2137466672105852989) uses four screenshots from the [live practice room](https://kissa-sage.vercel.app/room/demo-home) and a fictional family exchange. Sarvam acknowledged the [social claim and project update](TASKS.md#dec-28--connected-family-home). Wait for review before recording points. See [the family walkthrough](FLOW.md#connected-family-home) and [verification notes](TESTING.md#family-home-verification) for the separate two-account test. Indus Cowork is a manual exchange. The TV and album display files locally.
 
 Use **BRX Devs** for the team, **Kissa** for the product and the same Luma account for every update.
 
@@ -35,6 +35,15 @@ Checked the [official points page](https://www.sarvam.ai/year-end-hackathon#poin
 | Demo and README | 10 for a working demo video, 5 for setup instructions | Show the actual product flow and keep the setup steps reproducible. |
 | Social | 4 per approved unique post, up to five per day | Submit each permalink once. The daily count resets at midnight IST. |
 | Feedback | 10 once | [Detailed product feedback](https://tally.so/r/EqK2bo) based on an observed problem and a concrete suggestion. |
+
+## Daily X checklist
+
+BRX Devs aims for five distinct Kissa build posts per day on [Shivam’s X account](https://x.com/ShivamSinghMer) during the hackathon. Sarvam counts up to five approved social posts each IST day, worth four points each. Other eligible platforms share the same cap. Check the [official rules](https://www.sarvam.ai/year-end-hackathon#points) and count from midnight IST.
+
+1. Start a fresh five-row tracker in [TASKS.md](TASKS.md#day-4-x-posts) each day. Janvi gathers safe examples and Shivam checks what was already published or submitted.
+2. Prepare five different updates with evidence. Use fictional data and check screenshots for private details. Include @SarvamAI, @SarvamForDevs and #SarvamYearEndHackathon.
+3. Publish only with authorization. Verify the public permalink and submit it once through the [social form](https://www.sarvam.ai/year-end-hackathon#update). Record the receipt and later approval separately.
+4. Check whether the project has new evidence for a separate project update. Avoid repeating an unchanged submission for every post. Record points only when the leaderboard shows them.
 
 ## Day 1 baseline
 
