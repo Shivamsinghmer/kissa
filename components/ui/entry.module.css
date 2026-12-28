@@ -817,3 +817,30 @@
   background: #a83916; color: white; width: 76px; min-height: 76px;
   border-radius: 50%;
 }
+
+.access .mast button[data-variant="header"] {
+  width: auto;
+  max-width: 55%;
+  min-height: 48px;
+  padding: 5px 12px;
+  background: #fffaf0ed;
+  border: 1px solid #d7c8b2;
+  font-size: 16px;
+}
+.access .mast button[data-variant="header"] bdi {
+  position: static; clip-path: none; width: auto;
+}
+.access .welcome button[data-variant="field"] {
+  width: auto;
+  min-width: min(165px, 100%);
+  max-width: 100%;
+  color: #fffdf7;
+  background: #23493f;
+  border-color: #23493f;
+  padding-block: 6px;
+  gap: 18px;
+  font-size: 17px;
+}
+.access:not(:lang(en)) .intro h1 { line-height: 1.5; overflow-wrap: anywhere; }
+.access .panel :is(label, p, button) { overflow-wrap: anywhere; }
+.access .panel :is(button, .tag) { line-height: 1.55; }

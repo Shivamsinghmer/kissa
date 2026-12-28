@@ -1,4 +1,6 @@
 "use client";
+import { entryPhrase } from "./entryPhrase";
+import type { Language } from "../../lib/languages";
 
 import { useEffect, useState } from "react";
 import { BookOpen, MessageCircleQuestion, Reply, Users } from "lucide-react";
@@ -90,25 +92,26 @@ export function PlanPrint({ map }: { map: Overview[string]["map"] }) {
 export function FamilyHighlights({
   id,
   home,
-  hi,
+  lang,
 }: {
   id: string;
   home: Overview[string];
-  hi: boolean;
+  lang: Language;
 }) {
+  const t = (en: string, hi: string) => entryPhrase(lang, en, hi);
   const links = {
-    story: [BookOpen, hi ? "हाल की कहानी सुनें" : "Latest story"],
+    story: [BookOpen, t("Latest story", "हाल की कहानी सुनें")],
     question: [
       MessageCircleQuestion,
-      hi ? "सवाल का जवाब दें" : "Answer a question",
+      t("Answer a question", "सवाल का जवाब दें"),
     ],
-    reply: [Reply, hi ? "हाल का जवाब पढ़ें" : "Latest reply"],
+    reply: [Reply, t("Latest reply", "हाल का जवाब पढ़ें")],
   } as const;
   return (
     <div className={d.highlights}>
       <span>
         <Users size={19} />
-        {home.people} {hi ? "सदस्य" : home.people === 1 ? "member" : "members"}
+        {home.people} {t("Family members", "सदस्य")}
       </span>
       {home.events.map((event) => {
         const [Icon, label] = links[event.kind];

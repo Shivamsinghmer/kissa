@@ -1,5 +1,13 @@
 # Anshika · Kissa · December 25–29, 2026
 
+## Language picker follow-up
+
+The sign-in form and header share the 23-language picker. `components/ui/Welcome.tsx`, `Entry.tsx`, `FamilyHighlights.tsx` and `entryPhrase.ts` use the selected language for name dictation guidance, invitation instructions and recent family activity. `entry.module.css` and `languagePicker.module.css` leave space for vowel marks. The new copy in `messages/shell/family.json` is machine translated and awaits fluent review. Confirm speech on a real device with an installed voice.
+
+The local production build, 233 unit tests and six selected `e2e/entry.spec.ts` cases passed, including Hindi and Tamil selection, Urdu layout, short viewports, keyboard operation and 2× zoom.
+
+X draft — “Pick the language you’re comfortable with right from Kissa’s sign-in screen, and carry it into your first family home.” Unsent. The Sarvam social claim awaits a public post. The project update awaits deployment and approval. No points claimed.
+
 ## Guided family entry · feat/anshika-family-welcome
 
 - `components/ui/Entry.tsx`, `Welcome.tsx` and the entry styles give first-time visitors a single language default, optional separate settings and instructions they can hear. The invitation stays on screen for email code entry. Joining still requires a deliberate tap. A sign-in link opened elsewhere does not carry the invitation. The share sheet is available to hosts on supported devices through `components/invites/InviteDialog.tsx`.

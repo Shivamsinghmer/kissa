@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Mic, Volume2, Square } from "lucide-react";
+import { LanguagePicker } from "./LanguagePicker";
+import { entryPhrase } from "./entryPhrase";
 import { useApp } from "../i18n/AppProviders";
 import { Voice } from "../studio/walk/Voice";
 import s from "./entry.module.css";
@@ -46,17 +48,8 @@ export function Welcome() {
   const { lang, setLang, t } = useApp();
   return (
     <div className={s.welcome} role="group" aria-label={t.language}>
-      {(["hi", "en"] as const).map((key) => (
-        <button
-          key={key}
-          type="button"
-          lang={key}
-          aria-pressed={lang === key}
-          onClick={() => setLang(key)}
-        >
-          {key === "hi" ? "हिन्दी" : "English"}
-        </button>
-      ))}
+      <LanguagePicker variant="field" value={lang} choose={setLang}
+        label={entryPhrase(lang,"Choose a language","भाषा चुनें")} />
       <Listen text={[t.signPrompt, t.email, t.send].join(". ")} />
     </div>
   );
@@ -78,6 +71,7 @@ export function SpeakName({
 }) {
   const { lang, live } = useApp();
   const hi = lang === "hi";
+  const t = (english: string, hindi: string) => entryPhrase(lang, english, hindi);
   const [open, expand] = useState(false);
   const [review, showReview] = useState(false);
   if (!live) return null;
@@ -91,19 +85,13 @@ export function SpeakName({
       >
         <Mic size={21} />
         {open
-          ? hi
-            ? "लिखें"
-            : "Use keyboard"
-          : hi
-            ? "नाम बोलें"
-            : "Say the name"}
+          ? t("Use keyboard", "लिखें")
+          : t("Say the name", "नाम बोलें")}
       </button>
       {open && !busy && (
         <>
           <p>
-            {hi
-              ? "माइक दबाएँ और नाम बोलें। दोबारा दबाने पर आवाज़ को शब्दों में बदलने के लिए Sarvam को भेजा जाएगा।"
-              : "Tap the mic, say the name, then tap again to send the clip to Sarvam for transcription."}
+            {t("Tap the mic, say the name, then tap again to send the clip to Sarvam for transcription.", "माइक दबाएँ और नाम बोलें। दोबारा दबाने पर आवाज़ को शब्दों में बदलने के लिए Sarvam को भेजा जाएगा।")}
           </p>
           <Voice
             hi={hi}
@@ -118,9 +106,7 @@ export function SpeakName({
       )}
       {review && !open && (
         <p role="status">
-          {hi
-            ? "आगे बढ़ने से पहले नाम जाँच लें।"
-            : "Check the name above before continuing."}
+          {t("Check the name above before continuing.", "आगे बढ़ने से पहले नाम जाँच लें।")}
         </p>
       )}
     </div>

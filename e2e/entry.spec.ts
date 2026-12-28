@@ -550,11 +550,11 @@ test("illustrated sign-in and onboarding fit narrow screens and preserve input",
   await button(page, "Change email").click();
   await expect(email).toBeFocused();
   await expect(email).toHaveValue(address);
-  await main.getByRole("combobox").click();
+  await main.locator("header").getByRole("combobox").click();
   await page.locator("[role=option][data-lang=ur]").click();
   await expect(main).toHaveAttribute("dir", "rtl");
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(320);
-  await main.getByRole("combobox").click();
+  await main.locator("header").getByRole("combobox").click();
   await page.locator("[role=option][data-lang=en]").click();
   await expect(email).toHaveValue(address);
   await button(page, "Send code").click();
@@ -843,7 +843,7 @@ test("shortening the visible viewport preserves form input and keyboard language
   await email.press("Tab");
   await expect(button(page, "Send code")).toBeFocused();
   await expect(button(page, "Send code")).toBeInViewport();
-  const picker = page.getByRole("combobox");
+  const picker = page.locator("header").getByRole("combobox");
   await picker.focus();
   await picker.press("End");
   await expect(page.locator('[role=option][data-lang=ur]')).toBeInViewport();
@@ -854,7 +854,7 @@ test("shortening the visible viewport preserves form input and keyboard language
 
 test("closing the language list resets keyboard search immediately", async ({ page }) => {
   await page.goto("/login");
-  const picker = page.getByRole("combobox");
+  const picker = page.locator("header").getByRole("combobox");
   await picker.focus();
   // Keep both searches within the typeahead window even on a slow runner.
   await page.clock.setFixedTime(new Date());
@@ -871,7 +871,7 @@ test("language list stays inside the visible viewport at 2x magnification", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/login");
-  const picker = page.getByRole("combobox");
+  const picker = page.locator("header").getByRole("combobox");
   await picker.press("End");
   const list = page.getByRole("listbox");
   await expect(list).toBeVisible();
@@ -899,9 +899,17 @@ test("language list stays inside the visible viewport at 2x magnification", asyn
 
 test("one language choice configures the whole first visit", async ({ page }) => {
   await page.goto("/login");
-  await button(page, "हिन्दी").click();
+  const languages = page.getByRole("combobox").last();
+  await languages.click();
+  await expect(page.getByRole("option")).toHaveCount(23);
+  await page.locator('[role=option][data-lang=hi]').click();
   await expect(page.locator("main")).toHaveAttribute("lang", "hi");
-  await button(page, "English").click();
+  await languages.click();
+  await page.locator('[role=option][data-lang=ta]').click();
+  await expect(page.locator("main")).toHaveAttribute("lang", "ta");
+  await expect(page.locator("header bdi")).toHaveText("தமிழ்");
+  await languages.click();
+  await page.locator('[role=option][data-lang=en]').click();
   await page.getByLabel("Email address").fill("welcome@example.invalid");
   await button(page, "Send code").click();
   await page.getByLabel("Email code").fill("123456");

@@ -33,6 +33,7 @@ import { InviteDialog } from "../invites/InviteDialog";
 import s from "./entry.module.css";
 import "./welcomeMotion.css";
 import d from "./places.module.css";
+import { entryPhrase } from "./entryPhrase";
 import { Welcome, Listen, SpeakName } from "./Welcome";
 import { FamilyHighlights, PlanPrint, useOverview } from "./FamilyHighlights";
 import { Doorway } from "./Doorway";
@@ -283,7 +284,7 @@ export function Login({ invitation = false }: { invitation?: boolean } = {}) {
           {!sent && <p>{invitation ? t.joinInfo : t.signPrompt}</p>}
           {!!sent && (
             <p>
-              {live && (invitation ? (lang === "hi" ? "ईमेल का कोड यहीं डालें। " : "Enter the email code here to return to this invitation. ") : t.paste + " ")}
+              {live && (invitation ? (entryPhrase(lang, "Enter the email code here to return to this invitation.", "ईमेल का कोड यहीं डालें।") + " ") : t.paste + " ")}
               <bdi>{email}</bdi>
             </p>
           )}
@@ -639,7 +640,7 @@ function List() {
             )}
           </h1>
           {!!rooms?.length && api.choices().displayName && <p className={d.greeting}>
-            {lang === "hi" ? "नमस्ते" : "Namaste"}, <bdi>{api.choices().displayName}</bdi>
+            {entryPhrase(lang, "Welcome", "नमस्ते")}, <bdi>{api.choices().displayName}</bdi>
           </p>}
           <p>{live ? t.privacy : t.sample}</p>
           {host && (
@@ -705,7 +706,7 @@ function List() {
                   </span>
                   <ArrowRight size={20} />
                 </Link>
-                {overview?.[r.id] && <FamilyHighlights id={r.id} home={overview[r.id]} hi={lang === "hi"} />}
+                {overview?.[r.id] && <FamilyHighlights id={r.id} home={overview[r.id]} lang={lang} />}
                 {r.role === "host" && (
                   <button
                     className={d.invite}
@@ -907,7 +908,7 @@ export function Join({ token }: { token: string }) {
         <p>{t.joinInfo}</p>
         <Listen text={t.joinInfo} />
         {!live && <small>{t.sameBrowser}</small>}
-        <Feedback error={error === t.liveInvite && !user ? (lang === "hi" ? "ईमेल से साइन इन करके इसी निमंत्रण पर लौटें।" : "Use your email to sign in and return to this invitation.") : error} />
+        <Feedback error={error === t.liveInvite && !user ? (entryPhrase(lang, "Use your email to sign in and return to this invitation.", "ईमेल से साइन इन करके इसी निमंत्रण पर लौटें।")) : error} />
         {error && error !== t.liveInvite && <p>{t.ask}</p>}
         {live && !user && (
           <button className={s.primary} disabled={busy || user === undefined}
