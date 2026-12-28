@@ -8,6 +8,8 @@ import {
 import { fixture, schema, type Scene } from "../../../lib/scene";
 import { forgetPlan, studioPlan } from "../../../lib/placement/transfer";
 import type { Edit } from "../../../lib/placement/room";
+import { Mic, MapPin, Building2, Trees } from "lucide-react";
+import { Disclosure } from "./Guide";
 import { Voice } from "../walk/Voice";
 import s from "./room.module.css";
 
@@ -18,7 +20,13 @@ export function FamilyPlan({
   assets,
   preview,
   houses,
+  guided = false,
+  first = false,
+  draftRef,
 }: {
+  guided?: boolean;
+  first?: boolean;
+  draftRef?: { current: { text: string; setting: Home["setting"] } | null };
   hi: boolean;
   live: boolean;
   home: Home;
@@ -26,7 +34,14 @@ export function FamilyPlan({
   houses: boolean;
   preview: (edit: Edit) => void;
 }) {
-  const [text, write] = useState("");
+  const [setting, setSetting] = useState(
+    () => draftRef?.current?.setting ?? home.setting,
+  );
+  const base = guided ? { ...home, setting } : home;
+  const [text, write] = useState(() => draftRef?.current?.text ?? "");
+  useEffect(() => {
+    if (draftRef) draftRef.current = { text, setting };
+  }, [draftRef, setting, text]);
   const [consent, allow] = useState(false);
   const [busy, wait] = useState(false);
   const [speaking, speak] = useState(false);
@@ -52,11 +67,11 @@ export function FamilyPlan({
     warn("");
     try {
       let actions = fixture(text);
-      let plan = describeHome(text, home);
+      let plan = describeHome(text, base);
       if (consent && live) {
         const body = new FormData();
         body.set("text", text);
-        if (houses) body.set("home", JSON.stringify(home));
+        if (houses) body.set("home", JSON.stringify(base));
         for (const a of assets) body.append("asset", a);
         const response = await fetch("/api/memory", {
           method: "POST",
@@ -82,7 +97,7 @@ export function FamilyPlan({
       }
       preview(
         houses
-          ? { type: "house", home: plan ?? home, assets: actions }
+          ? { type: "house", home: plan ?? base, assets: actions }
           : { type: "add", assets: actions },
       );
     } catch {
@@ -122,53 +137,167 @@ export function FamilyPlan({
           </button>
         </div>
       )}
-      <details className={s.family}>
-        <summary>
-          {hi ? "अपने घर के बारे में बताइए" : "Describe your home"}
-        </summary>
-        <textarea
-          aria-label={hi ? "घर का विवरण" : "House description"}
-          placeholder={example}
-          dir="auto"
-          maxLength={500}
-          value={text}
-          disabled={busy || speaking}
-          onChange={(e) => write(e.target.value)}
-        />
-        <button disabled={busy || speaking} onClick={() => write(example)}>
-          {hi ? "उदाहरण" : "Try a Hindi example"}
-        </button>
-        {live && (
-          <label>
-            <input
-              type="checkbox"
-              checked={consent}
-              disabled={busy || speaking}
-              onChange={(e) => allow(e.target.checked)}
-            />
-            {hi
-              ? "आवाज़, विवरण और नक्शा Sarvam को भेजने की अनुमति है।"
-              : "I have permission to send speech, the description and layout to Sarvam."}
-          </label>
-        )}
-        {consent && live ? (
-          <Voice hi={hi} command onActive={speak} onText={write} />
-        ) : (
-          <small>
-            {hi
-              ? "इस डिवाइस पर हिन्दी या अंग्रेज़ी में लिखें।"
-              : "Basic Hindi and English commands work on this device."}
-          </small>
-        )}
-        <button
-          className={s.primary}
-          disabled={!text.trim() || busy || speaking}
-          onClick={describe}
+      {guided ? (
+        <Disclosure
+          title={hi ? "घर के बारे में बताइए" : "Describe your home"}
+          icon={<Mic />}
+          active={speaking || busy}
+          startOpen={(first || !!text) && !carry}
         >
-          {busy ? "…" : hi ? "झलक बनाएँ" : "Preview description"}
-        </button>
-        {error && <p role="alert">{error}</p>}
-      </details>
+          <div className={s.compose}>
+            {houses && (
+              <>
+                <div
+                  className={s.places}
+                  role="group"
+                  aria-label={hi ? "जगह" : "Setting"}
+                >
+                  {(["village", "city"] as const).map((place) => (
+                    <button
+                      type="button"
+                      key={place}
+                      disabled={busy || speaking}
+                      data-place={place}
+                      aria-pressed={setting === place}
+                      onClick={() => setSetting(place)}
+                    >
+                      {place === "village" ? <Trees /> : <Building2 />}
+                      {place === "village"
+                        ? hi
+                          ? "गाँव"
+                          : "Village"
+                        : hi
+                          ? "शहर"
+                          : "City"}
+                    </button>
+                  ))}
+                </div>
+                {first && (
+                  <p>
+                    {hi
+                      ? "एक बात से शुरू करें। जैसे, ‘बाईं ओर रसोई थी।’"
+                      : "Start with one detail. Try “The kitchen was on the left.”"}
+                  </p>
+                )}
+              </>
+            )}
+            {live && (
+              <>
+                <label className={s.permission}>
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    disabled={busy || speaking}
+                    onChange={(e) => allow(e.target.checked)}
+                  />
+                  {hi
+                    ? "बोलने के लिए मेरी आवाज़, विवरण और नक्शा Sarvam को भेज सकते हैं।"
+                    : "Allow Sarvam to process my voice, description and layout."}
+                </label>
+                {consent ? (
+                  <div className={s.speak}>
+                    <Voice hi={hi} command onActive={speak} onText={write} />
+                    <strong>
+                      {speaking
+                        ? hi
+                          ? "रिकॉर्डिंग रोकने के लिए फिर दबाएँ"
+                          : "Tap again to stop"
+                        : hi
+                          ? "बोलने के लिए दबाएँ"
+                          : "Tap to speak"}
+                    </strong>
+                  </div>
+                ) : (
+                  <p>
+                    {hi
+                      ? "बोलने के लिए अनुमति दें या नीचे लिखें।"
+                      : "Allow access to speak, or type below."}
+                  </p>
+                )}
+              </>
+            )}
+            <label>
+              {hi ? "आपको क्या याद है?" : "What do you remember?"}
+              <textarea
+                dir="auto"
+                value={text}
+                maxLength={500}
+                disabled={busy || speaking}
+                placeholder={
+                  hi ? "आँगन में नीम का पेड़ था…" : "We had a neem tree…"
+                }
+                onChange={(e) => write(e.target.value)}
+              />
+            </label>
+            <button
+              className={s.primary}
+              disabled={
+                busy ||
+                speaking ||
+                (!text.trim() &&
+                  (!houses || (!first && setting === home.setting)))
+              }
+              onClick={() =>
+                text.trim()
+                  ? describe()
+                  : preview({ type: "house", home: base, assets: ["floor"] })
+              }
+            >
+              <MapPin size={19} />
+              {busy ? "…" : hi ? "पहले देख लें" : "Show me a preview"}
+            </button>
+            {error && <p role="alert">{error}</p>}
+          </div>
+        </Disclosure>
+      ) : (
+        <details className={s.family}>
+          <summary>
+            {hi ? "अपने घर के बारे में बताइए" : "Describe your home"}
+          </summary>
+          <textarea
+            aria-label={hi ? "घर का विवरण" : "House description"}
+            placeholder={example}
+            dir="auto"
+            maxLength={500}
+            value={text}
+            disabled={busy || speaking}
+            onChange={(e) => write(e.target.value)}
+          />
+          <button disabled={busy || speaking} onClick={() => write(example)}>
+            {hi ? "उदाहरण" : "Try a Hindi example"}
+          </button>
+          {live && (
+            <label>
+              <input
+                type="checkbox"
+                checked={consent}
+                disabled={busy || speaking}
+                onChange={(e) => allow(e.target.checked)}
+              />
+              {hi
+                ? "आवाज़, विवरण और नक्शा Sarvam को भेजने की अनुमति है।"
+                : "I have permission to send speech, the description and layout to Sarvam."}
+            </label>
+          )}
+          {consent && live ? (
+            <Voice hi={hi} command onActive={speak} onText={write} />
+          ) : (
+            <small>
+              {hi
+                ? "इस डिवाइस पर हिन्दी या अंग्रेज़ी में लिखें।"
+                : "Basic Hindi and English commands work on this device."}
+            </small>
+          )}
+          <button
+            className={s.primary}
+            disabled={!text.trim() || busy || speaking}
+            onClick={describe}
+          >
+            {busy ? "…" : hi ? "झलक बनाएँ" : "Preview description"}
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </details>
+      )}
     </>
   );
 }

@@ -51,6 +51,7 @@ for (const width of [390, 1280])
       await button(p, "Create a place").click();
       await expect(p).toHaveURL(/\/room\/practice-/);
       const destination = p.url();
+      await button(p, "Edit house manually").click();
       await p.getByLabel("Add to room").selectOption("back");
       await button(p, "Keep changes").click();
       const trigger = button(p, "Invite");
@@ -107,6 +108,7 @@ for (const width of [390, 1280])
       await link(p, "Create a place").click();
       await title.fill("Summer house II");
       await button(p, "Create a place").click();
+      await button(p, "Edit house manually").click();
       await expect(p.getByText("Revision 0")).toBeVisible();
       await button(p, "My places").click();
       await expect(
@@ -123,6 +125,7 @@ for (const width of [390, 1280])
       await expect(share).toBeFocused();
       await p.screenshot({ path: "private/dashboard-" + width + ".jpg" });
       await saved.getByRole("link").click();
+      await button(p, "Edit house manually").click();
       await expect(p.getByText("Revision 0")).toBeVisible();
       await button(p, "My places").click();
       const guest = await p.context().newPage();
@@ -130,6 +133,7 @@ for (const width of [390, 1280])
       await guest.reload();
       await button(guest, "Join as a guest").click();
       await expect(guest).toHaveURL(destination);
+      await button(guest, "Edit house manually").click();
       await expect(guest.getByText("Revision 1")).toBeVisible();
       await expect(button(guest, "Invite")).toHaveCount(0);
       await button(guest, "My places").click();
@@ -786,6 +790,7 @@ test("keyboard entry reaches a private invitation without exposing the place to 
   await expect(join).toBeEnabled();
   await expect(guest.locator("main")).not.toContainText("A fictional summer terrace");
   await join.press("Enter");
+  await button(guest, "Edit house manually").click();
   await expect(guest.getByText("Revision 0", { exact: true })).toBeVisible();
   await expect(button(guest, "Invite")).toHaveCount(0);
 });

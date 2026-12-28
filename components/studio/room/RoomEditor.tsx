@@ -22,7 +22,7 @@ import {
 import { Badge } from "../../../app/Badge";
 import { catalogue } from "../../../lib/catalogue";
 import { assets, type Scene } from "../../../lib/scene";
-import { isKissaError } from "../../../lib/contracts/rooms";
+import { FIXTURE_ROOM_ID, isKissaError } from "../../../lib/contracts/rooms";
 import {
   isKitchen,
   isOpening,
@@ -50,6 +50,7 @@ import { useRoom, type Mode } from "./useRoom";
 import { Plan } from "./Plan";
 import styles from "./room.module.css";
 import { FamilySearch } from "./FamilySearch";
+import { MemoryIndex, Prompt } from "./Guide";
 import { FamilyPlan } from "./FamilyPlan";
 import { familyTargets } from "../../../lib/placement/family";
 import {
@@ -111,6 +112,12 @@ function Editor({
   const { lang: ui, setLang, api, dir, t: shell } = useApp();
   const hi = ui === "hi";
   const t = (en: string, hindi: string) => roomText(ui, en, hindi);
+  const guided = roomId !== FIXTURE_ROOM_ID;
+  const description = useRef<{ text: string; setting: Home["setting"] } | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [manual, setManual] = useState(false);
+  const simple = guided && !manual;
+  const [arrival, setArrival] = useState<{ id: string; tab: "stories" | "questions" }>();
   const [id, select] = useState<string | null>(null);
   const [walk, tour] = useState<number | null>(null);
   const [reply, seed] = useState<string>();
@@ -188,6 +195,20 @@ function Editor({
   const home = floor?.asset === "floor" ? floor.home : undefined;
   const targets =
     status === "ready" && room ? familyTargets(room.objects, hi) : [];
+  // A dashboard shortcut is only a hint. Match against the authenticated
+  // room's saved objects before mounting a memory panel or reading anything.
+  useEffect(() => {
+    if (!guided || !room || status !== "ready" || locked) return;
+    const query = new URLSearchParams(location.hash.slice(1));
+    const key = query.get("memory");
+    if (!key) return;
+    history.replaceState(history.state, "", location.pathname + location.search);
+    if (!familyTargets(room.objects).some(item => item.id === key)) return;
+    const question = query.get("question");
+    const focus = question || query.get("story");
+    if (focus) setArrival({ id: focus, tab: question ? "questions" : "stories" });
+    setMemoryObjectId(key);
+  }, [room, guided, status, locked]);
   const confirmed = targets.find((o) => o.id === memoryObjectId);
   const solid =
     room && solids(room.objects).find((o) => o.id === confirmed?.id);
@@ -218,6 +239,7 @@ function Editor({
 
   function preview(edit: Edit) {
     if (!room || !editable || pending || busy) return;
+    setSaved(false);
     const proposal = proposeScene(room, edit);
     if (!proposal) {
       const old = room.objects.find((o) => o.id === id);
@@ -262,6 +284,7 @@ function Editor({
       warn(null);
       return;
     }
+    setSaved(false);
     saving.current = true;
     wait(true);
     warn(null);
@@ -280,6 +303,10 @@ function Editor({
           setLocal(saved);
         } else return;
       } else return;
+      if (action === "accept" && guided) {
+        description.current = null;
+        setSaved(true);
+      }
       if (action === "accept" && edit?.type === "marker") select(edit.id);
       else if (action === "accept" && edit?.type === "add")
         select(changed[0]?.id ?? null);
@@ -388,6 +415,7 @@ function Editor({
         }}
       >
         <Walk
+          guided={guided}
           scene={objects.length ? objects : place(["floor"])}
           home={home ?? defaultHome}
           hi={hi}
@@ -424,7 +452,7 @@ function Editor({
     );
   }
   return (
-    <main className={styles.room} data-kissa-room lang={ui} dir={dir}>
+    <main className={styles.room} data-guided={guided} data-simple={simple} data-kissa-room lang={ui} dir={dir}>
       <header>
         <a href="/" aria-label={t("Back to Kissa", "किस्सा पर वापस जाएँ")}>
           <Wordmark />
@@ -484,7 +512,7 @@ function Editor({
                   unoptimized
                 />
                 <h1>
-                  {local ? (
+                  {!guided ? (
                     ui !== "en" ? (
                       t("Where was Dadi’s kitchen?", "दादी की रसोई कहाँ थी?")
                     ) : (
@@ -493,7 +521,7 @@ function Editor({
                       </>
                     )
                   ) : (
-                    t("This room is empty.", "यह कमरा खाली है।")
+                    t("Let’s build your home", "चलिए, अपना घर बनाएँ")
                   )}
                 </h1>
               </div>
@@ -503,7 +531,13 @@ function Editor({
                 items={objects}
                 reset={reset}
                 selectedObjectId={selected?.id ?? null}
-                onSelect={choose}
+                onSelect={key => {
+                  choose(key);
+                  if (simple && !locked && key && targets.some(item => item.id === key)) {
+                    seed(undefined);
+                    setMemoryObjectId(key);
+                  }
+                }}
                 selectFloor
                 focusId={null}
                 openings={ports}
@@ -528,7 +562,7 @@ function Editor({
                 }}
               />
             )}
-            {!!floor && (editable || map) && (
+            {!!floor && (!simple || locked) && (editable || map) && (
               <div className={styles.toggle}>
                 <button aria-pressed={!map} onClick={() => toggle(false)}>
                   <Box size={17} />
@@ -554,7 +588,31 @@ function Editor({
             data-object-id={memoryTarget?.objectId}
             data-object-label={memoryTarget?.objectLabel}
           >
-            <div className={styles.line}>
+            {simple && !locked && <>
+              {saved && <p className={styles.saved} role="status">{hi
+                ? "घर सहेज लिया। अब आप अपनी यादें जोड़ सकते हैं।"
+                : "Home saved. You can add a memory now."}</p>}
+              <Prompt hi={hi} text={!floor
+                ? t("Where was your home?", "आपका घर कहाँ था?")
+                : t("What would you like to do?", "आप क्या करना चाहेंगे?")} />
+              {!!targets.length && <MemoryIndex hi={hi} targets={targets.map(item => {
+                const obj = objects.find(o => o.id === item.id);
+                return obj ? { ...item, title: label(obj) } : item;
+              })} visit={key => { seed(undefined); setMemoryObjectId(key); }}>
+                <FamilySearch roomId={roomId} local={local}
+                  targets={targets} visit={key => { seed(undefined); setMemoryObjectId(key); }} />
+              </MemoryIndex>}
+              {editable && <FamilyPlan key={room.revision} hi={hi} live={!local}
+                guided draftRef={description} first={!floor} home={home ?? defaultHome} houses={supportsHouse}
+                assets={assetNames(objects)} preview={preview}/>}
+              {editable && !floor && (
+                <button onClick={() => preview({ type: "add", assets: starter })}>
+                  <Landmark size={19}/>{t("Try a furnished courtyard", "सजा हुआ आँगन देखें")}
+                </button>
+              )}
+
+            </>}
+            {!simple && <div className={styles.line}>
               <h2>{t("Courtyard", "आँगन")}</h2>
               <small>
                 {t("Revision", "संस्करण")} {room.revision}
@@ -568,8 +626,8 @@ function Editor({
                   <Undo2 size={18} />
                 </button>
               )}
-            </div>
-            {home && houseName(home)}
+            </div>}
+            {home && (!simple || locked) && houseName(home)}
             {current?.edit.type === "house" && (
               <small>
                 {hi
@@ -577,7 +635,7 @@ function Editor({
                   : "Choose Build house inside the walk to adjust rooms before approval."}
               </small>
             )}
-            {supportsHouse && (home || (editable && !locked)) && (
+            {supportsHouse && (home || (editable && !locked && (!simple || floor))) && (
               <button
                 className={styles.tour}
                 onClick={() => tour(room.revision)}
@@ -590,6 +648,12 @@ function Editor({
                   : t("Build a family house", "परिवार का घर बनाएँ")}
               </button>
             )}
+            {simple && !locked && editable && room.canUndo && (
+              <button className={styles.undo} onClick={() => decide("undo")}>
+                <Undo2 size={19}/>{t("Undo last change", "पिछला बदलाव वापस लें")}
+              </button>
+            )}
+            {!simple && <>
             {!locked &&
               targets.some(
                 (o) => o.interior || ports.some((p) => p.id === o.id),
@@ -826,6 +890,14 @@ function Editor({
                   )}
                 </fieldset>
               )}
+            </>}
+            {guided && !locked && (
+              <button className={styles.switchMode} onClick={() => {
+                setManual(!manual);
+                toggle(false);
+                select(null);
+              }}>{manual ? t("Back to guided view", "आसान तरीके पर लौटें") : t("Edit house manually", "खुद बदलाव करें")}</button>
+            )}
             {reviewing && (
               <section className={styles.review} aria-busy={busy}>
                 <p role="status">
@@ -855,14 +927,14 @@ function Editor({
                 {!comparing && (
                   <div className={styles.line}>
                     <button disabled={busy} onClick={() => decide("discard")}>
-                      {t("Discard", "हटाएँ")}
+                      {simple ? t("Keep it as before", "पहले जैसा रखें") : t("Discard", "हटाएँ")}
                     </button>
                     <button
                       disabled={busy}
                       className={styles.primary}
                       onClick={() => decide("accept")}
                     >
-                      {t("Approve", "मंज़ूर करें")}
+                      {simple ? t("Yes, keep this", "हाँ, ऐसा ही रखें") : t("Approve", "मंज़ूर करें")}
                     </button>
                   </div>
                 )}
@@ -870,6 +942,7 @@ function Editor({
             )}
             {draft && editable && (
               <section className={styles.review}>
+                {simple && !local && <p>{hi ? "पहले परिवार को दिखाएँ। मंज़ूरी के बाद ही घर बदलेगा।" : "Show your family first. The home changes only after approval."}</p>}
                 <p role="status">
                   {pending
                     ? t(
@@ -881,7 +954,7 @@ function Editor({
                           "The room changed. Check your edit again.",
                           "कमरा बदला। बदलाव फिर जाँचें।",
                         )
-                      : t("Preview", "झलक") + " · " + summary}
+                      : (simple ? t("Does this look right?", "क्या ऐसा ही था?") : t("Preview", "झलक")) + " · " + summary}
                 </p>
                 <div className={styles.line}>
                   <button disabled={busy} onClick={() => decide("discard")}>
@@ -899,7 +972,7 @@ function Editor({
                     >
                       {local
                         ? t("Keep changes", "बदलाव रखें")
-                        : t("Share preview", "झलक साझा करें")}
+                        : simple ? t("Show my family", "परिवार को दिखाएँ") : t("Share preview", "झलक साझा करें")}
                     </button>
                   )}
                 </div>
@@ -951,10 +1024,12 @@ function Editor({
               client={memoryClient}
               target={confirmed}
               initialReply={reply}
+              arrival={arrival}
               initialLanguage={api.choices().preferences.speech}
               practice={local}
               onClose={() => {
                 seed(undefined);
+                setArrival(undefined);
                 setMemoryObjectId(null);
               }}
               onChanged={() => {

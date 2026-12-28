@@ -1,5 +1,15 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Guided private homes · feat/shivam-guided-home
+
+`components/studio/room` gives a new family home a guided description, setting choice, preview, saved confirmation and an object list. The manual editor remains available. `components/studio/walk` offers a room directory and successive room visits. `MemoryPanel.tsx` can open the story or question identified by Anshika’s dashboard after matching the saved object. The public studio and demo room retain their controls.
+
+The first local pass completed 232 unit tests, a production build and the guided-home and transfer cases. Repeat the new change-of-mind step and check both branches together. See `e2e/guided-home.spec.ts`. Browser practice data cannot establish how a first-time elder will use a live invitation or a microphone. Original voice storage still requires text and consent.
+
+Proposed X draft — “Dadi can choose a room by name or go straight to the neem tree’s stories. We’re making Kissa easier to use without learning camera controls. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+
+X is unsent. The Sarvam social claim and project update are held for approval. No points claimed.
+
 ## Dec 28 · Connected family home
 
 Work on `feat/connected-family` includes `app/studio.tsx`, the memory and recent-story routes, the room editor, walk and memory components, placement contracts and prompts. Review the new [migration](../supabase/migrations/202612280100_family_homes.sql) alongside [the matching fixture](../supabase/tests/family_homes.sql). The fixed village walk and measured courtyard use the same saved piece IDs. Selecting the same item upstairs or in another wing must open a different story.

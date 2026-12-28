@@ -101,6 +101,7 @@ test("practice stories, failed saves and multilingual replies stay with the conf
   await button(page, "Create a place").click();
   await button(page, "Try a furnished courtyard").click();
   await button(page, "Keep changes").click();
+  await button(page, "Edit house manually").click();
   await expect(page.getByText("Revision 1", { exact: true })).toBeVisible();
   const open = async (id: string) => {
     await page.getByLabel("Select object").selectOption(id);
@@ -163,6 +164,7 @@ test("practice stories, failed saves and multilingual replies stay with the conf
   }
   await page.keyboard.press("Escape");
   await page.reload();
+  await button(page, "Edit house manually").click();
   await open("bed-1");
   await expect(panel.getByText("No stories for this object yet.")).toBeVisible();
   await page.keyboard.press("Escape");
