@@ -16,11 +16,11 @@
 - [x] Check the [Sarvam leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard). The Dec 28 update at 16:43 IST showed BRX Devs at rank 140 with 281 points, 4 build days and 11 products. Project score increased from 39/50 to 46/50 since 14:49.
 - [x] The 17:30 IST check confirmed [five more approved posts](#day-4-x-posts), worth 20 points. No further claims today.
 - [x] [#64](https://github.com/Shivamsinghmer/kissa/pull/64) preserved the canvas and selected object through three switches in the [live practice editor](TESTING.md#day-4-release-evidence) on Motorola and desktop Chrome.
-- [ ] After deployment, repeat on Janvi’s device in the same browser mode. Check the walls, tree and selected object on each return.
+- [x] [Janvi’s phone retest in #67](https://github.com/Shivamsinghmer/kissa/pull/67) merged at `88ee617`. The practice courtyard rendered fully on all three returns from Floor plan to 3D.
 - [x] Recheck Anshika’s entry flow after [#62](https://github.com/Shivamsinghmer/kissa/pull/62). Hindi captions, English interface, Start a place and email focus passed on Motorola and fresh desktop Chrome.
 - [ ] Anshika to run a [consenting newcomer session](team/ANSHIKA.md#janvis-usability-handoff), hand anonymous issues to Janvi, retest blockers and supply her separate [review decision](REVIEW.md#decision-for-anshika--pending).
 
-**Held draft for Dec 29** · “Move a charpai on the floor plan, then see it from the same angle in 3D. We tested the switch on Android after a teammate spotted a disappearing neem tree. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Verify production first. Social claim and project update remain unsent. Check the five existing receipts before any new claim.
+**Held draft for Dec 29** · “A teammate spotted a disappearing neem tree when switching from the floor plan back to 3D. After the fix, Janvi tried it three times on her phone. The whole courtyard came back every time. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Verify production first. Social claim and project update remain unsent. Check the five existing receipts before any new claim.
 
 ### Day 4 X posts
 
@@ -300,7 +300,8 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 - [x] Anshika · [Entry checks and captures](team/ANSHIKA.md#demo-captures) cover mobile, desktop, reflow, keyboard, contrast, scrolling and invitations.
 - [ ] Anshika · observe a consenting newcomer during onboarding, share anonymous issues with Janvi and retest any blockers. Language review remains open.
 - [x] Janvi · [Two-phone voice and participant session](tests/usability/2026-12-28-family-session.md) documented with an unsent draft.
-- [ ] Janvi · share results with Nandi and Shivam. Retest the 3D return in the original browser mode.
+- [x] Janvi · [three successful returns to 3D on a physical phone](https://github.com/Shivamsinghmer/kissa/pull/67).
+- [ ] Janvi · share the phone results with Nandi and Shivam. Confirm whether the retest used the original device and browser mode and preserved object selection. Repeat only the checks that were missed.
 - [ ] All four · run the host and guest journey in a fresh room. Record remaining [review decisions](REVIEW.md) and any critical fixes. Leave the Dec 29 question unanswered until the return visit.
 
 ## Day 5 · Dec 29

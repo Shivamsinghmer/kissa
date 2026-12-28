@@ -2,7 +2,9 @@
 
 ### Dec 28 · Connected family home
 
-[Release evidence](TESTING.md#day-4-release-evidence) · The merged build at `b386b19` passed 232 unit tests, the production build and 100 browser tests. [#64](https://github.com/Shivamsinghmer/kissa/pull/64) fixed canvas recreation. The deployed practice room kept its walls, neem and selection through three returns to 3D on Motorola and desktop. Retest in Janvi’s original browser mode.
+[Release evidence](TESTING.md#day-4-release-evidence) · [PR #67 checks](https://github.com/Shivamsinghmer/kissa/actions/runs/52305480217) passed 232 unit tests, the production build and 100 browser tests. [#64](https://github.com/Shivamsinghmer/kissa/pull/64) fixed canvas recreation. The deployed practice room kept its walls, neem and selection through three returns to 3D on Motorola and desktop.
+
+[Janvi’s phone retest](https://github.com/Shivamsinghmer/kissa/pull/67) merged at `88ee617`. The practice courtyard rendered fully on all three returns from Floor plan to 3D. Janvi still needs to confirm whether she used the original device and browser mode and whether the same object stayed selected.
 
 [Anshika’s checks](team/ANSHIKA.md#entry-retest-and-review-evidence) cover entry and login on mobile and desktop. [Janvi’s session](tests/usability/2026-12-28-family-session.md) covers a participant using private voice notes, consent withdrawal and text fallback. The separate first-time onboarding session, fluent-speaker feedback, review decisions and four-person rehearsal remain open.
 
