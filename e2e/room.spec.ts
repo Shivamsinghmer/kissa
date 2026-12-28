@@ -196,6 +196,37 @@ test("two tabs require another preview before overwriting a newer edit", async (
   await pick(other, "bed-2");
   await expect(other.getByLabel("Position")).toContainText("-1.25");
 });
+test("returning from the floor plan keeps one live courtyard canvas", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.setViewportSize({ width: 390, height: 820 });
+  await page.goto(path);
+  await button(page, "Try a furnished courtyard").click();
+  await button(page, "Keep changes").click();
+  await expect(page.getByText("Revision 1")).toBeVisible();
+  await page.getByLabel("Select object").selectOption({ label: "Neem tree" });
+  const scene = page.locator(".scene-viewport");
+  const canvas = scene.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await expect(scene).toHaveAttribute("aria-busy", "false");
+  const original = await canvas.evaluateHandle((node) => node);
+  for (const width of [390, 980]) {
+    await page.setViewportSize({ width, height: width === 390 ? 820 : 1690 });
+    await button(page, "Floor plan").click();
+    await expect(canvas).toBeHidden();
+    await expect(scene).toHaveAttribute("inert", "");
+    await page.locator('g[data-item="bed-2"]').click();
+    await button(page, "3D").click();
+    await expect(canvas).toBeVisible();
+    await expect(scene).not.toHaveAttribute("inert");
+    expect(await canvas.evaluate((node, first) =>
+      node === first && (node as HTMLCanvasElement).getContext("webgl2")?.isContextLost() === false,
+      original,
+    )).toBe(true);
+    await expect(page.getByLabel("Select object")).toHaveValue("bed-2");
+    await expect(page.getByText("Revision 1")).toBeVisible();
+  }
+  await original.dispose();
+});
 test("phone plan supports dragging, rotation and Hindi review", async ({
   page,
 }) => {

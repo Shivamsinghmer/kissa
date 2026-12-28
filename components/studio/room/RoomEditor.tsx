@@ -157,6 +157,7 @@ function Editor({
     objects.filter((o) => o.asset === "marker").length >= markerLimit;
   const supportsMarkers = local || room?.markerVersion === 1;
   const floor = objects.find((o) => o.asset === "floor");
+  const showingPlan = map && !!floor;
   const [width, , depth] = floor?.size ?? [8, 0, 6];
   const opening = ports.find((o) => o.wallId === id);
   const kind = opening && (isKitchen(opening) ? "kitchen" : opening.asset);
@@ -496,7 +497,22 @@ function Editor({
                   )}
                 </h1>
               </div>
-            ) : map && floor ? (
+            ) : (
+              <World
+                paused={showingPlan}
+                items={objects}
+                reset={reset}
+                selectedObjectId={selected?.id ?? null}
+                onSelect={choose}
+                selectFloor
+                focusId={null}
+                openings={ports}
+                hi={hi}
+                scale={Math.max(1, width / 8, depth / 7)}
+                previewIds={changed.map((o) => o.id)}
+              />
+            )}
+            {showingPlan && (
               <Plan
                 items={items}
                 selected={selected?.id ?? null}
@@ -510,19 +526,6 @@ function Editor({
                   )
                     preview(change);
                 }}
-              />
-            ) : (
-              <World
-                items={objects}
-                reset={reset}
-                selectedObjectId={selected?.id ?? null}
-                onSelect={choose}
-                selectFloor
-                focusId={null}
-                openings={ports}
-                hi={hi}
-                scale={Math.max(1, width / 8, depth / 7)}
-                previewIds={changed.map((o) => o.id)}
               />
             )}
             {!!floor && (editable || map) && (

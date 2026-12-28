@@ -223,6 +223,16 @@ The local production build at `307f5e5` ran in fixture mode over USB port forwar
 - The [canopy check](../docs/review/shivam/foliage.png) used desktop Chrome at 1100 × 760. The label remained visible over the neem leaves and its wrapper ignored pointer events. The [model test](../lib/placement/modelBounds.test.ts) checks all 24 GLBs against metre-based envelopes and ground pivots. See [source and bounds](../components/scene/models/README.md#source-and-use).
 - Reduced motion now takes the same checked route without intermediate walking frames, removes camera bob and looping steam, and switches furniture directly to its usable end state. Normal motion still uses the shared geometry and the existing loading fallbacks.
 
+### Floor plan return
+
+Janvi saw incomplete walls and foliage for about ten seconds in a shared courtyard. In the local fixture on `86acc73`, every round trip replaced the canvas and the original WebGL context was lost. The ten-second duration did not reproduce here.
+
+`components/studio/room/RoomEditor.tsx` keeps one world for the populated room. `app/world.tsx` hides it, disables input and pauses rendering while the SVG plan is active. `room.module.css` reserves the same minimum height in both modes on phones. [The regression](../e2e/room.spec.ts) checks canvas identity, WebGL availability, bed selection and revision at 390 and 980 CSS pixels.
+
+On a Motorola Edge 70 Fusion at 452 × 854 over USB, the three local returns measured 332, 317 and 322 ms before the change and 22, 15 and 17 ms after. The probe measured from the 3D click to the animation frame following visibility of a sized canvas. It does not measure final GPU paint. The new touch run kept one canvas with no context loss. Desktop Chrome at 980 × 1690 also kept the canvas through three switches. Both showed the complete courtyard and a kitchen entrance preview. Discard left revision 1 unchanged. Temporary storage and USB forwarding were removed.
+
+`npm run verify -- -- --workers=3` passed 229 unit tests, the production build and 100 browser tests. After deployment, repeat on Janvi’s device with the same browser mode. Select Neem tree, orbit, alternate Floor plan and 3D three times, then preview a kitchen entrance and discard. Record any missing surfaces, camera jump or lost selection. See the [held draft and submission checks](../TASKS.md#dec-28--connected-family-home).
+
 ### Four-person rehearsal still required
 
 The [automated laptop and Motorola check](../TESTING.md#day-4-public-device-check) reached revision 5 on the public site. Both test accounts and the room were removed. Start the human rehearsal with a new room. The keyboard change in `app/room/[roomId]/page.tsx` and regression in `e2e/scene.spec.ts` shipped in [PR #59](https://github.com/Shivamsinghmer/kissa/pull/59). The public Motorola test saved one story with the keyboard open and found it only on Charpai 2 after reloading. Check the [post and both Sarvam receipts](../TASKS.md#dec-28--connected-family-home) before any follow-up.
