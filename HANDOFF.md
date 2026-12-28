@@ -4,9 +4,11 @@
 
 [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. Migration 11 matched the live database. Laptop Chrome and a physical Motorola completed the [public two-account check](TESTING.md#day-4-public-device-check) through revision 5. GitHub reports a successful deployment for `d3703eb`. Confirm the exact alias binding with a Vercel project member.
 
-The room keyboard fix on `fix/day4-room-keyboard` passed on the Motorola against a local build. Review it before rollout. Nandi still needs to confirm access and quotas before a shared preview. All four people should run the [rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required) and record the 20:00 IST freeze.
+[PR #59](https://github.com/Shivamsinghmer/kissa/pull/59) is live. Saving with the Android keyboard open passed on the Motorola and the story survived a reload. Nandi still needs to confirm access and quotas before a shared preview. All four people should run the [rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required) and record the 20:00 IST freeze.
 
-The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The branch test did not send any outreach. [Draft and checks](TASKS.md#dec-28--connected-family-home).
+The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The [family post](https://x.com/ShivamSinghMer/status/2137466672105852989) is live. Sarvam acknowledged [both submissions](TASKS.md#dec-28--connected-family-home). Check approval after review and avoid duplicate submissions.
+
+The [daily X tracker](TASKS.md#day-4-x-posts) has five published posts and five Sarvam social acknowledgments for Dec 28. Stop for today. Check approval and points around 17:30 IST. Start a fresh tracker on Dec 29.
 
 ### Dec 28 · Memories follow-up to #55
 
