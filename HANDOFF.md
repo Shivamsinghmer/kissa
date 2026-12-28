@@ -2,6 +2,10 @@
 
 ### Dec 28 · Connected family home
 
+Janvi reported a partially drawn courtyard for about ten seconds after switching from Floor plan to 3D. The [local fix and measurements](team/SHIVAM.md#floor-plan-return) cover an Android phone and a tall desktop viewport. Recheck on her original device after deployment. Use a fictional room and keep private screenshots out of Git.
+
+[Anshika’s entry checks](team/ANSHIKA.md#dec-28-verification--featanshika-day4-entry-checks) shipped in [#62](https://github.com/Shivamsinghmer/kissa/pull/62). A consenting first visit, language feedback, review decisions and the four-person rehearsal still need people. [Sarvam](TASKS.md#dec-28--connected-family-home) showed 46/50 for the project and 15 approved posts at 16:43 IST.
+
 [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. Migration 11 matched the live database. Laptop Chrome and a physical Motorola completed the [public two-account check](TESTING.md#day-4-public-device-check) through revision 5.
 
 [PR #59](https://github.com/Shivamsinghmer/kissa/pull/59) fixed the Android keyboard issue. After [#60](https://github.com/Shivamsinghmer/kissa/pull/60) merged, the [Vercel dashboard](https://vercel.com/shivamsinghmers-projects/kissa/AFMSGXF8LKeDr7pH7XtVsU5eBH4J) showed `77a1afc` as Ready and Current for [production](https://kissa-sage.vercel.app). Shivam confirmed Nandi checked deployment access and quotas. The local verification suite passed on that commit.

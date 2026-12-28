@@ -188,6 +188,7 @@ function Highlight({ item }: { item: DemoItem }) {
 }
 
 export default function World({
+  paused = false,
   items,
   reset,
   selectedObjectId,
@@ -199,6 +200,7 @@ export default function World({
   previewIds = [],
   scale = 1,
 }: {
+  paused?: boolean;
   openings?: Opening[];
   hi?: boolean;
   previewIds?: string[];
@@ -216,6 +218,8 @@ export default function World({
   return (
     <div
       className="scene-viewport"
+      inert={paused}
+      style={paused ? { visibility: "hidden" } : undefined}
       aria-busy={loading}
       onPointerDownCapture={(e) => {
         gesture.current = { x: e.clientX, y: e.clientY, drag: !e.isPrimary };
@@ -227,7 +231,8 @@ export default function World({
       }}
     >
       <Canvas
-        frameloop="demand"
+        // Keep the WebGL context and camera while the plan handles input.
+        frameloop={paused ? "never" : "demand"}
         shadows
         camera={{ position: [9, 9, 13], fov: 36 }}
         dpr={[1, 1.6]}

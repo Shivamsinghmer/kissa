@@ -13,7 +13,14 @@
 - [ ] Run the [four-person rehearsal](team/SHIVAM.md#four-person-rehearsal-still-required) and record the 20:00 IST freeze.
 - [x] Published the [family walkthrough on X](https://x.com/ShivamSinghMer/status/2137466672105852989) with four screenshots from the live practice room. The fictional example goes from a Hindi house description to a question and reply on the bedroom wardrobe. All four images have alt text.
 - [x] Sarvam acknowledged the social post and the separate BRX Devs project update around 14:03 IST. The project form included the [repo](https://github.com/Shivamsinghmer/kissa), [live app](https://kissa-sage.vercel.app), [existing video](https://x.com/ShivamSinghMer/status/2136528289061847432) and all 11 previously credited products. Cowork remains a manual handoff. Do not submit this permalink again.
-- [ ] Check [Sarvam](https://www.sarvam.ai/year-end-hackathon#leaderboard) after review. The 14:49 IST snapshot showed rank 161, 274 points, 39/50 project score and 15 approved posts. No new points confirmed.
+- [x] Check the [Sarvam leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard). The Dec 28 update at 16:43 IST showed BRX Devs at rank 140 with 281 points, 4 build days and 11 products. Project score increased from 39/50 to 46/50 since 14:49.
+- [ ] Recheck social credits around 17:30 IST. Still 15 approved posts worth 60 points at 16:43. No additional posts or submissions today.
+- [x] Fix repeated 3D canvas recreation after Janvi’s report. [Motorola retest](team/SHIVAM.md#floor-plan-return) passed on a local build.
+- [ ] After deployment, repeat on Janvi’s device in the same browser mode. Check the walls, tree and selected object on each return.
+- [x] Recheck Anshika’s entry flow after [#62](https://github.com/Shivamsinghmer/kissa/pull/62). Hindi captions, English interface, Start a place and email focus passed on Motorola and fresh desktop Chrome.
+- [ ] Anshika to run a [consenting newcomer session](team/ANSHIKA.md#janvis-usability-handoff), hand anonymous issues to Janvi, retest blockers and supply her separate [review decision](REVIEW.md#decision-for-anshika--pending).
+
+**Held draft for Dec 29** · “Move a charpai on the floor plan, then see it from the same angle in 3D. We tested the switch on Android after a teammate spotted a disappearing neem tree. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Verify production first. Social claim and project update remain unsent. Check the five existing receipts before any new claim.
 
 ### Day 4 X posts
 

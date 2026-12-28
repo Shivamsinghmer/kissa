@@ -411,8 +411,8 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(290px, 1fr) auto;
   }
-  /* Reserve a readable scale even when the family controls grow taller. */
-  .room:has(.view > svg) {
+  /* Keep both views the same size so toggling doesn't reset the orbit camera. */
+  .room:has(.view > .toggle) {
     grid-template-rows: auto minmax(clamp(320px, 92vw, 365px), 1fr) auto;
   }
   .room header {
