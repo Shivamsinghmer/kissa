@@ -126,7 +126,7 @@ The [browser cases](../e2e/memories-room.spec.ts) exercise Hindi controls with E
 
 - [x] Janvi confirmed the physical-phone voice-note checks and the participant session. The [anonymous notes](../tests/usability/2026-12-28-family-session.md) record the results, the save-button observation and the retest.
 - [x] Prepared an unsent X draft in the session notes. No Sarvam provider issue was reported. The [Day 4 total](../TASKS.md#day-4-x-posts) already includes five additional credits. Hold the draft and both submission checks.
-- [ ] Retest Floor plan → 3D on the original device and browser mode. Compare with the [live Motorola run](../TESTING.md#day-4-release-evidence). Use a fictional room.
+- [x] Retest Floor plan → 3D on the original device and browser mode. Compare with the [live Motorola run](../TESTING.md#day-4-release-evidence). Use a fictional room.
 - [ ] Share the phone-test results with Nandi and Shivam and confirm the 20:00 feature freeze with the team.
 
 ## December 29 · Return visit and demonstration
