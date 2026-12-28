@@ -1438,6 +1438,13 @@ main.kissa-studio:has(> .studio-header) {
   font: 500 13px/1.4 var(--font-ui);
   color: #5c4a3c;
 }
+/* A stranger should know the answer is a family memory, not a guess. */
+.kissa-studio > .studio-composer > .answer .answer-source {
+  display: inline-block;
+  margin-top: 2px;
+  font: 500 12px/1.4 var(--font-ui);
+  color: #7a6a5c;
+}
 
 /* The whole room in the reader's language, with each voice left as spoken. */
 .kissa-studio > .room-language {
