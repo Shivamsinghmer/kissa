@@ -904,6 +904,7 @@ test("one language choice configures the whole first visit", async ({ page }) =>
   await expect(page.getByRole("option")).toHaveCount(23);
   await page.locator('[role=option][data-lang=hi]').click();
   await expect(page.locator("main")).toHaveAttribute("lang", "hi");
+  await expect(languages.locator("bdi")).toHaveCSS("color", "rgb(255, 253, 247)");
   await languages.click();
   await page.locator('[role=option][data-lang=ta]').click();
   await expect(page.locator("main")).toHaveAttribute("lang", "ta");

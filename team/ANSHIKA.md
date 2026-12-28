@@ -4,9 +4,13 @@
 
 The sign-in form and header share the 23-language picker. `components/ui/Welcome.tsx`, `Entry.tsx`, `FamilyHighlights.tsx` and `entryPhrase.ts` use the selected language for name dictation guidance, invitation instructions and recent family activity. `entry.module.css` and `languagePicker.module.css` leave space for vowel marks. The new copy in `messages/shell/family.json` is machine translated and awaits fluent review. Confirm speech on a real device with an installed voice.
 
+A mobile screenshot caught the email address style darkening the selected language. The sign-in regression checks the foreground colour. The same unsent draft and both pending claim checks cover this fix.
+
 The local production build, 233 unit tests and six selected `e2e/entry.spec.ts` cases passed, including Hindi and Tamil selection, Urdu layout, short viewports, keyboard operation and 2× zoom.
 
 X draft — “Pick the language you’re comfortable with right from Kissa’s sign-in screen, and carry it into your first family home.” Unsent. The Sarvam social claim awaits a public post. The project update awaits deployment and approval. No points claimed.
+
+The combined local build passed 236 unit tests and four sign-in, guided preview and recording cases. A 390 CSS pixel viewport check cycled through all 23 languages on both screens, including the colour of the field label. This covers rendering and selection only. The live-mode local sign-in form was checked without sending an email. The name recorder uses the selected interface for recording prompts.
 
 ## Guided family entry · feat/anshika-family-welcome
 

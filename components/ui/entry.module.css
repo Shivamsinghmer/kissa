@@ -432,7 +432,7 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
-.intro bdi {
+.intro bdi:not(button bdi) {
   display: block;
   font-weight: 600;
   color: var(--ink);
