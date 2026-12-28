@@ -31,9 +31,12 @@ import { useApp } from "../i18n/AppProviders";
 import { watchDashboard } from "../../lib/i18n/dashboardRefresh";
 import { InviteDialog } from "../invites/InviteDialog";
 import s from "./entry.module.css";
+import "./welcomeMotion.css";
 import d from "./places.module.css";
+import { Welcome, Listen } from "./Welcome";
+import { FamilyHighlights, PlanPrint, useOverview } from "./FamilyHighlights";
 import { Doorway } from "./Doorway";
-function Frame({ children }: { children: ReactNode }) {
+function Frame({ children, onSignIn }: { children: ReactNode; onSignIn?: () => void }) {
   const { t, dir, lang, setLang, live, user } = useApp();
   return (
     <main className={s.entry} lang={lang} dir={dir}>
@@ -47,7 +50,7 @@ function Frame({ children }: { children: ReactNode }) {
             <Gear size={21} />
           </Link>
         ) : (
-          <Link href="/login">{t.login}</Link>
+          onSignIn ? <button onClick={onSignIn}>{t.login}</button> : <Link href="/login">{t.login}</Link>
         )}
       </header>
       <section className={s.body}>
@@ -174,7 +177,7 @@ function Guard({
     </main>
   );
 }
-export function Login() {
+export function Login({ invitation = false }: { invitation?: boolean } = {}) {
   const { api, live, user, t, setLang, lang, languageVersion } = useApp(),
     router = useRouter();
   const [email, setEmail] = useState(""),
@@ -193,7 +196,7 @@ export function Login() {
     return () => clearInterval(timer);
   }, [sent, remain]);
   useEffect(() => {
-    if (!user) return;
+    if (!user || invitation) return;
     if (!api.canCreate(user)) {
       router.replace("/dashboard");
       return;
@@ -213,14 +216,14 @@ export function Login() {
     return () => {
       current = false;
     };
-  }, [user, api, router, retry]);
+  }, [user, api, router, retry, invitation]);
   useEffect(() => {
     if (
       location.hash.includes("error=") ||
       new URLSearchParams(location.search).has("error")
     ) {
       say(t.linkError);
-      history.replaceState(null, "", "/login");
+      if (!invitation) history.replaceState(null, "", "/login");
     }
   }, []);
   async function send() {
@@ -276,10 +279,11 @@ export function Login() {
               t.login
             )}
           </h1>
-          {!sent && <p>{t.signPrompt}</p>}
+          {!sent && <Welcome />}
+          {!sent && <p>{invitation ? t.joinInfo : t.signPrompt}</p>}
           {!!sent && (
             <p>
-              {live && t.paste + " "}
+              {live && (invitation ? (lang === "hi" ? "ईमेल का कोड यहीं डालें। " : "Enter the email code here to return to this invitation. ") : t.paste + " ")}
               <bdi>{email}</bdi>
             </p>
           )}
@@ -375,22 +379,26 @@ export function Login() {
           </div>
         )}
         {!live && !sent && <small className={s.note}>{t.demoInfo}</small>}
-        <div className={s.demo}>
+        {!invitation && <div className={s.demo}>
           <Link href="/demo">
             <Play size={14} fill="currentColor" />
             {t.tryDemo}
           </Link>
-        </div>
+        </div>}
       </div>
     </AccessFrame>
   );
+}
+function inLanguage(lang: typeof DEFAULT_PREFERENCES.interface) {
+  return { interface: lang, captions: lang, prompt: lang, speech: lang };
 }
 function PreferencesForm({ first }: { first: boolean }) {
   const { api, t, setLang, lang, user } = useApp(),
     router = useRouter();
   const [name, write] = useState(""),
-    [prefs, change] = useState({ ...DEFAULT_PREFERENCES, interface: lang }),
+    [prefs, change] = useState(() => inLanguage(lang)),
     [auto, detect] = useState(true);
+  const [custom, customize] = useState(!first);
   const [busy, wait] = useState(false),
     [error, say] = useState(""),
     [ready, load] = useState(false),
@@ -457,6 +465,7 @@ function PreferencesForm({ first }: { first: boolean }) {
             )}
           </h1>
           <p>{t.guide}</p>
+          {first && <Listen text={t.guide} />}
         </div>
         <Feedback
           error={error}
@@ -491,9 +500,19 @@ function PreferencesForm({ first }: { first: boolean }) {
                 />
               </span>
             </label>
+            {first && <>
+              <label>{t.language}
+                <LanguagePicker variant="field" label={t.language} value={prefs.interface}
+                  choose={v => { setLang(v); change(inLanguage(v)); }} />
+              </label>
+              <button type="button" className={s.options} aria-expanded={custom}
+                onClick={() => customize(!custom)}>{t.preferences} {custom ? "−" : "+"}</button>
+            </>}
+            {custom && <div className="t-panel-slide" data-welcome data-open="true">
             <div className={s.columns}>
               {(["interface", "speech", "captions", "prompt"] as const).map(
                 (k) => {
+                  if (first && k === "interface") return null;
                   const title = k === "interface" ? t.language : t[k];
                   return (
                     <label key={k}>
@@ -518,6 +537,7 @@ function PreferencesForm({ first }: { first: boolean }) {
               {t.auto}
             </label>
             <small className={s.help}>{t.explain}</small>
+            </div>}
             <div className={first ? d.continue : d.commit}>
               {!first && <Link href="/dashboard">{t.cancel}</Link>}
               <button className={s.primary} disabled={busy || !name.trim()}>
@@ -577,6 +597,7 @@ function List() {
       },
     );
   }, [api, live, n, t.denied, t.failed]);
+  const overview = useOverview(live && !!rooms?.length, user?.id);
   const host = api.canCreate(user);
   const counts = new Map<string, number>();
   rooms?.forEach((r) => counts.set(r.title, (counts.get(r.title) ?? 0) + 1));
@@ -594,7 +615,7 @@ function List() {
           <span>{t.settings}</span>
         </Link>
       </header>
-      <section className={d.banner}>
+      <section className={d.banner} data-returning={!!rooms?.length}>
         <Image
           priority
           unoptimized
@@ -614,6 +635,9 @@ function List() {
               t.places
             )}
           </h1>
+          {!!rooms?.length && api.choices().displayName && <p className={d.greeting}>
+            {lang === "hi" ? "नमस्ते" : "Namaste"}, <bdi>{api.choices().displayName}</bdi>
+          </p>}
           <p>{live ? t.privacy : t.sample}</p>
           {host && (
             <Link href="/create" className={s.primary}>
@@ -657,11 +681,11 @@ function List() {
                   href={"/room/" + encodeURIComponent(r.id)}
                   prefetch={false}
                 >
-                  <Doorway id={r.id} />
+                  {overview?.[r.id]?.map.length ? <PlanPrint map={overview[r.id].map} /> : <Doorway id={r.id} />}
                   <span>
                     <bdi id={"room-" + r.id}>{r.title}</bdi>
                     <small>
-                      <time dateTime={r.updatedAt}>
+                      <strong>{t.open}</strong> · <time dateTime={r.updatedAt}>
                         {new Date(r.updatedAt).toLocaleDateString(lang, {
                           month: "short",
                           day: "numeric",
@@ -678,6 +702,7 @@ function List() {
                   </span>
                   <ArrowRight size={20} />
                 </Link>
+                {overview?.[r.id] && <FamilyHighlights id={r.id} home={overview[r.id]} hi={lang === "hi"} />}
                 {r.role === "host" && (
                   <button
                     className={d.invite}
@@ -789,6 +814,7 @@ function CreateForm() {
               />
             </span>
           </label>
+          <Listen text={t.title + ". " + t.hint} />
           <small className={d.privacy}>
             {live ? <LockKeyhole size={16} /> : <Monitor size={16} />}{" "}
             {live ? t.privacy : t.sample}
@@ -824,11 +850,14 @@ export function Create() {
   );
 }
 export function Join({ token }: { token: string }) {
-  const { api, t, live, user } = useApp(),
+  const { api, t, live, user, lang } = useApp(),
     router = useRouter();
   const [busy, wait] = useState(false),
     [error, say] = useState("");
   const locked = useRef(false);
+  const [emailJoin, setEmailJoin] = useState(false);
+  // OTP stays on this page. Never copy the token into storage or a redirect.
+  if (live && emailJoin && !user) return <Login invitation />;
   async function submit() {
     if (locked.current || user === undefined) return;
     locked.current = true;
@@ -866,16 +895,23 @@ export function Join({ token }: { token: string }) {
     }
   }
   return (
-    <Frame>
+    <Frame onSignIn={live && !busy ? () => { say(""); setEmailJoin(true); } : undefined}>
       <div className={s.panel}>
         <Mail />
         <h1>{t.join}</h1>
         <p>{t.joinInfo}</p>
+        <Listen text={t.joinInfo} />
         {!live && <small>{t.sameBrowser}</small>}
-        <Feedback error={error} />
-        {error && <p>{t.ask}</p>}
+        <Feedback error={error === t.liveInvite && !user ? (lang === "hi" ? "ईमेल से साइन इन करके इसी निमंत्रण पर लौटें।" : "Use your email to sign in and return to this invitation.") : error} />
+        {error && error !== t.liveInvite && <p>{t.ask}</p>}
+        {live && !user && (
+          <button className={s.primary} disabled={busy || user === undefined}
+            onClick={() => { say(""); setEmailJoin(true); }}>
+            <Mail size={22} /> {t.login} · {t.email}
+          </button>
+        )}
         <button
-          className={s.primary}
+          className={live && !user ? s.options : s.primary}
           disabled={busy || user === undefined}
           onClick={submit}
         >

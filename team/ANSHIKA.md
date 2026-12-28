@@ -1,5 +1,13 @@
 # Anshika · Kissa · December 25–29, 2026
 
+## Guided family entry · feat/anshika-family-welcome
+
+- `components/ui/Entry.tsx`, `Welcome.tsx` and the entry styles give first-time visitors a single language default, optional separate settings and instructions they can hear. The invitation stays on screen for email code entry. Joining still requires a deliberate tap. A sign-in link opened elsewhere does not carry the invitation. The share sheet is available to hosts on supported devices through `components/invites/InviteDialog.tsx`.
+- `FamilyHighlights.tsx`, `places.module.css`, `app/api/family/overview` and `lib/i18n/homeOverview.ts` provide a miniature plan, active member count and shortcuts to recent stories, questions and replies. Only active objects qualify. The dashboard uses up to 24 memberships and 60 recent records per activity type. Highlights describe recent activity, not read status. No text, audio paths or user identifiers are sent in the projection.
+- The first local pass completed 233 unit tests, a production build and 22 entry cases. Verify the expanded language case and the room shortcuts with Shivam’s branch. The private overview still needs a real member session. No database migration is required.
+- Proposed X draft — “One language choice gets a family started in Kissa. Relatives can set different captions later. We’re also making it easier to open a question directly from home. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- X is unsent. Both the Sarvam social claim and project update are held for approval. No points claimed.
+
 **First outcome.** A visitor can try the current studio from the landing page without a key. Someone returning can sign in, choose an existing place or create one. Someone invited can join directly.
 
 ## Entry flow handoff · feat/anshika-studio-ui

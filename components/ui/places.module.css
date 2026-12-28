@@ -560,3 +560,27 @@ label.toggle {
   background: #fff9ed;
   font-size: 38px;
 }
+
+.highlights {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px 15px;
+  flex-wrap: wrap;
+  border-top: 1px solid #dfcdb3;
+  padding: 9px 15px;
+}
+.highlights > * { display: flex; gap: 8px; align-items: center; font-size: 16px; }
+.highlights a { color: #844121; min-height: 48px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.highlights a:hover { color: #214d40; }
+
+.highlights a { position: relative; }
+.summary p.greeting { overflow-wrap: anywhere; font-size: 21px; margin: 10px 0; color: var(--green, #25483f); }
+.dashboard .place .invite { font-size: 16px; min-height: 48px; }
+.dashboard .place .open small { font-size: 15px; }
+.dashboard .open strong { font-weight: 650; color: #23493f; }
+.dashboard .summary .primary, .dashboard .summary a { font-size: 17px; min-height: 56px; }
+@media (max-width: 680px) {
+  .banner[data-returning="true"] .summary { padding-bottom: 72px; }
+  .banner[data-returning="true"] .summary p { margin-block: 6px 12px; }
+}

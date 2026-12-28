@@ -780,3 +780,28 @@
     rotate: 1turn;
   }
 }
+
+.access .welcome, .entry .listen {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.access .welcome { margin-block: 14px 10px; }
+.access .welcome button, .entry button.listen, .entry button.options {
+  color: #244c40;
+  background: transparent;
+  border: 1px solid #ad9e84;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 28px;
+  padding: 9px 17px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.access .welcome [aria-pressed="true"] { color: #fffdf7; background: #23493f; border-color: #23493f; }
+.entry button.listen, .entry button.options { border-color: transparent; padding-inline: 5px; justify-self: start; }
+.entry .listen:hover, .entry .options:hover { text-decoration: underline; }
+.entry .sheet .primary, .entry .body .primary { font-size: 18px; min-height: 56px; }
+.entry .sheet input:not([type="checkbox"]) { font-size: 18px; }
+.entry .sheet .intro p { font-size: 17px; line-height: 1.45; }

@@ -17,11 +17,12 @@ async function login(p: Page) {
   await button(p, "Verify code").click();
   await expect(p).toHaveURL(/\/onboarding$/);
   await p.getByLabel("Display name").fill("Riya");
+  await p.getByRole("button", { name: /Your languages/ }).click();
   await p.getByRole("combobox", { name: "Caption language" }).click();
   await p.locator("[role=option][data-lang=ur]").click();
   await expect(p.getByLabel("Speaking language")).toHaveAttribute(
     "value",
-    "hi",
+    "en",
   );
   await button(p, "Continue").click();
   await expect(p.getByRole("heading", { name: "My places" })).toBeVisible();
@@ -561,7 +562,7 @@ test("illustrated sign-in and onboarding fit narrow screens and preserve input",
   await button(page, "Verify code").click();
   await expect(page).toHaveURL(/\/onboarding$/);
   await expect(art).toBeVisible();
-  await expect(main.getByRole("combobox")).toHaveCount(4);
+  await expect(main.getByRole("combobox")).toHaveCount(1);
   await expect(button(page, "Continue")).toBeDisabled();
   for (const [width, height] of [
     [320, 640],
@@ -894,4 +895,24 @@ test("language list stays inside the visible viewport at 2x magnification", asyn
     await session.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
     await session.detach();
   }
+});
+
+test("one language choice configures the whole first visit", async ({ page }) => {
+  await page.goto("/login");
+  await button(page, "हिन्दी").click();
+  await expect(page.locator("main")).toHaveAttribute("lang", "hi");
+  await button(page, "English").click();
+  await page.getByLabel("Email address").fill("welcome@example.invalid");
+  await button(page, "Send code").click();
+  await page.getByLabel("Email code").fill("123456");
+  await button(page, "Verify code").click();
+  await page.getByLabel("Display name").fill("Nani");
+  const picker = page.getByRole("combobox");
+  await expect(picker).toHaveCount(1);
+  await picker.click();
+  await page.locator("[role=option][data-lang=hi]").click();
+  await page.locator("form button[type=button][aria-expanded]").last().click();
+  for (const control of await page.getByRole("combobox").all())
+    await expect(control).toHaveAttribute("value", "hi");
+  await expect(page.getByRole("combobox")).toHaveCount(4);
 });
