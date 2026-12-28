@@ -1711,8 +1711,11 @@ function Editor({
             )}
             {live && (
               <small>
-                Text and selected audio go to Sarvam. Clips under 30 seconds
-                only.
+                {roomText(
+                  locale,
+                  "Text and selected audio go to Sarvam. Clips under 30 seconds only.",
+                  "पाठ और चुनी हुई आवाज़ Sarvam को जाती है। क्लिप 30 सेकंड से छोटी हों।",
+                )}
               </small>
             )}
           </>
