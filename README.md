@@ -1,5 +1,13 @@
 # Kissa
 
+## Try the connected family home locally
+
+Open [the practice room](http://127.0.0.1:3000/room/demo-home). Choose **Describe your home → Try a Hindi example → Preview description**. Use **Walk preview → Build house** to change a room or add a floor, then return and **Keep changes**. Select the radio, open Memories and save a story. Reload, choose **Search this home** and search for a word from the story.
+
+To start with an existing studio plan, choose **Continue with family · layout only** in the studio, create or open a place and choose **Preview studio plan**. Only standard pieces and the room configuration transfer. Stories, speech, marker labels and exact courtyard positions stay behind. The practice flow uses the current browser.
+
+Shared homes require the [family homes migration](supabase/migrations/202612280100_family_homes.sql). A host can invite family members, share a proposal and review it together. Use fictional data for testing. See [the full flow](FLOW.md#connected-family-home) and [verification and release checks](TESTING.md#family-home-verification).
+
 [Try the sample courtyard](https://kissa-sage.vercel.app/demo) · [Six walkthroughs with screenshots, live results and code](docs/review/day3/README.md)
 
 **BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in one of India’s 22 scheduled languages or English. The demo runs in one browser.
@@ -120,7 +128,7 @@ For a practice place, keep the courtyard, select **Charpai 2** and choose **Open
 
 ### Private voice notes
 
-In a shared room, select a saved neem tree or charpai, then **Open memories → Stories → Add a story**. Write a few words and choose the language. **Record a voice note** asks for microphone access. Stop within one minute, preview the take, then check consent and choose **Save with voice**. Remove the take to record again or save just the words. Recording requires HTTPS or localhost and a browser with MediaRecorder. Practice rooms keep the written flow.
+In a shared room, select a saved object such as a courtyard radio, neem tree or charpai, then **Open memories → Stories → Add a story**. Write a few words and choose the language. **Record a voice note** asks for microphone access. Stop within one minute, preview the take, then check consent and choose **Save with voice**. Remove the take to record again or save just the words. Recording requires HTTPS or localhost and a browser with MediaRecorder. Practice rooms keep the written flow.
 
 Only room members can request playback. **Voice privacy → Withdraw my consent** blocks new links to all your existing recordings in that room, including after you grant consent again. The text stays. An already issued link can work for up to a minute. The author can also delete an individual story with its voice note. These controls prevent new playback through Kissa. Storage cleanup is separate.
 

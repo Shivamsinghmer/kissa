@@ -1,5 +1,9 @@
 # BRX Devs leaderboard runbook
 
+### Connected family home evidence
+
+Use [the family walkthrough](FLOW.md#connected-family-home) and [verification notes](TESTING.md#family-home-verification) to prepare the next update. Distinguish local approval and simulated recording tests from the live provider checks. Indus Cowork is a manual exchange. The TV and album display files locally. Hold the [draft and both submission checks](TASKS.md#dec-28--connected-family-home) pending release evidence and authorization.
+
 Use **BRX Devs** for the team, **Kissa** for the product and the same Luma account for every update.
 
 ### Product evidence for Shivam’s next update

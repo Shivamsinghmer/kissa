@@ -1,4 +1,5 @@
 import type { KissaClient, Question, Story } from "../contracts/rooms";
+import { familyTargets } from "../placement/family";
 import { layoutKey, roomStore } from "../placement/roomStore";
 import { createMemoryFixtureClient } from "./fixture";
 import type { MemoryPanelClient, ObjectMemories } from "./types";
@@ -18,13 +19,13 @@ export function practiceMemories(
         (!sample && !(await entry.getMyRooms()).some((r) => r.id === room)))
       throw Error("Place unavailable");
     const scene = roomStore(localStorage, key).getScene();
-    const saved = scene.objects.find((o) => o.id === object);
-    if (!saved || !["neem", "charpai", "marker"].includes(saved.asset))
+    const saved = familyTargets(scene.objects).find(o => o.id === object);
+    if (!saved)
       throw Error("Select a saved object");
     const raw = localStorage.getItem(storageKey);
     if (raw) return JSON.parse(raw);
     // A user-created marker has no seeded memories. Its own ID scopes future saves.
-    return sample && saved.asset !== "marker"
+    return sample && ["neem-1", "bed-1", "bed-2"].includes(saved.id)
       ? sample.getMemories(room, object)
       : { stories: [], questions: [] };
   }

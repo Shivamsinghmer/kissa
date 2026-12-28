@@ -1,5 +1,11 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Dec 28 · Connected family home
+
+Work on `feat/connected-family` includes `app/studio.tsx`, the memory and recent-story routes, the room editor, walk and memory components, placement contracts and prompts. Review the new [migration](../supabase/migrations/202612280100_family_homes.sql) alongside [the matching fixture](../supabase/tests/family_homes.sql). The fixed village walk and measured courtyard use the same saved piece IDs. Selecting the same item upstairs or in another wing must open a different story.
+
+[Verification](../TESTING.md#family-home-verification) covers the practice path, signed service calls and local SQL. The live migration and two-account check passed on Dec 28 with the PR build. Check [PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) for production deployment evidence. [Outreach](../TASKS.md#dec-28--connected-family-home) is queued only.
+
 ## Household collection
 
 The [42 Blender additions](../components/scene/models/README.md#household-objects-and-childhood-games) bring the library to 66 models. The [catalogue](../lib/placement/household.ts) maps saved labels to trusted file names. The studio, room editor and memory marker use the existing preview and persistence contract. The four slots include custom markers. The childhood objects are memory prompts, with no game simulation.

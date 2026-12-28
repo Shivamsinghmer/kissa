@@ -18,7 +18,7 @@ export type RoomPort = Pick<
   KissaClient,
   "getScene" | "proposeScene" | "reviewProposal" | "undoScene"
 >;
-export type EditorRoom = SavedRoom & { canEdit: boolean; markerVersion?: 1 };
+export type EditorRoom = SavedRoom & { canEdit: boolean; homeVersion?: 1; markerVersion?: 1 };
 export type RoomAction =
   | { type: "share"; draft: Draft }
   | { type: "accept" | "discard"; id: string }
@@ -27,6 +27,7 @@ export type RoomAction =
 // This is an opt-in contract. The current asset-only API never advertises it.
 // Version 1 proposals replace an ordered layout, including removal of openings.
 const confirmed = z.object({
+  homeVersion: z.literal(1).optional(),
   markerVersion: z.literal(1).optional(),
   layoutVersion: z.literal(1),
   roomId: z.string(),
@@ -49,11 +50,11 @@ export function readRoom(id: string, data: SceneSnapshot): EditorRoom {
       : readLegacy(data);
     return { objects, revision: data.revision, canEdit: false, canUndo: false };
   }
-  const { revision, objects, pending, canEdit, canUndo, markerVersion } =
+  const { revision, objects, pending, canEdit, canUndo, homeVersion, markerVersion } =
     confirmed.parse(data);
   if (pending && pending.baseRevision !== revision)
     throw new KissaError("invalid", "Outdated preview.");
-  return { revision, objects, pending: pending ?? undefined, canEdit, canUndo, markerVersion };
+  return { revision, objects, pending: pending ?? undefined, canEdit, canUndo, homeVersion, markerVersion };
 }
 
 // Allocate identities once when publishing. Unchanged objects keep their IDs,
@@ -162,6 +163,7 @@ export function practicePort(
   }
   const snapshot = (room: SavedRoom): ConfirmedLayout => ({
     ...room,
+    homeVersion: 1,
     markerVersion: 1,
     layoutVersion: 1,
     roomId: id,

@@ -1,5 +1,11 @@
 # Kissa handoff · Dec 27 · Day 3
 
+### Dec 28 · Connected family home
+
+[PR #58](https://github.com/Shivamsinghmer/kissa/pull/58) includes #56 and #57. The family homes migration is applied and verified. The live two-account test passed against Supabase with the PR build. See [the walkthrough](FLOW.md#connected-family-home) and [verification](TESTING.md#family-home-verification). After deployment, verify the production alias against the merge commit and repeat the check on the public build.
+
+The room, walk and studio handoff now use the saved plan. Search and the member story composer reuse the Sarvam tools. Practice keeps text in browser storage. The branch test did not send any outreach. [Draft and checks](TASKS.md#dec-28--connected-family-home).
+
 ### Dec 28 · Memories follow-up to #55
 
 On `fix/memories-refresh-and-captions`, every Memories read has a 12-second deadline. A failed background check leaves the current stories and draft visible. Polling resumes on the next five-second tick. Going offline cancels the pending check so reconnect can refresh immediately. Readers using Hindi controls can request English captions when English is their saved caption language. See [Janvi’s regression notes](team/JANVI.md#dec-28--memories-regression-checks).

@@ -1,5 +1,19 @@
 # Verification
 
+## Family home verification
+
+On `feat/connected-family`, use fictional examples only. Keep the standard browser run in fixture mode and use three or fewer workers for the 3D scenes. The live suite consumes provider credits. Never include session values, private URLs, or a family’s original clips in reports.
+
+- `npm test` passed 229 checks across 41 files. The new tests cover all 42 household prompts, room and floor identity, schema validation, and the membership and data limits of the recent-stories API. TypeScript, the production build and `node e2e/scene-voice.mjs` passed.
+- `npm run test:live` exercises the provider paths. All 27 passed with synthetic input, including the new 105B Hindi house and Bulbul audio checks. The live Supabase checks cover Auth configuration and rejection of an unauthenticated room request.
+- `node scripts/family-test.mjs --self-check` passed all 11 simulated steps. The self-check uses a stand-in server.
+- All five SQL test files passed on a disposable PGlite database with stub Auth and Storage schemas after applying the ordered migrations. The new test uses two identities, checks malformed plans, preview isolation, acceptance, a story upstairs, a second member’s access to a radio recording, a bilingual question and answer, withdrawal with text retained, and undo. This tests database authorization. Browser playback uses a synthetic clip. The SQL transactions roll back. A separate local comparison of the renderer against the SQL index matched all 84 furniture keys and asset types over three room types, three wings and two floors.
+- All 97 browser tests passed together against the final build with `npm run test:e2e -- --workers=3`. The family tests cover the studio handoff, Hindi layout, wardrobe question and answer, radio separation, walking, reload and home search. The private audio suite uses synthetic microphone input and a controlled transcript response to verify that speech processing and dubbing cannot grant recording consent.
+
+**Dec 28 release verification** — Applied `202612280100_family_homes.sql` after checking the prior function, backing it up and rehearsing the transaction with rollback. The deployed source matched the migration. Both integrity triggers remained enabled and the audio bucket stayed private.
+
+A host and guest signed in separately against live Supabase with the PR build. The guest approved a two-storey home, answered the host’s question in Hindi, recorded synthetic microphone audio at phone width and reviewed consent. The host reloaded at desktop width and played the original. The test also checked a cached Hindi caption, member-only search, non-member denial, replay rejection, withdrawal blocking new playback while retaining text, and undo. All temporary users, recordings and the test room were removed. The mobile and desktop checks used isolated Chrome contexts on one computer.
+
 ## Private voice notes
 
 The [first review rerun](https://github.com/Shivamsinghmer/kissa/actions/runs/51943657142) timed out waiting for the second narration in the courtyard. The test now uses the same timing fix as `9d34b59` from #36. Chrome finishes the first clip naturally and holds the second on playback to check Escape. No product playback behavior changed. The [next run](https://github.com/Shivamsinghmer/kissa/actions/runs/51946977776) passed narration and hit the 30-second overall deadline at the last click of the two-bed draft test. The same CI-only allowance as `8debf01` gives that test 90 seconds on hosted Chrome and retains every assertion.

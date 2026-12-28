@@ -1,3 +1,20 @@
+.find {display:grid;min-width:0;gap:8px;--surface:#fffaf0;--accent:#a83916;--accent-strong:#8a290f;}
+.family, .plan {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fffdf6;
+  overflow-wrap: anywhere;
+}
+.family summary { cursor:pointer; font-weight:650; color:var(--green); }
+.family textarea {
+  display:block; width:100%; min-height:94px; font:inherit; resize:vertical;
+  border:1px solid var(--line); padding:10px; border-radius:12px; margin:12px 0;
+}
+.family small, .family label, .plan small {display:block; margin-block:8px; font-size:14px;}
+.family button {margin:4px;}
+.plan strong {text-transform:capitalize;}
+.room button.tour {background:var(--green);color:#fffaf0;}
 .room,
 .waiting {
   --ink: #38251b;
@@ -393,6 +410,10 @@
   .room {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(290px, 1fr) auto;
+  }
+  /* Reserve a readable scale even when the family controls grow taller. */
+  .room:has(.view > svg) {
+    grid-template-rows: auto minmax(clamp(320px, 92vw, 365px), 1fr) auto;
   }
   .room header {
     flex-wrap: wrap;

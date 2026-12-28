@@ -26,6 +26,7 @@ import { useLocale, useTranslations } from "next-intl";
 import ObjectPicker, { objectLabel } from "../components/studio/ObjectPicker";
 import { RoomLanguage } from "../components/studio/RoomLanguage";
 import { Voice } from "../components/studio/walk/Voice";
+import { carryPlan } from "../lib/placement/transfer";
 import { BrowserDictation } from "../components/studio/BrowserDictation";
 import type { SelectionHandler } from "../lib/contracts/scene";
 import { isMarker, makeMarker, markerPosition, suggestedName, type DemoItem } from "../lib/placement/markers";
@@ -1462,6 +1463,12 @@ function Editor({
                 )}
               </div>
             )}
+            {!pending && !busy && !recording && (sampling || scene.length>0 || plans.length>1) && <button type="button" onClick={() => {
+              try {
+                carryPlan({ home: plan, assets: assetNames(sampling ? place(demoRoom) : scene) });
+                window.location.assign("/dashboard");
+              } catch { window.alert(locale === "hi" ? "ब्राउज़र स्टोरेज चालू करें।" : "Enable tab storage to carry a preview."); }
+            }}>{locale === "hi" ? "घर का नक्शा परिवार के साथ खोलें" : "Continue with family · layout only"}</button>}
             {sampling && (
               <p className="sample-hint">
                 {locale === "hi"

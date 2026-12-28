@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Home } from "./home";
 import { catalogue } from "../catalogue";
 import {
   sceneObjectsSchema,
@@ -25,6 +26,7 @@ export const isKitchen = (o: Opening) =>
   o.asset === "door" && (o.kitchen === true || o.id.startsWith("kitchen-"));
 
 export type Edit =
+  | { type: "house"; home: Home; assets: Scene }
   | { type: "marker"; id: string; label: string }
   | { type: "add"; assets: Scene }
   | { type: "resize"; width: number; depth: number }
@@ -126,6 +128,14 @@ export function preview(items: Layout, edit: Edit): Layout | null {
   let objects = solids(items);
   const ports = items.filter(isOpening);
   const floor = objects.find((o) => o.asset === "floor");
+  if (edit.type === "house") {
+    // One proposal, one revision. Never reset an existing piece or opening.
+    const base = preview(items, { type: "add", assets: edit.assets });
+    if (!base && (!floor || propose(assetNames(objects), edit.assets).length > models(objects).length)) return null;
+    const plan = (base ?? items).map(o => o.asset === "floor" ? { ...o, home: edit.home } : o);
+    const parsed = layoutSchema.safeParse(plan);
+    return parsed.success ? parsed.data : null;
+  }
   if (edit.type === "marker") {
     const base = floor ? items : place(["floor"]);
     const marker = roomMarkerSchema.safeParse({

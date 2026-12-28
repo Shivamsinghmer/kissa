@@ -1,5 +1,38 @@
 # Kissa architecture · review draft 1
 
+## Family home revision contract
+
+```mermaid
+flowchart TD
+    Studio[Studio layout only] --> Preview
+    Description[Local description or consented Sarvam input] --> Preview[Editable house preview]
+    Preview -->|Practice| Local[Browser history]
+    Preview -->|Share| Review[Member comparison and approval]
+    Review -->|Discard| Saved[Last confirmed home]
+    Review -->|Approve| Transaction[Update history and active targets in one transaction]
+    Transaction --> Saved
+    Local --> Walk[Walk or choose an object]
+    Saved --> Walk
+    Walk --> Memories[Stories and family questions]
+    Memories -->|Review then save| Text[Original text and language]
+    Memories -->|Recording consent| Audio[Private voice note]
+    Memories -->|Optional processing| Tools[Transcript, notes, interviews or dubbing]
+    Tools --> Draft[Editable result]
+    Draft --> Memories
+    Text -->|Search and reopen| Walk
+    Audio -->|Withdraw| Revoke[Block new playback and keep text]
+```
+
+The house lives on the floor as an optional, strictly validated `home`. That keeps the courtyard, furniture, ground floor, optional upper floor and setting in the same approval and undo history. The existing 18-item limit and four marker slots still apply to the courtyard. Furnishings come from the house wings. The walk uses a fixed architectural footprint and the editor retains the measured floor and wall openings.
+
+`FamilyPlan` parses basic local commands or sends a consented description and catalogue data to `/api/memory`. Saaras handles speech, Prism checks possible negation and 105B returns a validated plan and additions. A proposal stays editable until shared. The browser stores only enumerated layout choices in the optional studio handoff.
+
+`kissa_editor` advertises `homeVersion: 1` after migration. Approval and undo rebuild the member-visible object index transactionally. The key for a furnished item is the floor ID without hyphens plus the walk ID, including storey and wing. A room change can hide a previous wing’s stories. Restoring that wing on the same floor restores its targets. A new shared floor gets a fresh UUID. Keep the SQL piece list aligned with `furnished`, `upperItems` and `familyTargets`.
+
+The recent-stories route checks membership and restricts the result to active targets. Search considers up to 12 recent excerpts of at most 500 characters each. The browser sends numbered excerpts to Sarvam only after permission. Answers, recording paths, room IDs and object IDs are excluded. Private recordings use their existing bucket and withdrawal checks. Client-side WAV conversion for a dub leaves the original blob unchanged.
+
+Deploy compatible readers before enabling house proposals. Earlier readers reject unknown layout fields. Older databases still allow existing editor actions and hide shared house creation. The production migration was verified on Dec 28. The [release test](TESTING.md#family-home-verification) exercised the new layout contract with live Supabase.
+
 Decision requested from the four participants in [REVIEW.md](REVIEW.md). Read [FLOW.md](FLOW.md) for the user journeys. The original [brief](PLAN.md) describes the target pilot.
 
 ## What runs today
