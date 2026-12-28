@@ -85,10 +85,11 @@ export async function accessToken() {
  */
 export async function routeCall<T>(
   path: string,
-  init: { method?: string; body?: unknown } = {},
+  init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
   const token = await accessToken();
   const response = await fetch(path, {
+    signal: init.signal,
     method: init.method ?? "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -302,12 +303,13 @@ export function createLiveClient(): KissaClient {
       };
     },
 
-    async getMemories(roomId: string, objectId: string) {
+    async getMemories(roomId: string, objectId: string, signal?: AbortSignal) {
       return routeCall<Memories>(
         "/api/rooms/" +
           encodeURIComponent(roomId) +
           "/memories?objectId=" +
           encodeURIComponent(objectId),
+        { signal },
       );
     },
 

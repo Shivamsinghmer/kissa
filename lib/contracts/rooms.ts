@@ -197,7 +197,7 @@ export type KissaClient = {
   ): Unsubscribe;
 
   // Memories
-  getMemories(roomId: string, objectId: string): Promise<Memories>;
+  getMemories(roomId: string, objectId: string, signal?: AbortSignal): Promise<Memories>;
   addStory(roomId: string, objectId: string, draft: StoryDraft): Promise<Story>;
   addQuestion(roomId: string, objectId: string, text: string, language?: Language, requestId?: string): Promise<Question>;
   answerQuestion(

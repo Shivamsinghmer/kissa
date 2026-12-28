@@ -1,5 +1,11 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+## Dec 28 · Memories fixes
+
+- [x] [Regression checks](team/JANVI.md#dec-28--memories-regression-checks) cover stalled reads, reconnect, late results and English captions with Hindi controls.
+- [ ] Unsent X draft — “Read Kissa in Hindi and want a family story captioned in English? We fixed that choice, and tested that an interrupted refresh can recover while the story stays on screen. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Sarvam social check awaits an authorized public post. Project update awaits deployment evidence and approval. Neither form has been submitted for this change.
+
 ## Dec 27 · Family stories
 
 ### Household models and childhood games

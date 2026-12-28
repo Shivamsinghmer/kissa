@@ -7,6 +7,7 @@ type MemoryWindow = Window & {
   memoryResolvers?: Record<string, (result: unknown) => void>;
   simulateRemoteUpdate?: (replaceStory?: boolean) => void;
   failNextMemoryCheck?: () => void;
+  lastMemorySignal?: AbortSignal;
 };
 
 test("opens object memories from the saved room scene with scoped IDs", async ({
@@ -110,6 +111,8 @@ async function mountMemoryPanel(page: Page, failFirstRead = false, playbackError
         const client = {
           mode: ${JSON.stringify(live ? "live" : "fixture")},
           async captionMemory(roomId, content, target) {
+            if (roomId === "demo-home" && target === "en" && content.source === "hi" && content.text === "नीम किसने लगाया?")
+              return { caption: "Who planted the neem?", language: "en" };
             if (roomId !== "demo-home" || target !== "hi")
               throw Error("Caption requested for the wrong room or language.");
             if (content.source === "en" && content.text === "Who planted the neem?")
@@ -132,7 +135,8 @@ async function mountMemoryPanel(page: Page, failFirstRead = false, playbackError
           async getPlaybackUrl() {
             throw new KissaError(${JSON.stringify(playbackError)}, "Fixture playback failed");
           },
-          async getMemories(_roomId, requestedObjectId) {
+          async getMemories(_roomId, requestedObjectId, signal) {
+            window.lastMemorySignal = signal;
             if (failRemote) {
               failRemote = false;
               throw Error("Fixture background read failed");
@@ -271,7 +275,31 @@ test("new drafts default to the interface language and allow a different origina
   await expect(hindiLanguage).toHaveValue("hi");
 });
 
-test("offers Hindi captions without English controls after switching the interface to Hindi", async ({ page }) => {
+test("Hindi controls keep the reader's English caption preference", async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("kissa:practice:session", "yes");
+    localStorage.setItem("kissa:interface", "hi");
+    localStorage.setItem("kissa:practice:settings", JSON.stringify({
+      displayName: "Sample reader", auto: true,
+      preferences: { interface: "hi", speech: "ta", captions: "en", prompt: "hi" },
+    }));
+  });
+  await mountMemoryPanel(page, false, "", true);
+  await showOriginalStory(page, [{
+    id: "question", roomId: "demo-home", objectId: "neem-1",
+    text: "नीम किसने लगाया?", language: "hi", answer: null,
+    createdAt: "2026-12-26T12:00:00.000Z",
+  }]);
+  const panel = page.getByRole("dialog");
+  await panel.getByRole("tab", { name: /सवाल/ }).click();
+  const question = panel.getByRole("article", { name: "नीम किसने लगाया?" });
+  await expect(question.getByRole("button", { name: "हिन्दी अनुवाद देखें" })).toHaveCount(0);
+  await question.getByRole("button", { name: "English अनुवाद देखें" }).click({ timeout: 5000 });
+  await expect(question.getByText("Who planted the neem?")).toHaveAttribute("lang", "en");
+  await expect(question.getByRole("heading")).toHaveAttribute("lang", "hi");
+});
+
+test("switching to Hindi offers both distinct caption languages on a Tamil reply", async ({ page }) => {
   await mountMemoryPanel(page, false, "", true);
   await showOriginalStory(page, [{
     id: "neem-question", roomId: "demo-home", objectId: "neem-1",
@@ -291,7 +319,7 @@ test("offers Hindi captions without English controls after switching the interfa
   await panel.getByRole("tab", { name: /सवाल/ }).click();
   const question = panel.getByRole("article", { name: "Who planted the neem?" });
   const reply = question.getByText("பாட்டி அதை நட்டார்.", { exact: true }).locator("..");
-  await expect(reply.getByRole("button", { name: "English अनुवाद देखें" })).toHaveCount(0);
+  await expect(reply.getByRole("button", { name: "English अनुवाद देखें" })).toBeVisible();
   await question.getByRole("button", { name: showHindi }).first().click();
   await expect(question.getByText("नीम किसने लगाया?")).toHaveAttribute("lang", "hi");
   await expect(reply.getByText("नानी ने लगाया।")).toHaveCount(0);
@@ -326,6 +354,26 @@ test("automatically announces another reader’s reply and marks it as new", asy
   await expect(reply.locator("..").getByText("New", { exact: true })).toBeVisible();
 });
 
+test("a stalled background read times out, resumes polling and ignores a late response", async ({ page }) => {
+  await page.clock.install();
+  await mountMemoryPanel(page, false, "", true);
+  await showOriginalStory(page);
+  const panel = page.getByRole("dialog");
+  // With no simulated update yet, the fixture deliberately leaves this read pending.
+  await page.clock.runFor(5_000);
+  await page.evaluate(() => (window as MemoryWindow).simulateRemoteUpdate?.(true));
+  await page.clock.runFor(12_000);
+  await expect(panel.getByRole("status")).toHaveText("Couldn’t check for new memories.");
+  expect(await page.evaluate(() => (window as MemoryWindow).lastMemorySignal?.aborted)).toBe(true);
+  await expect(panel.getByText("We sat under the neem.")).toBeVisible();
+  await page.clock.runFor(5_000);
+  const fresh = panel.getByText("A new memory from another reader");
+  await expect(fresh).toBeVisible();
+  await page.evaluate(() => (window as MemoryWindow).memoryResolvers?.["neem-1"]?.({ stories: [], questions: [] }));
+  await page.clock.runFor(100);
+  await expect(fresh).toBeVisible();
+});
+
 test("offers Try again after a background check fails without hiding the current story", async ({ page }) => {
   await mountMemoryPanel(page, false, "", true);
   await showOriginalStory(page);
@@ -342,6 +390,22 @@ test("offers Try again after a background check fails without hiding the current
   await expect(story.getByText("A new memory from another reader")).toBeVisible();
   await expect(story.getByText("New", { exact: true })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Try again" })).toHaveCount(0);
+});
+
+test("reconnecting cancels a stuck read and checks for updates immediately", async ({ page }) => {
+  await page.clock.install();
+  await mountMemoryPanel(page, false, "", true);
+  await showOriginalStory(page);
+  await page.clock.runFor(5_000);
+  const aborted = await page.evaluate(() => {
+    const signal = (window as MemoryWindow).lastMemorySignal;
+    window.dispatchEvent(new Event("offline"));
+    (window as MemoryWindow).simulateRemoteUpdate?.(true);
+    window.dispatchEvent(new Event("online"));
+    return signal?.aborted;
+  });
+  expect(aborted).toBe(true);
+  await expect(page.getByText("A new memory from another reader")).toBeVisible();
 });
 
 test("holds automatic updates while a reader is drafting and applies them after cancel", async ({ page }) => {

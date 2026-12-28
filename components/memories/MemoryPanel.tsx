@@ -135,7 +135,8 @@ export function MemoryPanel({
     confirmWithdrawal(false);
     setRemoteMemories(null);
     setState({ status: "loading", scopeKey, client });
-    readMemories(client, roomId, objectId).then((result) => {
+    const controller = new AbortController();
+    readMemories(client, roomId, objectId, controller).then((result) => {
       if (active) {
         setState({ ...result, scopeKey, client });
         if (result.status === "inaccessible") closeRef.current?.focus();
@@ -152,6 +153,7 @@ export function MemoryPanel({
     });
     return () => {
       active = false;
+      controller.abort();
       writeVersion.current += 1;
     };
   }, [attempt, client, objectId, roomId, scopeKey]);
@@ -347,8 +349,7 @@ export function MemoryPanel({
   const liveMemories = client.mode === "live" && !practice;
   const refreshBlocked = Boolean(draft || busy || withdraw);
   const captionRequest = liveMemories ? client.captionMemory ?? captionMemory : undefined;
-  const captionTargets = [...new Set([lang, preferredCaption])]
-    .filter((target) => lang !== "hi" || target !== "en");
+  const captionTargets = [...new Set([lang, preferredCaption])];
 
   function renderCaptions(original: Pick<Question, "text" | "language">, storyId?: string) {
     const source = original.language;
@@ -371,18 +372,19 @@ export function MemoryPanel({
     const basedOn = currentMemories;
     const current = JSON.stringify(basedOn);
     let active = true;
-    let reading = false;
+    let pending: AbortController | undefined;
 
     async function checkForChanges() {
-      if (!active || reading || document.hidden) return;
+      if (!active || pending || document.hidden) return;
       if (!navigator.onLine) {
         offline();
         return;
       }
-      reading = true;
-      const result = await readMemories(client, roomId, objectId);
-      reading = false;
-      if (!active) return;
+      const request = new AbortController();
+      pending = request;
+      const result = await readMemories(client, roomId, objectId, request);
+      if (!active || pending !== request) return;
+      pending = undefined;
       if (result.status === "inaccessible") hideMemories();
       else if (result.status === "ready") {
         setRemoteMemories(JSON.stringify(result.memories) === current
@@ -394,6 +396,8 @@ export function MemoryPanel({
     }
 
     function offline() {
+      pending?.abort();
+      pending = undefined;
       setRemoteMemories({ status: "offline" });
     }
 
@@ -406,6 +410,7 @@ export function MemoryPanel({
     if (!navigator.onLine) offline();
     return () => {
       active = false;
+      pending?.abort();
       checkRemote.current = null;
       window.clearInterval(timer);
       window.removeEventListener("offline", offline);
