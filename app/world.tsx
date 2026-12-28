@@ -193,6 +193,7 @@ export default function World({
   selectedObjectId,
   focusId,
   onSelect,
+  selectFloor = false,
   openings = [],
   hi = false,
   previewIds = [],
@@ -207,6 +208,7 @@ export default function World({
   reset: number;
   selectedObjectId: string | null;
   onSelect: SelectionHandler;
+  selectFloor?: boolean;
 }) {
   // Track the whole gesture, including orbits that end where they started.
   const loading = useProgress((state) => state.active);
@@ -275,7 +277,7 @@ export default function World({
               onClick={(event) => {
                 event.stopPropagation();
                 if (!gesture.current.drag && event.delta <= 5)
-                  onSelect(item.asset === "floor" ? null : item.id);
+                  onSelect(!selectFloor && item.asset === "floor" ? null : item.id);
               }}
             >
               {!["floor", "back", "left", "right"].includes(item.asset) && (

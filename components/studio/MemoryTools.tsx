@@ -24,6 +24,7 @@ import {
   type Story,
   type Tool,
 } from "../../lib/memoryTools";
+import { spokenClip } from "../../lib/memories/clip";
 import { Interview } from "./Interview";
 import s from "./MemoryTools.module.css";
 
@@ -62,6 +63,12 @@ const options = {
 
 type Props = {
   stories: Story[];
+  family?: boolean;
+  practice?: boolean;
+  take?: Blob;
+  onQuestion?: (question: string) => void;
+  only?: Tool[];
+  defaultTool?: Tool;
   lang: Language;
   draft: string;
   onDraft: (text: string) => void;
@@ -69,10 +76,15 @@ type Props = {
 };
 
 export function MemoryTools(props: Props) {
-  const [open, setOpen] = useState(false);
+  const single = props.only?.length === 1;
+  const [open, setOpen] = useState(!!single);
   const [config, configure] = useState<Capabilities>();
-  const [tool, choose] = useState<Tool>("dictate");
+  const [tool, choose] = useState<Tool>(props.defaultTool ?? "dictate");
   useEffect(() => {
+    if (props.practice) {
+      configure(offline);
+      return;
+    }
     const controller = new AbortController();
     fetch("/api/story-tools", { signal: controller.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : offline))
@@ -82,34 +94,40 @@ export function MemoryTools(props: Props) {
   }, []);
   return (
     <div className={s.tools}>
-      <button
-        type="button"
-        className={s.toggle}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <BookOpen size={18} />
-        Story tools
-        <ChevronDown size={16} />
-      </button>
+      {!single && (
+        <button
+          type="button"
+          className={s.toggle}
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <BookOpen size={18} />
+          Story tools
+          <ChevronDown size={16} />
+        </button>
+      )}
       {open && (
         <>
-          <div className={s.choices}>
-            {tools.map((id) => {
-              const [Icon, label] = options[id];
-              return (
-                <button
-                  type="button"
-                  key={id}
-                  aria-pressed={id === tool}
-                  onClick={() => choose(id)}
-                >
-                  <Icon size={16} />
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          {!single && (
+            <div className={s.choices}>
+              {tools
+                .filter((id) => !props.only || props.only.includes(id))
+                .map((id) => {
+                  const [Icon, label] = options[id];
+                  return (
+                    <button
+                      type="button"
+                      key={id}
+                      aria-pressed={id === tool}
+                      onClick={() => choose(id)}
+                    >
+                      <Icon size={16} />
+                      {label}
+                    </button>
+                  );
+                })}
+            </div>
+          )}
           {config ? (
             <Panel
               key={tool}
@@ -129,6 +147,9 @@ export function MemoryTools(props: Props) {
 
 function Panel({
   stories,
+  family,
+  take,
+  onQuestion,
   lang,
   draft,
   onDraft,
@@ -150,7 +171,14 @@ function Panel({
     .map(({ objectId, original }) => ({ objectId, original }));
   const [chosen, select] = useState(recent.map((_, i) => i));
   const excerpts = recent.filter((_, i) => chosen.includes(i));
+  const shareable = family
+    ? excerpts.map(({ original }, i) => ({
+        objectId: "Story " + (i + 1),
+        original,
+      }))
+    : excerpts;
   const [file, setFile] = useState<File>();
+  const [usingTake, useRecording] = useState(false);
   const [language, setLanguage] = useState<string>(
     tool === "dub" ? "en" : lang,
   );
@@ -215,7 +243,7 @@ function Panel({
       const body = new FormData();
       body.set("tool", tool);
       body.set("consent", "yes");
-      if (collection) body.set("stories", JSON.stringify(excerpts));
+      if (collection) body.set("stories", JSON.stringify(shareable));
       if (tool === "search") body.set("query", query.trim());
       if (upload && file) {
         body.set("file", file, "memory");
@@ -255,12 +283,24 @@ function Panel({
     archive: "Suggest a question",
     interview: "Start interview",
   };
+  if (family && !connected && !collection)
+    return (
+      <small role="status">
+        This tool is unavailable. Your draft stays editable.
+      </small>
+    );
   return (
     <div className={s.panel}>
       <p>{options[tool][2]}</p>
+      {family && collection && (
+        <small>
+          Up to 12 recent stories, first 500 characters each. Review the
+          selection before sending.
+        </small>
+      )}
       {!connected && (
         <small>
-          Sample mode ·{" "}
+          {family && tool === "search" ? "On this device" : "Sample mode"} ·{" "}
           {tool === "search" ? "Local keyword search." : "Example only."} No
           upload or microphone.
         </small>
@@ -287,7 +327,7 @@ function Panel({
                 }}
               />
               <span dir="auto">
-                {story.objectId} · {story.original}
+                {family ? i + 1 : story.objectId} · {story.original}
               </span>
             </label>
           ))}
@@ -295,6 +335,9 @@ function Panel({
       )}
       {tool === "search" && (
         <input
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
           aria-label="Search memories"
           placeholder={connected ? "What did we listen to?" : "Try radio"}
           maxLength={200}
@@ -302,20 +345,47 @@ function Panel({
           disabled={busy}
           onChange={(e) => {
             setQuery(e.target.value);
+            if (family) allow(false);
             show({});
           }}
         />
       )}
       {connected && upload && (
         <>
+          {take && tool !== "document" && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={async () => {
+                reset();
+                working(true);
+                setFile(undefined);
+                useRecording(false);
+                try {
+                  setFile(await spokenClip(take));
+                  useRecording(true);
+                } catch {
+                  fail(
+                    "Use a recording up to 30 seconds in a supported audio format.",
+                  );
+                } finally {
+                  working(false);
+                }
+              }}
+            >
+              {usingTake ? "Current take selected" : "Use current recording"}
+            </button>
+          )}
           <label>
             {tool === "document" ? "JPG or PNG" : "Audio · up to 30 seconds"} ·
             4 MB max
             <input
+              key={String(usingTake)}
               type="file"
               accept={formats}
               disabled={busy}
               onChange={(e) => {
+                useRecording(false);
                 setFile(e.target.files?.[0]);
                 reset();
               }}
@@ -379,6 +449,7 @@ function Panel({
           className={s.action}
           disabled={
             busy ||
+            (family && !connected && tool !== "search") ||
             (connected && (!consent || (upload && !file))) ||
             (collection && !excerpts.length) ||
             (tool === "search" && !query.trim())
@@ -389,7 +460,9 @@ function Panel({
             ? "Working…"
             : connected || tool === "search"
               ? actions[tool]
-              : "Try sample"}
+              : family
+                ? "Use the manual brief below"
+                : "Try sample"}
         </button>
       )}
       {busy && (
@@ -415,7 +488,7 @@ function Panel({
             type="button"
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText(coworkBrief(excerpts));
+                await navigator.clipboard.writeText(coworkBrief(shareable));
                 fail("");
                 setCopied(true);
               } catch {
@@ -428,7 +501,7 @@ function Panel({
           <a
             href={
               "data:text/plain;charset=utf-8," +
-              encodeURIComponent(coworkBrief(excerpts))
+              encodeURIComponent(coworkBrief(shareable))
             }
             download="kissa-brief.txt"
           >
@@ -472,7 +545,7 @@ function Panel({
           <div>
             <blockquote dir="auto">{match.original}</blockquote>
             <button type="button" onClick={() => onFind(match.objectId)}>
-              Visit {match.objectId}
+              {family ? "Open matching memory" : "Visit " + match.objectId}
             </button>
           </div>
         ) : (
@@ -486,6 +559,14 @@ function Panel({
               : "Original transcript"}
           </summary>
           <p dir="auto">{result.raw}</p>
+          {family && (
+            <button
+              type="button"
+              onClick={() => show({ ...result, text: result.raw })}
+            >
+              Review original wording
+            </button>
+          )}
         </details>
       )}
       {result.audio && (
@@ -510,9 +591,22 @@ function Panel({
       )}
       {result.text !== undefined &&
         (tool === "archive" ? (
-          <blockquote dir="auto" role="status">
-            {result.text}
-          </blockquote>
+          <>
+            <blockquote dir="auto" role="status">
+              {result.text}
+            </blockquote>
+            {onQuestion && (
+              <button
+                type="button"
+                onClick={() => {
+                  onQuestion(result.text!);
+                  close();
+                }}
+              >
+                Review as question
+              </button>
+            )}
+          </>
         ) : (
           <>
             <label>

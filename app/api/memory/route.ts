@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { homeSchema } from "../../../lib/placement/homeSchema";
 import { schema, fixture, assets } from "../../../lib/scene";
 import {
   languageSchema,
@@ -20,6 +21,18 @@ export async function POST(req: Request) {
   const input = z.string().trim().min(1).max(500).safeParse(form.get("text"));
   const scene = schema.safeParse(form.getAll("asset"));
   if (!scene.success) return fail("Invalid scene");
+  const home = form.has("home")
+    ? homeSchema.strict().safeParse(
+        (() => {
+          try {
+            return JSON.parse(String(form.get("home")));
+          } catch {
+            return null;
+          }
+        })(),
+      )
+    : null;
+  if (home && !home.success) return fail("Invalid house");
   const file = form.get("file");
   const translate = form.get("translate") === "yes";
   const source = languageSchema
@@ -82,30 +95,44 @@ export async function POST(req: Request) {
       });
       return Response.json({ caption, engine: "translate" });
     }
-    if (!key) return Response.json({ actions: fixture(text), engine: "parser" });
+    if (!key)
+      return Response.json({ actions: fixture(text), engine: "parser" });
     // Describing an absent object should never cause it to appear in the
     // preview. Only ask Prism about possible corrections, never audio or captions.
-    if (/\b(no|not|never|without|remove|delete|nahi+n?|mat)\b|n['’]t\b|नहीं|नही|हटाओ|(?:^|\s)मत(?:\s|$|[।,.!?])/iu.test(text)) {
+    if (
+      /\b(no|not|never|without|remove|delete|nahi+n?|mat)\b|n['’]t\b|नहीं|नही|हटाओ|(?:^|\s)मत(?:\s|$|[।,.!?])/iu.test(
+        text,
+      )
+    ) {
       const decision = await call("v2/systemone", {
         model: "sarvam-prism",
         state: text,
         questions: {
           absent: {
             type: "noul",
-            instructions: "Is the speaker denying an object was present or asking not to add it?",
+            instructions:
+              "Is the speaker denying an object was present or asking not to add it?",
           },
         },
       });
-      const absent = z.number().min(0).max(1).parse(decision?.answers?.absent?.noul);
+      const absent = z
+        .number()
+        .min(0)
+        .max(1)
+        .parse(decision?.answers?.absent?.noul);
       if (absent >= 0.5)
-        return Response.json({ actions: [], clarification: "absence", engine: "prism" });
+        return Response.json({
+          actions: [],
+          clarification: "absence",
+          engine: "prism",
+        });
     }
     const result = await call("v2/chat/completions", {
       model: "sarvam-105b",
       temperature: 0,
       response_format: { type: "json_object" },
       reasoning_effort: null,
-      max_tokens: 180,
+      max_tokens: home ? 360 : 180,
       messages: [
         {
           role: "system",
@@ -113,19 +140,44 @@ export async function POST(req: Request) {
             'Extract scene additions from a family memory in any language. Past tense describes things to add. Return a JSON object with key "actions" containing an array of strings chosen from ' +
             assets.join(", ") +
             ". आँगन, आंगन, aangan, courtyard all mean floor. नीम, पेड़, ped or tree mean neem. तीन दीवारें or three walls means back,left,right. दो चारपाई or two beds means charpai twice. रेडियो means radio. Include the floor when a courtyard is mentioned even as context. For corrections or unsupported input return no actions. Existing objects: " +
-            (scene.data.join(", ") || "none"),
+            (scene.data.join(", ") || "none") +
+            (home
+              ? ". Also return home, the full updated plan based on " +
+                JSON.stringify(home.data) +
+                ". Keep unmentioned fields. setting village|city, finish ochre|blue|rose. left,right,back each kitchen|bedroom|living|none. Optional upper with those three wings for two storeys. Do not add beds just because a bedroom is mentioned."
+              : ""),
         },
-        { role: "user", content: "आंगन में एक रेडियो था" },
-        { role: "assistant", content: '{"actions":["floor","radio"]}' },
-        { role: "user", content: "Ped ke paas ek khat thi" },
-        { role: "assistant", content: '{"actions":["neem","charpai"]}' },
+        ...(home
+          ? [
+              { role: "user", content: "बाईं ओर बैठक, आँगन में एक नीम था" },
+              {
+                role: "assistant",
+                content: JSON.stringify({
+                  actions: ["floor", "neem"],
+                  home: { ...home.data, left: "living" },
+                }),
+              },
+              {
+                role: "system",
+                content:
+                  "Return only actions and home. Rooms belong only inside home. Do not include upper unless specified or already present. Never output null. Include all five fields setting, finish, left, right, back.",
+              },
+            ]
+          : [
+              { role: "user", content: "आंगन में एक रेडियो था" },
+              { role: "assistant", content: '{"actions":["floor","radio"]}' },
+              { role: "user", content: "Ped ke paas ek khat thi" },
+              { role: "assistant", content: '{"actions":["neem","charpai"]}' },
+            ]),
         { role: "user", content: text },
       ],
     });
+    const output = JSON.parse(result.choices[0].message.content);
     return Response.json({
-      actions: schema.parse(
-        JSON.parse(result.choices[0].message.content).actions,
-      ),
+      actions: schema.parse(output.actions),
+      ...(home && output.home
+        ? { home: homeSchema.strict().parse(output.home) }
+        : {}),
       engine: "105b",
     });
   } catch {

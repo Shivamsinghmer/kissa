@@ -1,5 +1,15 @@
 # End-to-end flow
 
+## Connected family home
+
+1. In the studio, explore the village or city and keep a house plan. Continue with family, sign in and open or create a place. In the room, preview the studio plan or start with a description. Studio transfer is optional and limited to the current tab.
+2. Try “गाँव में बाईं ओर रसोई, दाईं ओर शयनकक्ष, आँगन में नीम और रेडियो था।” Basic Hindi and English descriptions work locally. With permission in a live room, speak a command, correct its transcript, then preview. If Kissa asks for clarification, name what to add.
+3. Walk the preview. Use **Build house** to change a wing, palette, setting or upstairs plan. Return to the editor. In a shared place, the host can create an invitation and share it privately. Choose **Share preview**. Family members can compare against the saved room, discard or approve. Practice offers **Keep changes** or cross-tab review.
+4. Walk to the wardrobe. Open Memories or answer the prompt and review the reply as a story. A walk reply disappears when leaving unless explicitly saved. Try **Ask the family**, edit the question and save. Another member can answer it. A separate picker reaches upper rooms, windows and doors without walking.
+5. Select the courtyard radio. In a live room with private audio enabled, record a short take. Review the original on the device. Optionally send the clip for a Saaras transcript or prepare a Dictate draft. Check the text and language. Grant separate recording consent before saving the voice, or remove the take to keep only text. The original recording stays separate from translated captions and generated audio.
+6. Reopen the place and use **Search this home**. Review excerpts before semantic search. Open the match, listen or request a caption. Use **Story tools → Follow up** to review an editable question. An Indus Cowork brief is a manual export and import. The user decides what to share.
+7. The album and TV offer on-device photo and video references while writing. Files are not uploaded or saved. A calendar marker or mantel clock orders stories by memory date, falling back to creation date. Diary and letter markers lead to note transcription, telephone markers to interviews and cookware to recipes.
+
 ## From a remembered object to a family conversation
 
 1. Enter the courtyard at `/demo`, choose an object and open **Add a memory → Story tools**. In an edited scene, turn on **Voices** first.

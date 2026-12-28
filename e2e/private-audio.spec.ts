@@ -66,7 +66,7 @@ async function mount(page: Page, mode = "ready") {
         if (mode === "off") delete client.setAudioConsent;
         const root = createRoot(document.querySelector("main"));
         root.render(<AppProviders live={false}>
-          <MemoryPanel roomId="home" objectId="bed" objectLabel="Charpai"
+          <MemoryPanel target={mode==="tools" ? {id:"bed",walkId:"bed",title:"Charpai",asset:"charpai",interior:false} : undefined} roomId="home" objectId="bed" objectLabel="Charpai"
             client={client} onClose={() => root.unmount()} onChanged={() => {}} />
         </AppProviders>);
       `,
@@ -101,6 +101,31 @@ async function take(page: Page) {
   await expect.poll(() => released(page)).toBe("ended");
   await expect(button(page, "Save with voice")).toBeDisabled();
 }
+
+test("Saaras draft review and a dub selection never imply family upload consent",async ({page})=>{
+  let sent=0;
+  await page.route("**/api/story-tools",route=>route.fulfill({json:{live:true}}));
+  await page.route("**/api/memory",route=>{
+    sent++;
+    return route.fulfill({json:{engine:"saaras",language:"hi",text:"आँगन में नीम था।"}});
+  });
+  await mount(page,"tools");
+  await take(page);
+  await page.getByText("Transcribe this take with Saaras").click();
+  expect(sent).toBe(0);
+  await button(page,"Send recording to Sarvam").click();
+  await button(page,"Replace draft with transcript").click();
+  expect(sent).toBe(1);
+  await expect(page.getByRole("textbox")).toHaveValue("आँगन में नीम था।");
+  await expect(page.getByLabel("Language")).toHaveValue("hi");
+  await button(page,"Story tools").click();
+  await button(page,"Dub a clip").click();
+  await button(page,"Use current recording").click();
+  await expect(button(page,"Current take selected")).toBeVisible();
+  await expect(button(page,"Create dub")).toBeDisabled();
+  await expect(button(page,"Save with voice")).toBeDisabled();
+  expect(await calls(page)).toEqual(["mic"]);
+});
 
 test("a private take needs consent, retries reuse its upload, playback is on demand and consent can be withdrawn", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

@@ -59,6 +59,8 @@ export default function Walk({
   scene,
   home,
   initialDraft,
+  family,
+  readOnly,
   commit,
   undo,
   canUndo,
@@ -68,6 +70,8 @@ export default function Walk({
   temporary,
 }: {
   initialDraft: Home | null;
+  family?: (id: string, reply?: string) => void;
+  readOnly?: boolean;
   scene: DemoItem[];
   home: Home;
   commit: (h: Home) => void;
@@ -419,7 +423,7 @@ export default function Walk({
         <div className={ui.top}>
           <button onClick={exit}>
             <ArrowLeft />
-            {hi ? "स्टूडियो" : (copy?.studio ?? "Studio")}
+            {family ? hi ? "कमरा" : "Room" : hi ? "स्टूडियो" : (copy?.studio ?? "Studio")}
           </button>
           <span className={ui.title}>
             {plan.setting === "village"
@@ -441,7 +445,7 @@ export default function Walk({
             <Map />
             {hi ? "नक्शा" : (copy?.map ?? "Map")}
           </button>
-          <button
+          {!readOnly && <button
             className={ui.green}
             onClick={() => {
               stop();
@@ -452,7 +456,7 @@ export default function Walk({
           >
             <House />
             {hi ? "घर बनाएँ" : (copy?.build ?? "Build house")}
-          </button>
+          </button>}
           {canUndo && (
             <button
               aria-label={hi ? "घर का बदलाव वापस लें" : "Undo house"}
@@ -485,6 +489,7 @@ export default function Walk({
         <Conversation
           key={active.id}
           item={active}
+          family={family && !("name" in active) ? (reply) => family(active.id, reply) : undefined}
           switched={!!switched[active.id]}
           toggle={() =>
             setSwitched((values) => ({

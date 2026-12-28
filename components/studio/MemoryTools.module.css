@@ -34,12 +34,12 @@
   grid-template-columns: repeat(3, 1fr);
   margin: 10px 0;
 }
-:global(.kissa-studio) .tools .choices button[aria-pressed="true"],
-:global(.kissa-studio) .tools .panel button.action {
+.tools .choices button[aria-pressed="true"],
+.tools .panel button.action {
   color: var(--surface);
   background: var(--green);
 }
-:global(.kissa-studio) .tools .panel button.action:hover:enabled {
+.tools .panel button.action:hover:enabled {
   background: #15352f;
 }
 .tools button:disabled {

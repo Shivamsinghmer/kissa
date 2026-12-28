@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { defaultHome } from "../lib/placement/home";
+import { POST as speak } from "../app/api/voice/route";
 import { POST } from "../app/api/memory/route";
 import { createClient } from "@supabase/supabase-js";
 
@@ -15,6 +17,23 @@ async function memory(fields: Record<string, string | File>) {
   expect(result.status).toBe(200);
   return result.json();
 }
+live("105B proposes a furnished house with a radio from Hindi", async () => {
+  const result = await memory({
+    text:"शहर में बाईं ओर शयनकक्ष, दाईं ओर रसोई, आँगन में एक रेडियो था।",
+    home:JSON.stringify(defaultHome),
+  });
+  expect(result.home).toMatchObject({setting:"city", left:"bedroom", right:"kitchen", back:"living"});
+  expect(result.actions).toContain("radio");
+}, 25000);
+
+live("Bulbul reads a fictional Hindi story without storing audio", async () => {
+  const res = await speak(new Request("http://localhost/api/voice", {method:"POST",
+    body: JSON.stringify({language:"hi",text:"दादी के आँगन में एक छोटा रेडियो था।"})}));
+  expect(res.status).toBe(200);
+  expect(res.headers.get("cache-control")).toContain("no-store");
+  expect((await res.arrayBuffer()).byteLength).toBeGreaterThan(44);
+}, 25000);
+
 live(
   "105B recognizes a Hindi scene",
   async () => {

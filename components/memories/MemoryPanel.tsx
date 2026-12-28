@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { LockKeyhole } from "lucide-react";
 import { Recorder, VoicePlayer, type Take } from "./PrivateAudio";
+import { MemoryTools } from "../studio/MemoryTools";
+import { FamilyMedia, GeneratedVoice, Transcript } from "./FamilyMedia";
+import type { FamilyTarget } from "../../lib/placement/family";
+import { memoryPrompt, journal } from "../../lib/memories/prompts";
 import { MemoryCaption } from "./MemoryCaption";
 import { useApp } from "../i18n/AppProviders";
 import { QuestionCard } from "../questions/QuestionCard";
@@ -31,6 +35,8 @@ export type MemoryPanelProps = {
   roomId: string;
   objectId: string;
   objectLabel: string;
+  target?: FamilyTarget;
+  initialReply?: string;
   client: MemoryPanelClient;
   initialLanguage?: Language;
   practice?: boolean;
@@ -61,10 +67,13 @@ export function MemoryPanel({
   objectId,
   objectLabel,
   client,
-  onClose, onChanged, practice,
+  onClose, onChanged, practice, target, initialReply, initialLanguage,
 }: MemoryPanelProps) {
   const { api, lang, user } = useApp();
   const messages = memoryMessages(lang);
+  const hi = lang === "hi";
+  const incoming = useRef(initialReply);
+  const [clipKey, newClip] = useState(0);
   const [preferredCaption, chooseCaption] = useState<Language>(
     () => api.choices().preferences.captions,
   );
@@ -94,7 +103,7 @@ export function MemoryPanel({
   const [draft, edit] = useState<{
     scope: string; kind: "story" | "question" | "answer"; question?: string;
     text: string; language: Language; id: string;
-    take?: Take; recording?: boolean;
+    take?: Take; recording?: boolean; date?: string;
   }>();
   const [failed, fail] = useState(false);
   const [busy, wait] = useState(false);
@@ -140,6 +149,13 @@ export function MemoryPanel({
       if (active) {
         setState({ ...result, scopeKey, client });
         if (result.status === "inaccessible") closeRef.current?.focus();
+        if (incoming.current && result.status === "ready" && client.addStory) {
+          edit({kind:"story", scope:scopeKey, text:incoming.current.slice(0,2000),
+            id:crypto.randomUUID(), language:initialLanguage ?? lang});
+          incoming.current = undefined;
+          setTab("stories");
+          return;
+        }
         const preferred = afterSave.current;
         afterSave.current = null;
         setTab(preferred ?? (
@@ -184,11 +200,11 @@ export function MemoryPanel({
   function close() {
     if (discard()) onClose();
   }
-  function start(kind: "story" | "question" | "answer", question?: string) {
+  function start(kind: "story" | "question" | "answer", question?: string, text = "") {
     announce("");
     play(undefined);
     confirmWithdrawal(false);
-    edit({ kind, question, scope: scopeKey, text: "", id: crypto.randomUUID(), language: lang });
+    edit({ kind, question, scope: scopeKey, text, id: crypto.randomUUID(), language: lang });
   }
   const hideMemories = useCallback(() => {
     writeVersion.current += 1;
@@ -212,7 +228,8 @@ export function MemoryPanel({
     wait(true);
     fail(false);
     const { language, id, kind, question } = draft;
-    const text = draft.text.trim();
+    const text = (draft.date ? draft.date + " · " : "") + draft.text.trim();
+    if (text.length > 2000) { saving.current = false; wait(false); fail(true); return; }
     try {
       if (kind === "story" && client.addStory) {
         const take = draft.take;
@@ -343,6 +360,12 @@ export function MemoryPanel({
   const audio = !practice && viewState.status === "ready" && client.setAudioConsent &&
     client.uploadRecording && client.getPlaybackUrl ? viewState.memories.audio : undefined;
   const stories = viewState.status === "ready" ? viewState.memories.stories : [];
+  const book = target && journal(target);
+  const ordered = book==="timeline" ? [...stories].sort((a,b)=>{
+    const date = (s: Story) => /^\d{4}-\d\d-\d\d · /.test(s.text) ? s.text.slice(0,10) : s.createdAt;
+    return date(a).localeCompare(date(b));
+  }) : stories;
+  const excerpts = stories.map(story => ({ objectId:story.id, original:story.text.slice(0,500) }));
   const questions =
     viewState.status === "ready" ? viewState.memories.questions : [];
   const currentMemories = viewState.status === "ready" ? viewState.memories : undefined;
@@ -553,14 +576,26 @@ export function MemoryPanel({
               {messages.noAccess}
             </p>
           )}
+          {viewState.status === "ready" && target && tab === "stories" && <>
+            <FamilyMedia target={target} hi={hi} />
+            {!draft && client.addQuestion && <div className={styles.prompt}>
+              <p dir="auto">{memoryPrompt(target,hi)}</p>
+              <button type="button" onClick={()=>{setTab("questions"); start("question",undefined,memoryPrompt(target,hi));}}>
+                {hi ? "परिवार से पूछें" : "Ask the family"}</button>
+            </div>}
+          </>}
           {viewState.status === "ready" && draft?.scope === scopeKey && (
           <form className={styles.compose} onSubmit={(event) => { event.preventDefault(); void submit(); }}>
             {draft.question && <strong dir="auto">{questions.find((q) => q.id === draft.question)?.text}</strong>}
+            {draft.kind === "story" && book==="timeline" && <label>{hi ? "याद की तारीख" : "Date of this memory"}
+              <input type="date" disabled={busy} value={draft.date ?? ""} onChange={e=>
+                edit({...draft,id:crypto.randomUUID(),date:e.target.value})}/>
+            </label>}
             <label>
               {draft.kind === "story" ? messages.yourStory : draft.kind === "question" ? messages.yourQuestion : messages.yourAnswer}
               <textarea required autoFocus
-                placeholder={audio && draft.kind === "story" ? messages.voicePlaceholder : undefined} dir="auto" disabled={busy} value={draft.text}
-                maxLength={draft.kind === "story" ? 2000 : draft.kind === "question" ? 300 : 1000}
+                placeholder={draft.kind !== "story" ? undefined : book==="recipe" ? hi ? "सामग्री, विधि, और दादी की एक तरकीब…" : "Ingredients, steps and Dadi’s secret…" : book==="letter" ? hi ? "चिट्ठी किसने लिखी थी?" : "Who wrote it? What did they say?" : audio ? messages.voicePlaceholder : undefined} dir="auto" disabled={busy} value={draft.text}
+                maxLength={draft.kind === "story" ? book==="timeline" ? 1987 : 2000 : draft.kind === "question" ? 300 : 1000}
                 onChange={(e) => edit({ ...draft, text: e.target.value, id: crypto.randomUUID() })} />
             </label>
             <label>{messages.language}
@@ -572,14 +607,24 @@ export function MemoryPanel({
             {audio && draft.kind === "story" && <Recorder messages={messages} take={draft.take} recording={!!draft.recording}
               busy={busy} onChange={(take, recording) => {
                 fail(false);
+                if (take?.blob !== draft.take?.blob) newClip(n=>n+1);
                 const id = crypto.randomUUID();
                 edit((current) => current?.scope === scopeKey && current.kind === "story"
                   ? { ...current, take, recording, id: take && take.blob === current.take?.blob ? current.id : id }
                   : current);
               }} />}
+            {target && !practice && draft.kind === "story" && !draft.recording && !busy && <div key={clipKey}>
+              {draft.take && <Transcript blob={draft.take.blob} hi={hi} apply={(text,language)=>{
+                edit({...draft, text, language: languageSchema.safeParse(language).data ?? draft.language, id:crypto.randomUUID()});
+              }}/>}
+              <MemoryTools family stories={[]} lang={draft.language} draft={draft.text}
+                take={draft.take?.blob} only={["dictate","document","interview","dub"]}
+                defaultTool={book==="letter" || book==="recipe" ? "document" : /phone|फ़ोन/.test(target.title.toLowerCase()) ? "interview" : "dictate"}
+                onFind={()=>{}} onDraft={text=>edit({...draft,text,id:crypto.randomUUID()})} />
+            </div>}
             {failed && <p role="alert">{messages.saveError}{draft.take && " " + messages.uploadRetry}</p>}
             <div className={styles.actions}>
-              <button type="submit" className={styles.retry} disabled={busy || !draft.text.trim() || draft.recording || (draft.take && !draft.take.allowed)}>
+              <button type="submit" className={styles.retry} disabled={busy || (!!draft.date && draft.text.length > 1987) || !draft.text.trim() || draft.recording || (draft.take && !draft.take.allowed)}>
                 {busy ? messages.saving : failed ? messages.retrySave : draft.take ? messages.saveVoice : messages.save}
               </button>
               <button type="button" disabled={busy} onClick={() => {
@@ -596,6 +641,13 @@ export function MemoryPanel({
             <button className={styles.retry} type="button" disabled={busy} onClick={() => start(tab === "stories" ? "story" : "question")}>
               {tab === "stories" ? messages.addStory : messages.askQuestion}
             </button>
+            {target && !practice && tab==="stories" && !!stories.length && <MemoryTools key={JSON.stringify(excerpts)} family lang={lang}
+              stories={excerpts} draft="" only={["search","archive"]} defaultTool="search"
+              onQuestion={text=>{setTab("questions"); start("question",undefined,text.slice(0,300));contentRef.current?.scrollTo(0,0);}}
+              onFind={id=>document.getElementById("memory-story-"+id)?.focus()} onDraft={()=>{}} />}
+            {tab==="stories" && book && book!=="story" && <small>{book==="timeline" ? hi ? "तारीख से क्रमबद्ध यादें" : "Timeline · stories in date order" :
+              book==="letter" ? hi ? "चिट्ठियाँ · शब्द लिखें या पढ़वाएँ।" : "Letters · transcribe a note or type its words." :
+                hi ? "घर की रसोई · अपनी विधि लिखें।" : "Family cookbook · keep ingredients and steps together."}</small>}
             {tab === "stories" && audio?.consent && <div className={styles.privacy}>
               <button type="button" aria-expanded={withdraw} disabled={busy} onClick={() => {
                 confirmWithdrawal(!withdraw); announce(""); play(undefined);
@@ -611,8 +663,9 @@ export function MemoryPanel({
         {viewState.status === "ready" && tab === "stories" && !draft &&
             (stories.length ? (
               <div className={styles.list}>
-                {stories.map((story) => (
-                  <StoryCard key={story.id} story={story} messages={messages} isNew={newItems?.stories.has(story.id)}>
+                {ordered.map((story) => (
+                  <div id={"memory-story-"+story.id} key={story.id} tabIndex={-1}>
+                  <StoryCard story={story} messages={messages} isNew={newItems?.stories.has(story.id)}>
                     {renderCaptions(story, story.id)}
                     {audio && story.audioRef && client.getPlaybackUrl && (
                       <VoicePlayer messages={messages} active={playing === story.id} activate={() => play(story.id)}
@@ -622,6 +675,7 @@ export function MemoryPanel({
                           return (await client.getPlaybackUrl(roomId, story.id)).url;
                         }} />
                     )}
+                    {target && liveMemories && !story.audioRef && <GeneratedVoice hi={hi} text={story.text} language={story.language} />}
                     {story.isMine && client.deleteStory && (
                       <button type="button" className={styles.remove} disabled={busy}
                         onClick={() => removeAccess(story)}>
@@ -629,6 +683,7 @@ export function MemoryPanel({
                       </button>
                     )}
                   </StoryCard>
+                  </div>
                 ))}
               </div>
             ) : (

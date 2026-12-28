@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { homeSchema } from "../placement/homeSchema";
 import { assets } from "../scene";
 
 // Transport shapes only. Validate membership, revision and layout against the
@@ -16,7 +17,8 @@ const transform = { id, x: coordinate, z: coordinate, rotation, size };
 export const placedObjectSchema = z.strictObject({
   ...transform,
   asset: z.enum(assets),
-});
+  home: homeSchema.strict().optional(),
+}).refine(o => !o.home || o.asset === "floor", "Only a floor can carry a house plan.");
 const openingSchema = z
   .strictObject({
     ...transform,

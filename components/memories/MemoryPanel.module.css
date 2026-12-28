@@ -1,4 +1,20 @@
+.prompt, .keepsake {
+  padding: 14px 16px;
+  background:#f6ebd7;
+  border-radius:16px;
+  margin-block: 0 14px;
+  color:#493328;
+  overflow-wrap:anywhere;
+}
+.prompt p {margin:0 0 10px; font: 500 1.18rem/1.36 var(--serif, Georgia), serif;}
+.keepsake summary {color:#25483f;cursor:pointer;font-weight:600;}
+.keepsake :is(input, small, img, video, audio) {display:block;max-width:100%;margin-block:10px;}
+.keepsake :is(video,img) {max-height:260px; border-radius:14px;}
+.panel .prompt button {color:#25483f; background:#fffaf0;}
 .backdrop {
+  --surface:#fffaf0;
+  --accent:#a83916;
+  --accent-strong:#8a290f;
   position: fixed;
   z-index: 20;
   inset: 0;

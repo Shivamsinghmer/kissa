@@ -49,6 +49,19 @@ import { getClient } from "../../../lib/client";
 import { useRoom, type Mode } from "./useRoom";
 import { Plan } from "./Plan";
 import styles from "./room.module.css";
+import { FamilySearch } from "./FamilySearch";
+import { FamilyPlan } from "./FamilyPlan";
+import { familyTargets } from "../../../lib/placement/family";
+import {
+  defaultHome,
+  rooms,
+  wings,
+  type Home,
+} from "../../../lib/placement/home";
+import { assetNames, place } from "../../../lib/placement/demo";
+import { StoryLanguage } from "../StoryLanguage";
+
+const Walk = dynamic(() => import("../walk/Walk"), { ssr: false });
 
 const World = dynamic(() => import("../../../app/world"), { ssr: false });
 const nudges = [
@@ -99,6 +112,8 @@ function Editor({
   const hi = ui === "hi";
   const t = (en: string, hindi: string) => roomText(ui, en, hindi);
   const [id, select] = useState<string | null>(null);
+  const [walk, tour] = useState<number | null>(null);
+  const [reply, seed] = useState<string>();
   const [naming, setNaming] = useState(false);
   const [memoryObjectId, setMemoryObjectId] = useState<string | null>(null);
   const memoryClient = useMemo(() => {
@@ -137,7 +152,9 @@ function Editor({
   const objects = solids(items),
     ports = items.filter(isOpening);
   const selected = objects.find((o) => o.id === id);
-  const markersFull = items.length >= 18 || objects.filter(o => o.asset === "marker").length >= markerLimit;
+  const markersFull =
+    items.length >= 18 ||
+    objects.filter((o) => o.asset === "marker").length >= markerLimit;
   const supportsMarkers = local || room?.markerVersion === 1;
   const floor = objects.find((o) => o.asset === "floor");
   const [width, , depth] = floor?.size ?? [8, 0, 6];
@@ -166,21 +183,26 @@ function Editor({
     !locked && selected && status === "ready"
       ? { roomId, objectId: selected.id, objectLabel: label(selected) }
       : null;
-  const eligibleMemoryTarget =
-    selected?.asset === "neem" || selected?.asset === "charpai" || selected?.asset === "marker"
-      ? memoryTarget
+  const supportsHouse = local || room?.homeVersion === 1;
+  const home = floor?.asset === "floor" ? floor.home : undefined;
+  const targets =
+    status === "ready" && room ? familyTargets(room.objects, hi) : [];
+  const confirmed = targets.find((o) => o.id === memoryObjectId);
+  const solid =
+    room && solids(room.objects).find((o) => o.id === confirmed?.id);
+  const openMemoryTarget =
+    confirmed && room
+      ? {
+          roomId,
+          objectId: confirmed.id,
+          objectLabel: solid
+            ? objectLabel(solid, ui, solids(room.objects))
+            : confirmed.title,
+        }
       : null;
-  // New panels require an unlocked selection. An existing panel stays on
-  // the confirmed object while a collaborator previews a different layout.
-  const confirmed = status === "ready" && room
-    ? solids(room.objects).find((o) => o.id === memoryObjectId && (o.asset === "neem" || o.asset === "charpai" || o.asset === "marker"))
-    : undefined;
-  const openMemoryTarget = confirmed && room
-    ? { roomId, objectId: confirmed.id, objectLabel: objectLabel(confirmed, ui, solids(room.objects)) }
-    : null;
   useEffect(() => {
     if (!confirmed) setMemoryObjectId(null);
-  }, [confirmed]);
+  }, [confirmed?.id]);
   function choose(value: string | null) {
     if (!locked) {
       select(value);
@@ -297,8 +319,13 @@ function Editor({
                     " · " +
                     portals.find(([key]) => key === feature)?.[1]
                   );
-                if (reviewing && room?.objects.some((p) => isOpening(p) && p.wallId === o.id))
-                  return label(o) + " · " + t("Close opening", "दीवार बंद करें");
+                if (
+                  reviewing &&
+                  room?.objects.some((p) => isOpening(p) && p.wallId === o.id)
+                )
+                  return (
+                    label(o) + " · " + t("Close opening", "दीवार बंद करें")
+                  );
                 if (o.asset === "floor")
                   return label(o) + " " + width + " × " + depth + " m";
                 if (reviewing && movable(o))
@@ -315,6 +342,86 @@ function Editor({
                 return label(o);
               })
               .join(", ");
+  function houseName(plan: Home) {
+    const directions = hi
+      ? { left: "बाएँ", right: "दाएँ", back: "पीछे" }
+      : { left: "Left", right: "Right", back: "Back" };
+    const row = (level: Pick<Home, "left" | "right" | "back">) =>
+      wings
+        .map(
+          (side) => directions[side] + " · " + rooms[level[side]][hi ? 1 : 0],
+        )
+        .join(" / ");
+    return (
+      <div className={styles.plan}>
+        <strong>
+          {hi ? (plan.setting === "city" ? "शहर" : "गाँव") : plan.setting} ·{" "}
+          {hi
+            ? { blue: "नीला", rose: "गुलाबी", ochre: "पीला" }[plan.finish]
+            : plan.finish}
+        </strong>
+        <small>{row(plan)}</small>
+        {plan.upper && (
+          <small>
+            {hi ? "ऊपर" : "Upstairs"} · {row(plan.upper)}
+          </small>
+        )}
+      </div>
+    );
+  }
+  useEffect(() => {
+    if (walk !== null && walk !== room?.revision) {
+      tour(null);
+      warn("refresh");
+    }
+  }, [walk, room?.revision]);
+  if (room && walk === room.revision && status === "ready" && supportsHouse) {
+    const editingPlan = current?.edit.type === "house";
+    return (
+      <StoryLanguage.Provider
+        value={{
+          lang: api.choices().preferences.speech,
+          ui,
+          target: api.choices().preferences.captions,
+          auto: true,
+        }}
+      >
+        <Walk
+          scene={objects.length ? objects : place(["floor"])}
+          home={home ?? defaultHome}
+          hi={hi}
+          initialDraft={home ? null : defaultHome}
+          live={false}
+          temporary={false}
+          exit={() => tour(null)}
+          readOnly={(locked && !editingPlan) || !editable}
+          canUndo={false}
+          undo={() => {}}
+          commit={(next) => {
+            tour(null);
+            if (JSON.stringify(next) !== JSON.stringify(home))
+              preview({
+                type: "house",
+                home: next,
+                assets:
+                  current?.edit.type === "house" ? current.edit.assets : [],
+              });
+          }}
+          family={
+            locked || !home
+              ? undefined
+              : (key, text) => {
+                  const target = targets.find((item) => item.walkId === key);
+                  if (!target) return;
+                  tour(null);
+                  seed(text);
+                  setMemoryObjectId(target.id);
+                }
+          }
+        />
+      </StoryLanguage.Provider>
+    );
+  }
   return (
     <main className={styles.room} data-kissa-room lang={ui} dir={dir}>
       <header>
@@ -410,6 +517,7 @@ function Editor({
                 reset={reset}
                 selectedObjectId={selected?.id ?? null}
                 onSelect={choose}
+                selectFloor
                 focusId={null}
                 openings={ports}
                 hi={hi}
@@ -458,8 +566,64 @@ function Editor({
                 </button>
               )}
             </div>
+            {home && houseName(home)}
+            {current?.edit.type === "house" && (
+              <small>
+                {hi
+                  ? "झलक में घर बनाएँ चुनकर कमरे बदलें।"
+                  : "Choose Build house inside the walk to adjust rooms before approval."}
+              </small>
+            )}
+            {supportsHouse && (home || (editable && !locked)) && (
+              <button
+                className={styles.tour}
+                onClick={() => tour(room.revision)}
+              >
+                <Landmark size={17} />
+                {home
+                  ? locked
+                    ? t("Walk preview", "झलक में घूमें")
+                    : t("Walk through home", "घर में घूमें")
+                  : t("Build a family house", "परिवार का घर बनाएँ")}
+              </button>
+            )}
+            {!locked &&
+              targets.some(
+                (o) => o.interior || ports.some((p) => p.id === o.id),
+              ) && (
+                <select
+                  aria-label={t("Room memories", "कमरे की यादें")}
+                  value=""
+                  onChange={(e) => {
+                    seed(undefined);
+                    setMemoryObjectId(e.target.value);
+                  }}
+                >
+                  <option value="" disabled>
+                    {t("Explore rooms and openings", "कमरे और दरवाज़े देखें")}
+                  </option>
+                  {targets
+                    .filter(
+                      (o) => o.interior || ports.some((p) => p.id === o.id),
+                    )
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.title}
+                      </option>
+                    ))}
+                </select>
+              )}
             {editable && !locked && (
               <>
+                <FamilyPlan
+                  key={room.revision}
+                  hi={hi}
+                  live={!local}
+                  home={home ?? defaultHome}
+                  houses={supportsHouse}
+                  assets={assetNames(objects)}
+                  preview={preview}
+                />
                 {!floor && (
                   <button
                     className={styles.primary}
@@ -470,8 +634,12 @@ function Editor({
                   </button>
                 )}
                 {naming && (
-                  <MarkerDialog hi={hi} initial="" onClose={() => setNaming(false)}
-                    onPreview={previewMarker} />
+                  <MarkerDialog
+                    hi={hi}
+                    initial=""
+                    onClose={() => setNaming(false)}
+                    onPreview={previewMarker}
+                  />
                 )}
                 <select
                   aria-label={t("Add to room", "कमरे में जोड़ें")}
@@ -504,7 +672,9 @@ function Editor({
                       {t(catalogue[a].en, catalogue[a].hi)}
                     </option>
                   ))}
-                  {supportsMarkers && <HouseholdOptions hi={hi} disabled={markersFull} />}
+                  {supportsMarkers && (
+                    <HouseholdOptions hi={hi} disabled={markersFull} />
+                  )}
                 </select>
               </>
             )}
@@ -523,16 +693,31 @@ function Editor({
                 ))}
               </select>
             )}
-            {eligibleMemoryTarget && (
+            {memoryTarget && (
               <button
                 className={styles.memoriesButton}
                 type="button"
                 aria-haspopup="dialog"
-                onClick={() => setMemoryObjectId(eligibleMemoryTarget.objectId)}
+                onClick={() => {
+                  seed(undefined);
+                  setMemoryObjectId(memoryTarget.objectId);
+                }}
               >
                 <BookOpen size={18} aria-hidden="true" />
                 {t("Open memories", "यादें पढ़ें")}
               </button>
+            )}
+            {!locked && !!floor && !memoryObjectId && (
+              <FamilySearch
+                key={room.revision}
+                roomId={roomId}
+                local={local}
+                targets={targets}
+                visit={(key) => {
+                  seed(undefined);
+                  setMemoryObjectId(key);
+                }}
+              />
             )}
             {editable && !locked && !selected && (
               <p>
@@ -761,10 +946,17 @@ function Editor({
               key={`${openMemoryTarget.roomId}:${openMemoryTarget.objectId}`}
               {...openMemoryTarget}
               client={memoryClient}
+              target={confirmed}
+              initialReply={reply}
               initialLanguage={api.choices().preferences.speech}
               practice={local}
-              onClose={() => setMemoryObjectId(null)}
-              onChanged={() => { if (!local) reload(); }}
+              onClose={() => {
+                seed(undefined);
+                setMemoryObjectId(null);
+              }}
+              onChanged={() => {
+                if (!local) reload();
+              }}
             />
           )}
         </>

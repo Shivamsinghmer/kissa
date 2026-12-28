@@ -1,5 +1,11 @@
 # Architecture approval · draft 1
 
+## Connected family home · review pending
+
+- Check the [revision and object identity contract](ARCHITECTURE.md#family-home-revision-contract) against a pre-existing room. A floor with no house must remain readable. Confirm that no older client in use will reject a new house plan before enabling writes.
+- Follow [the walkthrough](FLOW.md#connected-family-home) as a host and a guest. Compare a pending house to its saved version, approve it, ask about the wardrobe and check the two radios separately.
+- Confirm the distinction between sharing a take with family and sending a clip for processing. Check the selected story excerpts, the Cowork export and the generated voice label. Review [the release test](TESTING.md#family-home-verification) before marking approval.
+
 Read [system design](ARCHITECTURE.md), [full flow](FLOW.md) and [test plan](TESTING.md). Review this revision in a branch or PR. Record name, date, commit, decision and blocking issues below. Decisions are pending until recorded by the participants.
 
 | Reviewer | Decision requested | Decision / evidence |

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { memoryPrompt } from "../../../lib/memories/prompts";
 import { useStoryLanguage, translate } from "../StoryLanguage";
 import { Send, Volume2, X } from "lucide-react";
 import type { Encounter as PlacedObject } from "../../../lib/placement/walk";
@@ -118,10 +119,12 @@ export function Conversation({
   live,
   turns,
   remember,
+  family,
   close,
 }: {
   hi: boolean;
   item: PlacedObject;
+  family?: (reply?: string) => void;
   switched: boolean;
   toggle: () => void;
   name: string;
@@ -159,8 +162,11 @@ export function Conversation({
   const [prompt, setPrompt] = useState<{ key: string; text: string }>();
   const promptKey = lang + ":" + item.asset;
   const [caption, setCaption] = useState("");
+  const markerPrompt = item.asset==="marker" && !copy ? memoryPrompt({
+    asset:item.asset, title:item.label, id:item.id, walkId:item.id, interior:false
+  },hi) : undefined;
   const question =
-    latest?.next ?? (live && prompt?.key === promptKey ? prompt.text : undefined) ?? (copy ? sample[3] : prompts[0][hi ? 1 : 0]);
+    latest?.next ?? markerPrompt ?? (live && prompt?.key === promptKey ? prompt.text : undefined) ?? (copy ? sample[3] : prompts[0][hi ? 1 : 0]);
   useEffect(() => {
     if (!live || !copy || latest) return;
     const ctrl = new AbortController();
@@ -307,6 +313,9 @@ export function Conversation({
             <X />
           </button>
         </div>
+        {family && <button type="button" onClick={() => family(latest?.reply)}>
+          {latest ? hi ? "जवाब को कहानी बनाएं" : "Review reply as a story" : hi ? "यादें पढ़ें" : "Open memories"}
+        </button>}
         {latest && (
           <details>
             <summary>
