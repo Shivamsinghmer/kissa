@@ -1,3 +1,4 @@
+import { arrangementSchema } from "../placement/arrangement";
 import { z } from "zod";
 import { homeSchema } from "../placement/homeSchema";
 import { assets } from "../scene";
@@ -18,7 +19,8 @@ export const placedObjectSchema = z.strictObject({
   ...transform,
   asset: z.enum(assets),
   home: homeSchema.strict().optional(),
-}).refine(o => !o.home || o.asset === "floor", "Only a floor can carry a house plan.");
+  arrangement: arrangementSchema.optional(),
+}).refine(o => (!o.home && !o.arrangement) || (o.asset === "floor" && !!o.home), "Only a floor can carry a house plan.");
 const openingSchema = z
   .strictObject({
     ...transform,

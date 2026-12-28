@@ -83,8 +83,8 @@ export function Builder({
             if (!job.signal.aborted) wait(false);
           }
           const home = describeHome(command, draft, upstairs);
-          failed(!home);
-          if (home) {
+          failed(!home || (needsUpper && !home.upper));
+          if (home && (!needsUpper || home.upper)) {
             update(home);
             setUpstairs(
               !!home.upper &&

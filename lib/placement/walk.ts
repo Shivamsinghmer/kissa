@@ -1,3 +1,4 @@
+import { featureFor } from "./homeFeatures";
 import type { Furniture } from "./interiors";
 import type { PlacedObject } from "../contracts/scene";
 import type { NamedMarker } from "./markers";
@@ -95,6 +96,7 @@ export function canStand(
       if (!landmark(o)) return false;
       if (o.asset === "neem") return distance(at, o) < 0.46;
       const space = o.asset === "marker" ? o.visit : undefined;
+      if (space && o.asset === "marker" && featureFor(o.label)?.kind === "terrace") return false;
       return (
         Math.abs(at.x - o.x) < (space?.width ?? o.size[0]) / 2 + 0.17 &&
         Math.abs(at.z - o.z) < (space?.depth ?? o.size[2]) / 2 + 0.17

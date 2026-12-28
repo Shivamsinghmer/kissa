@@ -629,3 +629,10 @@
 
 .room .levels label { width:100%; min-width:0; }
 .room .levels select { width:100%; max-width:100%; min-height:46px; text-overflow:ellipsis; }
+
+@media(max-width:800px){
+  .room[data-simple="true"]:has(.view[data-arrange="true"]) {
+    grid-template-rows:auto minmax(350px,54dvh) minmax(145px,1fr);
+    overflow-y:auto;
+  }
+}

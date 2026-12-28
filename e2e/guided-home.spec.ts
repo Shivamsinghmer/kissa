@@ -242,7 +242,8 @@ test("microphone requires consent and leaves the transcript editable before prev
 test("a larger family home keeps extra sections after reload and a subsequent edit", async ({
   page,
 }) => {
-  test.setTimeout(100000);
+  // Two reloads of furnished homes on software WebGL can exceed 100 seconds.
+  test.setTimeout(210000);
   await page.setViewportSize({ width: 390, height: 844 });
   const press = (name: string) =>
     page.getByRole("button", { name, exact: true }).click({ timeout: 14000 });
@@ -280,6 +281,7 @@ test("a larger family home keeps extra sections after reload and a subsequent ed
   await expect(sections).toHaveValue("2");
   await expect(page.getByText(/Left · Dining room/)).toBeVisible();
   await press("Keep changes");
+  await expect(page.getByLabel("Add a room", {exact:true})).toBeVisible();
   await page.reload();
   await sections.selectOption("2");
   await expect(page.getByText(/Left · Dining room/)).toBeVisible();

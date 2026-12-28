@@ -44,6 +44,9 @@ import { MarkerDialog } from "../MarkerDialog";
 import { HouseholdOptions } from "../HouseholdOptions";
 import { householdLabel } from "../../../lib/placement/household";
 import { featureName, featureFor, featureKinds, placeFeatures, rooftop, sectionPlan } from "../../../lib/placement/homeFeatures";
+import { ArrangePlan } from "./ArrangePlan";
+import type {Shift} from "../../../lib/placement/floorBoard";
+import {levelKey} from "../../../lib/placement/arrangement";
 import { groupLabels } from "../../../lib/placement/markers";
 import { sectionOf, sectionItems } from "../../../lib/placement/room";
 import { MemoryPanel } from "../../memories/MemoryPanel";
@@ -211,9 +214,13 @@ function Editor({
       : null;
   const supportsHouse = local || room?.homeVersion === 1;
   const baseHome = floor?.asset === "floor" ? floor.home : undefined;
-  const home = baseHome ? sectionPlan(baseHome,section) : undefined;
+  const canonical = baseHome ? sectionPlan(baseHome,section) : undefined;
+  const positions = floor?.asset==="floor" ? floor.arrangement : undefined;
+  const lower = positions?.[levelKey(section,false)], higher=positions?.[levelKey(section,true)];
   const markers=objects.filter(o=>o.asset==="marker");
-  const features = simple && home ? placeFeatures(home,markers) : undefined;
+  const features = canonical ? placeFeatures(canonical,markers,lower,higher) : undefined;
+  const home = features?.display;
+  const arranged = !!(features && positions && (higher || lower));
   const roof = roofSelected ? features?.roof : undefined;
   const upstairs = !!(!roof && simple && upper && home?.upper);
   const level = upstairs && home ? {...home,...home.upper} : home;
@@ -257,6 +264,17 @@ function Editor({
       select(value);
       warn(null);
     }
+  }
+  function rearrangePlan(shift:Shift) {
+    if (!editable || !room || pending || busy || stale) return;
+    const start = edit?.type === "arrange" ? edit.start : edit;
+    const edits = edit?.type === "arrange" ? edit.edits : [];
+    const next:Edit = {type:"arrange",start,edits:[...edits,{shift,section,upper:upstairs}]};
+    const updated=proposeScene(room,next);
+    if(!updated && !previewLayout(room.objects,next)){warn("fit");return;}
+    stage(updated);
+    setSaved(false);
+    warn(null);
   }
   function previewMarker(label: string) {
     setNaming(false);
@@ -367,6 +385,7 @@ function Editor({
     }
   }
   const summary =
+    edit?.type === "arrange" ? t("Rearranged floor plan","बदला हुआ नक्शा") + " · " + edit.edits.length :
     edit?.type === "opening"
       ? (portals.find((p) => p[0] === edit.kind)?.[1] ??
         t("Close opening", "दीवार बंद करें"))
@@ -468,15 +487,16 @@ function Editor({
       >
         <Walk
           guided={guided}
+          section={section}
           onRoof={!!roof}
           scene={objects.length ? objects : place(["floor"])}
-          home={home ?? (guided ? emptyHome : defaultHome)}
+          home={canonical ?? (guided ? emptyHome : defaultHome)}
           hi={hi}
           initialDraft={home ? null : guided ? emptyHome : defaultHome}
           live={false}
           temporary={false}
           exit={() => tour(null)}
-          readOnly={!!roof || section>0 || (locked && !editingPlan) || !editable}
+          readOnly={arranged || !!roof || section>0 || (locked && !editingPlan) || !editable}
           canUndo={false}
           undo={() => {}}
           commit={(next) => {
@@ -554,7 +574,7 @@ function Editor({
         </section>
       ) : (
         <>
-          <section className={styles.view}>
+          <section className={styles.view} data-arrange={guidedMap && !roof}>
             {!items.length ? (
               <div className={styles.introduction} data-city={simple && backdrop === "city"}>
                 <Image
@@ -583,11 +603,12 @@ function Editor({
               </div>
             ) : (
               <World
-                paused={showingPlan && !guidedMap}
+                paused={showingPlan && !roof}
                 overhead={guidedMap}
                 upstairs={upstairs}
-                items={roof ? [roof.item] : features ? features.project(upstairs && floor ? [floor] : objects,upstairs) : objects}
-                features={showing}
+                arrangement={upstairs?higher:lower}
+                items={roof ? [roof.item] : simple && features ? features.project(upstairs && floor ? [floor] : objects,upstairs) : objects}
+                features={simple ? showing : []}
                 reset={reset}
                 selectedObjectId={selected?.id ?? null}
                 onSelect={key => {
@@ -606,6 +627,7 @@ function Editor({
                 previewIds={changed.map((o) => o.id)}
               />
             )}
+            {guidedMap && !roof && <ArrangePlan key={section + (upstairs ? "u":"g")} layout={layout} section={section} upper={upstairs} locked={!editable || !!pending || stale || busy} submit={rearrangePlan} />}
             {showingPlan && !guidedMap && (
               <Plan
                 items={items}
@@ -622,7 +644,7 @@ function Editor({
                 }}
               />
             )}
-            {!!floor && (!simple || locked) && (editable || map) && (
+            {!!floor && !roof && (editable || map || simple) && (
               <div className={styles.toggle}>
                 <button aria-pressed={!map} onClick={() => toggle(false)}>
                   <Box size={17} />
@@ -713,7 +735,7 @@ function Editor({
                 {roomChoices.filter(kind => !rooftop(kind) || (!features?.roof || (features.roof.kind==="terrace" && kind==="clothesline"))).map(kind=><option key={kind} value={kind}>{featureName({kind,upper:upstairs && !rooftop(kind)},hi)}</option>)}
               </select>
             </label>}
-            {current?.edit.type === "house" && !roof && section === 0 && (
+            {current?.edit.type === "house" && !roof && !arranged && section === 0 && (
               <small>
                 {t("Choose Build house inside the walk to adjust rooms before approval.", "झलक में घर बनाएँ चुनकर कमरे बदलें।")}
               </small>

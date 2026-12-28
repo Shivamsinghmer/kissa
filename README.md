@@ -1,5 +1,7 @@
 # Kissa
 
+In a family home, open **Floor plan** to move individual pieces or drag a room name to swap rooms. Check the result in 3D before keeping it. [See the controls and limits](GUIDED-HOMES.md#rearrange-a-floor).
+
 ## Build your family home
 
 [Sign in](https://kissa-sage.vercel.app/login), choose a language and create a place. Choose **Village** or **City**. Try this fictional description in the private editor.

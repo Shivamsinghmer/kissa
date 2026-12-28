@@ -1,3 +1,4 @@
+import type {Level} from "../../lib/placement/arrangement";
 import { MathUtils } from "three";
 import { useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "./useReducedMotion";
@@ -10,6 +11,7 @@ import { MemoryMarker } from "./MemoryMarker";
 
 type Props = {
   side?: Feature["side"];
+  layout?: Level;
   kind: Feature["kind"];
   active?: boolean;
 };
@@ -33,7 +35,7 @@ function Finished({ kind, active }: Props) {
   return <primitive object={model} dispose={null} />;
 }
 
-export function HomeFeature({ kind, active, side }: Props) {
+export function HomeFeature({ kind, active, side, layout }: Props) {
   if (side && (kind === "living" || kind === "kitchen" || kind === "bedroom")) {
     const [x, z] = centers[side];
     const pieces = furnished(
@@ -45,7 +47,7 @@ export function HomeFeature({ kind, active, side }: Props) {
         back: "none",
         [side]: kind,
       },
-      place(["floor"]),
+      place(["floor"]), layout,
     );
     return (
       <group position={[-x, 0, -z + (side === "back" ? 1 : 2)]}>

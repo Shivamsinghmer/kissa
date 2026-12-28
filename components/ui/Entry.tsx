@@ -814,7 +814,7 @@ function CreateForm() {
                 readOnly={busy || speaking}
                 onChange={(e) => {
                   const next = e.target.value;
-                  if (!next.trim()) setSpokenLanguage(undefined);
+                  setSpokenLanguage(undefined);
                   edit(next);
                 }}
                 placeholder={t.hint}

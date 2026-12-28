@@ -1,3 +1,4 @@
+import { destination, levelKey } from "./arrangement";
 import { furnished, upperItems, rooms } from "./home";
 import { interiors } from "./interiors";
 import { isOpening, isKitchen, type Layout } from "./room";
@@ -48,14 +49,15 @@ export function familyTargets(
       | "right"
       | "back";
     const wing = (upper ? home.upper! : home)[side];
+    const shown = destination(floor.arrangement?.[levelKey(0,upper)],side);
     const direction =
       locale === "en"
-        ? side
+        ? shown
         : {
             left: t("Left", "बाएँ"),
             right: t("Right", "दाएँ"),
             back: t("Back", "पीछे"),
-          }[side];
+          }[shown];
     targets.push({
       id: floor.id.replaceAll("-", "") + "-" + part.id,
       walkId: part.id,

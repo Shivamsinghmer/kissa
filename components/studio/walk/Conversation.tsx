@@ -7,6 +7,7 @@ import { interiors } from "../../../lib/placement/interiors";
 import { followUp } from "./guide";
 import { accessToken } from "../../../lib/client/kissa";
 import type { Language } from "../../../lib/languages";
+import notices from "../../../messages/studio/walkNotice.json";
 import { Voice } from "./Voice";
 import ui from "./walk.module.css";
 
@@ -384,7 +385,7 @@ export function Conversation({
                   ? "आवाज़ और बातचीत Sarvam को भेजी जाती हैं।"
                   : "Recording sends audio to Sarvam. Sending shares this conversation with Sarvam."
                 : family
-                  ? hi ? "जवाब इस सैर तक रहेगा। सहेजने के लिए यादें खोलें।" : "Replies last for this walk. Open memories to save a story."
+                  ? hi ? "जवाब इस सैर तक रहेगा। सहेजने के लिए यादें खोलें।" : notices[lang as keyof typeof notices] ?? "Replies last for this walk. Open memories to save a story."
                 : hi
                   ? "डेमो के सवाल · बातें केवल इस सैर तक।"
                   : "Guided demo · replies last only for this walk."}

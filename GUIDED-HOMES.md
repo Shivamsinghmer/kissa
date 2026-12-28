@@ -22,6 +22,21 @@ This release combines [family entry](team/ANSHIKA.md) and [private home editing]
 3. Check the clothesline, switch to the upper floor and confirm the bedroom is still there. Keep the changes and reopen the place. Choose **Rooftop** again to walk on the terrace.
 4. Add more bedrooms than fit on one floor. Change **Home section** to visit them. Select the desired floor before adding a room.
 
+## Rearrange a floor
+
+1. Open a saved family home or a description preview. Choose a section, then **Ground floor** or **Upper floor**. Choose **Floor plan** above the 3D view.
+2. Drag a loose courtyard object or a separate piece of bedroom, kitchen or sitting-room furniture. Move the pointer or finger until the preview is valid and release. An invalid drop leaves the last accepted position unchanged. The selector, zoom and 25 cm arrow buttons also work without dragging.
+3. Drag the room name above its walls onto another wing to swap rooms, or onto an empty wing to move. The selector also offers destination buttons. Only rooms on the same floor of the current section can swap. A side room and the wider back room use different furniture layouts. Kissa remembers separate adjustments for each shape.
+4. Switch back to **3D** or walk through the preview. Discard it to leave the saved home alone. In a shared room choose **Show my family**, review it, then **Yes, keep this**. In browser-only mode choose **Keep changes**. All moves in the preview share one undo step.
+
+The bed keeps its story when its bedroom moves. Furniture stays inside its own room. Some furnished sets, such as the bathroom and storeroom, are single models. Move those rooms by their names. Individual fittings, exterior landmarks and the roof are fixed. The independent public demo retains its own controls.
+
+## Corrections from review
+
+- Repeated room and object requests accumulate within one description. Zero radios adds none. A named room can request an empty wing. Existing occupants keep their place.
+- A successful provider response can clear inferred positions. A rooftop no longer replaces successful provider actions. A description cannot remove an upper floor required by a saved room in the walk editor.
+- Replacing a dictated place name clears the earlier language hint. Punjabi dictation instructions, the family walk notice, story-dialog focus and plain terrace walking were corrected. The four-marker label is scoped to the standalone studio.
+
 ## Boundaries and release checks
 
 - A section contains up to three wings per living floor, a ground and optional upper floor. A roof is an outdoor space. Extra sections share the saved home and its history. A furnished extra room is one memory target. Duplicate props can use miniature models. Identical names share one count label in the guided view. Selecting a piece shows its position in the group and keeps its own memory target.

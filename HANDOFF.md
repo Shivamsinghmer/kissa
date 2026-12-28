@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 28 · Day 4
 
+## Floor plan update · PR #68
+
+[Controls and boundaries](GUIDED-HOMES.md#rearrange-a-floor) cover loose pieces, individual furniture and whole rooms. Both migrations 12 and 13 are on the shared database. Do not replay them. Check [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68) for final checks, deployment and temporary-account cleanup. Existing volunteer and team checks remain separate.
+
 ## Guided homes release
 
 [Release notes](GUIDED-HOMES.md) cover the combined family entry and guided home branches on top of #67. Migration 12 is already on the shared database. Do not replay it. Follow the [release checks](TESTING.md#guided-family-homes) and consult the release PR for CI and production verification. Earlier checkpoints below describe previous builds.

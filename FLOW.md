@@ -1,5 +1,9 @@
 # End-to-end flow
 
+## Rearranging a saved home
+
+Select a section and floor → **Floor plan** → drag a piece or room name, or choose it from the list and use the buttons → inspect in **3D** → discard or confirm the proposal. [Full instructions](GUIDED-HOMES.md#rearrange-a-floor) cover touch, zoom and undo.
+
 ## Guided private homes
 
 1. Choose an interface language on entry. Confirm a name by typing or reviewing optional dictation. If joining by invitation, stay in the original tab for email code entry and explicitly join.

@@ -111,6 +111,7 @@ const roomWords =
 type Details = {
   actions: Scene;
   copies?: Scene;
+  copyPositions?: (Position | undefined)[];
   plan: Home | null;
   positions?: Position[];
   tooLarge?: boolean;
@@ -213,6 +214,7 @@ function parseDetails(input: string, base: Home): Details {
   }
   const actions: Scene = [];
   const copies: Scene = [];
+  const copyPositions: (Position | undefined)[] = [];
   const positions: Position[] = [];
   const add = (a: Scene[number]) => {
     if (!actions.includes(a)) actions.push(a);
@@ -259,39 +261,39 @@ function parseDetails(input: string, base: Home): Details {
         part,
       )
     )
-      remember({ kind: "dining", upper: upstairs });
+      remember({ kind: "dining", upper: upstairs, ...(side ? {side} : {}) });
     if (
       /\b(?:study(?: room)?|home office|reading room)\b|पढ़ाई का कमरा|अध्ययन कक्ष/.test(
         part,
       )
     )
-      remember({ kind: "study", upper: upstairs });
+      remember({ kind: "study", upper: upstairs, ...(side ? {side} : {}) });
     if (
       /\b(?:(?:pooja|puja)(?!\s+thali)|mandir|prayer room|temple)\b|पूजा घर|पूजाघर|मंदिर/.test(
         part,
       )
     )
-      remember({ kind: "puja", upper: upstairs });
+      remember({ kind: "puja", upper: upstairs, ...(side ? {side} : {}) });
     if (
       !(drying && terrace && !/wash area|washing machine|laundry room/.test(part)) && /\b(?:laundry|wash area|utility room|washing (?:area|machine))\b|धुलाई|वॉशिंग मशीन|कपड़े धोने की जगह/.test(
         part,
       )
     )
-      remember({ kind: "laundry", upper: upstairs });
+      remember({ kind: "laundry", upper: upstairs, ...(side ? {side} : {}) });
     if (/\b(?:toilet|wc|latrine)\b|शौचालय/.test(part))
-      remember({ kind: "toilet", upper: upstairs });
+      remember({ kind: "toilet", upper: upstairs, ...(side ? {side} : {}) });
     if (
       /\b(?:bath[ -]?room|wash[ -]?room|bath)\b|बाथरूम|स्नानघर|गुसलखाना/.test(
         part,
       )
     )
-      remember({ kind: "bathroom", upper: upstairs });
+      remember({ kind: "bathroom", upper: upstairs, ...(side ? {side} : {}) });
     if (
       /\b(?:store|storage)[ -]?room\b|स्टोर\s*रूम|भंडार\s*(?:कक्ष|घर)/.test(
         part,
       )
     )
-      remember({ kind: "storeroom", upper: upstairs });
+      remember({ kind: "storeroom", upper: upstairs, ...(side ? {side} : {}) });
     const nouns = part.replace(
       /\b(?:as well|well[ -](?:lit|ventilated|kept|built|maintained|stocked|furnished|designed|known|decorated|organised|organized))\b/g,
       "",
@@ -356,32 +358,42 @@ function parseDetails(input: string, base: Home): Details {
       const requested = howMany(
         otherObjects.slice(0, otherObjects.search(pattern)),
       );
+      if (requested === 0) continue;
       if (requested + copies.length > batchSize) {
         tooLarge = true;
         continue;
       }
-      for (let i = asset === "charpai" ? 2 : 1; i < requested; i++)
-        copies.push(asset);
-      const double = asset === "charpai" && (two.test(part) || requested >= 2);
       const second = asset === "charpai" && /\bsecond\b|दूसरी/.test(part);
-      add(asset);
-      if ((double || second) && actions.filter((a) => a === asset).length < 2)
-        actions.push(asset);
-      if (!x && !z) continue;
-      positions.push({ asset, x, z, index: second ? 2 : 1 });
-      if (double) positions.push({ asset, x, z, index: 2 });
+      const count = asset === "charpai" && (second || two.test(part)) ? Math.max(2, requested) : requested;
+      const existing = actions.filter(a => a===asset).length;
+      // A numbered reference targets an existing bed. A repeated noun in a
+      // separate clause requests another instance with its own position.
+      for (let i = second ? 0 : existing; i < (second ? count : existing + count); i++) {
+        if (i < (asset === "charpai" ? 2 : 1)) {
+          if(i >= existing) actions.push(asset);
+          if ((x || z) && (!second || i === 1)) positions.push({asset,x,z,index:i===1?2:1});
+        } else {
+          copies.push(asset);
+          copyPositions.push(x || z ? {asset,x,z} : undefined);
+        }
+      }
     }
   }
   // Explicit locations take priority over suggestions for unassigned rooms.
+  const totals = new Map<string,number>();
   for (const { upper, room, side, count, wide } of requests.sort(
     (a, b) =>
       Number(!!b.side) - Number(!!a.side) || Number(b.wide) - Number(a.wide),
   )) {
     const level = upper ? plan.upper! : plan;
+    if (!count) continue;
     if (side) level[side] = room;
+    const key = (upper ? "up-" : "down-") + room;
+    const total = (totals.get(key) ?? 0) + count;
+    totals.set(key,total);
     for (
-      let n = wings.filter((w) => level[w] === room).length;
-      n < count;
+      let n = wings.filter((w) => level[w] === room).length + features.filter(f => f.upper === upper && f.kind === room).length;
+      n < total;
       n++
     ) {
       const free =
@@ -418,6 +430,7 @@ function parseDetails(input: string, base: Home): Details {
     plan: meta || roomsChanged || !samePlan(plan, base) ? plan : null,
     ...(positions.length ? { positions } : {}),
     ...(copies.length ? { copies } : {}),
+    ...(copyPositions.some(Boolean) ? {copyPositions} : {}),
     ...(tooLarge || found.length + features.length + copies.length > batchSize
       ? { tooLarge: true }
       : {}),

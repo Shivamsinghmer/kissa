@@ -1,5 +1,9 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Floor plan editing · Dec 28
+
+[ArrangePlan](../components/studio/room/ArrangePlan.tsx), [floorBoard](../lib/placement/floorBoard.ts), the layout contract, RoomEditor, 3D walk, family targets and [migration 13](../supabase/README.md#floor-arrangement) now carry each move across views. Local evidence includes 254 unit tests, a production build, the drag and touch case, isolated SQL suites and the shared rollback trial. The original 106-case GitHub run timed out on the large home. Check the three replacement shards and the live save, reload and cleanup record on [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68). The fixed sets and shape changes are documented in [the guide](../GUIDED-HOMES.md#rearrange-a-floor). Outreach remains queued in TASKS.md.
+
 ## Repeated labels in the guided home
 
 The editor and walk now use `markerCaptions` to show one count on repeated pieces. Selecting a copy moves the label to that piece. The description and review summaries group identical text. The 250 unit tests include the count and selection case. Check the repeated bucket example on the deployed client. X draft — “Twelve buckets used to give us twelve overlapping labels. Now one count follows the bucket you pick.” Evidence is the fictional local preview and placement test. Unsent. Sarvam social and project forms await approval.

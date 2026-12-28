@@ -167,13 +167,13 @@ export function FamilyPlan({
           throw Error();
         if (privateEditor) {
           plan = null;
-          if (result.positions?.length)
+          if (result.positions !== undefined)
             positions = positionsSchema.parse(result.positions);
         }
         actions = schema.parse(result.actions);
         // Roof markers are outside the provider's room schema. Keep a
         // concrete local match even if the provider asks which wing to use.
-        if (details && features.some(f => rooftop(f.kind))) {
+        if (result.clarification && details && features.some(f => rooftop(f.kind))) {
           plan = details.plan;
           actions = details.actions;
           positions = details.positions ?? [];
@@ -222,7 +222,7 @@ export function FamilyPlan({
         ...newFeatures.map((f) => featureName(f, hi)),
         ...copies.map((a) => (hi ? catalogue[a].hi : catalogue[a].en)),
         ...models.map((key) => householdLabel("household:" + key, hi)!),
-      ].map((label) => ({ id: crypto.randomUUID(), label }));
+      ].map((label, i) => ({ id: crypto.randomUUID(), label, side: newFeatures[i]?.side, location: details?.copyPositions?.[i-newFeatures.length] }));
       const arranged = houses && (positions.length > 0 || markers.length > 0);
       if (
         privateEditor &&

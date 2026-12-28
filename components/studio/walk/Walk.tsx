@@ -21,6 +21,7 @@ import { District } from "../../scene/District";
 import { Model } from "../../../app/world";
 import { markerCaptions, type DemoItem } from "../../../lib/placement/markers";
 import { HomeFeature } from "../../scene/HomeFeature";
+import { levelKey, origin } from "../../../lib/placement/arrangement";
 import { featureName, placeFeatures } from "../../../lib/placement/homeFeatures";
 import { MemoryMarker } from "../../scene/MemoryMarker";
 import {
@@ -64,6 +65,7 @@ export default function Walk({
   initialDraft,
   guided = false,
   onRoof = false,
+  section = 0,
   family,
   readOnly,
   commit,
@@ -77,6 +79,7 @@ export default function Walk({
   initialDraft: Home | null;
   guided?: boolean;
   onRoof?: boolean;
+  section?: number;
   family?: (id: string, reply?: string) => void;
   readOnly?: boolean;
   scene: DemoItem[];
@@ -103,14 +106,17 @@ export default function Walk({
   const [floor, setFloor] = useState(false);
   const [editFloor, setEditFloor] = useState(!!initialDraft?.upper);
   const upstairs = !!plan.upper && (draft ? editFloor : floor);
-  const level = upstairs && plan.upper ? plan.upper : plan;
-  const features=useMemo(()=>placeFeatures(plan,guided ? scene.filter(o=>o.asset==="marker") : []),[plan,scene,guided]);
+  const base = scene.find(o=>o.asset==="floor");
+  const arrangement = base?.asset==="floor" ? base.arrangement : undefined;
+  const lower=arrangement?.[levelKey(section,false)], higher=arrangement?.[levelKey(section,true)];
+  const features=useMemo(()=>placeFeatures(plan,guided ? scene.filter(o=>o.asset==="marker") : [],lower,higher),[plan,scene,guided,lower,higher]);
+  const level=upstairs && features.display.upper ? features.display.upper : features.display;
   const floorFeatures=features.onLevel(upstairs);
   const ground = useMemo(
-    () => [...furnished(plan, features.project(scene,false)), ...vendors],
-    [plan, scene,features],
+    () => [...furnished(features.display, features.project(scene,false),lower), ...vendors],
+    [scene,features,lower],
   );
-  const upper = useMemo(() => [...upperItems(plan), ...features.project([],true)], [plan,features]);
+  const upper = useMemo(() => [...upperItems(features.display,higher), ...features.project([],true)], [features,higher]);
   const roof = onRoof && features.roof;
   const items = roof ? [roof.item] : upstairs ? upper : ground;
   const visible = roof || overhead ? items : [...ground, ...upper];
@@ -136,7 +142,7 @@ export default function Walk({
     if ("name" in o) return o.name[hi ? 1 : 0];
     const wing = wings.find(
       (side) =>
-        o.id.startsWith((upstairs ? "upper-" : "") + side + "-") &&
+        o.id.startsWith((upstairs ? "upper-" : "") + origin(upstairs?higher:lower,side) + "-") &&
         o.id.includes("-" + level[side] + "-"),
     );
     const title =
@@ -334,7 +340,7 @@ export default function Walk({
                     if (!keys.current.drag && !draft && !active) walk(o, o);
                   }}
                 >
-                  {feature ? <HomeFeature side={feature.side} kind={feature.kind} active={acting}/> : o.asset === "marker" ? (
+                  {feature ? <HomeFeature layout={onUpper?higher:lower} side={feature.side} kind={feature.kind} active={acting}/> : o.asset === "marker" ? (
                     <MemoryMarker label={o.label} caption={captions ? captions.get(o.id) ?? null : o.label} />
                   ) : "name" in o ? (
                     <Neighbor

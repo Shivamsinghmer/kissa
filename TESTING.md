@@ -1,5 +1,9 @@
 # Verification
 
+## Floor plan checks
+
+Run `npm run verify` for the full local suite. GitHub runs unit tests and a production build on each of three machines. Each runs one Playwright shard with one browser worker. All shards must pass. The [drag test](e2e/arrange.spec.ts) checks a blocked move, a bed, a whole-room swap, a touch drag at 390 px, both floors, saving, reloading and undo. Touch emulation is separate from hardware testing. [Database evidence](supabase/README.md#floor-arrangement) covers shared approval. After deployment, verify the same bed on reload in a fictional home and remove the test records.
+
 ## Guided family homes
 
 PR [#68](https://github.com/Shivamsinghmer/kissa/pull/68) combines both UX branches. The local production build passed. The unit suite passed 250 tests including the last change to group identical labels without losing selection. Four guided Chrome journeys passed, including a saved rooftop clothesline, intact upstairs rooms after reload and the roof walk. The wider local pass exposed an old assumption that a new home opens in manual mode. The corrected two-tab test opens manual editing explicitly and checks guided approval after reload. It passed with the interrupted write, unchanged revision, retry and undo assertions. See the PR for the full CI result.

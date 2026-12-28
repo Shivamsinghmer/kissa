@@ -1,3 +1,4 @@
+import { destination, displayLevel, type Level } from "./arrangement";
 import { centers, type Home } from "./home";
 import type { DemoItem, NamedMarker } from "./markers";
 
@@ -59,7 +60,7 @@ export function sectionPlan(home: Home, section: number): Home {
   };
 }
 
-export function placeFeatures(home: Home, markers: NamedMarker[]) {
+export function placeFeatures(home: Home, markers: NamedMarker[], ground?:Level, upperLevel?:Level) {
   // Occupancy for walls and navigation only. Never serialize this copy or
   // use it to generate furniture or create additional memory IDs.
   const shell: Home = {
@@ -106,10 +107,11 @@ export function placeFeatures(home: Home, markers: NamedMarker[]) {
       continue;
     }
     level[side] = "living";
-    const [x, z] = centers[side];
+    const target=destination(feature.upper ? upperLevel : ground,side);
+    const [x, z] = centers[target];
     item.x = x;
-    item.z = z - (side === "back" ? 1 : feature.kind === "dining" ? 1.55 : 2);
-    placed.set(item.id, { ...feature, item, side });
+    item.z = z - (target === "back" ? 1 : feature.kind === "dining" ? 1.55 : 2);
+    placed.set(item.id, { ...feature, item, side: target });
   }
   const all = Array.from(placed.values());
   const roof = all.find(entry => entry.kind === "clothesline") ?? all.find(entry => entry.kind === "terrace");
@@ -122,5 +124,10 @@ export function placeFeatures(home: Home, markers: NamedMarker[]) {
       ...onLevel(upper).map((entry) => entry.item),
     ];
   }
-  return { roof, shell, placed, onLevel, project, missing };
+  function display(plan:Home) {
+    const copy=displayLevel(plan,ground);
+    if(plan.upper) copy.upper=displayLevel(plan.upper,upperLevel);
+    return copy;
+  }
+  return { roof, shell:display(shell), display:display(home), placed, onLevel, project, missing };
 }

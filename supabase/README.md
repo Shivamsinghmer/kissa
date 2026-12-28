@@ -1,6 +1,6 @@
 # Kissa database: migrations, environment and rollback
 
-The shared Kissa project has 12 verified migrations as of Dec 28. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
+The shared Kissa project has 13 verified migrations as of Dec 28. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
 
 ## Migration order
 
@@ -20,6 +20,13 @@ For an empty development project, apply these files in timestamp order.
 | 10 | `202612270100_named_markers.sql` | Named markers with stable object identity. |
 | 11 | `202612280100_family_homes.sql` | Shared family layouts and object targets across rooms and floors. |
 | 12 | [`202612280200_home_sections.sql`](migrations/202612280200_home_sections.sql) | Replace the editor and geometry functions to allow additional rooms and objects in separate sections. |
+| 13 | [`202612280300_floor_arrangement.sql`](migrations/202612280300_floor_arrangement.sql) | Extend the existing editor function with room order and furniture coordinates. |
+
+### Floor arrangement
+
+Migration 13 was applied on Dec 28 after all seven SQL suites passed in isolation. A restorable encrypted snapshot, the original function and its permissions were checked. The [rollback trial](tests/floor_arrangement.sql) exercised a member approving another member’s room swap, the bed’s original story target, undo and invalid input. The trial was rolled back. All eight stored layouts and the function permissions were checked after committing the replacement. No rows needed conversion.
+
+Before rolling back, check current layouts, history and pending proposals for `arrangement`. The old validator cannot write those layouts. Preserve a verified backup and prefer a forward fix if any have been saved.
 
 ### Larger homes
 

@@ -1,3 +1,4 @@
+import { origin, pieceKey, type Level } from "./arrangement";
 import { interiors, type InteriorAsset, type Furniture } from "./interiors";
 import { firstFloor, type Home, type Room } from "./homeSchema";
 export * from "./homeSchema";
@@ -142,7 +143,7 @@ const layouts: Record<Exclude<Room, "none">, { side: Layout; back: Layout }> = {
     ],
   },
 };
-export function furnished(home: Home, scene: DemoItem[]) {
+export function furnished(home: Home, scene: DemoItem[], level?: Level) {
   const items: (DemoItem | Furniture)[] = scene.length
     ? scene.slice()
     : place([...assets, "charpai"]);
@@ -151,14 +152,16 @@ export function furnished(home: Home, scene: DemoItem[]) {
     const room = home[side];
     if (room === "none") continue;
     const [x, z] = centers[side];
+    const source = origin(level,side);
     const layout = layouts[room][side === "back" ? "back" : "side"];
     layout.forEach(([asset, dx, dz, reverse], i) => {
       // Preserve the original wing IDs for the first landmark in each room.
-      const suffix = i ? asset : side === "left" ? 3 : side === "right" ? 4 : 5;
+      const suffix = i ? asset : source === "left" ? 3 : source === "right" ? 4 : 5;
+      const pos = level?.pieces[pieceKey(level,side,room,asset)];
       const transform = {
-        id: `${side}-${room}-${suffix}`,
-        x: x + dx,
-        z: z + dz,
+        id: `${source}-${room}-${suffix}`,
+        x: x + (pos?.[0] ?? dx),
+        z: z + (pos?.[1] ?? dz),
         rotation: reverse ? Math.PI : 0,
       };
       if (asset === "matka" || asset === "radio")
@@ -174,9 +177,9 @@ export function furnished(home: Home, scene: DemoItem[]) {
   }
   return items;
 }
-export function upperItems(home: Home) {
+export function upperItems(home: Home, level?: Level) {
   if (!home.upper) return [];
-  return furnished({ ...home, ...home.upper }, place(["floor"]))
+  return furnished({ ...home, ...home.upper }, place(["floor"]),level)
     .filter((o) => o.asset !== "floor")
     .map((o) => ({ ...o, id: "upper-" + o.id }));
 }

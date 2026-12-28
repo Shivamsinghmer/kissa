@@ -1,5 +1,11 @@
 # Kissa architecture · review draft 1
 
+## Floor arrangement contract
+
+[Migration 13](supabase/README.md#floor-arrangement) accepts an optional `arrangement` on a floor with a home. Each section and storey has a permutation of original wings and offsets keyed by source wing, room, footprint and asset. The [board](lib/placement/floorBoard.ts) checks room bounds, doors and collisions. SQL validates the shape, key formats, coordinate bounds and grid. The original plan and object IDs remain the source of story identity. The editor, walk and memory targets derive the displayed positions from that plan. Missing arrangements retain the original positions.
+
+A sequence of local moves replays on the original draft and is submitted as one layout through the existing membership, revision, approval and undo path. The public studio uses its existing scene contract.
+
 ## Family home revision contract
 
 ```mermaid

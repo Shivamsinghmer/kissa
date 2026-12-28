@@ -1,3 +1,4 @@
+import { floorBoard, rearrange, type Shift } from "./floorBoard";
 import { z } from "zod";
 import type { Position } from "./description";
 import { featureFor, placeFeatures, rooftop, sectionPlan } from "./homeFeatures";
@@ -27,8 +28,10 @@ export const dimension = (n: number) =>
 export const isKitchen = (o: Opening) =>
   o.asset === "door" && (o.kitchen === true || o.id.startsWith("kitchen-"));
 
-export type Edit =
-  | { type: "house"; home: Home; assets: Scene; positions?: Position[]; markers?: {id:string;label:string}[] }
+type Addition = {id:string; label:string; side?:"left"|"right"|"back"; location?:Position};
+export type Edit = SingleEdit | {type:"arrange"; start?:SingleEdit; edits: {section:number; upper:boolean; shift:Shift}[]};
+type SingleEdit =
+  | { type: "house"; home: Home; assets: Scene; positions?: Position[]; markers?: Addition[] }
   | { type: "marker"; id: string; label: string }
   | { type: "add"; assets: Scene }
   | { type: "resize"; width: number; depth: number }
@@ -176,7 +179,7 @@ function arrange(layout: Layout, requests: Position[]): Layout | null {
 
 // Fill one courtyard at a time. Check one new footprint against occupied
 // cells, rather than revalidating the entire saved house for every point.
-function appendMarkers(items:Layout, additions:{id:string;label:string}[]) {
+function appendMarkers(items:Layout, additions:Addition[]) {
   const floor=items.find(o=>o.asset==="floor");
   if(floor?.asset!=="floor")return null;
   const [w,,d]=floor.size;
@@ -223,7 +226,12 @@ function appendMarkers(items:Layout, additions:{id:string;label:string}[]) {
         const [a,b]=bounds(o);
         return Math.abs(o.x-x)>=a+.3-1e-6 || Math.abs(o.z-z)>=b+.3-1e-6;
       });
-      if(!clear(0,0)){
+      if(addition.location){
+        const {x,z}=addition.location;
+        marker.x = x==="left"? -.25*Math.round(w) : x==="right"? .25*Math.round(w) : 0;
+        marker.z = z==="back"? -.25*Math.round(d) : z==="front"? .25*Math.round(d) : 0;
+      }
+      if(!clear(marker.x,marker.z)){
         const columns=Math.floor((w-.8)*4)+1;
         const rows=Math.floor((d-.8)*4)+1;
         let index=sites.get(section)??0;
@@ -244,10 +252,33 @@ function appendMarkers(items:Layout, additions:{id:string;label:string}[]) {
       break;
     }
   }
-  return layoutSchema.safeParse(result).success?result:null;
+  // Resolve requested directions after allocation, when each marker's
+  // section and source wing are known. Never displace an occupied wing.
+  let placed:Layout=result;
+  for(const addition of additions){
+    if(!addition.side)continue;
+    const marker=result.find(m=>m.id===addition.id);
+    const feature=featureFor(addition.label);
+    if(marker?.asset!=="marker" || !feature)continue;
+    const section=marker.section??0;
+    const board=floorBoard(placed,section,feature.upper);
+    const from=board?.rooms.find(r=>r.feature?.item.id===addition.id)?.side;
+    if(from && !board?.rooms.find(r=>r.side===addition.side)?.occupied){
+      placed=rearrange(placed,section,feature.upper,{type:"wing",from,to:addition.side})??placed;
+    }
+  }
+  return layoutSchema.safeParse(placed).success?placed:null;
 }
 
 export function preview(items: Layout, edit: Edit): Layout | null {
+  if(edit.type==="arrange"){
+    let result=edit.start?preview(items,edit.start):items;
+    for(const {section,upper,shift} of edit.edits){
+      if(!result)return null;
+      result=shift.type==="loose" ? preview(result,{...shift,type:"move"}) : rearrange(result,section,upper,shift);
+    }
+    return result && layoutSchema.safeParse(result).success?result:null;
+  }
   let objects = solids(items);
   const ports = items.filter(isOpening);
   const floor = objects.find((o) => o.asset === "floor");
