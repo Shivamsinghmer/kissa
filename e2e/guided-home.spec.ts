@@ -31,7 +31,40 @@ test("a family member can build, find a memory and revisit it without manual edi
   await expect(page.getByText(/Allow access to speak/)).toBeVisible();
   await page.getByLabel("What do you remember?").fill("zzzzzz");
   await press("Show me a preview");
-  await expect(page.locator("aside").getByRole("alert")).toContainText("No matching");
+  await expect(page.locator("aside").getByRole("alert")).toContainText(
+    "No matching",
+  );
+  const intro = "We returned to this old house every summer. ".repeat(36);
+  const field = page.getByLabel("What do you remember?");
+  const first =
+    intro +
+    "Bedroom on the right. Upstairs there was a kitchen at the back and a sewing machine.";
+  await field.fill(first);
+  await expect(field).toHaveValue(first);
+  await press("Show me a preview");
+  await expect(
+    page.getByText("Right · Bedroom", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(/Upstairs · Back · Kitchen/)).toBeVisible();
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Sewing machine",
+  );
+  await press("Upper floor");
+  await expect(
+    page.getByRole("button", { name: "Upper floor" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await press("Floor plan");
+  await press("Ground floor");
+  await press("3D");
+  await press("Keep it as before");
+  await expect(field).toHaveValue(first);
+  await field.fill(intro + "Kitchen on the left. A radio in the front.");
+  await press("Show me a preview");
+  await expect(page.getByText("Left · Kitchen", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Upper floor" })).toHaveCount(
+    0,
+  );
+  await press("Keep it as before");
   await page.getByLabel("What do you remember?").fill("Bedroom on the right");
   await press("Show me a preview");
   await expect(page.getByText("Right · Bedroom")).toBeVisible();

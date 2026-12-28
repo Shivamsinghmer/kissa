@@ -618,3 +618,11 @@
 .room[data-guided="true"] header button[role="combobox"] bdi {
   position: static; clip-path: none; width: auto; line-height: 1.65; padding-block: .12em;
 }
+
+.mode { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:-7px; color:#604d3c; font-size:15px; }
+.mode bdi { font-variant-numeric:tabular-nums; }
+.compose textarea { field-sizing:content; max-height:32dvh; min-height:94px; }
+.room .levels { display:flex; gap:8px; flex-wrap:wrap; }
+.room .levels button { flex:1; min-height:44px; font-size:16px; }
+
+.room .compose p.detected { padding-inline-start:12px; border-inline-start:3px solid var(--green); color:var(--green); font-size:15px; }

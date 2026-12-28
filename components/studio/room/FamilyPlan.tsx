@@ -1,4 +1,6 @@
 "use client";
+import { catalogue } from "../../../lib/catalogue";
+import { wings, rooms } from "../../../lib/placement/home";
 import { roomText } from "../roomText";
 import { useApp } from "../../i18n/AppProviders";
 import {
@@ -12,6 +14,11 @@ import {
   homeSchema,
   type Home,
 } from "../../../lib/placement/home";
+import {
+  descriptionLimit,
+  positionsSchema,
+} from "../../../lib/placement/description";
+import { householdLabel } from "../../../lib/placement/household";
 import { fixture, schema, type Scene } from "../../../lib/scene";
 import { forgetPlan, studioPlan } from "../../../lib/placement/transfer";
 import type { Edit } from "../../../lib/placement/room";
@@ -32,12 +39,22 @@ export function FamilyPlan({
   first = false,
   draftRef,
   onSetting,
+  knownModels = [],
+  markerSlots = 0,
 }: {
+  knownModels?: string[];
+  markerSlots?: number;
   guided?: boolean;
   privateEditor?: boolean;
   first?: boolean;
   onSetting?: (setting: Home["setting"]) => void;
-  draftRef?: { current: { text: string; setting: Home["setting"] } | null };
+  draftRef?: {
+    current: {
+      text: string;
+      setting: Home["setting"];
+      consent?: boolean;
+    } | null;
+  };
   hi: boolean;
   live: boolean;
   home: Home;
@@ -51,12 +68,14 @@ export function FamilyPlan({
     () => draftRef?.current?.setting ?? home.setting,
   );
   const base = guided ? { ...home, setting } : home;
+  const [consent, allow] = useState(() => draftRef?.current?.consent ?? false);
   const [text, write] = useState(() => draftRef?.current?.text ?? "");
   useEffect(() => {
     onSetting?.(setting);
-    if (draftRef) draftRef.current = { text, setting };
-  }, [draftRef, setting, text, onSetting]);
-  const [consent, allow] = useState(false);
+    if (draftRef) draftRef.current = { text, setting, consent };
+  }, [draftRef, setting, text, onSetting, consent]);
+  const limit = privateEditor ? descriptionLimit : 500;
+  const overLimit = text.length > limit;
   const [busy, wait] = useState(false);
   const [speaking, speak] = useState(false);
   const [error, warn] = useState("");
@@ -74,16 +93,46 @@ export function FamilyPlan({
   );
   const example =
     "गाँव में बाईं ओर रसोई, दाईं ओर शयनकक्ष, आँगन में नीम और रेडियो था।";
+  const matched =
+    guided && !consent && !overLimit && text.trim()
+      ? localDescription(text, base, lang)
+      : null;
+  const recognised = matched
+    ? [
+        ...[matched.plan, matched.plan?.upper].flatMap((level, i) =>
+          level
+            ? wings.flatMap((side) => {
+                const room = level[side];
+                if (room === "none" || room === (i ? home.upper : home)?.[side])
+                  return [];
+                return [
+                  (i ? t("Upstairs", "ऊपर") + " · " : "") +
+                    t(rooms[room][0], rooms[room][1]),
+                ];
+              })
+            : [],
+        ),
+        ...matched.actions.map((a) => t(catalogue[a].en, catalogue[a].hi)),
+        ...(matched.households ?? [])
+          .filter((key) => !knownModels.includes(key))
+          .slice(0, markerSlots)
+          .map((key) => householdLabel("household:" + key, hi)),
+      ]
+    : [];
   async function describe() {
-    if (busy || !text.trim()) return;
+    if (busy || overLimit || !text.trim()) return;
     const job = new AbortController();
     task.current = job;
     wait(true);
     warn("");
     try {
-      let { actions, plan } = privateEditor
-        ? localDescription(text, base, lang)
-        : { actions: fixture(text), plan: describeHome(text, base) };
+      const details =
+        matched ?? (privateEditor ? localDescription(text, base, lang) : null);
+      let actions = details?.actions ?? fixture(text);
+      let plan = details ? details.plan : describeHome(text, base);
+      let positions = details?.positions ?? [];
+      let models =
+        details?.households?.filter((key) => !knownModels.includes(key)) ?? [];
       if (consent && (live || guided)) {
         const body = new FormData();
         body.set("text", text);
@@ -98,16 +147,31 @@ export function FamilyPlan({
         const result = await response.json();
         if (privateEditor && !result.clarification && result.engine !== "105b")
           throw Error();
-        if (privateEditor) plan = null;
+        if (privateEditor) {
+          plan = null;
+          if (result.positions?.length)
+            positions = positionsSchema.parse(result.positions);
+        }
         actions = schema.parse(result.actions);
         if (result.clarification) {
           plan = null;
           actions = [];
+          positions = [];
+          models = [];
         } else if (result.home) plan = homeSchema.strict().parse(result.home);
       }
       if (job.signal.aborted) return;
+      positions = positions.filter(
+        (p) => assets.includes(p.asset) || actions.includes(p.asset),
+      );
+      const markers = models.slice(0, markerSlots).map((key) => ({
+        id: crypto.randomUUID(),
+        label: householdLabel("household:" + key, hi)!,
+      }));
+      const arranged = houses && (positions.length > 0 || markers.length > 0);
       if (
         privateEditor &&
+        !arranged &&
         !addsDetail(assets, actions, base, houses ? plan : null)
       ) {
         if (
@@ -133,7 +197,7 @@ export function FamilyPlan({
         );
         return;
       }
-      if (!actions.length && !(houses && plan)) {
+      if (!actions.length && !arranged && !(houses && plan)) {
         warn(
           t(
             "What should we add? Name a piece or describe one side of the house.",
@@ -144,7 +208,13 @@ export function FamilyPlan({
       }
       preview(
         houses
-          ? { type: "house", home: plan ?? base, assets: actions }
+          ? {
+              type: "house",
+              home: plan ?? base,
+              assets: actions,
+              positions,
+              markers,
+            }
           : { type: "add", assets: actions },
       );
     } catch {
@@ -217,7 +287,7 @@ export function FamilyPlan({
                     </button>
                   ))}
                 </div>
-                {first && (
+                {first && !text && (
                   <p>
                     {t(
                       "Start with one detail. Try “The kitchen was on the left.”",
@@ -232,7 +302,7 @@ export function FamilyPlan({
               <textarea
                 dir="auto"
                 value={text}
-                maxLength={500}
+                maxLength={privateEditor ? undefined : 500}
                 disabled={busy || speaking}
                 placeholder={t(
                   "We had a neem tree…",
@@ -244,6 +314,21 @@ export function FamilyPlan({
                 }}
               />
             </label>
+            <div className={s.mode}>
+              <span>
+                {consent
+                  ? "Sarvam 105B"
+                  : t("This browser only", "सिर्फ़ इस ब्राउज़र में")}
+              </span>
+              <bdi role={overLimit ? "alert" : undefined} dir="ltr">
+                {text.length} / {limit}
+              </bdi>
+            </div>
+            {recognised.length > 0 && (
+              <p className={s.detected}>
+                {t("Preview", "झलक")} · {recognised.join(" · ")}
+              </p>
+            )}
             <div className={s.speak}>
               <Voice
                 hi={hi}
@@ -255,10 +340,7 @@ export function FamilyPlan({
                 onActive={speak}
                 onText={(value) => {
                   write((previous) =>
-                    [previous.trim(), value.trim()]
-                      .filter(Boolean)
-                      .join(" ")
-                      .slice(0, 500),
+                    [previous.trim(), value.trim()].filter(Boolean).join(" "),
                   );
                   warn("");
                 }}
@@ -283,6 +365,7 @@ export function FamilyPlan({
               className={s.primary}
               disabled={
                 busy ||
+                overLimit ||
                 speaking ||
                 (!text.trim() && (!houses || first || setting === home.setting))
               }
@@ -311,11 +394,16 @@ export function FamilyPlan({
                 : example
             }
             dir="auto"
-            maxLength={500}
+            maxLength={privateEditor ? undefined : 500}
             value={text}
             disabled={busy || speaking}
             onChange={(e) => write(e.target.value)}
           />
+          {privateEditor && (
+            <bdi role={overLimit ? "alert" : undefined} dir="ltr">
+              {text.length} / {limit}
+            </bdi>
+          )}
           {!privateEditor && (
             <button disabled={busy || speaking} onClick={() => write(example)}>
               {t("Try a Hindi example", "उदाहरण")}
@@ -359,7 +447,7 @@ export function FamilyPlan({
           )}
           <button
             className={s.primary}
-            disabled={!text.trim() || busy || speaking}
+            disabled={!text.trim() || overLimit || busy || speaking}
             onClick={describe}
           >
             {busy ? "…" : t("Preview description", "झलक बनाएँ")}

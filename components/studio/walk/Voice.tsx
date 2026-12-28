@@ -79,7 +79,7 @@ export function Voice({
       const { text, language, engine } = await res.json();
       if (typeof text !== "string" || !text.trim()) throw Error();
       if (!job.signal.aborted) {
-        onText(text.slice(0, 500), language, engine);
+        onText(guided ? text : text.slice(0, 500), language, engine);
         retry.current = null;
         set("idle");
       }

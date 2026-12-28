@@ -1,5 +1,15 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Long descriptions and distinct previews
+
+`FamilyPlan.tsx`, `Voice.tsx`, `lib/placement/description.ts` and the memory route now support 8,000 characters for private home descriptions. The counter shows overflow without cutting pasted text. Device matching shows recognised details while typing. Giving permission sends the description to Sarvam for interpretation. Discarding a draft keeps the text and setting for corrections within the same room.
+
+`guidedHome.ts` and `room.ts` interpret levels, repeated bedrooms, named household pieces and directions. A placement keeps other items and identities intact and must fit the layout. `RoomEditor.tsx` and `app/world.tsx` show the selected floor in 3D and overhead. The existing plan supports up to three wings per floor over two levels. Rooms use kitchen, sitting room and bedroom furnishings. Household models share the four marker slots. Complex or unrecognised requests can still map to the same plan.
+
+239 unit tests passed on the branch. The combined production build and both guided browser cases passed. Checked two fictional descriptions with identical openings over 1,000 characters. The final sentence swapped the kitchen and neem tree and changed the upper rooms. Reviewed four rendered views. Provider schema and forwarding checks use simulated responses. Next check free-form multilingual examples with the live model and consent. No actual family descriptions used.
+
+X draft — “Same opening, different ending. Our Kissa preview tests swapped the kitchen and neem tree and changed the upstairs rooms using only the end of a long description.” Unsent. Sarvam social claim awaits a public post. Project update awaits deployment and approval. No points claimed.
+
 ## Private editor access follow-up
 
 The local preview previously had Supabase credentials with shared layouts disabled. Verified the family layout function and authenticated grant, then enabled `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS=1` and `NEXT_PUBLIC_KISSA_REALTIME=1` in ignored local configuration and rebuilt. Both flags must be present at build and runtime for this configuration. No database changes. `components/studio/room/RoomEditor.tsx` now hides unavailable manual editing and offers reload for read-only views. Membership checks remain server-side.

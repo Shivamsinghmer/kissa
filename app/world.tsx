@@ -48,10 +48,12 @@ function Bed() {
 function Controls({
   reset,
   focus,
+  overhead,
   scale,
 }: {
   reset: number;
   focus?: DemoItem;
+  overhead: boolean;
   scale: number;
 }) {
   const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
@@ -79,19 +81,20 @@ function Controls({
         .multiplyScalar(span * 2.48)
         .add(orbit.target);
     } else {
-      orbit.target.set(0, 0, 0);
+      orbit.target.set(0, 0, overhead ? -1.8 : 0);
       camera.position
-        .set(9, 9, 13)
+        .set(overhead ? 0 : 9, overhead ? 17 : 9, overhead ? .01 : 13)
         .multiplyScalar(scale * Math.max(1, 0.94 * ratio));
     }
     camera.lookAt(orbit.target);
     orbit.update();
-  }, [camera, focus, reset, size.width, size.height, scale]);
+  }, [camera, focus, reset, size.width, size.height, scale, overhead]);
   return (
     <OrbitControls
       ref={controls}
       makeDefault
       enablePan={false}
+      enableRotate={!overhead}
       minDistance={0.65}
       maxDistance={52 * scale}
       maxPolarAngle={1.48}
@@ -190,6 +193,8 @@ function Highlight({ item }: { item: DemoItem }) {
 
 export default function World({
   paused = false,
+  overhead = false,
+  upstairs = false,
   plan,
   items,
   reset,
@@ -203,6 +208,8 @@ export default function World({
   scale = 1,
 }: {
   paused?: boolean;
+  upstairs?:boolean;
+  overhead?:boolean;
   plan?: Home;
   openings?: Opening[];
   hi?: boolean;
@@ -277,7 +284,7 @@ export default function World({
           fadeDistance={34}
         />
         {plan && floor && <RoomWings plan={plan} floor={floor}
-          visit={id => { if (!gesture.current.drag) onSelect(id); }} />}
+          visit={id => { if (!gesture.current.drag) onSelect(floor.id.replaceAll("-","")+"-"+(upstairs?"upper-":"")+id); }} />}
         {items.map((item) => {
           const opening = openings.find((o) => o.wallId === item.id);
           return (
@@ -331,6 +338,7 @@ export default function World({
           );
         })}
         <Controls
+          overhead={overhead}
           reset={reset}
           scale={scale}
           focus={items.find((o) => o.id === focusId)}
@@ -359,7 +367,7 @@ function RoomWings({plan,floor,visit}:{plan:Home;floor:DemoItem;visit:(id:string
       <Box p={[x,1.16,z-d/2]} s={[w,.06,.18]} c="#944934"/>
       {furniture.map(item=>item.asset==="marker" || !item.id.startsWith(side+"-") ? null :
         <group key={item.id} position={[item.x,0,item.z]} rotation-y={item.rotation}
-          onClick={event=>{event.stopPropagation();if(event.delta<=5)visit(floor.id.replaceAll("-","")+"-"+item.id);}}>
+          onClick={event=>{event.stopPropagation();if(event.delta<=5)visit(item.id);}}>
           <Artifact item={item}><Box p={[0,item.size[1]/2,0]} s={item.size} c="#a17655"/></Artifact>
         </group>)}
     </group>;

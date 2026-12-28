@@ -1,5 +1,6 @@
 "use client";
 import { LanguagePicker } from "../../ui/LanguagePicker";
+import indic from "../../../messages/studio/indic.json";
 import { roomText } from "../roomText";
 import { Wordmark } from "../../ui/Wordmark";
 import { RoomNavigation } from "../../invites/RoomNavigation";
@@ -25,6 +26,7 @@ import { assets, type Scene } from "../../../lib/scene";
 import { FIXTURE_ROOM_ID, isKissaError } from "../../../lib/contracts/rooms";
 import {
   isKitchen,
+  preview as previewLayout,
   isOpening,
   movable,
   solids,
@@ -40,7 +42,7 @@ import {
 import { objectLabel } from "../ObjectPicker";
 import { MarkerDialog } from "../MarkerDialog";
 import { HouseholdOptions } from "../HouseholdOptions";
-import { householdLabel } from "../../../lib/placement/household";
+import { householdLabel, householdModel } from "../../../lib/placement/household";
 import { markerLimit } from "../../../lib/placement/markers";
 import { MemoryPanel } from "../../memories/MemoryPanel";
 import { practiceMemories } from "../../../lib/memories/practice";
@@ -114,7 +116,7 @@ function Editor({
   const hi = ui === "hi";
   const t = (en: string, hindi: string) => roomText(ui, en, hindi);
   const guided = roomId !== FIXTURE_ROOM_ID;
-  const description = useRef<{ text: string; setting: Home["setting"] } | null>(null);
+  const description = useRef<{ text: string; setting: Home["setting"]; consent?:boolean } | null>(null);
   const [saved, setSaved] = useState(false);
   const [backdrop, setBackdrop] = useState<Home["setting"]>("village");
   const [manual, setManual] = useState(false);
@@ -133,11 +135,12 @@ function Editor({
   }, [mode, roomId, memoryObjectId, api]);
   const [draft, stage] = useState<Draft | null>(null);
   const [compare, setCompare] = useState<string | null>(null);
+  const [upper, showUpper] = useState(false);
   const [map, toggle] = useState(false);
   const [reset, center] = useState(0);
   const [busy, wait] = useState(false);
   const saving = useRef(false);
-  const [error, warn] = useState<"fit" | "save" | "refresh" | "check" | null>(
+  const [error, warn] = useState<"same" | "fit" | "save" | "refresh" | "check" | null>(
     null,
   );
   const { room, status, setLocal, reload, commit } = state;
@@ -195,6 +198,14 @@ function Editor({
       : null;
   const supportsHouse = local || room?.homeVersion === 1;
   const home = floor?.asset === "floor" ? floor.home : undefined;
+  const upstairs = !!(simple && upper && home?.upper);
+  const level = upstairs && home ? {...home,...home.upper} : home;
+  const guidedMap = simple && showingPlan && !!home;
+  const markers=objects.filter(o=>o.asset==="marker");
+  const pieces={
+    knownModels:markers.map(m=>householdModel(m.label)??m.label),
+    markerSlots:supportsMarkers?Math.max(0,markerLimit-markers.length):0,
+  };
   const targets =
     status === "ready" && room ? familyTargets(room.objects, hi, ui) : [];
   // A dashboard shortcut is only a hint. Match against the authenticated
@@ -273,10 +284,15 @@ function Editor({
         warn(null);
         return;
       }
-      warn("fit");
+      warn(edit.type==="house" && previewLayout(room.objects,edit) ? "same" : "fit");
       return;
     }
     warn(null);
+    if (simple && edit.type==="house") {
+      showUpper(!!edit.home.upper && wings.some(side=>edit.home.upper![side]!=="none") &&
+        wings.every(side=>edit.home[side]==="none"));
+      toggle(false);
+    }
     stage(proposal);
   }
   async function decide(action: "accept" | "discard" | "undo" | "share") {
@@ -389,6 +405,12 @@ function Editor({
           {plan.setting === "city" ? t("City","शहर") : t("Village","गाँव")} ·{" "}
           {{blue:t("Blue","नीला"),rose:t("Pink","गुलाबी"),ochre:t("Yellow","पीला")}[plan.finish]}
         </strong>
+        {simple && plan.upper && <div className={styles.levels}>
+          <button aria-pressed={!upstairs} onClick={()=>showUpper(false)}>
+            {ui==="hi"?"भूतल":ui==="en"?"Ground floor":indic[ui].ground}
+          </button>
+          <button aria-pressed={upstairs} onClick={()=>showUpper(true)}>{t("Upper floor","ऊपरी मंज़िल")}</button>
+        </div>}
         <small>{row(plan)}</small>
         {plan.upper && (
           <small>
@@ -530,8 +552,10 @@ function Editor({
               </div>
             ) : (
               <World
-                paused={showingPlan}
-                items={objects}
+                paused={showingPlan && !guidedMap}
+                overhead={guidedMap}
+                upstairs={upstairs}
+                items={upstairs && floor ? [floor] : objects}
                 reset={reset}
                 selectedObjectId={selected?.id ?? null}
                 onSelect={key => {
@@ -545,12 +569,12 @@ function Editor({
                 focusId={null}
                 openings={ports}
                 hi={hi}
-                plan={simple ? home : undefined}
-                scale={Math.max(simple && home && wings.some(side=>home[side]!=="none") ? 1.56 : 1, width / 8, depth / 7)}
+                plan={simple ? level : undefined}
+                scale={Math.max(simple && level && wings.some(side=>level[side]!=="none") ? (guidedMap?1.85:1.56) : 1, width / 8, depth / 7)}
                 previewIds={changed.map((o) => o.id)}
               />
             )}
-            {showingPlan && (
+            {showingPlan && !guidedMap && (
               <Plan
                 items={items}
                 selected={selected?.id ?? null}
@@ -611,7 +635,7 @@ function Editor({
                   targets={targets} visit={key => { seed(undefined); setMemoryObjectId(key); }} />
               </MemoryIndex>}
               {editable && <FamilyPlan key={room.revision} hi={hi} live={!local}
-                guided onSetting={setBackdrop} draftRef={description} first={!floor} home={home ?? emptyHome} houses={supportsHouse}
+                guided {...pieces} onSetting={setBackdrop} draftRef={description} first={!floor} home={home ?? emptyHome} houses={supportsHouse}
                 assets={assetNames(objects)} preview={preview}/>}
 
 
@@ -689,6 +713,7 @@ function Editor({
                   hi={hi}
                   live={guided || !local}
                   privateEditor={guided}
+                  {...pieces}
                   home={home ?? (guided ? emptyHome : defaultHome)}
                   houses={supportsHouse}
                   assets={assetNames(objects)}
@@ -993,7 +1018,7 @@ function Editor({
             )}
             {error && (
               <p role="alert">
-                {error === "fit"
+                {error === "same" ? t("This is already in your home. Describe another detail.","यह पहले से आपके घर में है। कुछ और बताइए।") : error === "fit"
                   ? t(
                       "That change doesn’t fit. Try a clear space or a larger floor.",
                       "जगह खाली करें या आँगन बड़ा करें।",

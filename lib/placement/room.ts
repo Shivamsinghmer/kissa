@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Position } from "./description";
 import type { Home } from "./home";
 import { catalogue } from "../catalogue";
 import {
@@ -26,7 +27,7 @@ export const isKitchen = (o: Opening) =>
   o.asset === "door" && (o.kitchen === true || o.id.startsWith("kitchen-"));
 
 export type Edit =
-  | { type: "house"; home: Home; assets: Scene }
+  | { type: "house"; home: Home; assets: Scene; positions?: Position[]; markers?: {id:string;label:string}[] }
   | { type: "marker"; id: string; label: string }
   | { type: "add"; assets: Scene }
   | { type: "resize"; width: number; depth: number }
@@ -124,6 +125,37 @@ export const roomHistory = z.object({
   pending: pendingSchema.optional(),
 });
 
+// Keep the requested side, preferring the nearest safe quarter-metre spot.
+// An impossible placement fails the preview instead of moving another object.
+function arrange(layout: Layout, requests: Position[]): Layout | null {
+  const floor = layout.find(o=>o.asset==="floor");
+  if(!floor || !requests.length) return layout;
+  const [width,,depth] = floor.size;
+  const targets = new Map<string,Position>();
+  for(const request of requests) {
+    const item = layout.filter(o=>o.asset===request.asset)[(request.index??1)-1];
+    if(item)targets.set(item.id,request);
+  }
+  const placed=layout.filter(o=>!targets.has(o.id));
+  for(const item of layout.filter(o=>targets.has(o.id))){
+    const {x,z}=targets.get(item.id)!;
+    const tx=x?({left:-.32,middle:0,right:.32}[x]*width):item.x;
+    const tz=z?({back:-.32,middle:0,front:.32}[z]*depth):item.z;
+    let best:typeof item|undefined;
+    let score=Infinity;
+    for(let a=-width/2;a<=width/2;a+=.25)for(let b=-depth/2;b<=depth/2;b+=.25){
+      if((x==="left"&&a>=0)||(x==="right"&&a<=0)||(z==="back"&&b>=0)||(z==="front"&&b<=0)) continue;
+      const distance=(a-tx)**2+(b-tz)**2;
+      if(distance>=score)continue;
+      const candidate={...item,x:a,z:b};
+      if(fits([...placed,candidate])){best=candidate;score=distance}
+    }
+    if(!best)return null;
+    placed.push(best);
+  }
+  return layout.map(o=>placed.find(p=>p.id===o.id)!);
+}
+
 export function preview(items: Layout, edit: Edit): Layout | null {
   let objects = solids(items);
   const ports = items.filter(isOpening);
@@ -133,7 +165,12 @@ export function preview(items: Layout, edit: Edit): Layout | null {
     const base = preview(items, { type: "add", assets: edit.assets });
     if (!base && (!floor || propose(assetNames(objects), edit.assets).length > models(objects).length)) return null;
     const plan = (base ?? items).map(o => o.asset === "floor" ? { ...o, home: edit.home } : o);
-    const parsed = layoutSchema.safeParse(plan);
+    let arranged=arrange(plan,edit.positions??[]);
+    for(const marker of edit.markers??[]){
+      if(!arranged)return null;
+      arranged=preview(arranged,{type:"marker",...marker});
+    }
+    const parsed = layoutSchema.safeParse(arranged);
     return parsed.success ? parsed.data : null;
   }
   if (edit.type === "marker") {
