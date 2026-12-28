@@ -5,6 +5,49 @@ const button = (page: Page, name: string) =>
   page.getByRole("button", { name, exact: true });
 const pick = (page: Page, id: string) =>
   page.getByLabel("Select object").selectOption(id);
+test("childhood objects use the room preview and retain their memory target", async ({ page }) => {
+  await page.goto(path);
+  const add = page.getByLabel("Add to room");
+  await add.selectOption("household:gilli-danda");
+  await button(page, "Discard").click();
+  await expect(page.getByText("Revision 0")).toBeVisible();
+  await add.selectOption("household:kanche");
+  await button(page, "Keep changes").click();
+  await expect(page.getByText("Revision 1")).toBeVisible();
+  const id = await page.getByLabel("Select object").inputValue();
+  await page.reload();
+  await pick(page, id);
+  await button(page, "Open memories").click();
+  const panel = page.getByRole("dialog", { name: "Kanche" });
+  await expect(panel.getByText("No stories for this object yet.")).toBeVisible();
+  await button(page, "Add a story").click();
+  const story = "We counted the green marbles twice.";
+  await panel.getByLabel("Your story").fill(story);
+  // Hold the practice lock so the draft cannot be mistaken for a saved story.
+  const savedStory = panel.getByRole("article").getByText(story, { exact: true });
+  await page.evaluate(() => new Promise<void>((locked) => {
+    void navigator.locks.request("kissa:floor-plan:v1", () => new Promise<void>((release) => {
+      window.addEventListener("release-practice-save", () => release(), { once: true });
+      locked();
+    }));
+  }));
+  await button(page, "Save").click();
+  await expect(panel.getByLabel("Your story")).toBeDisabled();
+  await expect(savedStory).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("release-practice-save")));
+  await expect(savedStory).toBeVisible();
+  await page.reload();
+  await pick(page, id);
+  await button(page, "Open memories").click();
+  await expect(savedStory).toBeVisible();
+  await page.keyboard.press("Escape");
+  await add.selectOption("household:kanche");
+  await button(page, "Keep changes").click();
+  await expect(page.getByText("Revision 2")).toBeVisible();
+  await button(page, "Open memories").click();
+  await expect(panel.getByText("No stories for this object yet.")).toBeVisible();
+  await expect(savedStory).toHaveCount(0);
+});
 test("switching room languages preserves the draft and the selected object", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(path);
@@ -19,8 +62,10 @@ test("switching room languages preserves the draft and the selected object", asy
   await change("ur");
   await expect(page.locator("[data-kissa-room]")).toHaveAttribute("dir", "rtl");
   await button(page, roomLabels.ur["Keep changes"]).click();
-  const selection = await page.getByLabel(roomLabels.ur["Select object"]).inputValue();
-  expect(selection).toMatch(/^[a-f0-9-]{36}$/);
+  // The picker exists during preview. Its selection follows the async Web Lock save.
+  const picker = page.getByLabel(roomLabels.ur["Select object"]);
+  await expect(picker).toHaveValue(/^[a-f0-9-]{36}$/);
+  const selection = await picker.inputValue();
   await change("bn");
   await expect(page.getByLabel(roomLabels.bn["Select object"])).toHaveValue(selection);
   await expect(page.locator("option:checked").filter({ hasText: "सिलाई मशीन" })).toHaveCount(1);

@@ -11,7 +11,7 @@ import { useReducedMotion } from "./useReducedMotion";
 type ArtifactItem = PlacedObject | Furniture;
 
 // A failed asset should only affect its own object.
-class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }> {
+export class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -21,11 +21,9 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }> {
   }
 }
 
-function Finished({ item, active }: { item: ArtifactItem; active: boolean }) {
-  const side = item.asset === "left" || item.asset === "right";
-  const name = side || item.asset === "back" ? "wall" : item.asset;
+export function useModel(name: string) {
   const { scene } = useGLTF("/models/" + name + ".glb", false, false);
-  const model = useMemo(() => {
+  return useMemo(() => {
     // Separate transforms for both beds, shared materials and buffers.
     const copy = scene.clone();
     copy.traverse((node) => {
@@ -36,6 +34,12 @@ function Finished({ item, active }: { item: ArtifactItem; active: boolean }) {
     });
     return copy;
   }, [scene]);
+}
+
+function Finished({ item, active }: { item: ArtifactItem; active: boolean }) {
+  const side = item.asset === "left" || item.asset === "right";
+  const name = side || item.asset === "back" ? "wall" : item.asset;
+  const model = useModel(name);
   const animate = useMemo(() => mechanism(model), [model]);
   const reduced = useReducedMotion();
   const hinge = useMemo(

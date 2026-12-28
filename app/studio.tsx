@@ -30,6 +30,8 @@ import { BrowserDictation } from "../components/studio/BrowserDictation";
 import type { SelectionHandler } from "../lib/contracts/scene";
 import { isMarker, makeMarker, markerPosition, suggestedName, type DemoItem } from "../lib/placement/markers";
 import { MarkerDialog } from "../components/studio/MarkerDialog";
+import { HouseholdOptions } from "../components/studio/HouseholdOptions";
+import { householdLabel } from "../lib/placement/household";
 import {
   appendStep,
   assetNames,
@@ -747,6 +749,16 @@ function Editor({
     [reset, center] = useState(0);
   const [engine, setEngine] = useState("");
   // Only the response that created this preview can supply its attribution.
+  function previewMarker(name: string) {
+    const base = pending ?? scene;
+    const marker = makeMarker(base, name);
+    if (!marker) return;
+    setNaming(null);
+    focus(null);
+    onSelect(null);
+    show([...base, marker]);
+  }
+
   function show(next: DemoItem[] | null, source?: string) {
     setOfferMarker(false);
     setPending(next);
@@ -1293,15 +1305,7 @@ function Editor({
             hi={locale === "hi"}
             initial={naming}
             onClose={() => setNaming(null)}
-            onPreview={(name) => {
-              const base = pending ?? scene;
-              const marker = makeMarker(base, name);
-              if (!marker) return;
-              setNaming(null);
-              focus(null);
-              onSelect(null);
-              show([...base, marker]);
-            }}
+            onPreview={previewMarker}
           />
         )}
         {scrub !== null ? (
@@ -1547,6 +1551,8 @@ function Editor({
                             const value = e.target.value;
                             if (!value) return;
                             if (value === "marker") return setNaming("");
+                            const label = householdLabel(value, locale === "hi");
+                            if (label) return previewMarker(label);
                             const extra = assets.filter((a) => a === value);
                             const next = propose(
                               assetNames(scene),
@@ -1584,6 +1590,7 @@ function Editor({
                                 roomText(locale, catalogue[asset].en, catalogue[asset].hi)}
                             </option>
                           ))}
+                          <HouseholdOptions hi={locale === "hi"} disabled={!markerPosition(scene)} />
                         </select>
                       </>
                     )}

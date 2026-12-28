@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 27 · Day 3
 
+### Household collection for review
+
+Review `feat/indian-household-models` after [#53](https://github.com/Shivamsinghmer/kissa/pull/53). The [Blender catalogue and build instructions](components/scene/models/README.md#household-objects-and-childhood-games) cover 42 additions to the 24 original models. The demo and room editor use existing named markers, including the same shared limit of four. Try a kite in the courtyard, inspect it, reload and add a story. In a practice room discard gilli danda, keep kanche, reopen the room and check the memory target. Old clients can still show the name as a pin.
+
 ### Dashboard and languages
 
 **Production retest, Dec 27** · [#52](https://github.com/Shivamsinghmer/kissa/pull/52) merged and deployed at `87f36e3`. Two isolated Chrome sessions (1366 × 900 and 390 × 844 touch) used new fictional email accounts. A non-member could not see the room. Explicit join replaced the invitation address and replay failed. Removing only that guest cleared the open dashboard in 8.54 seconds with no focus event. Reload stayed empty, the open room lost access, and the host retained revision zero. The same browser then verified the guest and host profiles in sequence, including their correct room visibility and caption preference. Both signed out. The fictional room and accounts remain. This timing is from a laptop. The earlier physical Motorola retest used simulated responses.

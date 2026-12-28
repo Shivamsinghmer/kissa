@@ -3,6 +3,8 @@ import { Box3, Matrix4, Quaternion, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { catalogue } from "../catalogue";
 import { interiors } from "./interiors";
+import { householdLabel, householdModel, households } from "./household";
+import { markerName } from "./markers";
 
 type Node = {
   mesh?: number;
@@ -55,6 +57,31 @@ function bounds(name: string) {
   expect(result.isEmpty(), name).toBe(false);
   return result;
 }
+
+it("maps the two picker languages to grounded, self-contained household models", () => {
+  const ids = new Set<string>();
+  for (const [, , group] of households) {
+    for (const [id, en, hi] of group) {
+      expect(ids.has(id), id).toBe(false);
+      ids.add(id);
+      expect(householdLabel("household:" + id, false)).toBe(en);
+      expect(householdLabel("household:" + id, true)).toBe(hi);
+      for (const label of [en.toUpperCase(), hi]) {
+        expect(householdModel(markerName.parse(label))).toBe(id);
+      }
+      const box = bounds("household/" + id);
+      expect(Math.abs(box.min.y), id).toBeLessThan(0.001);
+      expect(box.max.y + 0.109, id).toBeLessThanOrEqual(1);
+      for (const axis of ["x", "z"] as const) {
+        expect(Math.max(-box.min[axis], box.max[axis]), id).toBeLessThanOrEqual(0.3);
+      }
+    }
+  }
+  expect(ids.size).toBeGreaterThanOrEqual(42);
+  expect(readdirSync("public/models/household").sort()).toEqual([...ids].map(id => id + ".glb").sort());
+  expect(householdModel("../private")).toBeUndefined();
+  expect(householdModel("Dadi’s kite")).toBeUndefined();
+});
 
 it("ships self-contained models with metre-scale bounds and grounded pivots", () => {
   // Left and right reuse the back wall rotated and scaled by Artifact.

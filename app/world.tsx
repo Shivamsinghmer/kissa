@@ -4,6 +4,7 @@ import { Grid, OrbitControls, Shadow, useProgress } from "@react-three/drei";
 import { Artifact } from "../components/scene/Artifact";
 import { MemoryMarker } from "../components/scene/MemoryMarker";
 import type { DemoItem } from "../lib/placement/markers";
+import { householdModel } from "../lib/placement/household";
 import { RoomWall } from "../components/scene/RoomWall";
 import type { Opening } from "../lib/placement/room";
 import { useLayoutEffect, useRef, type ComponentRef } from "react";
@@ -60,12 +61,17 @@ function Controls({
     const ratio = size.height / size.width;
     if (focus) {
       const [w, h, d] = focus.size;
-      const span = Math.max(w, d, h * 1.3, w * ratio, d * ratio);
-      orbit.target.set(focus.x, h * 0.35, focus.z);
+      // Look down on small keepsakes so the chowki and its details fill the view.
+      const miniature = focus.asset === "marker" && householdModel(focus.label);
+      // The standing lamp, filter and fan rise more than 50 cm above the stand.
+      const tall = miniature === "kuthuvilakku" || miniature === "water-filter" || miniature === "table-fan";
+      const overhead = miniature && !tall;
+      const span = Math.max(w, d, overhead ? 0.72 : tall ? 1.02 : h * 1.3, w * ratio, d * ratio);
+      orbit.target.set(focus.x, overhead ? 0.136 : h * 0.35, focus.z);
       camera.position
         .set(
           focus.asset === "pump" || focus.asset === "matka" ? -0.46 : 0.55,
-          focus.asset === "charpai" || focus.asset === "trunk" ? 0.84 : 0.51,
+          overhead ? 1.14 : focus.asset === "charpai" || focus.asset === "trunk" ? 0.84 : 0.51,
           1.15,
         )
         .normalize()

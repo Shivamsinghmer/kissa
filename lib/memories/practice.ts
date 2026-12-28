@@ -18,11 +18,15 @@ export function practiceMemories(
         (!sample && !(await entry.getMyRooms()).some((r) => r.id === room)))
       throw Error("Place unavailable");
     const scene = roomStore(localStorage, key).getScene();
-    if (!scene.objects.some((o) => o.id === object && ["neem", "charpai"].includes(o.asset)))
+    const saved = scene.objects.find((o) => o.id === object);
+    if (!saved || !["neem", "charpai", "marker"].includes(saved.asset))
       throw Error("Select a saved object");
     const raw = localStorage.getItem(storageKey);
     if (raw) return JSON.parse(raw);
-    return sample ? sample.getMemories(room, object) : { stories: [], questions: [] };
+    // A user-created marker has no seeded memories. Its own ID scopes future saves.
+    return sample && saved.asset !== "marker"
+      ? sample.getMemories(room, object)
+      : { stories: [], questions: [] };
   }
   async function write<T>(roomId: string, objectId: string, update: (m: ObjectMemories) => T): Promise<T> {
     return navigator.locks.request<Promise<T>>(key, async () => {

@@ -2,6 +2,20 @@
 
 ## Dec 27 · Family stories
 
+### Household models and childhood games
+
+- [x] #54 delayed-save coverage in `e2e/room.spec.ts` distinguishes the draft field from a saved story card. Unsent X draft — “We held up a practice save on purpose and checked that the story appeared on the same pouch of kanche after reload.” Keep both Sarvam submissions on hold.
+
+- [x] #54 practice check — two saved Kanche sets have separate stories. A broken model leaves a compact pin in close-up. The Chrome cases in `e2e/room.spec.ts` and `e2e/scene.spec.ts` check saved stories and loaded models.
+- [ ] Unsent X draft — “Two identical pouches of kanche, two different childhood stories. We checked that one pouch can hold a story while the other stays empty, even when both have the same name.” Hold the social and project submissions with the collection draft.
+
+- [x] #53 merged. For #54 with #55, wait for the saved object ID before switching from Urdu to Bengali. Keep the identity and revision checks in `e2e/room.spec.ts`.
+- [ ] Unsent X draft for this integration — “A sewing machine named सिलाई मशीन can keep that name while you switch Kissa’s room controls from Urdu to Bengali to English. We’re testing that the same object stays selected after saving.” Hold both Sarvam checks with the collection draft below. No new submission.
+
+- [x] [Rendered 42 additions](components/scene/models/household.jpg) in Blender. Khronos glTF Validator checked 66 distinct files without errors or warnings. The catalogue includes six sets of childhood games.
+- [ ] Unsent X draft for review with the Blender sheet — “Who held the firki while you flew the kite? We added 42 objects to Kissa, from a masala dabba to a pouch of kanche. Choose one in the courtyard, look closer and save the story it brings back. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Sarvam social check held until a public post exists. Project check held until review and deployment. Keep the existing Day 3 receipts and avoid duplicate claims. No new post, submission or points recorded.
+
 ### Dec 27 · 14:36 IST leaderboard
 
 - [x] [Dashboard retest](HANDOFF.md#dashboard-and-languages) passed in production after #52. The guest dashboard cleared without refocusing. The host retained access. The separate sign-in test confirmed profile isolation.

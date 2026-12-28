@@ -1,5 +1,35 @@
 # Kissa house and courtyard models
 
+## Household objects and childhood games
+
+In the demo, open **Add objects**. In the room editor, open **Add to room**. Scroll past the original furnishings, choose an object, then keep or discard the preview. In the demo, **View up close** tilts down towards the object. In a room, choose the saved object to add a memory.
+
+![Blender render of the 42 household models, with six childhood games in the last row](household.jpg)
+
+The rows match the picker, left to right. The sheet scales each object for inspection.
+
+| Group | Models |
+| --- | --- |
+| Cookware | Pressure cooker, kadai, roti tawa, masala dabba, chakla belan, sil batta |
+| Serving | Tiffin carrier, idli stand, thali, filter coffee, chai kettle, pickle jar |
+| Kitchen | Mixer grinder, hamam dasta, steel water filter, sabzi tokri, clay chulha, dish rack |
+| Festivals and prayer | Diya, puja thali, brass ghanti, kalash, flower urli, kuthuvilakku |
+| At home | Sewing machine, table fan, charcoal iron, mantel clock, bangle stand, harmonium |
+| Music and courtyard | Tabla, dholak, carrom board, clay gullak, woven moorha, hand chakki |
+| Childhood games | Badminton rackets and shuttle, cricket bat and ball, kite and firki, football, gilli danda, kanche and pouch |
+
+The games are keepsakes for stories. Each set is one placeable GLB. The existing four named marker slots are shared with custom labels. Furniture can block a placement site. Shared rooms require `markerVersion: 1`. The walk and courtyard renderers resolve the English or Hindi name through the [catalogue](../../../lib/placement/household.ts). Other interface languages use the English names. Exact matches on older named markers also show the model. Keep these names stable when editing translations. The stored ID still anchors memories. An unrecognized label or a failed load leaves the regular marker intact. No room migration is required.
+
+### Regenerate the 42 models
+
+With Blender 5.3 on PATH, from the repository root, run
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python components/scene/models/household.py -- Kissa-household.blend
+```
+
+The generator overwrites `public/models/household/*.glb`, then saves the editable Blender overview and renders this sheet. Omit the final `-- Kissa-household.blend` to generate just the models. Keep the working Blender file outside Git. Each GLB sits on its own ground plane at a local origin. The renderer adds a low wooden stand, so the exports can be reused separately.
+
 ## Walk inside the house
 
 Choose **Explore village** or **Explore city** and use **Walk to** to pick a room or an individual object. Tap an object in the scene or face it and press **E**. Use the action button to try it, then answer a memory prompt in English or Hindi. **Escape** closes the conversation. The TV and lamp stay on until switched off or you leave the walk. Other actions reset when their conversation closes. Replies last for the walk.
@@ -30,7 +60,7 @@ Open the studio and choose **Add objects → Furnished courtyard → Keep change
 
 ## Source and use
 
-The courtyard recipes and Blender sources in this folder are the provenance for the project assets. The repository includes the SIL Open Font License 1.1 for [DM Sans](../../../app/fonts/dm-sans-LICENSE.txt) and [Fraunces](../../../app/fonts/fraunces-LICENSE.txt). These font licences do not grant a separate licence for the models. No external model or texture references were found in the 24 shipped GLBs.
+The courtyard recipes and Blender sources in this folder are the provenance for the project assets. The repository includes the SIL Open Font License 1.1 for [DM Sans](../../../app/fonts/dm-sans-LICENSE.txt) and [Fraunces](../../../app/fonts/fraunces-LICENSE.txt). These font licences do not grant a separate licence for the models. No external model or texture references were found in the 66 shipped GLBs.
 
 Run `npx vitest run lib/placement/modelBounds.test.ts` to compare transformed rest-pose bounds with the courtyard and interior catalogues. The floor top is at zero. The other models start within 2.5 cm of the ground. The 8 × 2 × 0.16 m wall also supplies the rotated side walls. Nominal envelopes include space for details such as appliance handles. The neem spans about 4.33 × 5.04 × 4.16 m including leaves. Do not use its canopy as a solid floor obstacle.
 
@@ -75,4 +105,4 @@ Run `node components/scene/models/build.mjs` from the project root after `npm ci
 - [Artifact](../Artifact.tsx) loads assets locally. Simpler fallback shapes remain available while loading or if a file fails.
 - [Catalogue](../../../lib/catalogue.ts) stores nominal dimensions. [Demo placement](../../../lib/placement/demo.ts) stores starting positions. The canopy can overhang furniture. The demo keeps movement controls on the beds.
 
-Run `npm run verify` after rebuilding. Set `KISSA_CAPTURE_MODELS=1` during verification for Chrome screenshots under `test-results`. Check all 24 files with the Khronos glTF Validator if changing the binary writer. No database changes are required for the offline demo.
+Run `npm run verify` after rebuilding. Set `KISSA_CAPTURE_MODELS=1` during verification for Chrome screenshots under `test-results`. Check all 66 files with the Khronos glTF Validator if changing the binary writer. No database changes are required for the offline demo.

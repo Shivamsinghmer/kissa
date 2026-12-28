@@ -713,11 +713,12 @@ def stage(path):
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
 
 
-kitchen()
-bedroom()
-living()
-if "--" in sys.argv:
-    path = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
-    if path.suffix.lower() != ".blend":
-        raise ValueError("Use a .blend path")
-    stage(path)
+if __name__ == "__main__":
+    kitchen()
+    bedroom()
+    living()
+    if "--" in sys.argv:
+        path = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+        if path.suffix.lower() != ".blend":
+            raise ValueError("Use a .blend path")
+        stage(path)

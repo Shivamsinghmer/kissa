@@ -17,6 +17,30 @@ async function saved(page: Page) {
 
 test.use({ hasTouch: true });
 
+test("the games picker loads only the selected model and keeps it after reload", async ({ page }) => {
+  const models = new Set<string>();
+  page.on("request", request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/models/household/")) models.add(path);
+  });
+  await page.goto("/demo");
+  const add = page.getByLabel("Add objects");
+  await expect(add.locator('option[value^="household:"]')).toHaveCount(42);
+  expect(models.size).toBe(0);
+  const kite = "/models/household/kite.glb";
+  const loaded = page.waitForResponse(r => r.url().endsWith(kite) && r.ok());
+  await add.selectOption("household:kite");
+  await loaded;
+  await expect(page.locator(".marker-tag")).toHaveText("Kite");
+  await expect(page.locator(".marker-tag")).toHaveAttribute("data-model", "kite");
+  expect(await saved(page)).toEqual([]);
+  await page.getByRole("button", { name: "Keep changes" }).click();
+  await page.reload();
+  await expect(page.locator(".marker-tag")).toHaveText("Kite");
+  await expect(page.locator(".marker-tag")).toHaveAttribute("data-model", "kite");
+  expect([...models]).toEqual([kite]);
+});
+
 test("the mobile command mic keeps dictation editable and cancellation preserves typing", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
