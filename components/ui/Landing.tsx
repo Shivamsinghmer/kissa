@@ -635,7 +635,7 @@ function Questions() {
         <a className={s.more} href="/walkthrough.html">
           <Film size={20} aria-hidden />
           {t.walk}{" "}
-          <span dir="ltr">1:29</span>
+          <span dir="ltr">2:10</span>
         </a>
       </div>
       <div className={s.art}>

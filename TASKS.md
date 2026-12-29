@@ -1,5 +1,11 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+### Family tour
+
+- [x] Update the [walkthrough](https://kissa-sage.vercel.app/walkthrough.html), landing-page duration and download link for the [new film](https://github.com/Shivamsinghmer/kissa/commit/ffcfc89aa0da1c2c4b270ccf4645717426049240). See [playback checks](HANDOFF.md#family-tour).
+- [ ] Unsent X draft — “Which story did Dadi tell us here? Follow two sisters from a sketch of their summer courtyard to an answer saved on a woven bed. https://kissa-sage.vercel.app/walkthrough.html @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Sarvam social claim and project update held. Check previous receipts before any new submission.
+
 ### Dec 29 · Judge entry and courtyard languages
 
 - [ ] X draft held for approval. “You can explore Kissa without signing in. Try the sample courtyard to hear a family story, then exit the sample and describe your own place. The courtyard link follows your language choice. Mithu can now add rooms together in one preview. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”

@@ -2,7 +2,7 @@
 
 Kissa rebuilds a family's home out of the way people describe it. Speak or type a memory in an Indian language and it becomes a 3D room where each object carries the voice of the person who remembered it: Sarvam 105B turns a description into objects, Saaras transcribes what was said, Bulbul reads a memory aloud and Mayura carries the same memory between languages.
 
-**For judges** · [Watch the two-minute demo](https://drive.google.com/file/d/1ycfToUbQblX77hYqQTMBEfIC4SkwxbJg/view) (1:57, a screen recording of the live app: describe a home in Hindi, preview it, keep it, walk the village, build the house) or [watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (89 seconds, fictional accounts, Bulbul narration).
+**For judges** · [Watch the two-minute demo](https://drive.google.com/file/d/1ycfToUbQblX77hYqQTMBEfIC4SkwxbJg/view) (1:57, a screen recording of the live app: describe a home in Hindi, preview it, keep it, walk the village, build the house) or [watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (2:10, seven chapters, fictional accounts and Bulbul narration).
 
 **Explore without an account** · Choose **Try a courtyard** on the [homepage](https://kissa-sage.vercel.app/) or [open the studio directly](https://kissa-sage.vercel.app/demo). Type in the blank scene to build your own layout. For a guided example, choose **Sample courtyard → Play the room**. Choose **Exit sample** to return to the text box. You can also [open the practice courtyard](https://kissa-sage.vercel.app/room/demo-home).
 

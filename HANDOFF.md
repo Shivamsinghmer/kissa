@@ -1,5 +1,11 @@
 # Kissa handoff · Dec 29 · Day 5
 
+## Family tour
+
+[A summer in Dadi’s courtyard](https://kissa-sage.vercel.app/walkthrough.html) uses the [2:10 media cut](https://github.com/Shivamsinghmer/kissa/commit/ffcfc89aa0da1c2c4b270ccf4645717426049240). The landing page links to the same address. Keep the separate 1:57 judging video intact. The tour uses fictional accounts and includes English captions.
+
+The release build passed 370 unit tests and the production build. Chrome played all seven chapters and reached the end at 1440 and 390 pixels wide using the hosted MP4. Check the same chapter buttons after deployment. The [outreach queue](TASKS.md#family-tour) remains on hold.
+
 ## Dec 29 · Judge entry and courtyard languages
 
 Branch `fix/judge-courtyard-entry` restores localized labels for the signed-out courtyard link. The [judge instructions](README.md#sixty-seconds) distinguish typing in the studio from playing the sample. Browser coverage in `e2e/entry.spec.ts` checks the language selector and returning to the prompt after exiting the sample. Mithu now proposes several rooms on one floor together, supports creating a new floor with rooms, resolves explicit removal requests by floor and side and handles an item and its story together. See [examples](GUIDED-HOMES.md#mithu-and-the-home-interview). Outreach remains on hold in TASKS.md.

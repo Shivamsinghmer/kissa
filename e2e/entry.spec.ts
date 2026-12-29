@@ -973,7 +973,9 @@ test("small phone keeps the player steady and lets the visitor switch the closin
   const radio = page.locator("#together figcaption button");
   await radio.click();
   await expect(choices.nth(2)).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#questions a[href='/walkthrough.html']")).toBeVisible();
+  const tour = page.locator("#questions a[href='/walkthrough.html']");
+  await expect(tour).toBeVisible();
+  await expect(tour).toContainText("2:10");
   const footer = page.locator("footer");
   await footer.getByRole("button", { name: "City" }).click();
   await expect(footer.locator("img[data-selected=true]")).toHaveAttribute("src", "/story/city.webp");

@@ -1,36 +1,384 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>Kissa · A family walkthrough</title>
-<link rel="icon" href="/kissa.svg">
-<style>
-  * { box-sizing: border-box }
-  body { margin: 0; background: #fff8eb; color: #2f231b; font: 1.05rem/1.55 system-ui, sans-serif }
-  main { width: min(92%, 1180px, 140vh); margin: 3vh auto 5vh }
-  header, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem }
-  h1 { font: 500 clamp(1.6rem, 4vw, 2.8rem)/1.2 Georgia, serif; margin: 0 }
-  a { display: inline-flex; gap: .5rem; align-items: center; min-height: 46px; color: #174738; text-underline-offset: 4px }
-  header a { font: bold 2rem Georgia,serif; text-decoration: none; color: inherit }
-  video { display: block; width: 100%; aspect-ratio: 16/9; background: #183d34; border-radius: 14px; margin: 1.2rem 0 }
-  p { margin: 0; max-width: 55ch }
-  strong { color: #983b19 }
-</style>
-</head>
-<body>
-<main>
-  <header>
-    <a href="/"><img src="/kissa.svg" width="44" height="44" alt="">kissa</a>
-    <h1>Which story did Dadi tell us here?</h1>
-  </header>
-  <video aria-label="How two relatives build a courtyard and share a memory" controls playsinline preload="metadata" poster="/story/charpai.webp" src="https://raw.githubusercontent.com/Shivamsinghmer/kissa/3b6a3d01d6c9de9e7e5fa149b8aa869228f5eca8/Kissa-walkthrough.mp4"></video>
-  <footer>
-    <p><strong>BRX Devs · 1 min 29 sec</strong><br>Two fictional accounts on Kissa. Narrated with Sarvam Bulbul, with English captions.</p>
-    <a href="https://raw.githubusercontent.com/Shivamsinghmer/kissa/3b6a3d01d6c9de9e7e5fa149b8aa869228f5eca8/Kissa-walkthrough.mp4">Download video (22 MB)</a>
-    <a href="/">Try Kissa</a>
-  </footer>
-</main>
-</body>
+  <head>
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/kissa.svg" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kissa · A family walkthrough</title>
+    <style>
+      @font-face {
+        font-family: DM;
+        src: url(/tour/dm-sans.woff2);
+        font-display: swap;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Fraunces;
+        src: url(/tour/fraunces.woff2);
+        font-display: swap;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Fraunces;
+        src: url(/tour/fraunces-italic.woff2);
+        font-display: swap;
+        font-style: italic;
+      }
+      :root {
+        --stagger-dur: 500ms;
+        --stagger-distance: 12px;
+        --stagger-stagger: 40ms;
+        --stagger-blur: 3px;
+        --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* Lines start translated down + blurred + invisible; .is-shown
+   on the parent flips them to their resting state. The second
+   line's transition-delay holds it back by --stagger-stagger
+   so the eye lands on the headline first. */
+      .t-stagger-line {
+        display: block;
+        opacity: 0;
+        transform: translateY(var(--stagger-distance));
+        filter: blur(var(--stagger-blur));
+        transition:
+          opacity var(--stagger-dur) var(--stagger-ease),
+          transform var(--stagger-dur) var(--stagger-ease),
+          filter var(--stagger-dur) var(--stagger-ease);
+        will-change: transform, opacity, filter;
+      }
+      .t-stagger-line--2 {
+        transition-delay: var(--stagger-stagger);
+      }
+
+      .t-stagger.is-shown .t-stagger-line {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+      /* Exit decouples from the stagger: same fade for every line,
+   no Y return, no blur — so the disappearance reads as a
+   single quiet fade instead of a reverse reveal. */
+      .t-stagger.is-hiding .t-stagger-line {
+        opacity: 0;
+        transform: translateY(0);
+        filter: blur(0);
+        transition:
+          opacity 200ms ease,
+          transform 0s linear,
+          filter 0s linear;
+        transition-delay: 0s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .t-stagger-line {
+          transition: none !important;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-width: min(92vw, 880px);
+        background: #fff9ef;
+        color: #392617;
+        margin: 0 auto;
+        width: min(92%, 1560px, 182vh);
+        font:
+          16px/1.5 DM,
+          system-ui,
+          sans-serif;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 5px;
+      }
+      header,
+      footer,
+      header a,
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        padding: 24px 0;
+        border-bottom: 1px solid #42291029;
+      }
+      header a:first-child {
+        font:
+          670 38px/1 Fraunces,
+          Georgia;
+        letter-spacing: -2px;
+        gap: 8px;
+      }
+      header a:last-child {
+        background: #a93616;
+        color: #fff9ee;
+        border-radius: 50px;
+        font-weight: 650;
+        padding: 12px 23px;
+      }
+      h1 {
+        font:
+          490 clamp(36px, 4.3vw, 76px) / 1.11 Fraunces,
+          Georgia;
+        letter-spacing: -0.055em;
+        margin: 4vh 0;
+      }
+      em {
+        color: #a93616;
+      }
+      main.t-stagger-line {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(285px, 24vw, 360px);
+        gap: clamp(20px, 3vw, 54px);
+        align-items: center;
+      }
+      video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: 20px;
+        background: #173f34;
+        box-shadow: 0 20px 45px #68331914;
+      }
+      .meta {
+        font-size: 14px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #884326;
+        font-weight: 650;
+        padding: 0 10px 12px;
+      }
+      nav {
+        display: grid;
+        gap: 5px;
+      }
+      button {
+        background: none;
+        border: none;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: inherit;
+        font:
+          550 clamp(15px, 1.13vw, 20px) / 1.25 DM,
+          sans-serif;
+        padding: clamp(12px, 1.25vw, 22px) 14px;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          background-color 0.25s,
+          color 0.25s;
+      }
+      button time {
+        font-size: 14px;
+        font-weight: 550;
+        font-variant-numeric: tabular-nums;
+        color: #925635;
+      }
+      button:hover {
+        background: #f7ecd9;
+      }
+      button[aria-current] {
+        background: #194637;
+        color: #fff8e8;
+      }
+      button[aria-current] time {
+        color: #ffcd92;
+      }
+      footer {
+        font-size: 14px;
+        color: #644b38;
+        flex-wrap: wrap;
+        margin: 28px 0 42px;
+      }
+      footer a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      footer p {
+        margin: 0;
+      }
+      :focus-visible {
+        outline: 3px solid #b44e22;
+        outline-offset: 3px;
+      }
+      @media (max-width: 940px) {
+        main.t-stagger-line {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 24px;
+        }
+        header {
+          padding: 16px 0;
+        }
+        h1 {
+          margin: 24px 0;
+        }
+        nav {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        button {
+          gap: 8px;
+        }
+        video {
+          border-radius: 13px;
+        }
+        .meta {
+          padding: 0 4px 6px;
+        }
+      }
+      @media (max-width: 580px) {
+        nav {
+          grid-template-columns: 1fr;
+        }
+        button {
+          gap: 22px;
+          padding: 14px;
+        }
+        header a:last-child {
+          padding: 10px 16px;
+          font-size: 14px;
+        }
+        header a:first-child {
+          font-size: 31px;
+        }
+        footer {
+          font-size: 13px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/"
+        ><img src="/kissa.svg" alt="" width="42" height="42" />kissa</a
+      >
+      <a href="/room/demo-home"
+        >Try the courtyard <span aria-hidden="true">↗</span></a
+      >
+    </header>
+    <div class="t-stagger is-shown">
+      <h1 class="t-stagger-line t-stagger-line--1">
+        A summer in <em>Dadi&rsquo;s courtyard</em>
+      </h1>
+      <main class="t-stagger-line t-stagger-line--2">
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          poster="/tour/poster.jpg"
+          aria-label="Kissa family tour with English subtitles"
+          src="https://raw.githubusercontent.com/Shivamsinghmer/kissa/ffcfc89aa0da1c2c4b270ccf4645717426049240/Kissa-walkthrough.mp4"
+        >
+          <track
+            kind="captions"
+            src="/tour/en.vtt"
+            srclang="en"
+            label="English"
+          />
+          Your browser cannot play this video. Use the download link below.
+        </video>
+        <section>
+          <div class="meta"><span>Family tour</span><span>02:10</span></div>
+          <nav aria-label="Video chapters">
+            <button data-start="0" aria-current="true">
+              <time>00:00</time>Remembering Dadi
+            </button>
+            <button data-start="12.30">
+              <time>00:12</time>A story in Hindi
+            </button>
+            <button data-start="25.40">
+              <time>00:25</time>Build with Mithu
+            </button>
+            <button data-start="48.03">
+              <time>00:48</time>From plan to courtyard
+            </button>
+            <button data-start="63.60">
+              <time>01:04</time>Invite the family
+            </button>
+            <button data-start="74.60">
+              <time>01:15</time>Meera’s question
+            </button>
+            <button data-start="107.27">
+              <time>01:47</time>The cricket bat
+            </button>
+          </nav>
+        </section>
+      </main>
+      <p role="status" id="error" hidden>
+        The film couldn’t load. Try the download link below or open the practice
+        courtyard.
+      </p>
+    </div>
+    <footer>
+      <p>
+        BRX Devs · Asha and Meera are fictional. Narration by Sarvam Bulbul.
+        English captions included.
+      </p>
+      <a href="/tour/en.vtt" download="Kissa.en.vtt">English subtitles</a>
+      <a
+        href="https://raw.githubusercontent.com/Shivamsinghmer/kissa/ffcfc89aa0da1c2c4b270ccf4645717426049240/Kissa-walkthrough.mp4"
+        download="Kissa-Family-Tour.mp4"
+        >Download film (65.5 MB) ↓</a
+      >
+    </footer>
+    <script>
+      const video = document.querySelector("video");
+      const chapters = [...document.querySelectorAll("nav button")];
+      const stage = document.querySelector(".t-stagger");
+      const error = document.getElementById("error");
+      stage.classList.remove("is-shown");
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => stage.classList.add("is-shown")),
+      );
+
+      function update() {
+        const current = chapters
+          .filter((b) => Number(b.dataset.start) <= video.currentTime + 0.01)
+          .at(-1);
+        for (const button of chapters) {
+          if (button === current) button.setAttribute("aria-current", "true");
+          else button.removeAttribute("aria-current");
+        }
+      }
+
+      function checkVideo() {
+        error.hidden = !video.error;
+        for (const button of chapters) button.disabled = Boolean(video.error);
+      }
+      video.addEventListener("error", checkVideo);
+      video.addEventListener("loadedmetadata", checkVideo);
+      checkVideo();
+
+      for (const button of chapters) {
+        button.addEventListener("click", () => {
+          video.currentTime = Number(button.dataset.start);
+          video.play().catch((e) => {
+            if (e.name !== "AbortError") video.focus();
+          });
+          if (video.getBoundingClientRect().top < 0)
+            video.scrollIntoView({ block: "nearest" });
+        });
+      }
+      video.addEventListener("timeupdate", update);
+      video.addEventListener("seeked", update);
+    </script>
+  </body>
 </html>
