@@ -909,6 +909,14 @@ function Editor({
   const captionTarget = auto && autoCaption && source === "hi" ? "en" : target;
   async function submit(file?: File, translate = false) {
     if (busy || recording) return;
+    if (!file && !translate && !text.trim()) {
+      // Pressing Enter on an empty box used to do nothing at all.
+      return say(
+        locale === "hi"
+          ? "पहले लिखें या बोलें कि क्या याद है।"
+          : "Type or say what you remember first.",
+      );
+    }
     setOfferMarker(false);
     setEngine("");
     ask(false);
