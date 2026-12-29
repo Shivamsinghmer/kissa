@@ -74,9 +74,7 @@ import {
   type VoiceMemory,
 } from "../lib/voices";
 
-const VoiceWorld = dynamic(() => import("../components/scene/VoiceWorld"), {
-  ssr: false,
-});
+type VoiceRenderer = typeof import("../components/scene/VoiceWorld").default;
 const World = dynamic(() => import("./world"), { ssr: false });
 const Login = dynamic(() => import("./login"), { ssr: false });
 type Props = { live: boolean; auth: boolean };
@@ -637,6 +635,21 @@ function Editor({
   );
   const known = new Set(voices.map((voice) => voice.objectId));
   const firstMemory = voiceView && !welcome && !voices.length;
+  const wantsVoices = voiceView && !firstMemory && visible.length > 0;
+  const [VoiceWorld, setVoiceWorld] = useState<VoiceRenderer | null>(null);
+  useEffect(() => {
+    if (!wantsVoices || VoiceWorld) return;
+    // Keep the interactive courtyard mounted while the voice renderer loads.
+    // If the download fails the story stays usable. Re-entering Voices retries.
+    let active = true;
+    import("../components/scene/VoiceWorld").then(
+      ({ default: Renderer }) => {
+        if (active) setVoiceWorld(() => Renderer);
+      },
+      () => { /* Continue with the regular courtyard. */ },
+    );
+    return () => { active = false; };
+  }, [wantsVoices, VoiceWorld]);
   const audioLabel = labelFor("Choose audio under 30 seconds to send to Sarvam", "Sarvam को भेजने के लिए 30 सेकंड से छोटी ऑडियो क्लिप चुनें");
   const audioNotice = labelFor(
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.",
@@ -1050,8 +1063,8 @@ function Editor({
         </select>
         {auth && <Login />}
       </header>
-      <div className="world">
-        {voiceView && !firstMemory && visible.length > 0 ? (
+      <div className="world" data-renderer={wantsVoices && VoiceWorld ? "voices" : "regular"}>
+        {wantsVoices && VoiceWorld ? (
           <VoiceWorld
             objects={visible}
             reset={reset}

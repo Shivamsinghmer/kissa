@@ -582,9 +582,24 @@ test("voice view resolves the correct charpai after switching views", async ({
   await expect(page.getByText(/Nobody has described/)).toBeVisible();
   await page.getByRole("button", { name: "Add a memory" }).click();
   await page.getByLabel("Describe a detail").fill("First bed");
-  await page.getByRole("button", { name: "Save memory" }).click();
-  await expect(page.locator(".voice-card .original")).toHaveText("First bed");
-  await expect(page.locator("canvas")).toBeVisible();
+  const world = page.locator(".world");
+  await expect(world.locator("canvas")).toBeVisible();
+  // Simulate a slow first visit without depending on a hashed chunk name.
+  let release!: () => void;
+  const paused = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/_next/static/chunks/*.js*", async (route) => {
+    await paused;
+    await route.continue();
+  });
+  try {
+    await page.getByRole("button", { name: "Save memory" }).click();
+    await expect(page.locator(".voice-card .original")).toHaveText("First bed");
+    await expect(world.locator("canvas")).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(world).toHaveAttribute("data-renderer", "voices", { timeout: 15000 });
+  await expect(world.locator("canvas")).toBeVisible();
   await picker.selectOption("bed-2");
   await expect(page.getByText(/Nobody has described/)).toBeVisible();
   await page.getByRole("button", { name: "Voices" }).click();

@@ -2,6 +2,12 @@
 
 ## Day 5 release evidence
 
+### First story on a slow connection
+
+On the [post-merge run for #74](https://github.com/Shivamsinghmer/kissa/actions/runs/52464171885), the canvas check timed out after saving a first story. Eight normal local repeats passed. Holding back the Voices JavaScript chunk reproduced a blank courtyard on `4a797aa`. This establishes a rendering gap without establishing why that particular runner timed out.
+
+The [studio](app/studio.tsx) now keeps the regular courtyard mounted until the new renderer is available. The [browser case](e2e/scene.spec.ts) holds chunk requests while saving, checks for a visible canvas, releases the requests, waits for the Voices renderer and checks the second bed. Three local repeats passed, as did the separate delayed-chunk probe, 260 unit tests and a production build. No shared room or family recording was used.
+
 **29 Dec 2026 · [d6c2e4b](https://github.com/Shivamsinghmer/kissa/commit/d6c2e4b)** · [#72 CI](https://github.com/Shivamsinghmer/kissa/actions/runs/52456303833) and [#73 CI](https://github.com/Shivamsinghmer/kissa/actions/runs/52457891196) passed. The earlier main run was cancelled when #73 landed. The [combined main workflow](https://github.com/Shivamsinghmer/kissa/actions/runs/52458917696) passed all three shards. Vercel reported success.
 
 | Scope | Observed result |
