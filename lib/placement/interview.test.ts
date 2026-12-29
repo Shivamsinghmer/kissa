@@ -5,6 +5,7 @@ import {
   familyChange,
   interviewEdit,
   splitStory,
+  suggestFamilyChange,
   type Interview,
 } from "./interview";
 import { preview, sectionOf } from "./room";
@@ -12,6 +13,88 @@ import { floorBoard } from "./floorBoard";
 import { placeFeatures, sectionPlan } from "./homeFeatures";
 import { parseTurn, type Turn } from "./guideTurn";
 import { emptyHome } from "./guidedHome";
+test("an explicit second-floor puja addition is reviewable without paid extraction", async () => {
+  const original = home(
+    answer(
+      "village",
+      "4",
+      "2",
+      "kitchen, hall, bedroom",
+      "storeroom, bathroom",
+    ),
+  );
+  let calls = 0;
+  const offline = async () => {
+    calls++;
+    throw Error("unreachable");
+  };
+  const proposal = await suggestFamilyChange(
+    original,
+    "In the 2nd floor, add Pooja room also.",
+    "en",
+    1,
+    offline,
+  );
+  expect(calls).toBe(0);
+  expect(proposal?.change.added).toEqual(["Upstairs · Puja room"]);
+  expect(proposal?.story).toBe("");
+  const kinds = (items: typeof original.objects) =>
+    floorBoard(items, 0, true)!
+      .rooms.filter((r) => r.occupied)
+      .map((r) => r.feature?.kind ?? r.kind);
+  expect(kinds(original.objects)).toEqual(
+    expect.arrayContaining(["storeroom", "bathroom"]),
+  );
+  expect(kinds(original.objects)).not.toContain("puja");
+  expect(kinds(proposal!.change.draft!.objects)).toEqual(
+    expect.arrayContaining(["storeroom", "bathroom", "puja"]),
+  );
+  expect(
+    (await suggestFamilyChange(original, "Add a mandir", "en", 2, offline))
+      ?.change.level,
+  ).toBe(2);
+  expect(
+    (
+      await suggestFamilyChange(
+        original,
+        "A prayer room upstairs",
+        "en",
+        1,
+        offline,
+      )
+    )?.change.level,
+  ).toBe(2);
+  expect(calls).toBe(1);
+  expect(
+    await suggestFamilyChange(
+      original,
+      "Do not add a puja room",
+      "en",
+      1,
+      offline,
+    ),
+  ).toBeUndefined();
+  expect(
+    await suggestFamilyChange(
+      original,
+      "Add a mandir upstairs and a study downstairs",
+      "en",
+      1,
+      offline,
+    ),
+  ).toBeUndefined();
+  await expect(
+    suggestFamilyChange(
+      original,
+      "A prayer room upstairs",
+      "en",
+      1,
+      async () => {
+        throw new DOMException("Denied", "NotAllowedError");
+      },
+    ),
+  ).rejects.toMatchObject({ name: "NotAllowedError" });
+});
 test("room contents stay in the original bedroom when a second one is added", () => {
   const draft = interviewEdit(
     answer("village", "4", "1", "bedroom with a kite on the left"),

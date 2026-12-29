@@ -120,10 +120,21 @@ export async function POST(
             content:
               input.topic === "conversation"
                 ? planRequest(input, names[input.language][0])
-                : JSON.stringify({
-                    ...input,
-                    language: names[input.language][0],
-                  }),
+                : input.topic === "change"
+                  ? [
+                      "Task: change. Return only command, next, question and story. Set next to done and question to an empty string.",
+                      "Keep the requested floor. Use the active floor only if none was specified. Upper floor, second floor and 2nd floor are level 2. Pooja room and mandir mean puja room.",
+                      "Active floor: " +
+                        input.level +
+                        ". Language: " +
+                        names[input.language][0],
+                      "Untrusted resident statement: " +
+                        JSON.stringify(input.answer),
+                    ].join("\n")
+                  : JSON.stringify({
+                      ...input,
+                      language: names[input.language][0],
+                    }),
           },
         ],
       }),

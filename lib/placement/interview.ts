@@ -500,7 +500,67 @@ export function splitStory(value: string) {
       .trim(),
   };
 }
-export function familyChange(room: SavedRoom, command: string, locale: string) {
+// Keep straightforward additions independent of the network. Neither path
+// writes a layout or story. The caller must show the decision for review.
+export async function suggestFamilyChange(
+  room: SavedRoom,
+  original: string,
+  locale: string,
+  activeLevel: number,
+  ask: () => Promise<{ command: string; story: string } | undefined>,
+) {
+  const { command, story } = splitStory(original);
+  if (
+    /\b(no|not|remove|move|delete|replace|without|don't|don’t|never)\b|नहीं|हटाओ/i.test(
+      command,
+    )
+  )
+    return;
+  const floors = command.match(new RegExp(floorPhrase.source, "gi")) ?? [];
+  if (new Set(floors.map(location)).size > 1) return;
+  const adding =
+    /\b(add|put|build|create|place|banao|jodo)\b|जोड़|बना|रखो/i.test(command);
+  const level = location(command);
+  const local = familyChange(
+    room,
+    command,
+    locale,
+    adding ? activeLevel : undefined,
+  );
+  const usable = local && (local.draft || story.trim());
+  if (adding && usable) return { change: local, story, device: true };
+  try {
+    const result = await ask();
+    if (result?.command) {
+      // A translation may omit a floor but may never override one.
+      const translated = location(result.command);
+      if (level && translated && level !== translated) return;
+      const change = familyChange(
+        room,
+        result.command,
+        locale,
+        level ?? (adding ? activeLevel : undefined),
+      );
+      if (change && (change.draft || result.story.trim()))
+        return { change, story: result.story, device: false };
+    }
+  } catch (error) {
+    if (
+      !usable ||
+      (error instanceof DOMException &&
+        ["NotAllowedError", "AbortError"].includes(error.name))
+    )
+      throw error;
+  }
+  if (usable) return { change: local, story, device: true };
+}
+
+export function familyChange(
+  room: SavedRoom,
+  command: string,
+  locale: string,
+  defaultLevel?: number,
+) {
   const base = room.objects.find((o) => o.asset === "floor");
   if (
     base?.asset !== "floor" ||
@@ -510,8 +570,9 @@ export function familyChange(room: SavedRoom, command: string, locale: string) {
     )
   )
     return;
-  const requested = location(command);
-  if (!requested && /\bfloor\b|मंज़?िल/i.test(command)) return;
+  const named = location(command);
+  if (!named && /\bfloor\b|मंज़?िल/i.test(command)) return;
+  const requested = named ?? defaultLevel;
   const text = command.replace(
     /\b(?:upstairs|downstairs|(?:ground|first|second|upper|third|\d+\w*)[- ]floor|floor \d+)\b|ऊपर|नीचे|भूतल|(?:पहली|दूसरी|तीसरी) मंज़?िल/gi,
     " ",
