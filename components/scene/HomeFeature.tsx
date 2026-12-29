@@ -1,8 +1,8 @@
-import type {Level} from "../../lib/placement/arrangement";
-import { MathUtils } from "three";
+import type { Level } from "../../lib/placement/arrangement";
+import { MathUtils, type PointLight } from "three";
 import { useFrame } from "@react-three/fiber";
 import { useReducedMotion } from "./useReducedMotion";
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import { featureName, type Feature } from "../../lib/placement/homeFeatures";
 import { centers, furnished } from "../../lib/placement/home";
 import { place } from "../../lib/placement/demo";
@@ -18,13 +18,41 @@ type Props = {
 function Finished({ kind, active }: Props) {
   const model = useModel("rooms/" + kind);
   const reduced = useReducedMotion();
+  const glow = useRef<PointLight>(null);
+  const flames = useMemo(
+    () =>
+      kind === "puja"
+        ? [
+            model.getObjectByName("LeftDiya"),
+            model.getObjectByName("RightDiya"),
+          ]
+        : null,
+    [kind, model],
+  );
   const rig = useMemo(() => {
     if (kind !== "well") return null;
     const pail = model.getObjectByName("Pail"),
       rope = model.getObjectByName("Rope");
     return pail && rope ? { pail, rope, base: pail.position.y } : null;
   }, [model, kind]);
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
+    if (flames && glow.current && (active || glow.current.visible)) {
+      const time = clock.elapsedTime;
+      const light = glow.current;
+      light.intensity = reduced
+        ? active
+          ? 1.8
+          : 0
+        : MathUtils.damp(light.intensity, active ? 1.8 : 0, 6, dt);
+      light.visible = light.intensity > 0.005;
+      flames.forEach((flame, i) => {
+        if (!flame) return;
+        const wave =
+          Math.sin(8 * time + 2 * i) + 0.45 * Math.sin(17 * time + i);
+        flame.scale.y =
+          reduced || !light.visible ? 1 : 1 + wave * light.intensity * 0.075;
+      });
+    }
     if (!rig) return;
     const goal = rig.base + (active ? 0.78 : 0);
     rig.pail.position.y = reduced
@@ -32,7 +60,20 @@ function Finished({ kind, active }: Props) {
       : MathUtils.damp(rig.pail.position.y, goal, 3.6, dt);
     rig.rope.scale.y = 1 - (rig.pail.position.y - rig.base) / 1.2;
   });
-  return <primitive object={model} dispose={null} />;
+  return (
+    <>
+      <primitive object={model} dispose={null} />
+      {flames && (
+        <pointLight
+          ref={glow}
+          color="#ffb352"
+          intensity={0}
+          distance={2.55}
+          position={[0, 1.16, 0.48]}
+        />
+      )}
+    </>
+  );
 }
 
 export function HomeFeature({ kind, active, side, layout }: Props) {
@@ -47,7 +88,8 @@ export function HomeFeature({ kind, active, side, layout }: Props) {
         back: "none",
         [side]: kind,
       },
-      place(["floor"]), layout,
+      place(["floor"]),
+      layout,
     );
     return (
       <group position={[-x, 0, -z + (side === "back" ? 1 : 2)]}>

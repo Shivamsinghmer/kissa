@@ -231,27 +231,126 @@ def study():
 
 
 def puja():
-    box(teak,0,.227,.242,1.626,.922,.484,.052)
-    box(honey,0,.222,.512,1.74,1,.073)
-    box(rust,0,.683,1.19,1.543,.088,1.312)
-    bloom(0,.603,1.192,.413,True,gold,cream)
+    # Open-front room with a teak mandir. Keep the old room origin and memory key.
+    walnut, red, saffron = "542620", "942235", "ff8b19"
+    ivory, jade, petal = "fff1d6", "165747", "f27274"
+    box(linen, 0, .828, 1.116, 3.34, .088, 2.23)
+    box(teak, 0, .755, .121, 3.34, .09, .24)
+    box(honey, 0, .764, 2.21, 3.42, .20, .085)
+    for i in range(6):
+        for j in range(4):
+            box(ivory if (i+j)%2 else "f1e2cf", (i-2.5)*.56, .57-j*.54, .017,
+                .557, .537, .034, .003, n=1)
     for s in [-1,1]:
-        panel(s*.385,-.237,.26,.711,.361)
-        button(gold,s*.385,-.291,.283,.033)
-        x=s*.714
-        lathe(honey,(x,-.115,.536),[(0,0),(.116,0),(.064,.256),(.052,.98),(.12,1.239),(0,1.239)])
-        for z in [.638,1.53,1.632]:
-            hoop(gold,(x,-.115,z),.082,.023)
-        lathe(gold,(s*.486,-.036,.551),[(0,0),(.082,0),(.021,.135),(.121,.216),(0,.216)])
-        bead(marigold,s*.486,-.036,.808,.029,2.3)
-    for i in range(25):
-        u=(i-12)/12
-        bead(rust if i%4==0 else marigold,.761*u,-.144,1.612+.198*u*u,.044)
+        # Two pierced lattice screens. Crossed battens stop at the inner rails.
+        x = 1.286*s
+        box(jade, x, .756, 1.29, .55, .065, 1.52)
+        for k in range(-1, 8):
+            for sign in [-1,1]:
+                low = max(-.216, -.65-k*.216+.648)
+                high = min(.216, .65-k*.216+.648)
+                if low < high:
+                    tube(cane, [(x+sign*u, .697, 1.29+(k-3)*.216+u)
+                                for u in (low, high)], .012, 5)
+        for edge in [-1,1]:
+            box(teak, x+edge*.25, .68, 1.29, .071, .115, 1.52)
+            box(teak, x, .676, 1.29+edge*.695, .54, .131, .12)
+        box(honey, x, .61, .54, .65, .36, .082)
+        flowerpot(x, .563, .581)
+
+    # Panelled base and turned columns.
+    box(walnut, 0, .174, .286, 1.74, 1.05, .494, .034)
+    box(honey, 0, .174, .094, 1.82, 1.10, .092)
+    box(teak, 0, .168, .552, 1.875, 1.15, .099)
+    box(gold, 0, .168, .53, 1.89, 1.16, .019)
+    panel(0, .637, 1.25, 1.67, 1.41, walnut, gold)
+    box(red, 0, .588, 1.244, 1.422, .026, 1.212)
+    for s in [-1,1]:
+        panel(s*.422, -.359, .319, .791, .334, teak, cane)
+        button(gold, s*.42, -.409, .333, .039)
+        x = s*.783
+        lathe(honey, (x,-.226,.601), [(0,0),(.133,0),(.133,.095),(.089,.111),
+            (.103,.16),(.062,.227),(.057,.84),(.112,.95),(.083,1.04),
+            (.13,1.125),(.13,1.214),(0,1.214)], 16)
+        for z,r in [(.706,.114),(.83,.072),(1.47,.08),(1.643,.093)]:
+            hoop(gold,(x,-.226,z),r,.014,16)
+        for k in range(3):
+            box(teak,s*.78,.042+.209*k,1.2,.039,.076,1.19)
+
+    # Inlaid lotus on a sunburst, framed with a scalloped border.
+    def circle(r, y, z, color, trim):
+        path = [(r*cos(i*tau/48), y, z+r*sin(i*tau/48)) for i in range(48)]
+        tube(color, path, trim, 6, True)
+    circle(.445,.549,1.20,gold,.017)
+    circle(.411,.551,1.20,cane,.006)
+    for i in range(16):
+        a = i*tau/16
+        button(gold,.488*cos(a),.535,1.20+.488*sin(a),.019)
+    for i in range(-3,4):
+        a = i*.395
+        tube(petal if i%2 else ivory, [(r*sin(a),.49-abs(i)*.012,1.002+r*cos(a))
+             for r in (0,.20,.38,.538-.042*abs(i))], [.013,.086,.062,.002], 8)
+    for s in [-1,1]:
+        tube(sage, [(s*.014,.474,.977),(s*.193,.474,.982),(s*.341,.474,1.064)],
+             [.012,.065,.004],8)
+
+    # Eaves, stepped crown, kalash finials, and a double loop of marigolds.
     for j in range(4):
-        box(teak if j%2==0 else honey,0,.231,1.85+.105*j,1.917-j*.336,1.12-j*.164,.116)
-    bead(gold,0,.231,2.312,.126,1.32)
-    box(rust,0,-.751,.024,1.521,.794,.045)
-    bloom(0,-.751,.049,.326)
+        w, d = 1.982-.334*j, 1.164-.189*j
+        box(teak if j%2==0 else honey,0,.164,1.848+j*.112,w,d,.122,.028)
+        box(gold,0,.164,1.82+j*.112,w+.008,d+.008,.016,.004,n=1)
+    for x in [-.295,0,.295]:
+        lathe(gold,(x,.164,2.241),[(0,0),(.094,0),(.064,.05),(.098,.113),
+              (.074,.178),(.021,.209),(0,.305 if x==0 else .249)],16)
+    for i in range(35):
+        u = (i-17)/17
+        z = 1.818-.169*sin(pi*abs(u))
+        lathe(red if i%6==2 else (saffron if i%2 else "ffcb33"),
+              (.902*u,-.449,z),[(0,-.052),(.048,-.031),(.056,.015),(.035,.052),(0,.056)],8)
+    for x in [-.37,.37]:
+        tube(gold,[(x,-.321,1.8),(x,-.321,1.46)],.009)
+        lathe(gold,(x,-.321,1.31),[(0,0),(.086,0),(.087,.026),(.062,.046),
+             (.044,.12),(.018,.135),(.016,.16),(0,.16)],16)
+        bead(gold,x,-.321,1.301,.021)
+
+    # A brass offering plate, fruit and a coconut on a copper kalash.
+    disk(gold,0,-.096,.605,.244,.021)
+    hoop(gold,(0,-.096,.641),.237,.016,20)
+    for x,y,c in [(-.109,-.12,saffron),(.034,-.016,"93aa34"),(.089,-.17,red)]:
+        bead(c,x,y,.699,.079)
+        bead(sage,x,y,.776,.016)
+    lathe(copper,(0,.287,.601),[(0,0),(.094,0),(.154,.122),(.126,.195),
+          (.072,.215),(.096,.255),(0,.255)],20)
+    for i in range(7):
+        a = tau*i/7
+        tube(leaf,[(0,.287,.852),(.12*cos(a),.287+.12*sin(a),.91),
+              (.21*cos(a),.287+.21*sin(a),.834)],[.009,.044,.002],6)
+    bead(teak,0,.287,.944,.083,1.53)
+
+    # Low prayer mat with contrasting woven bands and a central medallion.
+    for i,c in enumerate([red,marigold,jade,linen,red]):
+        box(c,0,-.862,.048+i*.005,1.608-i*.096,.811-i*.065,.016,.004,n=1)
+    bloom(0,-.862,.078,.256,False,linen,marigold)
+    for s in [-1,1]:
+        bloom(.467*s,-.862,.078,.094,False,cane,marigold)
+        for j in range(14):
+            box(linen,.837*s,-1.23+j*.056,.049,.081,.026,.014,0)
+        # Floor lamps with flared feet and shallow oil dishes.
+        x,y=s*1.226,-.06
+        lathe(gold,(x,y,.034),[(0,0),(.19,0),(.186,.047),(.081,.117),
+              (.045,.234),(.08,.317),(.04,.37),(.034,.647),(.081,.738),
+              (.048,.768),(.216,.852),(.216,.887),(.18,.891),(.107,.84),(0,.84)],22)
+        disk(copper,x,y,.877,.164,.012)
+        hoop(gold,(x,y,.938),.216,.012,22)
+    kit.part("Mandir")
+    for s,name in [(-1,"LeftDiya"),(1,"RightDiya")]:
+        x=s*1.226
+        for i in range(5):
+            a=i*tau/5
+            p=(x+.144*sin(a),-.06+.144*cos(a),.92)
+            lathe("ffab19",p,[(0,0),(.036,.039),(.021,.097),(0,.151)],9)
+            lathe("fff8b5",(p[0],p[1]-.012,p[2]),[(0,0),(.029,.029),(0,.107)],9)
+        kit.part(name,(x,-.06,.92))
     save("puja")
 
 def mango():
@@ -519,16 +618,19 @@ def well():
 
 def catalogue(path, single=False):
     # Render the exports together, leaving the individual GLBs at true scale.
+    # A lower viewpoint lets us see under the shrine canopy.
+    height = 5 if single and "puja" in roots else 9
+    norm = (15**2 + height**2)**.5
     bpy.context.view_layer.update()
     for i, root in enumerate(roots.values()):
         pts=[m.matrix_world@v.co for m in root.children for v in m.data.vertices]
         xs=[p.x for p in pts]
-        ys=[.514*p.y+.857*p.z for p in pts]
+        ys=[(height*p.y+15*p.z)/norm for p in pts]
         k=.826/max(max(xs)-min(xs),max(ys)-min(ys))
         root.scale=(k,k,k)
         u,v=(0,0) if single else (i%4-1.5,1.5-i//4)
         root.location=(u-k*(max(xs)+min(xs))/2,
-                       (v-k*(max(ys)+min(ys))/2)/.514,0)
+                       (v-k*(max(ys)+min(ys))/2)*norm/height,0)
     bpy.ops.mesh.primitive_plane_add(size=40)
     ground=bpy.data.materials.new("Clay")
     ground.diffuse_color=(.72,.591,.457,1)
@@ -541,7 +643,7 @@ def catalogue(path, single=False):
         lamp.data.energy=energy
         lamp.data.size=5
         lamp.rotation_euler=(-lamp.location).to_track_quat("-Z","Y").to_euler()
-    bpy.ops.object.camera_add(location=(0,-15,9))
+    bpy.ops.object.camera_add(location=(0,-15,height))
     scene.camera=bpy.context.object
     scene.camera.rotation_euler=(-scene.camera.location).to_track_quat("-Z","Y").to_euler()
     scene.camera.data.type="ORTHO"
@@ -560,7 +662,7 @@ def catalogue(path, single=False):
 
 kit.OUT=base/"rooms"
 kit.OUT.mkdir(exist_ok=True)
-single="--well" in sys.argv or "--mango" in sys.argv
+single=any(flag in sys.argv for flag in ("--well", "--mango", "--puja"))
 if not single:
     storage()
     wet_rooms()
@@ -571,7 +673,9 @@ if not single:
     handpump()
     essentials()
     kit.OUT=base/"rooms"
-if "--mango" in sys.argv:
+if "--puja" in sys.argv:
+    puja()
+elif "--mango" in sys.argv:
     mango()
 elif single or "--" not in sys.argv:
     well()

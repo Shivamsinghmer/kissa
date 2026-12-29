@@ -1,4 +1,6 @@
+import { removeRoom, type RoomRemoval } from "./removeRoom";
 import { floorBoard, rearrange, type Shift } from "./floorBoard";
+import { floorNumber, keepsake } from "./levels";
 import { z } from "zod";
 import type { Position } from "./description";
 import { featureFor, placeFeatures, rooftop, sectionPlan } from "./homeFeatures";
@@ -28,8 +30,8 @@ export const dimension = (n: number) =>
 export const isKitchen = (o: Opening) =>
   o.asset === "door" && (o.kitchen === true || o.id.startsWith("kitchen-"));
 
-type Addition = {id:string; label:string; side?:"left"|"right"|"back"; location?:Position};
-export type Edit = SingleEdit | {type:"arrange"; start?:SingleEdit; edits: {section:number; upper:boolean; shift:Shift}[]};
+type Addition = {id:string; label:string; side?:"left"|"right"|"back"; location?:Position; targetSection?:number};
+export type Edit = RoomRemoval | SingleEdit | {type:"arrange"; start?:SingleEdit; edits: {section:number; upper:boolean; shift:Shift}[]};
 type SingleEdit =
   | { type: "house"; home: Home; assets: Scene; positions?: Position[]; markers?: Addition[] }
   | { type: "marker"; id: string; label: string }
@@ -196,6 +198,7 @@ function appendMarkers(items:Layout, additions:Addition[]) {
   const full = new Set<number>();
   const cursors = new Map<string,number>();
   const sites = new Map<number,number>();
+  let nextFree=sections.size+1;
   for(const addition of additions){
     const parsed=roomMarkerSchema.safeParse({asset:"marker", id:addition.id,label:addition.label,x:0,z:0,rotation:0,size:[.6,1,.6]});
     if(!parsed.success)return null;
@@ -208,9 +211,24 @@ function appendMarkers(items:Layout, additions:Addition[]) {
     })) continue;
     if(feature?.upper && floor.home && !floor.home.upper)return null;
     const key=feature ? (feature.kind==="mango" || feature.kind==="well" ? feature.kind : feature.upper?"upper":"room") : "loose";
-    for(let section=cursors.get(key)??0;;section++){
+    const numbered=floorNumber(marker.label);
+    const link=keepsake(marker.label);
+    const cursor=key+":"+numbered+":"+(link?.room??"");
+    const last=nextFree;
+    let added=false;
+    for(let section=addition.targetSection??cursors.get(cursor)??(numbered?1:0);section<=(addition.targetSection??last);section++){
       if(full.has(section))continue;
       const group=sections.get(section)??[floor];
+      if(section && sections.has(section)){
+        const head=group.find(o=>o.asset==="marker");
+        if(!head || floorNumber(head.label)!==numbered)continue;
+      }
+      if(link){
+        if(!floor.home) return null;
+        const view=placeFeatures(sectionPlan(floor.home,section),[...group.filter(o=>o.asset==="marker"),marker]);
+        const slot=view.inside.get(marker.id);
+        if(!slot || slot.item.z < (slot.side==="back"?-6.2:-1.4))continue;
+      }
       if(feature && floor.home){
         const current=group.filter(o=>o.asset==="marker");
         if((feature.kind==="mango" || feature.kind==="well") && current.some(m=>featureFor(m.label)?.kind===feature.kind))continue;
@@ -245,12 +263,15 @@ function appendMarkers(items:Layout, additions:Addition[]) {
         }
         if(index===rows*columns){full.add(section);continue;}
       }
-      cursors.set(key,section);
+      cursors.set(cursor,section);
       if(section)marker.section=section;
       group.push(marker);sections.set(section,group);
+      nextFree=Math.max(nextFree,section+1);
       result.push(marker);
+      added=true;
       break;
     }
+    if(!added)return null;
   }
   // Resolve requested directions after allocation, when each marker's
   // section and source wing are known. Never displace an occupied wing.
@@ -271,6 +292,10 @@ function appendMarkers(items:Layout, additions:Addition[]) {
 }
 
 export function preview(items: Layout, edit: Edit): Layout | null {
+  if(edit.type==="removeRoom"){
+    const next=removeRoom(items,edit);
+    return next && layoutSchema.safeParse(next).success ? next : null;
+  }
   if(edit.type==="arrange"){
     let result=edit.start?preview(items,edit.start):items;
     for(const {section,upper,shift} of edit.edits){

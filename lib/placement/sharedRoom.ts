@@ -18,8 +18,9 @@ export type RoomPort = Pick<
   KissaClient,
   "getScene" | "proposeScene" | "reviewProposal" | "undoScene"
 >;
-export type EditorRoom = SavedRoom & { canEdit: boolean; homeVersion?: 1; markerVersion?: 1 };
+export type EditorRoom = SavedRoom & { canEdit: boolean; homeVersion?: 1; markerVersion?: 1; removalVersion?: 1 };
 export type RoomAction =
+  | { type: "approveDraft"; draft: Draft }
   | { type: "share"; draft: Draft }
   | { type: "accept" | "discard"; id: string }
   | { type: "undo" };
@@ -27,6 +28,7 @@ export type RoomAction =
 // This is an opt-in contract. The current asset-only API never advertises it.
 // Version 1 proposals replace an ordered layout, including removal of openings.
 const confirmed = z.object({
+  removalVersion: z.literal(1).optional(),
   homeVersion: z.literal(1).optional(),
   markerVersion: z.literal(1).optional(),
   layoutVersion: z.literal(1),
@@ -50,11 +52,11 @@ export function readRoom(id: string, data: SceneSnapshot): EditorRoom {
       : readLegacy(data);
     return { objects, revision: data.revision, canEdit: false, canUndo: false };
   }
-  const { revision, objects, pending, canEdit, canUndo, homeVersion, markerVersion } =
+  const { revision, objects, pending, canEdit, canUndo, homeVersion, markerVersion, removalVersion } =
     confirmed.parse(data);
   if (pending && pending.baseRevision !== revision)
     throw new KissaError("invalid", "Outdated preview.");
-  return { revision, objects, pending: pending ?? undefined, canEdit, canUndo, homeVersion, markerVersion };
+  return { revision, objects, pending: pending ?? undefined, canEdit, canUndo, homeVersion, markerVersion, ...(removalVersion && {removalVersion}) };
 }
 
 // Allocate identities once when publishing. Unchanged objects keep their IDs,
@@ -94,6 +96,12 @@ export async function commitRoom(
   if (!room.canEdit) throw new KissaError("unavailable", "Read only.");
   const stale = () => new KissaError("stale_revision", "Check the room again.");
   const { revision, pending } = room;
+  if(action.type==="approveDraft"){
+    // Only decide the exact proposal whose revision, layout and IDs we
+    // just verified. A concurrent decision fails closed in commitRoom.
+    const shared=await commitRoom(client,id,room,{type:"share",draft:action.draft},local);
+    return commitRoom(client,id,shared,{type:"accept",id:shared.pending!.id},local);
+  }
   if (action.type === "share") {
     if (pending || action.draft.baseRevision !== revision) throw stale();
     const objects = local

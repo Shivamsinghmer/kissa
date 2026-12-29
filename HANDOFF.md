@@ -1,5 +1,15 @@
 # Kissa handoff · Dec 29 · Day 5
 
+**Mithu v3** · The hosted home interviewer now follows the walk from the entrance. See [the summary flow](GUIDED-HOMES.md#mithu-and-the-home-interview) and [PR #77 verification](team/SHIVAM.md#dec-29--voice-review-and-release). Keep the object interview separate. The app saves the approved layout. The call summary is temporary.
+
+**Local room deletion** · [Practice instructions](GUIDED-HOMES.md#removing-a-room-in-local-practice) and [migration 14 for review](supabase/README.md#room-removal-review). The shared database remains unchanged. [Final submission](https://tally.so/r/GeLR4p?utm_source=luma) closes at 00:00 IST on Dec 30. Finish on Dec 29. No final submission made here.
+
+**Mithu voice v2** · The hosted Kissa Home Interviewer now has faster speech and earlier turn detection. Kissa adds a parrot voice effect to playback and a shorter English and Hindi introduction. See [voice checks](team/SHIVAM.md#dec-29--mithu-voice-v2). The object interviewer keeps its own agent.
+
+**Puja room** · The interview branch upgrades the existing [mandir asset](components/scene/models/README.md#puja-room) in place. A family can say “Mandir on the right” or select **Puja room**. The layout and room memory IDs require no migration.
+
+**Home interview** · `feat/shivam-home-interviewer` adds [Mithu](GUIDED-HOMES.md#mithu-and-the-home-interview), conversational voice, live sketching and approval of a family member’s object and story. [Verification and remaining checks](team/SHIVAM.md#dec-29--home-interviewer-branch). The home voice agent is committed in Sarvam and configured separately for production. The final form remains unsubmitted.
+
 Start with the [submission plan and individual handoffs](DAY-5.md). The morning return visit passed. The full-team rehearsal, connected-home decisions, agreed release commit, final recording and entry receipt are still open. Track [today’s X and project receipts](TASKS.md) separately. Aim for 16:00 IST submission and 20:00 verification before tonight’s 23:59 team cutoff.
 
 **Dec 29 · 11:57 IST** · [#74](https://github.com/Shivamsinghmer/kissa/pull/74) merged with six green checks at `4a797aa`. Vercel and the [signed-out release checks](team/SHIVAM.md#dec-29--release-checks) passed. This changes the documentation only. Keep the production candidate separate from ongoing phone layout work. The [official FAQ](https://www.sarvam.ai/year-end-hackathon/faq) confirms the event ends at 00:00 IST on Dec 30. Await the final Discord route.

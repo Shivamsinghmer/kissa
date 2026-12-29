@@ -10,11 +10,15 @@ In a family home, open **Floor plan** to move individual pieces or drag a room n
 
 ## Build your family home
 
-[Sign in](https://kissa-sage.vercel.app/login), choose a language and create a place. Choose **Village** or **City**. Try this fictional description in the private editor.
+[Sign in](https://kissa-sage.vercel.app/login), choose a language and create a place. Choose **Village** or **City** and answer Mithu one question at a time. Select **Preview now** after giving a room detail, or **Skip interview** for the single description below.
+
+For a voice conversation, choose **Talk to Mithu** at the first question before choosing Village or City. The 3D draft changes as you answer follow-up questions. Select **Stop and review** and use **Edit summary** to correct a floor before sharing. See [voice setup and limits](GUIDED-HOMES.md#mithu-and-the-home-interview).
 
 > Six bedrooms and a kitchen. Outside we had a mango tree, a well and a hand pump. Upstairs there were four bathrooms and a study.
 
-Select **Show me a preview**. Change **Home section** and **Ground floor** or **Upper floor** to check each part. Use **Keep it as before** to revise the description or **Keep changes** to save. Use **Add a room** to extend the saved home. The standalone practice demo has its own fixed sites.
+Select **Show me a preview**. Change **Home section** and floor to check each part. Use **Keep it as before** to revise the description or **Keep changes** to save locally. In a shared room, show your family the proposal and approve it. Use **Add a room** to extend the saved home. The standalone practice demo has its own fixed sites.
+
+In the saved editor, open **Ask Mithu** and try “Put a kite in the third floor storeroom because we flew it every afternoon.” Check the proposed room, object and story before approving. [How it works](GUIDED-HOMES.md#mithu-and-the-home-interview)
 
 [All changes and remaining limits](GUIDED-HOMES.md) · [Walkthrough](FLOW.md#guided-private-homes) · [Blender catalogue](components/scene/models/README.md) · [Verification](TESTING.md#guided-family-homes)
 

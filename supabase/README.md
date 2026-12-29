@@ -22,6 +22,14 @@ For an empty development project, apply these files in timestamp order.
 | 12 | [`202612280200_home_sections.sql`](migrations/202612280200_home_sections.sql) | Replace the editor and geometry functions to allow additional rooms and objects in separate sections. |
 | 13 | [`202612280300_floor_arrangement.sql`](migrations/202612280300_floor_arrangement.sql) | Extend the existing editor function with room order and furniture coordinates. |
 
+### Room removal review
+
+Migration 14 and its SQL test are held locally outside this release. The shared project stays on 13. The new editor response advertises `removalVersion: 1`. Earlier clients and databases can still read the original layout format.
+
+Review against migration 13. The proposal preserves floor IDs and marker labels, allows omission of a room set and its matching keepsakes, and checks stories and questions when sharing and accepting. The room row lock also covers incoming story and question inserts. Keep the room aliases and keepsake list aligned with `homeFeatures.ts`, `household.ts` and `catalogue.ts`. Existing history and undo semantics are unchanged.
+
+Run the local rollback test on an isolated database. Check the two insert triggers, furniture IDs after a swap, rejection of unrelated deletions and the late-question case. Before any shared rollout, obtain owner approval, verify a restorable backup and check pending previews. For a transaction trial, roll back before committing and compare the original editor definition and permissions. After deployment, review in-flight removal proposals before reverting the editor to migration 13 and removing the two new triggers and helper functions.
+
 ### Floor arrangement
 
 Migration 13 was applied on Dec 28 after all seven SQL suites passed in isolation. A restorable encrypted snapshot, the original function and its permissions were checked. The [rollback trial](tests/floor_arrangement.sql) exercised a member approving another member’s room swap, the bed’s original story target, undo and invalid input. The trial was rolled back. All eight stored layouts and the function permissions were checked after committing the replacement. No rows needed conversion.

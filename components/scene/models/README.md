@@ -1,5 +1,17 @@
 # Kissa house and courtyard models
 
+## Puja room
+
+![Home mandir with brass lamps, bells, flower garlands and a prayer mat](puja-room.jpg)
+
+Choose **Add a room → Puja room** or tell Mithu “There was a mandir on the right.” The altar, lattice panels, offerings, lamps and mat form one movable room and one memory target. The lamps brighten when visiting in the walk. Reduced motion keeps their flames steady. Existing rooms use the same `rooms/puja.glb` path.
+
+Rebuild only this room and its preview from the repository root with Blender 5.3.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P components/scene/models/everyday.py -- components/scene/models/puja-room.jpg --puja
+```
+
 ## Roof terrace and clothesline
 
 Run `blender -b --factory-startup --python-exit-code 1 -P components/scene/models/terrace.py` to regenerate two separate GLBs in `public/models/rooms`. The terrace is an eight by six metre tiled deck with a parapet, drain and planters. The clothesline adds two suspended wires with pegs and folded cloth. Both share the same origin. A plain roof has no clothesline. Use **Rooftop** in the saved home to inspect this level.

@@ -32,6 +32,7 @@ export type Capabilities = {
   archive: boolean;
   interview: boolean;
   voice?: VoiceConfig;
+  homeVoice?: VoiceConfig;
 };
 export type Result = {
   text?: string;

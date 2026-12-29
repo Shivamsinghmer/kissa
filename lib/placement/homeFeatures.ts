@@ -1,5 +1,6 @@
 import { destination, displayLevel, type Level } from "./arrangement";
 import { centers, type Home } from "./home";
+import { floorNumber, floorPrefix, keepsake } from "./levels";
 import type { DemoItem, NamedMarker } from "./markers";
 
 type Wing = keyof NonNullable<Home["upper"]>;
@@ -47,7 +48,7 @@ for (const kind of Object.keys(labels) as Kind[]) {
     }
   }
 }
-export const featureFor = (label: string) => features.get(label.normalize());
+export const featureFor = (label: string) => features.get(label.slice(floorPrefix(floorNumber(label)).length).normalize());
 
 export function sectionPlan(home: Home, section: number): Home {
   if (!section) return home;
@@ -118,9 +119,33 @@ export function placeFeatures(home: Home, markers: NamedMarker[], ground?:Level,
   function onLevel(upper: boolean) {
     return all.filter((entry) => !rooftop(entry.kind) && entry.upper === upper);
   }
+  // Resolve keepsakes against the displayed wing, including after room swaps.
+  // Keep identity and storage geometry independent of the model's position.
+  const inside = new Map<string,{upper:boolean; item:NamedMarker; side:Wing}>();
+  const counts = new Map<string,number>();
+  for(const item of markers) {
+    const link=keepsake(item.label);
+    if(!link)continue;
+    const upper=link.level===2;
+    const level=upper ? home.upper : home;
+    const kind=featureFor(link.room)?.kind;
+    if(!level || !kind)continue;
+    // Add a room appends a marker. Never let a new duplicate displace
+    // a keepsake from the original furnished wing or the oldest marker.
+    const side=(["left","right","back"] as const)
+      .map(w=>level[w]===kind ? destination(upper?upperLevel:ground,w):undefined).find(Boolean)
+      ?? onLevel(upper).find(f=>f.kind===kind)?.side;
+    if(!side)continue;
+    const key=side+upper;
+    const n=counts.get(key)??0;
+    counts.set(key,n+1);
+    const [cx,cz]=centers[side];
+    inside.set(item.id,{upper,side,item:{...item,x:cx+(n%3-1)*.76,z:cz+.72-Math.floor(n/3)*.76,label:link.name}});
+  }
   function project(scene: DemoItem[], upper: boolean) {
     return [
-      ...scene.filter((item) => !placed.has(item.id)),
+      ...scene.filter((item) => !placed.has(item.id) && !inside.has(item.id)),
+      ...Array.from(inside.values()).filter(v=>v.upper===upper).map(v=>v.item),
       ...onLevel(upper).map((entry) => entry.item),
     ];
   }
@@ -129,5 +154,5 @@ export function placeFeatures(home: Home, markers: NamedMarker[], ground?:Level,
     if(plan.upper) copy.upper=displayLevel(plan.upper,upperLevel);
     return copy;
   }
-  return { roof, shell:display(shell), display:display(home), placed, onLevel, project, missing };
+  return { roof, shell:display(shell), display:display(home), placed, inside, onLevel, project, missing };
 }

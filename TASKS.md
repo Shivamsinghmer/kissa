@@ -1,5 +1,22 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+### Dec 29 · Mithu branch outreach queue
+
+- [ ] Review fixes draft held. “Tell Mithu what you see as you walk in. Check the rooms floor by floor, then share the sketch when it looks right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Sarvam social claim and project update held to avoid duplicates.
+
+- [ ] Summary draft held. “Tell Mithu about home, one floor at a time. Review a short sketch, fix a room and show your family when it feels right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Social claim and project update on hold. Keep today’s receipts and skip duplicates.
+
+- [ ] Room removal draft held. “In a local Kissa practice home, ask Mithu to remove a room. See what would go, cancel or undo. If a story or question is attached, the room stays. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--room-removal). X unsent. Sarvam social claim held without a permalink. Project update held until rollout. Avoid duplicate claims.
+
+- [ ] Voice draft on hold. “Mithu now asks shorter questions with a brighter parrot voice. We tried a fictional Hindi answer about a neem tree, then tuned the sound in Kissa’s local build. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--mithu-voice-v2). No X post, social claim or project update submitted for this change. Avoid duplicates.
+
+- [ ] Puja room draft held for approval. “Where did the evening diya glow? Tell Mithu ‘mandir on the right’ and see the puja room take shape in our local Kissa build. We modelled the bells, lamps and garland in Blender. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Render](components/scene/models/puja-room.jpg) · [checks](team/SHIVAM.md#dec-29--puja-room). Both social and project updates remain unsent. No duplicate claims.
+
+- [x] Collect [local evidence and limits](team/SHIVAM.md#dec-29--home-interviewer-branch). Live voice and simulated editor checks are separate. No deployment yet.
+- [ ] X draft held for release and approval. “Where was the kitchen? In our local Kissa build, Mithu asks one question at a time. Watch the home take shape, correct a detail, then decide what to share. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Social claim held. Today’s five links were already submitted. No new public post or permalink.
+- [ ] Project update held. Check for new deployed evidence before the next authorized update. Avoid duplicate submissions. No new points or approval assumed.
+
 **Today** · Use the [Day 5 plan](DAY-5.md) for the four assignments, remaining earlier checks and submission schedule. Older unchecked drafts and implementation notes are historical. The [current checklist](#day-5--dec-29) takes priority.
 
 ## Dec 29 · Release status

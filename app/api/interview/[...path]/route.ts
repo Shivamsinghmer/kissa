@@ -6,18 +6,27 @@ import {
 
 // Only this configured interviewer can be started. The SDK receives a single-use URL.
 export async function GET(req: Request) {
-  const { voice } = configuration();
+  const { voice, homeVoice } = configuration();
   if (!voice) return json({ error: "Interview is unavailable." }, 503);
-  const path =
-    "orgs/" +
-    voice.org_id +
-    "/workspaces/" +
-    voice.workspace_id +
-    "/apps/" +
-    voice.app_id +
-    "/url";
-  if (new URL(req.url).pathname !== "/api/interview/" + path)
-    return json({ error: "Unknown interview." }, 404);
+  const path = [voice, homeVoice]
+    .flatMap((v) =>
+      v
+        ? [
+            "orgs/" +
+              v.org_id +
+              "/workspaces/" +
+              v.workspace_id +
+              "/apps/" +
+              v.app_id +
+              "/url",
+          ]
+        : [],
+    )
+    .find(
+      (candidate) =>
+        new URL(req.url).pathname === "/api/interview/" + candidate,
+    );
+  if (!path) return json({ error: "Unknown interview." }, 404);
   const denied = await authorize(req);
   if (denied) return denied;
   try {

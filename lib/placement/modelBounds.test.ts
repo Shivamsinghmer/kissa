@@ -8,6 +8,7 @@ import { householdLabel, householdModel, households } from "./household";
 import { markerName } from "./markers";
 
 type Node = {
+  name?: string;
   mesh?: number;
   children?: number[];
   translation?: number[];
@@ -32,6 +33,9 @@ function bounds(name: string) {
   expect(file.readUInt32LE(4)).toBe(2);
   expect(file.readUInt32LE(8)).toBe(file.length);
   const model: Model = JSON.parse(file.toString("utf8", 20, 20 + file.readUInt32LE(12)));
+  if (name === "rooms/puja") {
+    expect(model.nodes.map(n=>n.name)).toEqual(expect.arrayContaining(["Mandir","LeftDiya","RightDiya"]));
+  }
   for (const asset of [...model.buffers, ...(model.images ?? [])]) {
     expect(asset.uri, name).toBeUndefined();
   }

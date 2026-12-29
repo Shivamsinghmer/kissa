@@ -7,6 +7,11 @@ import { featureName, placeFeatures } from "./homeFeatures";
 import { canStand, district, pathTo } from "./walk";
 import { familyTargets } from "./family";
 
+test("an upper-floor correction compares with its own floor", () => {
+  const base = {...emptyHome, upper: {left:"none", right:"kitchen", back:"none"} as const};
+  expect(localDescription("upstairs bedroom on the right",base,"en").plan?.upper?.right).toBe("bedroom");
+});
+
 test("new descriptions only add the requested room and objects", () => {
   const base = { ...emptyHome, setting: "city" as const };
   const { actions, plan } = localDescription(
@@ -218,6 +223,17 @@ test("other tree species, explicit hall directions and negated models stay disti
     "storeroom",
     "bathroom",
   ]);
+});
+
+test("a home mandir is a puja room, separate from a loose prayer plate", () => {
+  for (const name of ["poojaroom", "puja ghar", "mandir", "prayer room", "पूजा का कमरा", "मंदिर", "பூஜை அறை", "పూజ గది"]) {
+    expect(localDescription("upstairs on the right " + name, emptyHome, "en").features, name)
+      .toEqual([{kind:"puja",upper:true,side:"right"}]);
+  }
+  const plate=localDescription("a pooja thali",emptyHome,"en");
+  expect(plate.households).toEqual(["puja-thali"]);
+  expect(localDescription("थाली और पूजा की थाली",emptyHome,"hi").households).toEqual(["thali","puja-thali"]);
+  expect(plate.features).toBeUndefined();
 });
 
 test("everyday room sets and a hand pump can share a two-storey plan", () => {

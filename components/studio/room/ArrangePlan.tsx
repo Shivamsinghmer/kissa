@@ -80,11 +80,13 @@ export function ArrangePlan({ layout, section, upper, locked, submit }: Props) {
     ...r,
     type: "wing",
     id: "wing-" + r.side,
-    name: r.feature
+    name: [r.feature
       ? featureName({ ...r.feature, upper: false }, hi)
       : r.occupied
         ? t(rooms[r.kind][0], rooms[r.kind][1])
         : t("Empty", "खाली"),
+        ...Array.from(board.inside.values()).filter(v=>v.side===r.side && v.upper===upper).map(v=>v.item.label)
+      ].join(" · "),
   }));
   const pieces: Token[] = board.pieces.map((p) => {
     const labels =
@@ -107,7 +109,7 @@ export function ArrangePlan({ layout, section, upper, locked, submit }: Props) {
   });
   if (!upper)
     for (const o of objects) {
-      if (!movable(o) || (o.asset === "marker" && featureFor(o.label)))
+      if (!movable(o) || board.inside.has(o.id) || (o.asset === "marker" && featureFor(o.label)))
         continue;
       const size = o.asset === "neem" ? [0.62, 1, 0.62] : o.size;
       pieces.push({

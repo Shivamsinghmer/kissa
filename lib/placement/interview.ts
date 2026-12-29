@@ -1,0 +1,612 @@
+import { catalogue } from "../catalogue";
+import type { conversationPlan, ConversationPlan, Exchange } from "./guideTurn";
+import { localDescription, emptyHome } from "./guidedHome";
+import { wings, type Home } from "./home";
+import { featureName, rooftop, type Feature } from "./homeFeatures";
+import { householdLabel, householdModel } from "./household";
+import { floorNumber, floorPrefix, keepsake } from "./levels";
+import { floorBoard } from "./floorBoard";
+import { roomsOnFloor } from "./removeRoom";
+import { familyTargets } from "./family";
+import { interiors, interiorAssets } from "./interiors";
+import { type Layout, type Edit, sectionOf } from "./room";
+import { proposeScene, type SavedRoom } from "./roomStore";
+
+export type HouseEdit = Extract<Edit, { type: "house" }>;
+export type Topic =
+  | "place"
+  | "people"
+  | "storeys"
+  | "rooms"
+  | "direction"
+  | "outside"
+  | "done";
+export type Interview = {
+  topic: Topic;
+  setting: Home["setting"];
+  people?: number;
+  floors?: number;
+  level: number;
+  answers: Record<number, string>;
+  outside?: string;
+  follow?: string;
+  question?: string;
+  language?: string;
+};
+export const begin: Interview = {
+  topic: "place",
+  setting: "village",
+  level: 1,
+  answers: {},
+};
+const numbers = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+];
+const hindi = [
+  "शून्य",
+  "एक",
+  "दो",
+  "तीन",
+  "चार",
+  "पाँच",
+  "छह",
+  "सात",
+  "आठ",
+  "नौ",
+  "दस",
+];
+export function count(text: string) {
+  const words = text
+    .toLowerCase()
+    .replace(/[०-९]/g, (c) => String(c.charCodeAt(0) - 2406))
+    .split(/[^\p{L}\p{M}\d]+/u);
+  for (const word of words) {
+    const n =
+      Number(word) || Math.max(numbers.indexOf(word), hindi.indexOf(word));
+    if (n > 0 && n < 1000) return n;
+  }
+}
+const sideOf = (text: string) =>
+  /\bleft\b|बाईं|बाएँ|बाय/i.test(text)
+    ? "left"
+    : /\bright\b|दाईं|दाएँ|दाय/i.test(text)
+      ? "right"
+      : /\bback\b|पीछे/i.test(text)
+        ? "back"
+        : undefined;
+const exterior = (f: Feature) =>
+  rooftop(f.kind) || f.kind === "well" || f.kind === "mango";
+function details(text: string, locale: string) {
+  const d = localDescription(text, emptyHome, locale);
+  if (d.tooLarge) return;
+  const rooms: Feature[] = [];
+  for (const wing of wings) {
+    const kind = d.plan?.[wing];
+    if (kind && kind !== "none") rooms.push({ kind, side: wing, upper: false });
+  }
+  rooms.push(...(d.features ?? []).filter((f) => !exterior(f)));
+  return { d, rooms };
+}
+export function advance(
+  current: Interview,
+  value: string,
+  locale: string,
+  branch?: "direction" | "continue",
+) {
+  const next: Interview = { ...current, question: undefined };
+  const text = value.trim();
+  const n = count(text);
+  const nextLevel = () => {
+    next.follow = undefined;
+    if (current.level < (current.floors ?? 1)) {
+      next.topic = "rooms";
+      next.level++;
+    } else next.topic = "outside";
+  };
+  switch (current.topic) {
+    case "place":
+      next.setting = text === "city" ? "city" : "village";
+      next.topic = "people";
+      break;
+    case "people":
+      if (text && !n) return;
+      next.people = n;
+      next.topic = "storeys";
+      break;
+    case "storeys":
+      if (text && !n) return;
+      next.floors = n;
+      next.topic = "rooms";
+      break;
+    case "rooms": {
+      if (!text) {
+        nextLevel();
+        break;
+      }
+      const info = details(text, locale);
+      if (
+        !info ||
+        !info.rooms.length ||
+        info.d.plan?.upper ||
+        info.rooms.some((f) => f.upper)
+      )
+        return;
+      next.answers = { ...current.answers, [current.level]: text };
+      if (info.rooms.length === 1 && !sideOf(text) && branch !== "continue") {
+        next.follow = featureName(info.rooms[0], locale === "hi");
+        next.topic = "direction";
+      } else nextLevel();
+      break;
+    }
+    case "direction": {
+      const side = sideOf(text);
+      if (text && !side) return;
+      if (side)
+        next.answers = {
+          ...current.answers,
+          [current.level]:
+            "On the " + side + " " + current.answers[current.level],
+        };
+      nextLevel();
+      break;
+    }
+    case "outside": {
+      const info = details(text, locale);
+      if (
+        text &&
+        (!info ||
+          !(
+            info.d.actions.length ||
+            info.d.households?.length ||
+            info.d.features?.some(exterior)
+          ))
+      )
+        return;
+      next.outside = text;
+      next.topic = "done";
+      break;
+    }
+  }
+  return next;
+}
+const blank = { left: "none", right: "none", back: "none" } as const;
+export function spokenEdit(
+  plan: ReturnType<typeof conversationPlan.parse>,
+  locale = "en",
+) {
+  const edit = interviewEdit(
+    {
+      ...begin,
+      setting: plan.setting ?? begin.setting,
+      floors: Math.max(plan.floors ?? 1, ...plan.levels.map((l) => l.level)),
+      answers: Object.fromEntries(plan.levels.map((l) => [l.level, l.rooms])),
+      outside: plan.outside,
+    },
+    locale,
+  );
+  if (
+    !edit.markers?.length &&
+    edit.assets.every((a) => a === "floor") &&
+    wings.every(
+      (w) =>
+        edit.home[w] === "none" &&
+        (!edit.home.upper || edit.home.upper[w] === "none"),
+    )
+  )
+    return;
+  return edit;
+}
+const marker = (label: string) => ({ id: crypto.randomUUID(), label });
+const locatedName = (level: number, room: string, name: string) =>
+  [
+    level === 1 ? "Ground" : level === 2 ? "Upper" : "Floor " + level,
+    room,
+    name,
+  ].join(" · ");
+export function interviewEdit(state: Interview, locale: string): HouseEdit {
+  const home: Home = { ...emptyHome, setting: state.setting };
+  if ((state.floors ?? 1) > 1) home.upper = { ...blank };
+  const edit: HouseEdit = {
+    type: "house",
+    home,
+    assets: ["floor"],
+    markers: [],
+  };
+  for (const [key, answer] of Object.entries(state.answers)) {
+    const n = Number(key);
+    const info = details(answer, locale);
+    if (!info) continue;
+    const level = n === 1 ? home : n === 2 ? home.upper : undefined;
+    for (const f of info.rooms.sort(
+      (a, b) => Number(!!b.side) - Number(!!a.side),
+    )) {
+      if (
+        level &&
+        f.side &&
+        (f.kind === "kitchen" || f.kind === "living" || f.kind === "bedroom") &&
+        level[f.side] === "none"
+      ) {
+        level[f.side] = f.kind;
+      } else {
+        edit.markers!.push({
+          ...marker(
+            floorPrefix(n) + featureName({ ...f, upper: n === 2 }, false),
+          ),
+          side: f.side,
+        });
+      }
+    }
+    // The extractor keeps each room and its objects in a single phrase.
+    // Never attach to a guessed room when several names occur together.
+    const groups =
+      info.rooms.length === 1
+        ? [info]
+        : answer.split(/[,;।]/).map((part) => details(part, locale));
+    for (const group of groups) {
+      if (!group || group.rooms.length !== 1) continue;
+      const kind = group.rooms[0].kind;
+      if (info.rooms.filter((r) => r.kind === kind).length !== 1) continue;
+      const name = featureName({ kind, upper: false }, false);
+      for (const asset of group.d.actions) {
+        if (catalogue[asset].placement !== "ground") continue;
+        // A furnished wing already owns its radio or water pot.
+        if (
+          level &&
+          wings.some((w) => level[w] === kind) &&
+          ((kind === "living" && asset === "radio") ||
+            (kind === "kitchen" && asset === "matka"))
+        )
+          continue;
+        const label = locatedName(n, name, catalogue[asset].en);
+        if (label.length <= 48) edit.markers!.push(marker(label));
+      }
+      for (const id of group.d.households ?? []) {
+        const label = locatedName(
+          n,
+          name,
+          householdLabel("household:" + id, false)!,
+        );
+        if (label.length <= 48) edit.markers!.push(marker(label));
+      }
+    }
+  }
+  if (state.outside) {
+    const d = localDescription(state.outside, emptyHome, locale);
+    edit.assets.push(...d.actions);
+    edit.positions = d.positions;
+    for (const f of d.features ?? [])
+      if (exterior(f)) edit.markers!.push(marker(featureName(f, false)));
+    for (const id of d.households ?? [])
+      edit.markers!.push(marker(householdLabel("household:" + id, false)!));
+    for (const asset of d.copies ?? [])
+      edit.markers!.push(marker(catalogue[asset].en));
+  }
+  return edit;
+}
+
+const floorPhrase =
+  /\b(?:upstairs|downstairs|(?:ground|upper|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th)?)[- ]floor|floor \d+)\b|ऊपर|नीचे|भूतल|(?:पहली|दूसरी|तीसरी|चौथी|पाँचवीं) मंज़?िल/i;
+const floorBoundary = new RegExp("(?=" + floorPhrase.source + ")", "i");
+
+// Offline recovery works only from the person's answers. The question can
+// supply a floor, never a room or object that the speaker did not confirm.
+export function localCallPlan(
+  turns: Exchange[],
+  locale: string,
+): ConversationPlan {
+  const rows = new Map<number, string[]>();
+  let level = 1,
+    focus: number | null = null,
+    setting: ConversationPlan["setting"] = null;
+  const outside: string[] = [];
+  for (const { question, answer } of turns) {
+    if (/\b(city|town|shahar|sheher)\b|शहर/i.test(answer)) setting = "city";
+    else if (/\b(village|gaon|gaav)\b|गाँव|गांव/i.test(answer))
+      setting = "village";
+    level = location(question) ?? level;
+    const chunks = answer
+      .replace(
+        /\b(?:two|three|four|five|\d+) (?:storeys|stories|floors)\b/gi,
+        "",
+      )
+      .split(floorBoundary);
+    for (const chunk of chunks) {
+      level = location(chunk) ?? level;
+      const text = chunk.replace(floorPhrase, " ").trim();
+      if (!text) continue;
+      const info = details(text, locale);
+      if (!info) continue;
+      const list = rows.get(level) ?? [];
+      if (info.rooms.length) {
+        if (!list.includes(text)) list.push(text);
+        rows.set(level, list);
+        focus = level;
+      } else if (
+        list.length &&
+        sideOf(text) &&
+        /^(?:on the |at the )?(?:left|back|right|बाएँ|दाएँ|पीछे)[.!।]?$/i.test(
+          text,
+        )
+      ) {
+        const last = details(list.at(-1)!, locale);
+        if (last?.rooms.length === 1)
+          list[list.length - 1] =
+            list[list.length - 1] + " on the " + sideOf(text);
+      }
+      if (
+        (!info.rooms.length && info.d.actions.some((a) => a !== "floor")) ||
+        info.d.features?.some(exterior) ||
+        (!info.rooms.length && info.d.households?.length)
+      )
+        outside.push(text);
+    }
+  }
+  return {
+    setting,
+    floors: null,
+    levels: [...rows].map(([level, list]) => ({
+      level,
+      rooms: list.join(", "),
+    })),
+    outside: outside.join(", "),
+    focus,
+  };
+}
+
+function location(text: string) {
+  const cleaned = text.toLowerCase().replace(/-floor\b/g, " floor");
+  if (/\b(?:ground floor|downstairs)\b|भूतल|नीचे/.test(cleaned)) return 1;
+  if (
+    /\b(?:upper floor|upstairs|first floor|second floor|1st floor|2nd floor)\b|पहली मंज़?िल|ऊपर|दूसरी मंज़?िल/.test(
+      cleaned,
+    )
+  )
+    return 2;
+  const n = cleaned.match(
+    /\b(third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+)(?:st|nd|rd|th)?[- ]floor\b|\bfloor (\d+)\b|(तीसरी|चौथी|पाँचवीं) मंज़?िल/,
+  );
+  if (!n) return;
+  const ordinals = [
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+  ];
+  if (n[3]) return 3 + ["तीसरी", "चौथी", "पाँचवीं"].indexOf(n[3]);
+  return Number(n[1] ?? n[2]) || 3 + ordinals.indexOf(n[1]);
+}
+// Resolve only a direct request from the person, never an AI rewrite or
+// an incidental mention in a story. Ambiguous names go to the selector.
+export function deletionRequest(layout: Layout, text: string) {
+  const command = text
+    .trim()
+    .replace(/[.।!]$/, "")
+    .toLowerCase()
+    .normalize();
+  const english = /^(?:please )?(?:delete|remove) (?:the )?(.+)$/.exec(command);
+  const hindi = /^(.+?)(?: को)? (?:हटाओ|हटाएँ|हटा दो|हटा दें)$/.exec(command);
+  const target = english?.[1] ?? hindi?.[1];
+  if (!target) return;
+  const matches = [];
+  for (const section of new Set(layout.map(sectionOf))) {
+    for (const upper of [false, true]) {
+      for (const r of roomsOnFloor(layout, section, upper)) {
+        const level = r.floor || (upper ? 2 : 1);
+        const titles = [
+          featureName({ kind: r.kind, upper: false }, !!hindi)
+            .toLowerCase()
+            .normalize(),
+        ];
+        if (r.kind === "puja") titles.push(hindi ? "मंदिर" : "mandir");
+        const levels =
+          level === 1
+            ? ["ground floor", "भूतल का", "भूतल की"]
+            : level === 2
+              ? ["upper floor", "upstairs", "ऊपर का", "ऊपर की"]
+              : ["floor " + level];
+        if (level === 3)
+          levels.push("third floor", "तीसरी मंज़िल का", "तीसरी मंज़िल की");
+        if (
+          titles.some(
+            (title) =>
+              target === title ||
+              levels.some(
+                (l) =>
+                  target === l + " " + title ||
+                  target === title + " on " + l ||
+                  target === title + " on the " + l,
+              ),
+          )
+        )
+          matches.push(r.edit);
+      }
+    }
+  }
+  return matches.length === 1 ? matches[0] : undefined;
+}
+export function splitStory(value: string) {
+  const match =
+    /\s+(?:because|kyunki|क्योंकि|क्यूंकि|story\s*:|याद\s*:)\s*|[.!?।]\s+|[,\s]+(?=(?:we|i|my \w+) (?:used to|would|always|flew|played)\b|हम रोज़)/i.exec(
+      value.trim(),
+    );
+  if (!match)
+    return {
+      command: value.trim(),
+      story: /^(we|my|i |हम|मैं|मेरी|मेरे)/i.test(value.trim())
+        ? value.trim()
+        : "",
+    };
+  return {
+    command: value.trim().slice(0, match.index),
+    story: value
+      .trim()
+      .slice(match.index + match[0].length)
+      .trim(),
+  };
+}
+export function familyChange(room: SavedRoom, command: string, locale: string) {
+  const base = room.objects.find((o) => o.asset === "floor");
+  if (
+    base?.asset !== "floor" ||
+    !command.trim() ||
+    /\b(no|not|remove|move|delete|replace|without|don't)\b|नहीं|हटाओ/i.test(
+      command,
+    )
+  )
+    return;
+  const requested = location(command);
+  if (!requested && /\bfloor\b|मंज़?िल/i.test(command)) return;
+  const text = command.replace(
+    /\b(?:upstairs|downstairs|(?:ground|first|second|upper|third|\d+\w*)[- ]floor|floor \d+)\b|ऊपर|नीचे|भूतल|(?:पहली|दूसरी|तीसरी) मंज़?िल/gi,
+    " ",
+  );
+  const info = details(text, locale);
+  if (!info || info.rooms.length > 1) return;
+  const { d, rooms } = info;
+  const feature = rooms[0];
+  // Furniture IDs are derived from the saved floor and original wing.
+  // Resolve only a unique confirmed item, even if a room changed sides.
+  const itemKinds = interiorAssets.filter(
+    (key) =>
+      new RegExp("\\b" + key + "\\b", "i").test(text) ||
+      interiors[key].label.some((label) =>
+        text.toLowerCase().includes(label.toLowerCase()),
+      ) ||
+      (key === "wardrobe" && text.includes("अलमारी")),
+  );
+  const builtIn =
+    feature?.kind === "living"
+      ? "radio"
+      : feature?.kind === "kitchen"
+        ? "matka"
+        : undefined;
+  const furnished =
+    builtIn && d.actions.includes(builtIn) ? builtIn : undefined;
+  if (itemKinds.length || furnished) {
+    if (itemKinds.length + Number(!!furnished) !== 1 || !base.home) return;
+    const options = familyTargets(room.objects).filter((target) => {
+      if (!target.interior || target.asset !== (furnished ?? itemKinds[0]))
+        return false;
+      const upper = target.walkId.startsWith("upper-");
+      if (requested && (upper ? 2 : 1) !== requested) return false;
+      const side = wings.find((w) =>
+        target.walkId.replace(/^upper-/, "").startsWith(w + "-"),
+      );
+      return (
+        !feature ||
+        (side &&
+          (upper ? base.home?.upper : base.home)?.[side] === feature.kind)
+      );
+    });
+    if (options.length > 1 || (!options.length && !furnished)) return;
+    const target = options[0];
+    if (target)
+      return {
+        draft: null,
+        index: -1,
+        targetId: target.id,
+        level: target.walkId.startsWith("upper-") ? 2 : 1,
+        section: 0,
+        label: target.title,
+        added: [] as string[],
+      };
+  }
+  const assets = d.actions.filter((a) => catalogue[a].placement === "ground");
+  const names = [
+    ...(d.households ?? []).map(
+      (key) => householdLabel("household:" + key, false)!,
+    ),
+    ...assets.map((a) => catalogue[a].en),
+  ];
+  if (names.length > 1 || (!names.length && !feature)) return;
+  const name = names[0];
+  const home = { ...(base.home ?? emptyHome) };
+  const markers: NonNullable<HouseEdit["markers"]> = [];
+  const layout = room.objects;
+  const sections = new Set(layout.map(sectionOf));
+  const matches: { section: number; level: number }[] = [];
+  if (feature) {
+    for (const section of sections) {
+      const first = layout.find(
+        (o) => o.asset === "marker" && sectionOf(o) === section,
+      );
+      const number = first?.asset === "marker" ? floorNumber(first.label) : 0;
+      for (const level of number ? [number] : [1, 2]) {
+        if (requested && requested !== level) continue;
+        const board = floorBoard(layout, section, level === 2);
+        for (const wing of board?.rooms ?? []) {
+          if ((wing.feature?.kind ?? wing.kind) === feature.kind)
+            matches.push({ section, level });
+        }
+      }
+    }
+    if (matches.length > 1) return;
+  }
+  const level = requested ?? matches[0]?.level ?? 1;
+  if (level > 999 || (level > 1 && !feature)) return;
+  if (level === 2 && !home.upper) home.upper = { ...blank };
+  const title = feature && featureName({ ...feature, upper: false }, false);
+  if (feature && !matches.length) {
+    markers.push({
+      ...marker(
+        floorPrefix(level) +
+          featureName({ ...feature, upper: level === 2 }, false),
+      ),
+      side: sideOf(command),
+    });
+  }
+  if (!name && !markers.length) return;
+  const label = title && name ? locatedName(level, title, name) : name;
+  if (label?.length > 48) return;
+  const existing = name
+    ? layout.filter((o) =>
+        o.asset === "marker"
+          ? title
+            ? o.label === label
+            : o.label === name ||
+              (!!householdModel(name) &&
+                householdModel(o.label) === householdModel(name)) ||
+              keepsake(o.label)?.name === name
+          : !title && o.asset === assets[0],
+      )
+    : [];
+  if (existing.length > 1) return;
+  if (name && !existing.length)
+    markers.push({ ...marker(label), targetSection: matches[0]?.section });
+  if (existing.length && markers.length) return;
+  const draft = markers.length
+    ? proposeScene(room, { type: "house", home, assets: [], markers })
+    : null;
+  if (markers.length && !draft) return;
+  const objects: Layout = draft?.objects ?? layout;
+  const id = existing[0]?.id ?? markers.at(-1)?.id;
+  const index = objects.findIndex((o) => o.id === id);
+  const target = objects[index];
+  if (!target) return;
+  return {
+    draft,
+    index,
+    targetId: draft ? undefined : target.id,
+    level:
+      target.asset === "marker"
+        ? (keepsake(target.label)?.level ?? level)
+        : level,
+    section: sectionOf(target),
+    label: target.asset === "marker" ? target.label : name,
+    added: markers.map((m) => m.label),
+  };
+}

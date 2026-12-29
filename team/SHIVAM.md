@@ -1,5 +1,41 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Dec 29 · Voice review and release
+
+PR #77 review follow-up. The hosted v3 prompt asks for a walk through the home with up to six follow-ups. HomeCall keeps the starting language and guideTurn separates identical replies to different floor questions. The guide API bounds requests by size and per-worker usage. The placement and room store tests cover duplicate bedrooms, fifth-floor corrections, furnished radios and undo with memories. FamilyHelper keeps an unsent story available to copy in the same room while mounted after an interrupted layout approval. It never attaches to an unverified target. 291 tests and the production build passed locally. Check the deployed voice path after merge. Unspecified room sides remain suggestions.
+
+HomeCall now merges partial answers, sends a compact previous plan and shows an editable floor summary. The guide route checks consent and membership and validates model output. The placement code reserves explicitly named wings, groups objects with their room and offers a first local sketch during service failure. See [the guide](../GUIDED-HOMES.md#mithu-and-the-home-interview). The allocation prompt belongs to Kissa’s 105B guide. Hosted voice delivery is separate.
+
+284 unit tests and the production build passed. The simulated browser call covered a late result, provider failure, retaining the sketch and correcting a floor. Verify production after the merge. Keep the room removal SQL and regression local until review. A fluent speaker should still check natural pauses and mixed-language room descriptions.
+
+## Dec 29 · Room removal
+
+- Local branch `feat/shivam-home-interviewer`. [Guide](../GUIDED-HOMES.md#removing-a-room-in-local-practice). RoomEditor and FamilyHelper share a reviewed deletion path. The interview parser accepts direct, unique requests. `lib/placement/removeRoom.ts` preserves surviving room positions, furniture offsets and object IDs as sections close. The practice store checks protected memories on share and acceptance. SharedRoom reads the optional database capability.
+- Migration 14 and its SQL regression are held locally for review, outside the GitHub release. In isolated PGlite with simulated auth and storage, checked transaction rollback against the old editor definition, then applied all 14 migrations and passed all eight SQL suites. No connection to the shared database for these tests.
+- Production build and 281 unit tests passed. Nine focused browser cases passed across runs, including practice deletion, Mithu, undo, a saved third-floor kite story, dragging, home transfer and voice simulation. The larger-home case passed on rerun after distinguishing the room summary from the new option after reload.
+- Next review database validation and check concurrent edits with two independent sessions before rollout. No physical phone or live test for deletion. No database deployment or form submission.
+
+## Dec 29 · Mithu voice v2
+
+- Committed home interviewer v2 in Sarvam with 1.15× speed, +0.14 pitch, Eager replies and a playful parrot prompt. The previous version remains available. The object voice agent is unchanged.
+- One authorized synthetic call with the hosted agent returned audio, a user transcript and a Hindi follow-up. The runner suppressed the delay printout, so no latency number is reported. The test now checks reply audio as well as the follow-up transcript.
+- `lib/mithuVoice.ts` processes only incoming 16 kHz home audio. Compared pitch settings offline on the same synthetic reply. The shorter greeting and final pitch effect were added after the live call. `Interview.tsx`, `HomeInterview.tsx` and `Guide.tsx` keep home and device playback separate. Unit tests cover pitch, chunk boundaries and unchanged input. The build and all 273 unit tests passed.
+- Next check pauses with a consenting person, especially whether Eager interrupts a speaker who is thinking. A return to Balanced is possible without changing playback speed. No new deployment or outreach.
+
+## Dec 29 · Puja room
+
+The [Blender recipe](../components/scene/models/everyday.py) rebuilds only `public/models/rooms/puja.glb` with the `--puja` flag. [Render and instructions](../components/scene/models/README.md#puja-room). HomeFeature activates the diya glow on a visit. The placement parser separates a prayer plate from a dinner plate and recognizes additional names for the mandir. The room remains one movable memory target.
+
+271 unit tests, the production build and eight focused browser checks passed locally. Chrome loaded the GLB, approved the practice plan and restored the correct wing after reload. Checked the Blender render and the editor alongside a kitchen. Next verify the light and flame effect during a physical phone walkthrough. No production change.
+
+## Dec 29 · Home interviewer branch
+
+- Local work on `feat/shivam-home-interviewer` from `78b88c1`. [Mithu flow and limits](../GUIDED-HOMES.md#mithu-and-the-home-interview). Production is unchanged.
+- `components/studio/room` has the interview, animated ringneck, live sketch, change review, room navigation and saved-story handoff. `lib/placement` handles turns, higher-floor sections and target verification. The guide route checks membership for 105B. The interview proxy limits browser sessions to the configured agents.
+- Committed Kissa Home Interviewer v1 in Sarvam. The original object interviewer is unchanged. Keep the new ID in local environment configuration. One authorized synthetic Chrome session received audio, a caller transcript and a following agent turn. It used a scripted clip and mocked sign-in.
+- 270 unit tests and the production build passed. A full 109-case Chrome run passed before the last mascot and answer correction adjustments. Seven targeted browser checks passed afterwards, including the new simulated voice test for outgoing audio, corrections, delayed responses and stop. The editor test covers the third-floor kite, denial, approval, lost acknowledgement and reload.
+- Next check a consenting speaker in a new shared room, recognition during a correction, positioning across devices and speech quality in each advertised language. The hosted voice test and simulated scene test are separate. No live end-to-end result or human feedback yet.
+
 ## Dec 29 · Release checks
 
 **Pre-submission check** · [#74](https://github.com/Shivamsinghmer/kissa/pull/74) merged at [4a797aa](https://github.com/Shivamsinghmer/kissa/commit/4a797aa) with six passing checks. Only Markdown changed since #73. The return-visit assertion timed out on the first CI attempt. The exact case passed ten consecutive times locally, and [the failed shard passed on rerun](https://github.com/Shivamsinghmer/kissa/actions/runs/52462306296). The cause remains unconfirmed. Vercel reported success.

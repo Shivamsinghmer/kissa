@@ -29,7 +29,7 @@ export function useRoom(roomId: string, mode: Mode) {
   const [epoch, reset] = useState(0);
   const reload = useRef<() => void>(() => {});
   const run = useRef<
-    ((current: EditorRoom, action: RoomAction) => Promise<void>) | null
+    ((current: EditorRoom, action: RoomAction) => Promise<EditorRoom>) | null
   >(null);
   useEffect(() => {
     let active = true,
@@ -109,11 +109,13 @@ export function useRoom(roomId: string, mode: Mode) {
         const client =
           live ?? practicePort(roomId, localStorage, navigator.locks);
         const next = await commitRoom(client, roomId, current, action, !live);
-        if (!active || identity !== owner) return;
+        if (!active || identity !== owner) throw new KissaError("denied","Session changed.");
         // A subscription may have raced our read. Fetch again instead of
         // overwriting a newer revision with the result of this operation.
         if (seq === req) show(next);
         else await refresh();
+        if (!active || identity !== owner) throw new KissaError("denied","Session changed.");
+        return next;
       } catch (error) {
         if (active && owner === identity) {
           if (accessLost(error)) hide("denied");
@@ -177,7 +179,7 @@ export function useRoom(roomId: string, mode: Mode) {
     async commit(action: RoomAction) {
       if (!run.current || !room || status !== "ready")
         throw new KissaError("unavailable", "Room not ready.");
-      await run.current(room, action);
+      return run.current(room, action);
     },
   };
 }
