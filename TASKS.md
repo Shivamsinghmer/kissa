@@ -415,3 +415,9 @@ Keep the draft unsent. No sixth post, duplicate claim or repeat project update f
 - Social form held pending an authorized post and permalink. Project form held pending live evidence and authorization. No new claims or points recorded. Keep the final submission unsent.
 
 - Follow-up placement check — The open-space walkthrough exposed a comma moving the kitchen to the back. Regression coverage now checks left kitchen, back bathroom and right bedroom after summary parsing. X draft held — “One little pause can put a kitchen on the wrong wall. We’re testing Mithu with spoken directions and checking the actual floor plan.” Both Sarvam forms remain unsent.
+
+## Dec 29 · Regional object names
+
+- Local evidence in TESTING.md. Review regional words and speech recognition before claiming full dialect coverage.
+- X draft held — “At home we said मग्गा. Tell Mithu ‘बाथरूम में बाल्टी और मग्गा रखो’ and review the two objects together. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- Social claim held until an approved post exists. Project update held until publication and authorization. No points recorded. Keep the final form unsubmitted.

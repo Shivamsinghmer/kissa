@@ -4,6 +4,7 @@ import { localDescription, emptyHome } from "./guidedHome";
 import { wings, type Home } from "./home";
 import { featureName, rooftop, type Feature } from "./homeFeatures";
 import { householdLabel, householdModel } from "./household";
+import { modelWords, negativePlacement, placingObject } from "./objectWords";
 import { entranceHall, openSpace, passageIn } from "./passage";
 import { floorNumber, floorPrefix, keepsake } from "./levels";
 import { origin, type Side } from "./arrangement";
@@ -427,12 +428,32 @@ export function reconcileCallPlan(
   if (turns.some(({answer}) =>
     /\b(?:not|no|never|without|remove|delete|move|replace|instead|actually|wrong|don't|don’t|nahi|nahin)\b|नहीं|हटा|बदलो/i.test(answer)
   )) return model;
-  const heard = localCallPlan(turns, locale, previous?.focus ?? 1);
+  // A short object answer can refer back to a confirmed room on this floor.
+  // Never infer a new room from the interviewer's words.
+  const contextual = turns.map(turn=>{
+    const command = modelWords(turn.answer,locale);
+    const floor = location(turn.question) ?? previous?.focus ?? 1;
+    const last = previous?.levels.find(l=>l.level===floor);
+    if (!last || location(command) || /\b(?:outside|courtyard|yard)\b|बाहर/.test(command)) return turn;
+    const info = details(command, locale);
+    if (!info?.d.households?.length || info.rooms.length) return turn;
+    const prior = details(last.rooms, "en");
+    const question = details(turn.question, locale);
+    const candidates = prior?.rooms.filter(room =>
+      question?.rooms.length === 1
+        ? room.kind === question.rooms[0].kind
+        : /\bhere\b/.test(command),
+    );
+    if (candidates?.length !== 1) return turn;
+    const room = featureName({...candidates[0],upper:false},false);
+    return {...turn,answer:room+" with "+command};
+  });
+  const heard = localCallPlan(contextual, locale, previous?.focus ?? 1);
   if (!heard.levels.length && !heard.outside) return model;
   const rows = new Map(model?.levels.map(row => [row.level, row.rooms]));
   let recovered = false;
   for (const row of [...(previous?.levels ?? []), ...heard.levels]) {
-    let current = rows.get(row.level);
+    let current = rows.get(row.level) ?? "";
     if (!current) {
       rows.set(row.level, row.rooms);
       recovered = true;
@@ -446,7 +467,26 @@ export function reconcileCallPlan(
       if (!existing || !addition) continue;
       if (addition.d.passage && existing.d.passage) continue;
       const kind = addition.rooms[0]?.kind;
-      if (kind && existing.rooms.some(r => r.kind === kind)) continue;
+      if (kind && existing.rooms.some(r => r.kind === kind)) {
+        // An unchanged room can still have newly described contents.
+        const parts = current.split(/[,;।]/);
+        const matching = parts.filter(part=>{
+          const group = details(part,"en");
+          return group?.rooms.length===1 && group.rooms[0].kind===kind;
+        });
+        if (matching.length===1 && addition.d.households?.length) {
+          const part = matching[0];
+          const known = details(part,"en")?.d.households ?? [];
+          const missing = addition.d.households.filter(key=>!known.includes(key))
+            .map(key=>householdLabel("household:"+key,false)!.toLowerCase());
+          if (missing.length) {
+            current = parts.map(p=>p===part ? p+" with "+missing.join(" and ") : p).join(",");
+            rows.set(row.level,current);
+            recovered=true;
+          }
+        }
+        continue;
+      }
       // A different answer to the same explicit side replaces the old one.
       if (sideOf(phrase) && sideOf(phrase) === sideOf(current)) continue;
       if (!kind && !addition.d.passage) continue;
@@ -573,7 +613,9 @@ export async function suggestFamilyChange(
   activeLevel: number,
   ask: () => Promise<{ command: string; story: string } | undefined>,
 ) {
-  const { command, story } = splitStory(original);
+  const { command: raw, story } = splitStory(original);
+  const command = modelWords(raw, locale);
+  if (negativePlacement(command)) return;
   if (
     /\b(no|not|remove|move|delete|replace|without|don't|don’t|never)\b|नहीं|हटाओ/i.test(
       command,
@@ -582,8 +624,7 @@ export async function suggestFamilyChange(
     return;
   const floors = command.match(new RegExp(floorPhrase.source, "gi")) ?? [];
   if (new Set(floors.map(location)).size > 1) return;
-  const adding =
-    /\b(add|put|build|create|place|banao|jodo)\b|जोड़|बना|रखो/i.test(command);
+  const adding = placingObject(command);
   const level = location(command);
   const local = familyChange(
     room,
@@ -632,6 +673,43 @@ type PromptSuggestion = {
   device: boolean;
 };
 
+export type PlacementRoom = {
+  name: string;
+  side?: Side;
+  section: number;
+  level: number;
+};
+
+// Resolve "here" only against the visible saved section. A clicked room,
+// an item in it and its built-in furniture all identify the same destination.
+export function placementRooms(room: SavedRoom, text: string, locale: string,
+  level: number, section: number, selected?: string) {
+  const command = modelWords(splitStory(text).command, locale);
+  if (!/\bhere\b/i.test(command) || negativePlacement(command) ||
+      /\bcourtyard\b/i.test(command) || location(command)) return;
+  const info = details(command, locale);
+  if (!info?.d.households?.length || info.rooms.length) return;
+  const board = floorBoard(room.objects, section, level === 2);
+  const target = selected && familyTargets(room.objects).find(o=>o.id===selected);
+  const options: PlacementRoom[] = [];
+  let current: PlacementRoom | undefined;
+  for (const slot of roomsOnFloor(room.objects, section, level===2)) {
+    const side = slot.edit.side;
+    const option = { name:featureName({kind:slot.kind,upper:false},false), side, level, section };
+    options.push(option);
+    if (selected && (slot.marker===selected || slot.inside.some(o=>o.item.id===selected) ||
+        (section===0 && target && target.interior &&
+          target.walkId.startsWith((level===2?"upper-":"")+origin(board?.level,side)+"-"))))
+      current=option;
+  }
+  if (level===1 && section===0) {
+    const courtyard = {name:"courtyard",level,section};
+    options.push(courtyard);
+    if(target && target.asset==="floor") current=courtyard;
+  }
+  return {options, current:current ?? (options.length===1 ? options[0] : undefined)};
+}
+
 // A recollection can name several objects without ever saying "add".
 // Resolve explicit courtyard items together so one review covers the whole scene.
 export async function suggestPrompt(
@@ -640,8 +718,10 @@ export async function suggestPrompt(
   locale: string,
   activeLevel: number,
   ask: Parameters<typeof suggestFamilyChange>[4],
+  here?: PlacementRoom,
 ): Promise<PromptSuggestion | undefined> {
   const original = value.trim();
+  if (negativePlacement(splitStory(original).command)) return;
   const baseFloor = room.objects.find((o) => o.asset === "floor");
   if (baseFloor?.asset === "floor" && baseFloor.home) {
     // A floor is a layout edit, not an object or a story target. Only
@@ -740,7 +820,7 @@ export async function suggestPrompt(
     !/\b(?:add|put|build|create|place|because)\b|\bstory\s*:|जोड़|रखो|बना|क्योंकि|याद\s*:/i.test(
       original,
     );
-  const command = (narrative ? original : parts.command)
+  let command = modelWords(narrative ? original : parts.command, locale)
     .replace(
       /\bcricket\b(?:[\s-]+bat\b)?|क्रिकेट(?: का बल्ला| बैट)?/gi,
       "Cricket bat",
@@ -755,9 +835,58 @@ export async function suggestPrompt(
     return;
   const mentioned = command.match(new RegExp(floorPhrase.source, "gi")) ?? [];
   if (new Set(mentioned.map(location)).size > 1) return;
+  const context = placementRooms(room, original, locale, activeLevel, here?.section ?? 0);
+  if (context) {
+    const chosen = here
+      ? context.options.find(option=>option.name===here.name && option.side===here.side && option.level===here.level)
+      : context.current;
+    if (!chosen) return;
+    command = command.replace(/\bhere\b/g, () => [chosen.side, chosen.name].filter(Boolean).join(" "));
+  }
   const courtyard = /\b(?:courtyard|a+nga+n)\b|आ[ँं]?गन/i.test(command);
   const info = details(command, locale);
   const items = info?.d.households ?? [];
+  // Review related objects together and give each a stable, separate ID.
+  if (info && info.rooms.length === 1 && items.length > 1) {
+    if (new Set(items).size !== items.length ||
+        info.d.actions.some(a=>a!=="floor") || !placingObject(command)) return;
+    const name = featureName({...info.rooms[0],upper:false},false);
+    const level = location(command);
+    const changes = items.map(key=>familyChange(room,
+      ["add",level && "floor "+level, sideOf(command), name, householdLabel("household:"+key,false)]
+        .filter(Boolean).join(" "), "en", level ?? activeLevel, here?.section));
+    const first=changes[0];
+    if (!first) return;
+    const targets: PromptTarget[] = [];
+    const markers: NonNullable<HouseEdit["markers"]> = [];
+    let home = baseFloor?.asset==="floor" ? baseFloor.home : undefined;
+    for (const change of changes) {
+      if (!change || change.section!==first.section || change.level!==first.level) return;
+      if (change.draft) {
+        const edit = change.draft.edit;
+        if (edit.type!=="house") return;
+        home = edit.home;
+        for(const m of edit.markers ?? [])
+          if(!markers.some(other=>other.label===m.label)) markers.push(m);
+      }
+      targets.push({index:-1,targetId:change.targetId,label:change.label});
+    }
+    if (!home) return;
+    const draft = markers.length ? proposeScene(room,{type:"house",home,assets:[],markers}) : null;
+    if(markers.length && !draft) return;
+    for(const target of targets) {
+      const id = target.targetId ?? markers.find(item=>item.label===target.label)?.id;
+      target.index=(draft?.objects ?? room.objects).findIndex(item=>item.id===id);
+      if(target.index<0) return;
+    }
+    return {change:{draft,level:first.level,section:first.section,added:markers.map(m=>m.label)},
+      targets,story,device:true};
+  }
+  if (context && !courtyard) {
+    const change = familyChange(room,command,locale,activeLevel,here?.section);
+    if (!change || change.level!==activeLevel) return;
+    return {change,targets:[change],story,device:true};
+  }
   if (
     info &&
     items.length &&
@@ -832,7 +961,7 @@ export async function suggestPrompt(
   }
   const result = await suggestFamilyChange(
     room,
-    command === parts.command || narrative
+    command === modelWords(parts.command, locale) || narrative
       ? original
       : command + (story ? " because " + story : ""),
     locale,
@@ -852,6 +981,7 @@ export function familyChange(
   command: string,
   locale: string,
   defaultLevel?: number,
+  selectedSection?: number,
 ) {
   const base = room.objects.find((o) => o.asset === "floor");
   if (
@@ -862,6 +992,8 @@ export function familyChange(
     )
   )
     return;
+  command = modelWords(command, locale);
+  if (negativePlacement(command)) return;
   const named = location(command);
   if (!named && /\bfloor\b|मंज़?िल/i.test(command)) return;
   const requested = named ?? defaultLevel;
@@ -875,7 +1007,7 @@ export function familyChange(
   const feature = rooms[0];
   // Furniture IDs are derived from the saved floor and original wing.
   // Resolve only a unique confirmed item, even if a room changed sides.
-  const itemKinds = interiorAssets.filter(
+  const itemKinds = d.households?.length && placingObject(text) ? [] : interiorAssets.filter(
     (key) =>
       new RegExp("\\b" + key + "\\b", "i").test(text) ||
       interiors[key].label.some((label) =>
@@ -942,6 +1074,7 @@ export function familyChange(
   let roomSlot = "";
   if (feature) {
     for (const section of sections) {
+      if (selectedSection !== undefined && section!==selectedSection) continue;
       const first = layout.find(
         (o) => o.asset === "marker" && sectionOf(o) === section,
       );
@@ -986,7 +1119,7 @@ export function familyChange(
     ? layout.filter((o) =>
         o.asset === "marker"
           ? title
-            ? o.label === label
+            ? o.label === label && (matches.length===0 || sectionOf(o)===matches[0].section)
             : o.label === name ||
               (!!householdModel(name) &&
                 householdModel(o.label) === householdModel(name)) ||

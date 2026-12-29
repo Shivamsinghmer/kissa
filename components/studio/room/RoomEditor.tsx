@@ -147,6 +147,7 @@ function Editor({
   const simple = guided && (!manual || !state.room?.canEdit);
   const [arrival, setArrival] = useState<{ id: string; tab: "stories" | "questions" }>();
   const [id, select] = useState<string | null>(null);
+  const [lastVisit, rememberVisit] = useState<{id:string; revision:number; section:number; upper:boolean}>();
   const [walk, tour] = useState<number | null>(null);
   const [reply, seed] = useState<string>();
   const [naming, setNaming] = useState(false);
@@ -1260,6 +1261,8 @@ function Editor({
           </aside>
           {guided && editable && supportsHouse && supportsMarkers && room.objects.some(o=>o.asset==="floor")
             && !openMemoryTarget && <FamilyHelper key={user?.id} room={room} roomId={roomId} local={local}
+                  section={section}
+                  selected={lastVisit && lastVisit.revision===room.revision && lastVisit.section===section && lastVisit.upper===upstairs ? lastVisit.id : selected?.id}
                   setting={baseHome?.setting??"village"} activeLevel={extraFloor || (upstairs ? 2 : 1)} locked={locked} commit={commit} previewRemoval={preview}
                 visit={(next,upper,key)=>{
                   setPage(next);showUpper(upper);selectRoof(false);toggle(false);setManual(false);select(null);
@@ -1276,6 +1279,7 @@ function Editor({
               initialLanguage={api.choices().preferences.speech}
               practice={local}
               onClose={() => {
+                if (room) rememberVisit({id:openMemoryTarget.objectId,revision:room.revision,section,upper:upstairs});
                 seed(undefined);
                 setArrival(undefined);
                 setMemoryObjectId(null);

@@ -229,3 +229,7 @@ Share [KISSA-STORY.md](KISSA-STORY.md) for the spoken product vision. Use the RE
 PR #82 passed post-merge CI. The follow-up removes public sample routes and links. Use /login and the ordinary Supabase account flow. The shared fictional account is for judges only. Retire it after judging. Landing voice examples and the public walkthrough remain available. Direct /demo and /room/demo-home require explicit fixture mode for development.
 
 HomeCall checks room facts against the latest answer before replacing the sketch. FamilyHelper reviews a bedroom kite and an additional storey without writing before approval. No schema change. Verify on production after deployment, including the mobile keyboard and a saved story. The final submission remains a private draft.
+
+## Dec 29 · Regional object names
+
+Work is on `feat/mithu-local-object-names` from merged PR #83. See GUIDED-HOMES.md for the bathroom example. The matcher translates input to catalogue labels only. Keep saved names and story content stable. Local aliases work without text sharing. The guide prompts use the same list for consented Sarvam interpretation. Regional wording is a draft pending fluent review. No database changes or submission actions.

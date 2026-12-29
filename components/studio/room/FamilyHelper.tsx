@@ -4,8 +4,16 @@ import { useApp } from "../../i18n/AppProviders";
 import {
   deletionRequest,
   suggestPrompt,
+  type PlacementRoom,
+  placementRooms,
 } from "../../../lib/placement/interview";
 import type { RoomRemoval } from "../../../lib/placement/removeRoom";
+import { placementTerms } from "../../../lib/placement/placementTerms";
+import { featureFor, featureName } from "../../../lib/placement/homeFeatures";
+import {
+  householdLabel,
+  householdModel,
+} from "../../../lib/placement/household";
 import { familyTargets } from "../../../lib/placement/family";
 import { practiceMemories } from "../../../lib/memories/practice";
 import { getClient } from "../../../lib/client";
@@ -32,6 +40,8 @@ export function FamilyHelper({
   local,
   setting,
   activeLevel,
+  selected,
+  section,
   locked,
   commit,
   previewRemoval,
@@ -42,6 +52,8 @@ export function FamilyHelper({
   local: boolean;
   setting: Home["setting"];
   activeLevel: number;
+  selected?: string;
+  section: number;
   locked: boolean;
   commit: (action: RoomAction) => Promise<EditorRoom>;
   previewRemoval: (edit: RoomRemoval) => void;
@@ -95,10 +107,46 @@ export function FamilyHelper({
   useEffect(() => {
     if (decision && !modal.current?.open) modal.current?.showModal();
   }, [decision]);
-  async function suggest() {
+  const [where, chooseRoom] = useState<{
+    text: string;
+    revision: number;
+    level: number;
+    section: number;
+    options: PlacementRoom[];
+  }>();
+  const choosing =
+    where &&
+    where.text === answer &&
+    where.revision === room.revision &&
+    where.level === activeLevel &&
+    where.section === section
+      ? where.options
+      : undefined;
+  async function suggest(destination?: PlacementRoom) {
     if (!answer.trim() || busy || locked) return;
     warn("");
     const original = answer.trim();
+    const rooms = placementRooms(
+      room,
+      original,
+      lang,
+      activeLevel,
+      section,
+      selected,
+    );
+    const chosen = destination ?? rooms?.current;
+    if (rooms && !chosen && rooms.options.length) {
+      chooseRoom({
+        text: answer,
+        revision: room.revision,
+        level: activeLevel,
+        section,
+        options: rooms.options,
+      });
+      expand(true);
+      return;
+    }
+    chooseRoom(undefined);
     const request = ++generation.current;
     if (
       /^(?:please )?(?:delete|remove)\b|हटा(?:ओ|एँ| दो| दें)[.।!]?$/i.test(
@@ -136,6 +184,7 @@ export function FamilyHelper({
         lang,
         activeLevel,
         () => ask({ topic: "change", setting, level: activeLevel }, original),
+        chosen,
       );
       if (!alive.current || request !== generation.current) return;
       if (!suggestion) {
@@ -152,7 +201,8 @@ export function FamilyHelper({
         revision: room.revision,
         memberId: user?.id,
         story:
-          suggestion.targets.length > 0 && revisionStory &&
+          suggestion.targets.length > 0 &&
+          revisionStory &&
           (revisionStory.request === original || !suggestion.story.trim())
             ? revisionStory.text
             : suggestion.story,
@@ -341,6 +391,26 @@ export function FamilyHelper({
       </button>
     </div>
   );
+  function displayLabel(label: string) {
+    if (lang === "en") return label;
+    return label
+      .split(" · ")
+      .map((part) => {
+        const id = householdModel(part);
+        const feature = featureFor(part);
+        const hi = id
+          ? householdLabel("household:" + id, true)
+          : feature
+            ? featureName(feature, true)
+            : part === "Ground"
+              ? "भूतल"
+              : part === "Upper"
+                ? "ऊपरी मंज़िल"
+                : undefined;
+        return placementTerms[lang]?.[part] ?? t(part, hi ?? part);
+      })
+      .join(" · ");
+  }
   const send = t("Review suggestion", "सुझाव देखें");
   const guide = t("Ask Mithu", "मिट्ठू से पूछें");
   return (
@@ -399,7 +469,10 @@ export function FamilyHelper({
           {(expanded || busy || error) && (
             <div className={m.tips}>
               <div className={m.notice}>
-                {error ? (
+                {choosing ? (
+                  (placementTerms[lang]?.["Where should I put it?"] ??
+                  "Where should I put it?")
+                ) : error ? (
                   <span role="alert">{error}</span>
                 ) : thinking ? (
                   <span role="status">
@@ -426,6 +499,7 @@ export function FamilyHelper({
                     aria-label={t("Hide tips", "सुझाव छुपाएँ")}
                     onClick={() => {
                       expand(false);
+                      chooseRoom(undefined);
                       warn("");
                     }}
                   >
@@ -433,7 +507,29 @@ export function FamilyHelper({
                   </button>
                 )}
               </div>
-              {permission}
+              {choosing ? (
+                <div className={m.destinations}>
+                  {choosing.map((place) => (
+                    <button
+                      key={place.side ?? "yard"}
+                      type="button"
+                      onClick={() => void suggest(place)}
+                    >
+                      {place.side
+                        ? displayLabel(place.name) +
+                          " · " +
+                          {
+                            left: t("Left", "बाएँ"),
+                            right: t("Right", "दाएँ"),
+                            back: t("Back", "पीछे"),
+                          }[place.side]
+                        : t("Courtyard", "आँगन")}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                permission
+              )}
             </div>
           )}
           <div className={m.bar} data-recording={speaking}>
@@ -513,7 +609,7 @@ export function FamilyHelper({
                 aria-label={send}
                 aria-haspopup="dialog"
                 disabled={busy || !answer.trim()}
-                onClick={suggest}
+                onClick={() => void suggest()}
               >
                 <ArrowUp size={23} />
               </button>
@@ -547,7 +643,10 @@ export function FamilyHelper({
             <div className={m.step}>
               <h2 id="mithu-title">
                 {!decision.change.draft && !decision.story.trim()
-                  ? t("Already here. Add a story?", "यह पहले से है। कहानी जोड़ें?")
+                  ? t(
+                      "Already here. Add a story?",
+                      "यह पहले से है। कहानी जोड़ें?",
+                    )
                   : t("Does this look right?", "क्या यह सही है?")}
               </h2>
               <div className={m.summary}>
@@ -558,7 +657,9 @@ export function FamilyHelper({
                         ? t("Add to the courtyard", "आँगन में जोड़ें")
                         : t("Add to the home", "घर में जोड़ें")}
                     </p>
-                    <strong>{decision.change.added.join(" + ")}</strong>
+                    <strong>
+                      {decision.change.added.map(displayLabel).join(" + ")}
+                    </strong>
                     {sameTargets && decision.story.trim() && (
                       <p>
                         {decision.targets.length > 1
@@ -576,7 +677,9 @@ export function FamilyHelper({
                     <div>
                       <p>{t("Attach story to", "कहानी इससे जोड़ें")}</p>
                       <strong>
-                        {decision.targets.map((item) => item.label).join(" + ")}
+                        {decision.targets
+                          .map((item) => displayLabel(item.label))
+                          .join(" + ")}
                       </strong>
                     </div>
                   )}
@@ -589,60 +692,64 @@ export function FamilyHelper({
                   </small>
                 )}
               </div>
-              {decision.targets.length > 0 && <label className={m.field}>
-                <BookHeart size={18} />{" "}
-                {decision.change.draft
-                  ? t("Story (optional)", "कहानी (वैकल्पिक)")
-                  : t("Story", "कहानी")}
-                <textarea
-                  rows={3}
-                  dir="auto"
-                  maxLength={2000}
-                  value={decision.story}
-                  disabled={saving || !!failed || speaking}
-                  onChange={(e) => {
-                    warn("");
-                    setRevisionStory({
-                      request: answer.trim(),
-                      text: e.target.value,
-                    });
-                    review({ ...decision, story: e.target.value });
-                  }}
-                />
-              </label>}
+              {decision.targets.length > 0 && (
+                <label className={m.field}>
+                  <BookHeart size={18} />{" "}
+                  {decision.change.draft
+                    ? t("Story (optional)", "कहानी (वैकल्पिक)")
+                    : t("Story", "कहानी")}
+                  <textarea
+                    rows={3}
+                    dir="auto"
+                    maxLength={2000}
+                    value={decision.story}
+                    disabled={saving || !!failed || speaking}
+                    onChange={(e) => {
+                      warn("");
+                      setRevisionStory({
+                        request: answer.trim(),
+                        text: e.target.value,
+                      });
+                      review({ ...decision, story: e.target.value });
+                    }}
+                  />
+                </label>
+              )}
               {!failed && (
                 <>
-                  {decision.targets.length > 0 && <div className={s.speak}>
-                    <Voice
-                      hi={lang === "hi"}
-                      command
-                      guided
-                      uiLanguage={lang}
-                      enabled
-                      disabled={saving}
-                      onActive={speak}
-                      onText={(text) => {
-                        if (text.length > 2000) {
-                          warn(
-                            t(
-                              "Please shorten your story.",
-                              "कृपया अपनी कहानी छोटी करें।",
-                            ),
-                          );
-                          return;
-                        }
-                        warn("");
-                        setRevisionStory({ request: answer.trim(), text });
-                        review({ ...decision, story: text });
-                      }}
-                    />
-                    <small>
-                      {t(
-                        "Dictation replaces the story above.",
-                        "बोलने पर ऊपर की कहानी बदल जाएगी।",
-                      )}
-                    </small>
-                  </div>}
+                  {decision.targets.length > 0 && (
+                    <div className={s.speak}>
+                      <Voice
+                        hi={lang === "hi"}
+                        command
+                        guided
+                        uiLanguage={lang}
+                        enabled
+                        disabled={saving}
+                        onActive={speak}
+                        onText={(text) => {
+                          if (text.length > 2000) {
+                            warn(
+                              t(
+                                "Please shorten your story.",
+                                "कृपया अपनी कहानी छोटी करें।",
+                              ),
+                            );
+                            return;
+                          }
+                          warn("");
+                          setRevisionStory({ request: answer.trim(), text });
+                          review({ ...decision, story: text });
+                        }}
+                      />
+                      <small>
+                        {t(
+                          "Dictation replaces the story above.",
+                          "बोलने पर ऊपर की कहानी बदल जाएगी।",
+                        )}
+                      </small>
+                    </div>
+                  )}
                   {decision.targets.length > 0 && permission}
                   {error && <p role="alert">{error}</p>}
                   <button
@@ -687,9 +794,13 @@ export function FamilyHelper({
                   }
                   onPointerDown={() => {
                     // Android expands the viewport as soon as the field blurs.
-                    setReviewHeight(modal.current?.getBoundingClientRect().height);
+                    setReviewHeight(
+                      modal.current?.getBoundingClientRect().height,
+                    );
                   }}
-                  onKeyDown={() => { setReviewHeight(undefined); }}
+                  onKeyDown={() => {
+                    setReviewHeight(undefined);
+                  }}
                   onClick={approve}
                 >
                   <Check size={18} />

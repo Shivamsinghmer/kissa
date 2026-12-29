@@ -4,6 +4,7 @@ import { describeHome, wings, type Home, type Room } from "./home";
 import type { Position } from "./description";
 import { type Feature } from "./homeFeatures";
 import { households } from "./household";
+import { modelWords, negativePlacement } from "./objectWords";
 import { readPassage, type Passage } from "./passage";
 import guided from "../../messages/studio/guided.json";
 import labels from "../../messages/studio/room.json";
@@ -42,7 +43,7 @@ export function addsDetail(
 // Local vocabulary for the labels people see in this language. Free-form
 // interpretation goes to Sarvam only after the person gives permission.
 export function localDescription(text: string, base: Home, locale: string) {
-  let input = text.normalize().toLowerCase();
+  let input = modelWords(text, locale);
   if (Object.hasOwn(guided, locale)) {
     const lang = locale as keyof typeof guided;
     const words = new Map<string, string>();
@@ -182,7 +183,7 @@ function parseDetails(input: string, base: Home): Details {
     )
     .split(/[,;!?\n।]|\.(?!\d)|\b(?:and|aur|but|while|with)\b|और|लेकिन|[•]/u)
     .map((part) => part.trim())
-    .filter((part) => part && !no.test(part));
+    .filter((part) => part && !no.test(part) && !negativePlacement(part));
   const clean = parts.join(", ");
   // Match only whole words for broad terms such as city, floor and tree.
   // "chat" is also a conversation. Require physical context for that spelling.
@@ -310,7 +311,7 @@ function parseDetails(input: string, base: Home): Details {
       )
     )
       remember({ kind: "well", upper: false });
-    const otherObjects = part.replace(
+    const otherObjects = part.replace(/\b(?:chai kettle|filter coffee)\b/g, "").replace(
       /\b(?:mango[ -]+trees?|aam ka ped)\b|आम\s*का\s*पेड़/gu,
       () => {
         remember({ kind: "mango", upper: false });
@@ -417,11 +418,11 @@ function parseDetails(input: string, base: Home): Details {
   }
   const found: string[] = [];
   for (const [, , entries] of households)
-    for (const [key, en, hi] of entries) {
+    for (const [key, en] of entries) {
       const matches = [
         ...clean.matchAll(
           new RegExp(
-            "\\b" + en.toLowerCase() + "s?\\b|" + hi.normalize(),
+            "(?<![\\p{L}\\p{M}\\p{N}])" + en.toLowerCase() + "s?(?![\\p{L}\\p{M}\\p{N}])",
             "gu",
           ),
         ),

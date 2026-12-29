@@ -476,3 +476,7 @@ At `/demo`, keep both beds, then preview “Move the charpai right”. Select be
 ## Dec 29 · Mithu review follow-up
 
 The `FamilyHelper.tsx` change keeps pending writes separate from the visible review. The existing request IDs still protect retries. Success shows a dismissible message and a deliberate **Open memories** action for a story. The editor toolbar now styles only its own header. See [regression steps](../TESTING.md#responsive-room-and-landing-checks) and `e2e/interview.spec.ts`. Recheck a slow live save after deployment.
+
+## Dec 29 · Household vocabulary
+
+On `feat/mithu-local-object-names`, see lib/placement/objectWords.ts, placementTerms.ts, guidedHome.ts and interview.ts for catalogue aliases, floor context and placement. FamilyHelper and RoomEditor pass the last inspected room into a review. The room guide route includes object vocabulary in both Sarvam prompts. Coverage is in objectWords.test.ts and e2e/interview.spec.ts. Check TESTING.md before publishing. Remaining checks include fluent review of regional terms and real voice recognition.

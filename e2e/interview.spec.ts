@@ -359,7 +359,9 @@ test("approach a bat, hear its saved story and use E to interact", async ({
   await expect(dialog).toContainText("Upper floor");
   await expect(dialog.getByRole("textbox")).toHaveCount(0);
   await press("Approve");
-  await expect(page.getByRole("button", { name: "Upper floor", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Upper floor", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await press("Ground floor");
   const story = "We played cricket in the courtyard after school.";
   await input.fill(story);
@@ -414,4 +416,86 @@ test("approach a bat, hear its saved story and use E to interact", async ({
   await nearby.getByRole("button", { name: /interact/ }).click();
   await press("Open memories");
   await expect(dialog.getByText(story, { exact: true })).toBeVisible();
+});
+
+test("Mithu places a dictated Hindi mugga in the visited bathroom and keeps its story", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("models@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link", { name: "Create a place" }).click();
+  await page.getByLabel("Place name").fill("Garden house");
+  await press("Create a place");
+  await press("Skip interview");
+  await page
+    .getByLabel("What do you remember?")
+    .fill("Kitchen, bathroom and bedroom.");
+  await press("Show me a preview");
+  await press("Keep changes");
+  const bar = page.getByRole("region", { name: "Ask Mithu" });
+  const input = bar.getByLabel("Your change and story");
+  const dialog = page.getByRole("dialog");
+
+  await input.fill("Place the mugga here");
+  await input.press("Enter");
+  await expect(bar.getByText("Where should I put it?")).toBeVisible();
+  await bar.getByRole("button", { name: /Bathroom · / }).click();
+  await expect(dialog).toContainText("Ground · Bathroom · Water mug");
+  await press("Deny");
+  await expect(page.locator('[data-model="water-mug"]')).toHaveCount(0);
+  if (
+    !(await page
+      .getByRole("button", { name: "Bathroom", exact: true })
+      .isVisible())
+  )
+    await press("Hear or share a memory");
+  await press("Bathroom");
+  await dialog.getByRole("button", { name: /Close memories/ }).click();
+  const story = "नानी इससे पौधों को पानी देती थीं।";
+  const request = "यहाँ मग्गा रखो क्योंकि " + story;
+  await page.route("**/api/memory", (route) =>
+    route.fulfill({ json: { text: request, language: "hi" } }),
+  );
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const audio = new AudioContext();
+      const tone = audio.createOscillator();
+      const destination = audio.createMediaStreamDestination();
+      tone.connect(destination);
+      tone.start();
+      return destination.stream;
+    };
+  });
+  await expect(bar.getByRole("checkbox")).toHaveCount(0);
+  const dictate = async (surface: typeof bar) => {
+    await surface.getByRole("button", { name: "Tap to speak" }).click();
+    const stop = surface.getByRole("button", { name: "Tap again to stop" });
+    await expect(stop).toBeVisible();
+    await page.waitForTimeout(350);
+    await stop.click();
+  };
+  await dictate(bar);
+
+  await expect(input).toHaveValue(request);
+  await input.press("Enter");
+  await expect(dialog).toContainText("Ground · Bathroom · Water mug");
+  await expect(dialog.getByRole("textbox")).toHaveValue(story);
+  await press("Approve");
+  await expect(bar.getByRole("status")).toContainText("Change saved");
+  await page.reload();
+  await expect(page.locator('[data-model="water-mug"]')).toHaveCount(1, {
+    timeout: 20000,
+  });
+  await press("Ground · Bathroom · Water mug");
+  await expect(dialog.getByText(story, { exact: true })).toHaveCount(1);
 });
