@@ -146,6 +146,8 @@ function howMany(prefix: string) {
 }
 function parseDetails(input: string, base: Home): Details {
   const parts = input
+    .replace(/\bpooja\s+thali\b/g, "puja thali")
+    .replace(/\b(?:pooja|puja)[ -]?(?:room|ghar)s?\b|\b(?:prayer rooms?|mandir|pooja mandapam)\b|पूजा\s*(?:(?:का\s*)?कमरा|घर|कक्ष)|पूजाघर|मन्दिर|मंदिर|பூஜை அறை|పూజ గది|ಪೂಜಾ ಕೋಣೆ|പൂജാമുറി|ঠাকুরঘর|દેવઘર|देवघर/gu, "puja room")
     .replace(
       /\b(bathrooms|toilets|storerooms|studies|washrooms|puja rooms|dining rooms|store rooms|wash areas)\b/g,
       (word) => (word === "studies" ? "study" : word.slice(0, -1)),
@@ -269,7 +271,7 @@ function parseDetails(input: string, base: Home): Details {
     )
       remember({ kind: "study", upper: upstairs, ...(side ? {side} : {}) });
     if (
-      /\b(?:(?:pooja|puja)(?!\s+thali)|mandir|prayer room|temple)\b|पूजा घर|पूजाघर|मंदिर/.test(
+      /\b(?:(?:pooja|puja)(?!\s+thali)|temple)\b/.test(
         part,
       )
     )
@@ -387,7 +389,10 @@ function parseDetails(input: string, base: Home): Details {
   )) {
     const level = upper ? plan.upper! : plan;
     if (!count) continue;
-    if (side) level[side] = room;
+    // Two rooms may both be described on one side. Keep the first rather
+    // than overwriting it with the second, and allocate the overflow below.
+    const reserved = new Set(features.filter(f=>f.upper===upper && f.side).map(f=>f.side));
+    if (side && (level[side]==="none" || base[side]===level[side]) && !reserved.has(side)) level[side] = room;
     const key = (upper ? "up-" : "down-") + room;
     const total = (totals.get(key) ?? 0) + count;
     totals.set(key,total);
@@ -397,9 +402,9 @@ function parseDetails(input: string, base: Home): Details {
       n++
     ) {
       const free =
-        wide && level.back === "none"
+        wide && level.back === "none" && !reserved.has("back")
           ? "back"
-          : wings.find((w) => level[w] === "none");
+          : wings.find((w) => level[w] === "none" && !reserved.has(w));
       if (free) level[free] = room;
       else if (room !== "none") features.push({ kind: room, upper });
     }
@@ -417,6 +422,8 @@ function parseDetails(input: string, base: Home): Details {
         ),
       ];
       for (const match of matches) {
+        // The prayer plate has its own model. Do not place a dinner plate too.
+        if (key === "thali" && /(?:\bpuja|पूजा की)\s+$/u.test(clean.slice(0,match.index))) continue;
         const count = howMany(clean.slice(0, match.index));
         if (count + found.length > batchSize) {
           tooLarge = true;

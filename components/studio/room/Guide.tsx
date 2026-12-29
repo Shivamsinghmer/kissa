@@ -8,7 +8,17 @@ import type { FamilyTarget } from "../../../lib/placement/family";
 import s from "./room.module.css";
 import "./guided-motion.css";
 
-export function Prompt({ text }: { text: string }) {
+export function Prompt({
+  text,
+  mithu = false,
+  listenRef,
+  onSpeaking,
+}: {
+  text: string;
+  mithu?: boolean;
+  listenRef?: React.Ref<HTMLButtonElement>;
+  onSpeaking?: (value: boolean) => void;
+}) {
   const { lang } = useApp();
   const t = (en: string, hindi: string) => roomText(lang, en, hindi);
   const [enabled, enable] = useState(false);
@@ -17,23 +27,34 @@ export function Prompt({ text }: { text: string }) {
     if (!("speechSynthesis" in window)) return;
     enable(true);
     play(false);
-    return () => speechSynthesis.cancel();
-  }, [text, lang]);
+    return () => {
+      speechSynthesis.cancel();
+      onSpeaking?.(false);
+    };
+  }, [text, lang, onSpeaking]);
   return (
     <div className={s.prompt}>
       <h2>{text}</h2>
       {enabled && (
         <button
+          ref={listenRef}
           onClick={() => {
             speechSynthesis.cancel();
             if (playing) {
               play(false);
+              onSpeaking?.(false);
               return;
             }
             const words = new SpeechSynthesisUtterance(text);
             words.lang = lang + "-IN";
-            words.rate = 0.88;
-            words.onend = words.onerror = () => play(false);
+            // Device synthesis is independent of the hosted interview voice.
+            words.rate = mithu ? 1.15 : 0.88;
+            if (mithu) words.pitch = 1.42;
+            words.onstart = () => onSpeaking?.(true);
+            words.onend = words.onerror = () => {
+              play(false);
+              onSpeaking?.(false);
+            };
             play(true);
             speechSynthesis.speak(words);
           }}
@@ -107,7 +128,12 @@ export function MemoryIndex({
         </p>
         {children}
         {targets.map((item) => (
-          <button type="button" aria-haspopup="dialog" key={item.id} onClick={() => visit(item.id)}>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            key={item.id}
+            onClick={() => visit(item.id)}
+          >
             <bdi>{item.title}</bdi>
             <ArrowRight size={18} />
           </button>

@@ -17,6 +17,7 @@ test("a family can drag furniture, swap rooms and undo one approved layout", asy
   await page.getByRole("link", { name: "Create a place" }).click();
   await page.getByLabel("Place name").fill("Test garden");
   await press("Create a place");
+  await press("Skip interview");
   await page
     .getByLabel("What do you remember?")
     .fill(

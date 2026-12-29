@@ -220,6 +220,17 @@ test("other tree species, explicit hall directions and negated models stay disti
   ]);
 });
 
+test("a home mandir is a puja room, separate from a loose prayer plate", () => {
+  for (const name of ["poojaroom", "puja ghar", "mandir", "prayer room", "पूजा का कमरा", "मंदिर", "பூஜை அறை", "పూజ గది"]) {
+    expect(localDescription("upstairs on the right " + name, emptyHome, "en").features, name)
+      .toEqual([{kind:"puja",upper:true,side:"right"}]);
+  }
+  const plate=localDescription("a pooja thali",emptyHome,"en");
+  expect(plate.households).toEqual(["puja-thali"]);
+  expect(localDescription("थाली और पूजा की थाली",emptyHome,"hi").households).toEqual(["thali","puja-thali"]);
+  expect(plate.features).toBeUndefined();
+});
+
 test("everyday room sets and a hand pump can share a two-storey plan", () => {
   const d = localDescription(
     "Dining hall, a puja room and a handpump. Upstairs a study and a wash area.",

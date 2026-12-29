@@ -78,7 +78,7 @@ export function floorBoard(layout: Layout, section: number, upper: boolean) {
         d: o.size[2],
       };
     });
-  return { rooms, pieces, level, width, depth, base };
+  return { rooms, pieces, level, width, depth, base, inside:view.inside };
 }
 export type Board = NonNullable<ReturnType<typeof floorBoard>>;
 export function withinRoom(board: Board, key: string, x: number, z: number) {

@@ -38,6 +38,21 @@ function setup() {
 }
 
 describe("shared room editor", () => {
+  it("approves only its own assistant draft and verifies the new private object IDs", async () => {
+    const {a,b,start,draft}=setup();
+    const accepted=await commitRoom(a,id,start,{type:"approveDraft",draft},false);
+    expect(accepted.objects[0].id).not.toEqual(draft.objects[0].id);
+    expect((await b.getScene(id)).objects).toEqual(accepted.objects);
+    await expect(commitRoom(b,id,start,{type:"approveDraft",draft},false)).rejects.toMatchObject({code:"stale_revision"});
+  });
+  it("never accepts another member's competing proposal",async()=>{
+    const {a,b,start,draft,share}=setup();
+    const other=await share();
+    const review=vi.spyOn(b,"reviewProposal");
+    await expect(commitRoom(b,id,start,{type:"approveDraft",draft},false)).rejects.toMatchObject({code:"stale_revision"});
+    expect(review).not.toHaveBeenCalled();
+    expect(readRoom(id,await a.getScene(id)).pending).toEqual(other.pending);
+  });
   it("uses UUIDs on the private path and checks the proposal against a separate read", async () => {
     const { a, start, draft } = setup();
     // Substitute the transport only. No Supabase user or database is involved.

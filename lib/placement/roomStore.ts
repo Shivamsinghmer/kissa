@@ -1,4 +1,5 @@
 import { KissaError } from "../contracts/rooms";
+import { familyTargets } from "./family";
 import {
   layoutSchema,
   preview,
@@ -56,6 +57,25 @@ export function roomStore(
     cache.setItem(roomKey, JSON.stringify(history));
     return snapshot(history);
   }
+  // Practice memory writes use the same layout lock. Repeat on approval
+  // because someone can still tell a story while a proposal is pending.
+  function protect(history: History, next: Layout) {
+    const before = history.steps.at(-1)!;
+    if (!before.some((o) => o.asset === "floor" && o.home)) return;
+    const prefix = layoutKey("demo-home") + ":";
+    const id = roomKey.startsWith(prefix)
+      ? roomKey.slice(prefix.length)
+      : "demo-home";
+    const kept = new Set(familyTargets(next).map((o) => o.id));
+    for (const target of familyTargets(before)) {
+      if (kept.has(target.id)) continue;
+      const raw = cache.getItem("kissa:memories:v1:" + id + ":" + target.id);
+      if (raw === null) continue;
+      const memories = JSON.parse(raw);
+      if (memories?.stories?.length !== 0 || memories?.questions?.length !== 0)
+        throw new KissaError("invalid", "room_has_memories");
+    }
+  }
   function update(base: number, edit?: Edit) {
     const history = load();
     if (history.revision !== base || history.pending)
@@ -63,6 +83,7 @@ export function roomStore(
     if (edit) {
       const next = proposeScene(snapshot(history), edit);
       if (!next) throw new KissaError("invalid", "This change no longer fits.");
+      protect(history, next.objects);
       history.steps = [...history.steps, next.objects].slice(-32);
     } else if (history.steps.length > 1) history.steps.pop();
     else throw new KissaError("invalid", "Nothing to undo.");
@@ -76,6 +97,7 @@ export function roomStore(
       const history = load();
       if (history.pending || pending.baseRevision !== history.revision)
         throw new KissaError("stale_revision", "Check the latest preview.");
+      protect(history, pending.objects);
       history.pending = {
         ...pending,
         objects: layoutSchema.parse(pending.objects),
@@ -92,6 +114,7 @@ export function roomStore(
       )
         throw new KissaError("stale_revision", "This preview has changed.");
       if (decision === "accept") {
+        protect(history, pending.objects);
         history.steps = [...history.steps, pending.objects].slice(-32);
         history.revision++;
       }

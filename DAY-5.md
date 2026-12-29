@@ -1,6 +1,6 @@
 # Kissa · BRX Devs · Tuesday, 29 December 2026
 
-**Submit by 16:00 IST if the form is open. Verify the receipt by 20:00. Finish before midnight tonight.** [Sarvam’s FAQ](https://www.sarvam.ai/year-end-hackathon/faq) confirms the event ends at 00:00 IST on Dec 30. Dec 29 is the last full day. Check Discord for the final form and any earlier submission cutoff.
+**Aim to submit by 16:00 IST and verify the receipt by 20:00.** The [official final form](https://tally.so/r/GeLR4p?utm_source=luma) gives a deadline of 00:00 IST on Dec 30, 2026. Submit by 23:59 IST on Dec 29. Wait for explicit approval before submitting.
 
 **First action for Shivam** — Find the official Discord announcement now. Check the track, format, video limit, link permissions and timezone. If the link is missing, ask an organizer early and have the package ready offline. The leaderboard update, social receipts, earlier checkpoints and [TTS survey](https://tally.so/r/jex4QY) are separate.
 

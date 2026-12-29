@@ -27,6 +27,7 @@ test("a family member can build, find a memory and revisit it without manual edi
   await expect(page.locator('img[src="/story/summer.webp"]')).toBeVisible();
   await press("City");
   await expect(page.locator('img[src="/story/city.webp"]')).toBeVisible();
+  await press("Skip interview");
   await press("Tap to speak");
   await expect(page.getByText(/Allow access to speak/)).toBeVisible();
   await page.getByLabel("What do you remember?").fill("zzzzzz");
@@ -197,6 +198,7 @@ test("microphone requires consent and leaves the transcript editable before prev
   await page.getByLabel("Place name").fill("A quiet home");
   await press("Create a place");
   await press("City");
+  await press("Skip interview");
   const field = page.getByLabel("What do you remember?");
   await field.fill("a tree and");
   await press("Tap to speak");
@@ -257,6 +259,7 @@ test("a larger family home keeps extra sections after reload and a subsequent ed
   await page.getByRole("link", { name: "Create a place" }).click();
   await page.getByLabel("Place name").fill("Garden home");
   await press("Create a place");
+  await press("Skip interview");
   await page
     .getByLabel("What do you remember?")
     .fill(
@@ -279,12 +282,12 @@ test("a larger family home keeps extra sections after reload and a subsequent ed
   await expect(sections).toBeVisible();
   await page.getByLabel("Add a room", { exact: true }).selectOption("dining");
   await expect(sections).toHaveValue("2");
-  await expect(page.getByText(/Left · Dining room/)).toBeVisible();
+  await expect(page.getByText("Left · Dining room", {exact:true})).toBeVisible();
   await press("Keep changes");
   await expect(page.getByLabel("Add a room", {exact:true})).toBeVisible();
   await page.reload();
   await sections.selectOption("2");
-  await expect(page.getByText(/Left · Dining room/)).toBeVisible();
+  await expect(page.getByText("Left · Dining room", {exact:true})).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.body.scrollWidth))
     .toBe(390);
@@ -303,6 +306,7 @@ test("a remembered clothesline opens above the living floors and survives reload
   await page.getByRole("link",{name:"Create a place"}).click();
   await page.getByLabel("Place name").fill("Summer terrace");
   await press("Create a place");
+  await press("Skip interview");
   const input=page.getByLabel("What do you remember?");
   await input.fill("A kitchen. Upstairs a storeroom and a bathroom.");
   await press("Show me a preview");

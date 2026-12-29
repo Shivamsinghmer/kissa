@@ -2,6 +2,65 @@
 
 This release combines [family entry](team/ANSHIKA.md) and [private home editing](team/SHIVAM.md). Use the [walkthrough](FLOW.md#guided-private-homes) for a first visit. The public demo and the signed-in editor have different storage and controls.
 
+## Removing a room in local practice
+
+Open a saved practice home, choose a floor and use **Delete a room** below **Add a room**. You can also ask Mithu “Delete the puja room” or “मंदिर हटा दो”. A direct request with one matching room opens a preview. If several bedrooms match, use the selector to choose by position.
+
+Check the floor, side, room and any attached keepsakes. **Cancel deletion** leaves the home alone. **Delete room** removes the room and its furnishings. **Undo last change** restores them. You can also share the preview across tabs and compare it with the saved layout first.
+
+A saved story or question on a room, its furniture or a keepsake blocks deletion. Loose courtyard objects stay in place. Shared homes need [migration 14](supabase/README.md#room-removal-review) before the selector appears. The migration and its SQL checks remain local for review.
+
+## Mithu and the home interview
+
+Home Interviewer v2 uses 1.15× speed, +0.14 pitch, the Eager response setting and short follow-ups. Interruptions remain enabled. English and Hindi have a shorter in-app greeting. The local browser raises the pitch of the incoming home agent audio, preserving the SDK’s chunk duration. The separate Listen control uses device speech synthesis with its own pitch and rate. The effect leaves the microphone stream and family stories alone.
+
+To add the [furnished puja room](components/scene/models/README.md#puja-room), say “Mandir on the right” or “ऊपर दाईं तरफ पूजा घर”. In a saved home choose **Add a room → Puja room**. The floor plan moves the whole space together. A separate **Puja thali** can have its own story.
+
+This branch changes the private room editor. The public demo keeps its own flow. An owner or invited member with edit access can start with the interview, give a single description or switch to the manual editor.
+
+```mermaid
+flowchart TD
+  Start -->|Talk to Mithu| Consent[Consent and start microphone]
+  Consent --> Call[Hosted Sarvam interviewer]
+  Call -->|Completed answer| Extract[105B extracts a corrected plan]
+  Extract --> Sketch[Private 3D sketch]
+  Sketch -->|Another answer| Call
+  Sketch -->|Stop and review| Check[Check or correct answers]
+  Check -->|Update preview| Extract
+  Check -->|Review this home| Preview
+  Start[City or village] --> People[Who lived here?]
+  People --> Count[How many floors?]
+  People -->|Already gave the floor count| Rooms[Rooms on this floor]
+  Count --> Rooms
+  Rooms -->|One room without a position| Side[Which side?]
+  Side --> More{Another floor?}
+  Rooms --> More
+  More -->|Yes| Rooms
+  More -->|No| Outside[Courtyard or terrace]
+  Outside --> Preview[Inspect 3D and floor plan]
+  Rooms -->|Preview now| Preview
+  Start -->|Skip interview| One[Describe in one go]
+  One --> Preview
+  Preview -->|Keep or share and approve| Saved[Saved home]
+  Saved --> Ask[Ask Mithu]
+  Ask --> Review[Review room, object and editable story]
+  Review -->|Deny| Ask
+  Review -->|Approve| Verify[Verify saved object]
+  Verify -->|With a story| Attach[Attach story by confirmed object ID]
+  Attach -->|Lost acknowledgement| Retry[Retry same story request]
+  Retry --> Attach
+```
+
+- Ground counts as level 1. The upper floor is level 2. Higher floors with described rooms appear as numbered sections in the plan, 3D view and walk. Select **Floor 3** to inspect the storeroom. These are separate views with no continuous staircase above the upper floor. Skipping a higher floor leaves its rooms unspecified.
+- **Go back** revisits a question. The household count guides follow-ups and never creates accounts. Interview state is temporary. Preview a partial home once a room is known. **Skip interview** opens the independent one-shot editor.
+- **Talk to Mithu** opens a live voice interview in an empty editable shared room. Check consent and press **Start voice interview**. The AI can ask for missing details while the home redraws beside it, or above it on phones. A location changes the backdrop. A room or supported outdoor detail produces geometry. The preview follows complete answers, so processing takes time. The latest answer supersedes an unfinished request. If service fails, check the labelled local sketch or retry. If a later change fails, the earlier sketch is available for review with a warning.
+- **Stop and review** releases the microphone. **Edit summary** lets the speaker correct the setting, household count, rooms on each floor and outdoor features. **Update preview** redraws the corrected sketch on the device. **Review this home** opens the existing draft flow. Sharing and approval are separate explicit decisions. Closing or hiding the tab stops the call. Sarvam may retain call data. Use fictional examples for tests. Kissa replaces processed speech fragments with an in-memory summary. Only the approved layout is stored in the home. The people count and conversational text are temporary.
+- The live call uses the browser Voice Agents SDK with a separate committed home agent. Configure the existing voice workspace variables, a distinct server-only `SARVAM_HOME_VOICE_APP_ID`, the Sarvam API key and live shared layouts. The home call is offered for English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. This list describes configured languages. Quality and switching need human checks. The original object interview keeps its own agent.
+- The room guide endpoint verifies the caller and room membership. During a call it sends the last compact plan and pending exchanges to Sarvam 105B for structured extraction. The client builds geometry from supported labels. A model cannot write a scene. During a step-by-step interview it sends the current answer and limited context only with consent. Without sharing, typed responses use local matching. **Tap to speak** remains single-answer transcription. The guide stores approved story text without the raw microphone recording.
+- **Ask Mithu** handles one supported addition at a time. Name the floor and room if the family owns several similar objects. If the target is unclear, specify more detail. For unsupported changes use the floor plan or manual editor. The model cannot approve a change. Story text proposed by the model must occur verbatim in the request. The person can correct it before approval.
+- Higher levels and room-specific keepsakes use readable marker labels and existing section storage. One example is **Floor 3 · Storeroom · Kite**. Saved layout UUIDs identify memories. Approval verifies the exact proposal and returned IDs before a separate story write. If the story write fails after the object is saved, retry in the open dialog. An interrupted layout decision may leave a shared proposal for the family to review. Undoing a layout is independent of deleting a story.
+- English and Hindi have dedicated new prompts. Other languages use available translations and English fallback. Consented generated questions request the selected language. Live provider behavior, a real invited account and physical phone input need separate verification.
+
 ## What changed
 
 | Area | What a family can do | Implementation |

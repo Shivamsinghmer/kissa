@@ -14,6 +14,7 @@ test("a returning visitor can answer on the right bed without opening the editor
   await page.getByRole("link", { name: "Create a place" }).click();
   await page.getByLabel("Place name").fill("Mango courtyard");
   await press("Create a place");
+  await press("Skip interview");
   await page.getByLabel("What do you remember?").fill("A courtyard with two charpais and a neem tree.");
   await press("Show me a preview");
   await press("Keep changes");
