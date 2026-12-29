@@ -60,6 +60,10 @@ A judge should be able to tell the product from the stand-ins, so here is the li
 
 **Not proven, and not claimed.** The microphone path has been checked with a synthetic clip and in tests, not with a physical phone's microphone. The shared room has been exercised with two accounts and a real single-use invitation by a teammate on two devices; a run by the whole team on separate phones is still open.
 
+**Which languages, exactly.** A description can be typed in any of the 21 scheduled Indian languages the studio lists, or English, and the room comes back correctly: each one was sent through the real translate-then-describe path, and every one returned the right objects. Reading a memory aloud is narrower. Sarvam's speech model speaks eleven of them (Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu, English); the other ten fall back to the browser's own voice, and the card names which one spoke. Speech in is wired for all 22 with the right language code, but only Hindi and English clips have been recorded here, so the rest is untested with a real microphone.
+
+**Known rough edges.** The Voices view draws an empty courtyard until at least one object in the room has a memory, which can read as a lost room rather than an empty one. The room copy for the 21 languages is machine-translated and still needs a fluent pass. Both are listed here rather than hidden, because a judge will meet them.
+
 ## Build a two-storey house
 
 In the studio, type **Two-storey house, kitchen on the left, upstairs bedroom at the back**. Or open **Explore village** or **Explore city**, then **Build house → Storeys → Two storeys**. Switch between **Ground floor** and **Upstairs** to choose the three wings on each level. **Wall** closes a wing. Discard to leave the house alone, or keep the house to store a local revision. Earlier one-storey saves still open.
