@@ -1,5 +1,9 @@
 # Kissa
 
+**For judges** · [Open Kissa](https://kissa-sage.vercel.app/) or [try the sample without signing in](https://kissa-sage.vercel.app/demo). Choose **Sample courtyard** and select the radio. The sample voices are generated. For a private home, sign in and follow the steps below. Keep invitation links and codes private.
+
+**Try a return visit** · Describe a courtyard with a neem tree and two charpais. Keep the preview. Open **Hear or share a memory → Charpai 2 → Questions → Ask a question**. Save a fictional question. Return through **My places**, answer the question and reload. Charpai 1 should still have no questions.
+
 In a family home, open **Floor plan** to move individual pieces or drag a room name to swap rooms. Check the result in 3D before keeping it. [See the controls and limits](GUIDED-HOMES.md#rearrange-a-floor).
 
 ## Build your family home
@@ -58,11 +62,15 @@ A judge should be able to tell the product from the stand-ins, so here is the li
 
 **Labelled stand-ins.** The four family voices in the sample courtyard are generated, not recordings of anyone's relatives, and the voice card says which engine spoke. Without `SARVAM_API_KEY` the studio falls back to a local parser and the browser voice, and both the sheet and the card say so instead of showing a Sarvam name.
 
-**Not proven, and not claimed.** The microphone path has been checked with a synthetic clip and in tests, not with a physical phone's microphone. The shared room has been exercised with two accounts and a real single-use invitation by a teammate on two devices; a run by the whole team on separate phones is still open.
+**Device evidence.** The [two-phone voice-note session](tests/usability/2026-12-28-family-session.md) covered sharing and withdrawal. Scene transcription is a separate workflow. The automated checks use synthetic input. The [four-person rehearsal](DAY-5.md) remains open.
 
-**Which languages, exactly.** A description can be typed in any of the 21 scheduled Indian languages the studio lists, or English, and the room comes back correctly: each one was sent through the real translate-then-describe path, and every one returned the right objects. Reading a memory aloud is narrower. Sarvam's speech model speaks eleven of them (Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu, English); the other ten fall back to the browser's own voice, and the card names which one spoke. Speech in is wired for all 22 with the right language code, but only Hindi and English clips have been recorded here, so the rest is untested with a real microphone.
+**Language coverage.** The [registry](lib/languages.ts) lists 22 scheduled Indian languages plus English. The [studio](components/studio/StoryLanguage.tsx) resolves built-in examples locally. Hindi, English and ASCII-only input skip translation. Other descriptions can use Sarvam Translate before scene interpretation. [Sample checks](lib/languages.test.ts) cover all 23 choices. Accuracy varies with the description. Review the proposed changes before saving.
 
-**Known rough edges.** The Voices view draws an empty courtyard until at least one object in the room has a memory, which can read as a lost room rather than an empty one. The room copy for the 21 languages is machine-translated and still needs a fluent pass. Both are listed here rather than hidden, because a judge will meet them.
+**Audio.** Kissa configures Sarvam narration for 11 languages (Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu). The other 12 choices depend on device voices. Text remains available if playback fails. The speech input path maps all 23 language codes. Recorded examples cover Hindi and English. The remaining languages still need microphone checks with fluent speakers.
+
+**Known limits.** Voices has no stories to play until someone adds a memory. The 21 additional room catalogues beyond English and Hindi include machine translations awaiting fluent review. Some secondary controls still use English.
+
+**Credits.** The [Blender sources and model notes](components/scene/models/README.md) document the team's assets. [DM Sans](app/fonts/dm-sans-LICENSE.txt) and [Fraunces](app/fonts/fraunces-LICENSE.txt) use the SIL Open Font License. The server reads clip durations with [Mediabunny](https://github.com/Vanilagy/mediabunny) under MPL 2.0.
 
 ## Build a two-storey house
 
@@ -162,7 +170,7 @@ Run `npm run verify` with Google Chrome installed and port 3189 free. It runs Vi
 
 Copy .env.example to .env.local. Restart after changes. Use fictional inputs.
 
-- Set SARVAM_API_KEY server-side for [105B](https://docs.sarvam.ai/api/token-factory/chat-completions), [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) and [Translate](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate). Selecting audio sends it immediately. Live mode consumes credits. Keep it local until access and quota controls land.
+- Set SARVAM_API_KEY server-side for [105B](https://docs.sarvam.ai/api/token-factory/chat-completions), [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) and [Translate](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate). Selecting a studio clip starts upload immediately. The server checks format, size and duration before forwarding a single audio track under 30 seconds. Live mode consumes credits. Keep it local until access and quota controls land.
 - For host login set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from a development project. Enable email OTP and include {{ .Token }} in the signup and login email templates. For a new project apply the SQL files in `supabase/migrations` in order. The shared project has already been migrated. Allow the exact `/login` URL on your app origin for magic links. Keep service role keys out of the browser.
 - For email delivery outside the project team, follow the [Resend SMTP setup](docs/resend.md). The local owner command configures Supabase Auth once. Fixture mode needs no mail credentials.
 - Enable `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS=1` and `NEXT_PUBLIC_KISSA_REALTIME=1` at build and runtime on a migrated project. Set `KISSA_FIXTURE_MODE=0` there. The public courtyard and room plan remain practice areas.

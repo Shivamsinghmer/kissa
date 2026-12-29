@@ -339,10 +339,13 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 All times IST. The [release plan](DAY-5.md) distinguishes the saved return visit from the new rehearsal home.
 
 - [x] Five X posts published and five social claims acknowledged. One project update acknowledged. Awards await verification.
-- [ ] Shivam · confirm official Discord instructions now and finish the overdue return visit with Janvi. Reload and verify the answer stays on Charpai 2 only.
+- [x] Shivam · [live return visit](team/SHIVAM.md#dec-29--release-checks) in the original fictional room. One answer on Charpai 2 survived reload. Charpai 1 had zero questions.
+- [x] Local Motorola · touch movement of a bed and radio, room swap, 3D, persistence after reload, roof walk and expired invitation. See the same device record.
+- [ ] Shivam · confirm the Discord instructions and official closing time. Janvi’s separate participant check is still open.
 - [ ] All four · rehearse in a fresh home, report blockers and record individual decisions in [REVIEW.md](REVIEW.md). Confirm the release commit at noon.
 - [ ] Nandi · check concurrent approvals, access, recovery and release configuration. Repeat live login and reopen at 13:00.
-- [ ] Anshika · check return, expiry, language and empty states. Hand over safe landing, dashboard and invite captures for 13:00.
+- [x] Anshika · prepared safe landing, dashboard and invite captures, tested return, expiry, language and empty states locally. The branch is awaiting her account.
+- [ ] Anshika · obtain first-time user and fluent speaker feedback, record her own review decision and share approved captures with Janvi.
 - [ ] Janvi · verify the phone results, collect evidence and record the walkthrough at 13:00. Deliver a playable video and limitations by 15:00.
 - [ ] Shivam · verify all links signed out. Submit through the official final route with authorization by 16:00 if open. Record the receipt privately.
 - [ ] Shivam and Janvi · by 20:00 confirm entry and demo access, then check Shipped status and awards separately. Resolve any issues before 23:59 tonight.
