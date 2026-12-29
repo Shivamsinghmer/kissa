@@ -68,7 +68,8 @@ test("choose a story language and separate captions, then preview a local upstai
     ).toBeInViewport();
   }
   await select.selectOption("ta");
-  await page.getByLabel("Read captions in").selectOption("ur");
+  const captions = page.getByLabel("இதில் தலைப்புகளைப் படிக்கவும்");
+  await captions.selectOption("ur");
   await page.getByRole("button", { name: "Examples", exact: true }).click();
   await page.getByText(samples.ta[0], { exact: true }).click();
   await page.getByLabel("Translate memory").click();
@@ -77,7 +78,7 @@ test("choose a story language and separate captions, then preview a local upstai
   await page.screenshot({ path: test.info().outputPath("languages.jpg") });
   await page.reload();
   await expect(select).toHaveValue("ta");
-  await expect(page.getByLabel("Read captions in")).toHaveValue("ur");
+  await expect(captions).toHaveValue("ur");
   await page.getByRole("button", { name: "Examples", exact: true }).click();
   await page.getByText(samples.ta[2], { exact: true }).click();
   await page

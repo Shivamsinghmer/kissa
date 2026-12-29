@@ -636,6 +636,12 @@ function Editor({
       visible.some((o) => voiceKey(o.id) === v.objectId),
   );
   const known = new Set(voices.map((voice) => voice.objectId));
+  const firstMemory = voiceView && !welcome && !voices.length;
+  const audioLabel = labelFor("Choose audio under 30 seconds to send to Sarvam", "Sarvam को भेजने के लिए 30 सेकंड से छोटी ऑडियो क्लिप चुनें");
+  const audioNotice = labelFor(
+    "Text and selected audio go to Sarvam. Clips under 30 seconds only.",
+    "पाठ और चुनी हुई आवाज़ Sarvam को जाती है। क्लिप 30 सेकंड से छोटी हों।",
+  );
   const available = visible.map((o) => ({ id: voiceKey(o.id) }));
   const memoryTarget =
     voiceId ??
@@ -956,7 +962,7 @@ function Editor({
     try {
       const res = await fetch("/api/memory", { method: "POST", body: data });
       const body = await res.json();
-      if (!res.ok) return say(body.error);
+      if (!res.ok) return say(file && res.status === 400 ? audioLabel : body.error);
       if (file) return change(body.text, body.language, body.engine);
       setEngine(engineLabel(body.engine));
       if (body.clarification === "absence")
@@ -1045,7 +1051,7 @@ function Editor({
         {auth && <Login />}
       </header>
       <div className="world">
-        {voiceView && visible.length > 0 ? (
+        {voiceView && !firstMemory && visible.length > 0 ? (
           <VoiceWorld
             objects={visible}
             reset={reset}
@@ -1279,7 +1285,7 @@ function Editor({
           </a>
         )}
         <button
-          title="Reset view"
+          title={labelFor("Reset view", "दृश्य रीसेट करें")}
           onClick={() => {
             focus(null);
             center(reset + 1);
@@ -1422,6 +1428,11 @@ function Editor({
                         )}
                       </p>
                     )}
+            {firstMemory && !voiceId && !recording && !busy && (
+              <p role="status" className="first-memory">
+                {labelFor("No memories yet. Choose an object to tell its story.", "अभी कोई याद नहीं है। कहानी सुनाने के लिए कोई चीज़ चुनें।")}
+              </p>
+            )}
             {voiceView && !recording && !busy && (
               <div className="memory-actions">
                 <button
@@ -1622,11 +1633,13 @@ function Editor({
                 >
                   {live && !recording && (
                     <>
-                      <label title="Send a clip under 30 seconds to Saaras">
+                      <label title={audioLabel}>
                         <AudioLines />
                         <input
                           className="sr-only"
                           type="file"
+                          aria-label={audioLabel}
+                          aria-describedby="scene-audio-notice"
                           accept="audio/*"
                           disabled={busy}
                           onChange={(e) => {
@@ -1696,7 +1709,7 @@ function Editor({
                   <label className="caption-select">
                     {copy?.caption ?? (locale === "hi" ? "अनुवाद" : "Captions")}
                     <select
-                      aria-label="Read captions in"
+                      aria-label={labelFor("Read captions in", "कैप्शन की भाषा")}
                       value={captionTarget}
                       disabled={busy}
                       onChange={(e) =>
@@ -1710,13 +1723,7 @@ function Editor({
               </>
             )}
             {live && (
-              <small>
-                {roomText(
-                  locale,
-                  "Text and selected audio go to Sarvam. Clips under 30 seconds only.",
-                  "पाठ और चुनी हुई आवाज़ Sarvam को जाती है। क्लिप 30 सेकंड से छोटी हों।",
-                )}
-              </small>
+              <small id="scene-audio-notice">{audioNotice}</small>
             )}
           </>
         )}

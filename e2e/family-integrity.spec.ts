@@ -48,7 +48,7 @@ test("saved interface language is independent of speech and captions", async ({ 
       }));
     }, [ui, speech]);
     await page.goto("/demo");
-    await expect(page.getByLabel("Read captions in")).toHaveValue("mr");
+    await expect(page.getByLabel(ui === "hi" ? "कैप्शन की भाषा" : "Read captions in")).toHaveValue("mr");
     await expect(page.locator("main.kissa-studio")).toHaveAttribute("lang", ui);
     await page.goto("/room/demo-home");
     await expect(page.locator("main")).toHaveAttribute("lang", ui);
@@ -64,8 +64,10 @@ test("personal drafts follow each bed and narration offers text and next", async
   await button(page, "Preview").click();
   await button(page, "Keep changes").click();
   const picker = page.getByRole("combobox", { name: "Objects", exact: true });
-  await picker.selectOption("bed-1");
   await button(page, "Voices").click();
+  await expect(page.getByText(/No memories yet/)).toBeVisible();
+  await expect(page.locator(".world canvas")).toBeVisible();
+  await picker.selectOption("bed-1");
   const draft = page.getByLabel("Describe a detail");
   await button(page, "Add a memory").click();
   await draft.fill("First bed");

@@ -681,7 +681,7 @@ function Editor({
               {(editable || !!floor) && <Prompt text={!floor
                 ? t("Where was your home?", "आपका घर कहाँ था?")
                 : t("What would you like to do?", "आप क्या करना चाहेंगे?")} />}
-              {!!targets.length && <MemoryIndex targets={targets.map(item => {
+              {!!targets.length && <MemoryIndex startOpen={!saved && targets.length <= 12} targets={targets.map(item => {
                 const obj = objects.find(o => o.id === item.id);
                 return obj ? { ...item, title: label(obj) } : item;
               })} visit={key => { seed(undefined); setMemoryObjectId(key); }}>

@@ -75,7 +75,7 @@ export function Disclosure({
           <ChevronDown size={22} />
         </span>
       </button>
-      <div className="t-acc-panel" inert={!open}>
+      <div className="t-acc-panel" inert={!open} aria-hidden={!open}>
         <div className="t-acc-panel-inner">{children}</div>
       </div>
     </div>
@@ -84,10 +84,12 @@ export function Disclosure({
 
 export function MemoryIndex({
   targets,
+  startOpen,
   visit,
   children,
 }: {
   targets: FamilyTarget[];
+  startOpen: boolean;
   visit: (id: string) => void;
   children: ReactNode;
 }) {
@@ -96,6 +98,7 @@ export function MemoryIndex({
   return (
     <Disclosure
       title={t("Hear or share a memory", "यादें सुनें या सुनाएँ")}
+      startOpen={startOpen}
       icon={<BookHeart />}
     >
       <div className={s.index}>
@@ -104,7 +107,7 @@ export function MemoryIndex({
         </p>
         {children}
         {targets.map((item) => (
-          <button key={item.id} onClick={() => visit(item.id)}>
+          <button type="button" aria-haspopup="dialog" key={item.id} onClick={() => visit(item.id)}>
             <bdi>{item.title}</bdi>
             <ArrowRight size={18} />
           </button>

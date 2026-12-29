@@ -56,6 +56,17 @@ try {
       )
       .toBe(true);
   await page.goto(origin + '/demo');
+  const language = page.getByRole("combobox", { name: "Language", exact: true });
+  const clip = page.locator('input[type="file"][aria-describedby="scene-audio-notice"]');
+  await language.selectOption("hi");
+  await expect(clip).toHaveAccessibleName(/Sarvam को भेजने/);
+  await expect(clip).toHaveAccessibleDescription(/चुनी हुई आवाज़/);
+  await language.selectOption("ta");
+  await expect(clip).toHaveAccessibleName(/Sarvam-க்கு/);
+  await expect(clip).toHaveAccessibleDescription(/30 வினாடி/);
+  await language.selectOption("en");
+  await expect(clip).toHaveAccessibleName(/Choose audio under 30 seconds/);
+  expect(uploads).toBe(0);
   await press("Record scene command");
   await expect(
     page.getByRole("button", { name: "Stop recording" }),

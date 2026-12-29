@@ -1,5 +1,7 @@
 {
   "as": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam লৈ পঠিয়াবলৈ ৩০ ছেকেণ্ডতকৈ চুটি অডিঅ’ বাছক",
+    "No memories yet. Choose an object to tell its story.": "এতিয়ালৈকে কোনো স্মৃতি নাই। কাহিনী ক’বলৈ এটা বস্তু বাছক।",
     "Doorway": "দুৱাৰমুখ",
     "Window": "খিৰিকী",
     "Kitchen entrance": "ৰান্ধনীশালৰ প্ৰৱেশদ্বাৰ",
@@ -90,6 +92,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "লিখিত অংশ আৰু নিৰ্বাচিত অডিঅ' সৰ্বমলৈ যায়। 30 চেকেণ্ডৰ তলৰ ক্লিপসমূহহে।"
   },
   "bn": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam-এ পাঠাতে ৩০ সেকেন্ডের কম দৈর্ঘ্যের অডিও বাছুন",
+    "No memories yet. Choose an object to tell its story.": "এখনও কোনও স্মৃতি নেই। গল্প বলতে একটি জিনিস বাছুন।",
     "Doorway": "দরজা",
     "Window": "জানালা",
     "Kitchen entrance": "রান্নাঘরের প্রবেশপথ",
@@ -180,6 +184,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "লেখা এবং নির্বাচিত অডিও সর্বমের কাছে যায়। শুধুমাত্র 30 সেকেন্ডের কম দৈর্ঘ্যের ক্লিপ।"
   },
   "brx": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam आव दैथायनो ३० सेकेन्ड निख्रुइ सुंद’ अडिअ’ सायख’",
+    "No memories yet. Choose an object to tell its story.": "दासिम जेबो गोसोखांथि गैया। सल’ बुंनो मोनसे बेसाद सायख’।",
     "Doorway": "दरजा",
     "Window": "खिरखि",
     "Kitchen entrance": "सोरनि हाबग्रा",
@@ -270,6 +276,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "लिरबिदां आरो सायख'जानाय अडिअ'आ सरभमनि खाथियाव थाङो। 30 सेकेन्डनि सिङाव थानाय क्लिपफोरल'।"
   },
   "doi": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam गी भेजने लेई ३० सकिंटें शा घट्ट दा ऑडियो चुनो",
+    "No memories yet. Choose an object to tell its story.": "अजें कोई याद नेईं ऐ। कहानी दस्सने लेई इक चीज़ चुनो।",
     "Doorway": "दरवाजा",
     "Window": "खिड़की",
     "Kitchen entrance": "रसोई दा बʼट्टी",
@@ -360,6 +368,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "पाठ ते चुने गेदे ऑडियो सर्वम गी जंदे न। सिर्फ 30 सकिंटें शा घट्ट दे क्लिप।"
   },
   "gu": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam ને મોકલવા ૩૦ સેકન્ડથી ઓછી લાંબી ઓડિયો ક્લિપ પસંદ કરો",
+    "No memories yet. Choose an object to tell its story.": "હજી કોઈ યાદ નથી. વાર્તા કહેવા માટે એક વસ્તુ પસંદ કરો.",
     "Doorway": "દરવાજો",
     "Window": "બારી",
     "Kitchen entrance": "રસોડાનો પ્રવેશ",
@@ -450,6 +460,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "ટેક્સ્ટ અને પસંદ કરેલ ઓડિયો સર્વમને જાય છે. ફક્ત 30 સેકન્ડથી ઓછી ક્લિપ્સ."
   },
   "kn": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam ಗೆ ಕಳುಹಿಸಲು ೩೦ ಸೆಕೆಂಡುಗಳಿಗಿಂತ ಕಡಿಮೆ ಇರುವ ಆಡಿಯೊ ಆಯ್ಕೆಮಾಡಿ",
+    "No memories yet. Choose an object to tell its story.": "ಇನ್ನೂ ನೆನಪುಗಳಿಲ್ಲ. ಕಥೆ ಹೇಳಲು ಒಂದು ವಸ್ತುವನ್ನು ಆರಿಸಿ.",
     "Doorway": "ಬಾಗಿಲು",
     "Window": "ಕಿಟಕಿ",
     "Kitchen entrance": "ಅಡುಗೆಮನೆ ಪ್ರವೇಶದ್ವಾರ",
@@ -540,6 +552,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "ಪಠ್ಯ ಮತ್ತು ಆಯ್ದ ಆಡಿಯೋ ಸರ್ವಮ್‌ಗೆ ಹೋಗುತ್ತದೆ. 30 ಸೆಕೆಂಡುಗಳಿಗಿಂತ ಕಡಿಮೆ ಅವಧಿಯ ತುಣುಕುಗಳು ಮಾತ್ರ."
   },
   "kok": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam कडेन धाडपाक ३० सेकंदां परस उणो ऑडिओ निवडात",
+    "No memories yet. Choose an object to tell its story.": "अजून याद नां. काणी सांगपाक एक वस्तू निवडात.",
     "Doorway": "दरवटो",
     "Window": "जनेलां",
     "Kitchen entrance": "कुजीनाचें दार",
@@ -630,6 +644,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "मजकूर आनी निवडक ऑडिओ सर्वमा कडेन वता. फकत 30 सेकंदां सकयल आशिल्ल्यो क्लिप्स."
   },
   "ks": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam سٕوزنہٕ خٲطرٕ ۳۰ سیکنڈن کھوتہٕ کم آڈیو ژارِو",
+    "No memories yet. Choose an object to tell its story.": "وُنہِ چھِ نہٕ کانہہ یاد۔ کہانی وننہٕ خٲطرٕ اکھ چیز ژارِو۔",
     "Doorway": "دروازٕ",
     "Window": "دَر",
     "Kitchen entrance": "باینُک دَر",
@@ -720,6 +736,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "لٮ۪کھتھ تہٕ مُنتخب آڈیو چھُ سرومس گژھان۔ صِرِف 30 سیکنڈَن کھۄتہٕ کم کلپس۔"
   },
   "mai": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam केँ पठेबाक लेल ३० सेकेंड सँ छोट ऑडियो चुनू",
+    "No memories yet. Choose an object to tell its story.": "एखन धरि कोनो याद नहि अछि। कथा कहबाक लेल एकटा वस्तु चुनू।",
     "Doorway": "दरवाजा",
     "Window": "खिड़की",
     "Kitchen entrance": "रसोईक प्रवेश द्वार",
@@ -810,6 +828,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "पाठ आ चुनल गेल ऑडियो सर्वम केँ जाएत। केवल 30 सेकंड सँ कम के क्लिप।"
   },
   "ml": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam-ലേക്ക് അയയ്ക്കാൻ 30 സെക്കൻഡിൽ താഴെയുള്ള ഓഡിയോ തിരഞ്ഞെടുക്കൂ",
+    "No memories yet. Choose an object to tell its story.": "ഇതുവരെ ഓർമ്മകളില്ല. കഥ പറയാൻ ഒരു വസ്തു തിരഞ്ഞെടുക്കൂ.",
     "Doorway": "വാതിൽ",
     "Window": "ജനൽ",
     "Kitchen entrance": "അടുക്കള പ്രവേശന കവാടം",
@@ -897,9 +917,11 @@
     "Read captions in": "ഇതിൽ അടിക്കുറിപ്പുകൾ വായിക്കുക",
     "Describe a detail": "നിങ്ങളുടെ വീടിനെക്കുറിച്ച് വിവരിക്കുക",
     "Kitchen": "അടുക്കള",
-    "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "ടെക്സ്റ്റും തിരഞ്ഞെടുത്ത ഓഡിയോയും സർവത്തിനും പോകുന്നു. 30 സെക്കൻഡിനുള്ളിൽ താഴെയുള്ള ക്ലിപ്പുകൾ മാത്രം."
+    "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "എഴുത്തും തിരഞ്ഞെടുത്ത ഓഡിയോയും Sarvam-ലേക്ക് അയയ്ക്കും. 30 സെക്കൻഡിൽ താഴെയുള്ള ക്ലിപ്പുകൾ മാത്രം."
   },
   "mni": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam ꯗ ꯊꯥꯅꯕ ꯁꯦꯀꯦꯟꯗ ꯳꯰ ꯗꯒꯤ ꯇꯥꯕ ꯑꯣꯗꯤꯑꯣ ꯈꯜꯂꯨ",
+    "No memories yet. Choose an object to tell its story.": "ꯍꯧꯖꯤꯛ ꯐꯥꯎꯕ ꯅꯤꯡꯁꯤꯡꯕ ꯂꯩꯇꯦ꯫ ꯋꯥꯔꯤ ꯍꯥꯏꯅꯕ ꯄꯣꯠ ꯑꯃ ꯈꯜꯂꯨ꯫",
     "Doorway": "ꯊꯣꯡꯅꯥꯎ (Doorway)",
     "Window": "ꯊꯣꯡꯅꯥꯎ (Window)",
     "Kitchen entrance": "ꯆꯥꯛꯁꯪꯒꯤ ꯆꯪꯐꯝ",
@@ -990,6 +1012,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "ꯇꯦꯛꯁꯠ ꯑꯃꯁꯨꯡ ꯈꯟꯒꯠꯂꯕ ꯑꯣꯗꯤꯑꯣ ꯑꯁꯤ ꯁꯔꯕꯝꯗ ꯆꯠꯂꯤ꯫ ꯁꯦꯀꯦꯟ 30ꯒꯤ ꯃꯈꯥꯒꯤ ꯀ꯭ꯂꯤꯞꯁꯤꯡ ꯈꯛꯇꯃꯛ꯫"
   },
   "mr": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam ला पाठवण्यासाठी ३० सेकंदांपेक्षा लहान ऑडिओ निवडा",
+    "No memories yet. Choose an object to tell its story.": "अजून आठवणी नाहीत. गोष्ट सांगण्यासाठी एखादी वस्तू निवडा.",
     "Doorway": "दरवाजा",
     "Window": "खिडकी",
     "Kitchen entrance": "स्वयंपाकघराचा दरवाजा",
@@ -1080,6 +1104,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "मजकूर आणि निवडलेला ऑडिओ सर्वमकडे जातो. फक्त 30 सेकंदांपेक्षा कमी वेळेचे क्लिप्स."
   },
   "ne": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam मा पठाउन ३० सेकेन्डभन्दा छोटो अडियो छान्नुहोस्",
+    "No memories yet. Choose an object to tell its story.": "अहिलेसम्म सम्झना छैन। कथा सुनाउन कुनै वस्तु छान्नुहोस्।",
     "Doorway": "ढोका",
     "Window": "झ्याल",
     "Kitchen entrance": "भान्साकोठाको प्रवेशद्वार",
@@ -1170,6 +1196,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "पाठ र छानिएका अडियोहरू सर्वमलाई जान्छन्। 30 सेकेन्डभन्दा कमका क्लिपहरू मात्र।"
   },
   "or": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam କୁ ପଠାଇବା ପାଇଁ ୩୦ ସେକେଣ୍ଡରୁ କମ୍ ଅଡିଓ ବାଛନ୍ତୁ",
+    "No memories yet. Choose an object to tell its story.": "ଏଯାଏଁ କୌଣସି ସ୍ମୃତି ନାହିଁ। କାହାଣୀ କହିବାକୁ ଗୋଟିଏ ଜିନିଷ ବାଛନ୍ତୁ।",
     "Doorway": "ଦ୍ୱାର",
     "Window": "ଝରକା",
     "Kitchen entrance": "ରୋଷେଇ ଘର ପ୍ରବେଶ ପଥ",
@@ -1260,6 +1288,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "ଲେଖା ଏବଂ ମନୋନୀତ ଅଡିଓ ସର୍ବମଙ୍କ ପାଖକୁ ଯାଏ | କେବଳ 30 ସେକେଣ୍ଡରୁ କମ୍ କ୍ଲିପ୍ |"
   },
   "pa": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam ਨੂੰ ਭੇਜਣ ਲਈ ੩੦ ਸਕਿੰਟਾਂ ਤੋਂ ਛੋਟੀ ਆਡੀਓ ਚੁਣੋ",
+    "No memories yet. Choose an object to tell its story.": "ਅਜੇ ਕੋਈ ਯਾਦ ਨਹੀਂ ਹੈ। ਕਹਾਣੀ ਸੁਣਾਉਣ ਲਈ ਕੋਈ ਚੀਜ਼ ਚੁਣੋ।",
     "Doorway": "ਦਰਵਾਜ਼ਾ",
     "Window": "ਖਿੜਕੀ",
     "Kitchen entrance": "ਰਸੋਈ ਦਾ ਪ੍ਰਵੇਸ਼ ਦੁਆਰ",
@@ -1350,6 +1380,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "ਟੈਕਸਟ ਅਤੇ ਚੁਣੀ ਹੋਈ ਆਡੀਓ ਸਰਵਮ ਨੂੰ ਜਾਂਦੀ ਹੈ। ਸਿਰਫ਼ 30 ਸਕਿੰਟਾਂ ਤੋਂ ਘੱਟ ਦੇ ਕਲਿੱਪ।"
   },
   "sa": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam प्रति प्रेषणाय ३० क्षणेभ्यः न्यूनं ध्वनिमुद्रणं चिनुत",
+    "No memories yet. Choose an object to tell its story.": "अद्यापि स्मृतयः न सन्ति। कथां कथयितुं वस्तु चिनुत।",
     "Doorway": "द्वारम्",
     "Window": "वातायनम्",
     "Kitchen entrance": "पाकशालाप्रवेशः",
@@ -1440,6 +1472,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "पाठः चयितः श्रवणभागः च सर्वं प्रति गच्छतः। केवलं त्रिंशत्-सेकेण्ड्-पर्यन्तं क्लिप्स्।"
   },
   "sat": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam ᱨᱮ ᱠᱩᱞ ᱞᱟᱹᱜᱤᱫ ᱓᱐ ᱥᱮᱠᱮᱱᱰ ᱠᱷᱚᱱ ᱠᱚᱢ ᱚᱰᱤᱭᱚ ᱵᱟᱪᱷᱟᱣ ᱢᱮ",
+    "No memories yet. Choose an object to tell its story.": "ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱩᱭᱦᱟᱹᱨ ᱵᱟᱹᱱᱩᱜ ᱠᱟᱱᱟ᱾ ᱠᱟᱦᱱᱤ ᱞᱟᱹᱭ ᱞᱟᱹᱜᱤᱫ ᱢᱤᱫ ᱡᱤᱱᱤᱥ ᱵᱟᱪᱷᱟᱣ ᱢᱮ᱾",
     "Doorway": "ᱫᱩᱣᱟᱹᱨ",
     "Window": "ᱡᱟᱱᱞᱟ",
     "Kitchen entrance": "ᱤᱥᱤᱱ ᱚᱲᱟᱜ ᱨᱮᱭᱟᱜ ᱵᱚᱞᱚᱜ ᱰᱟᱦᱟᱨ",
@@ -1530,6 +1564,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "ᱯᱟᱲᱦᱟᱣ ᱟᱨ ᱵᱟᱪᱷᱟᱣ ᱟᱠᱟᱱ ᱚᱰᱤᱭᱳ ᱥᱟᱨᱵᱷᱚᱢ ᱴᱷᱮᱱ ᱪᱟᱞᱟᱜᱼᱟ ᱾ ᱮᱠᱮᱱ 30 ᱥᱮᱠᱮᱱᱰ ᱠᱷᱚᱱ ᱠᱚᱢ ᱨᱮᱭᱟᱜ ᱠᱞᱤᱯ ᱠᱚ ᱾"
   },
   "sd": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam ڏانهن موڪلڻ لاءِ ۳۰ سيڪنڊن کان ننڍو آڊيو چونڊيو",
+    "No memories yet. Choose an object to tell its story.": "اڃا ڪا ياد ناهي. ڪهاڻي ٻڌائڻ لاءِ ڪا شيءِ چونڊيو.",
     "Doorway": "दरवाज़ो",
     "Window": "खिड़की",
     "Kitchen entrance": "रसोईअ जो दरवाज़ो",
@@ -1620,6 +1656,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "मजमूई में लिखत ऐं चूंडियल ऑडियो वञनि। सिर्फ़ 30 सेकंड खां घटि वक़्ति जूं क्लिपूं।"
   },
   "ta": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam-க்கு அனுப்ப 30 வினாடிகளுக்குக் குறைவான ஒலிப்பதிவைத் தேர்ந்தெடுக்கவும்",
+    "No memories yet. Choose an object to tell its story.": "இன்னும் நினைவுகள் இல்லை. கதை சொல்ல ஒரு பொருளைத் தேர்ந்தெடுக்கவும்.",
     "Doorway": "வாசற்பாதை",
     "Window": "ஜன்னல்",
     "Kitchen entrance": "சமையலறை நுழைவு",
@@ -1707,9 +1745,11 @@
     "Read captions in": "இதில் தலைப்புகளைப் படிக்கவும்",
     "Describe a detail": "உங்கள் வீட்டை விவரிக்கவும்",
     "Kitchen": "சமையலறை",
-    "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "உரை மற்றும் தேர்ந்தெடுக்கப்பட்ட ஆடியோ சர்வத்திற்கு செல்கிறது. 30 வினாடிகளுக்கு குறைவான கிளிப்புகள் மட்டும்."
+    "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "உரையும் தேர்ந்தெடுத்த ஒலிப்பதிவும் Sarvam-க்கு அனுப்பப்படும். 30 வினாடிகளுக்குக் குறைவான பதிவுகள் மட்டும்."
   },
   "te": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam కు పంపడానికి 30 సెకన్ల కంటే తక్కువ నిడివి గల ఆడియోను ఎంచుకోండి",
+    "No memories yet. Choose an object to tell its story.": "ఇంకా జ్ఞాపకాలు లేవు. కథ చెప్పడానికి ఒక వస్తువును ఎంచుకోండి.",
     "Doorway": "తలుపు",
     "Window": "కిటికీ",
     "Kitchen entrance": "వంటగది ప్రవేశం",
@@ -1800,6 +1840,8 @@
     "Text and selected audio go to Sarvam. Clips under 30 seconds only.": "వచనం మరియు ఎంచుకున్న ఆడియో సర్వమ్‌కు వెళ్తాయి. 30 సెకన్ల లోపు క్లిప్‌లు మాత్రమే."
   },
   "ur": {
+    "Choose audio under 30 seconds to send to Sarvam": "Sarvam کو بھیجنے کے لیے ۳۰ سیکنڈ سے کم کی آڈیو منتخب کریں",
+    "No memories yet. Choose an object to tell its story.": "ابھی کوئی یاد نہیں ہے۔ کہانی سنانے کے لیے کوئی چیز منتخب کریں۔",
     "Doorway": "دروازہ",
     "Window": "کھڑکی",
     "Kitchen entrance": "باورچی خانے کا داخلی راستہ",
