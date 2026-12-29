@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import type { Viewport } from "next";
 import { PracticeRoom } from "../../../components/invites/RoomNavigation";
 import RoomEditor from "../../../components/studio/room/RoomEditor";
@@ -14,7 +13,6 @@ export default async function RoomPage({
 }) {
   const { roomId } = await params;
   const local = roomId === FIXTURE_ROOM_ID;
-  if (local && process.env.KISSA_FIXTURE_MODE !== "1") redirect("/login");
   const live =
     process.env.KISSA_FIXTURE_MODE !== "1" &&
     !!(

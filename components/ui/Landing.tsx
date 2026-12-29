@@ -124,6 +124,11 @@ function Hero() {
             {user ? t.places : t.start}
             <ArrowRight size={19} />
           </Link>
+          {!user && (
+            <Link className={s.secondary} prefetch={false} href="/demo">
+              Try a courtyard
+            </Link>
+          )}
         </div>
       </div>
       <a className={s.scroll} href="#build" aria-label={t.scroll}>
