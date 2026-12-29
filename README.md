@@ -2,11 +2,13 @@
 
 Kissa rebuilds a family's home out of the way people describe it. Speak or type a memory in an Indian language and it becomes a 3D room where each object carries the voice of the person who remembered it: Sarvam 105B turns a description into objects, Saaras transcribes what was said, Bulbul reads a memory aloud and Mayura carries the same memory between languages.
 
-**For judges** · [Open Kissa](https://kissa-sage.vercel.app/) or [try the sample without signing in](https://kissa-sage.vercel.app/demo). Choose **Sample courtyard** and select the radio. The sample voices are generated. For a private home, sign in and follow the steps below. Keep invitation links and codes private.
+**For judges** · [Watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (89 seconds, fictional accounts, Bulbul narration). [Open Kissa](https://kissa-sage.vercel.app/) or [try the sample without signing in](https://kissa-sage.vercel.app/demo). Choose **Sample courtyard** and select the radio. The sample voices are generated. For a private home, sign in and follow the steps below. Keep invitation links and codes private.
 
 **Try a return visit** · In a private place, describe a courtyard with a neem tree and two charpais. Keep the preview. Open **Hear or share a memory → Charpai 2 → Questions → Ask a question**. Save a fictional question. Reopen through **My places**. With up to 12 saved memory targets, the choices open automatically on return. In larger homes, expand **Hear or share a memory**. Answer on Charpai 2 and reload. Charpai 1 should still have no questions.
 
 In a family home, open **Floor plan** to move individual pieces or drag a room name to swap rooms. Check the result in 3D before keeping it. [See the controls and limits](GUIDED-HOMES.md#rearrange-a-floor).
+
+**Removing a room** keeps the rest of your home and can be undone. Stories and questions protect their room. **Deleting a place** is permanent for the whole family. Only the owner can do it and recordings require a separate confirmation. [Read the steps first](GUIDED-HOMES.md#first-visit-and-place-controls).
 
 ## Build your family home
 

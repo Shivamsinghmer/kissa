@@ -156,3 +156,7 @@ Dependency needed from whom:
 Next safe change:
 X draft or existing post covering this work, project update needed:
 ```
+
+## Dec 29 · Family evidence
+
+The [fictional film](../docs/FINAL-SUBMISSION.md) captures two accounts and a reply on the second bed. MemoryPanel now honors an early Questions choice across a slow first read. [Verification](../TESTING.md#release-verification) is separate from a returning relative’s experience. Keep that observation and the team rehearsal pending. No new social claims sent.

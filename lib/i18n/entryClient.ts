@@ -265,7 +265,7 @@ export function entryClient(live: boolean) {
   };
   return {
     client,
-    async deletePlace(place: RoomSummary, actor: string) {
+    async deletePlace(place: RoomSummary, actor: string, includeRecordings = false) {
       const start = generation;
       checkAccount(start, actor);
       if (!actor || place.role !== "host") throw new KissaError("denied", "Owner required.");
@@ -274,6 +274,25 @@ export function entryClient(live: boolean) {
         const auth = await db.auth.getUser();
         if (auth.error || auth.data.user?.id !== actor) throw new KissaError("denied", "Account changed.");
         checkAccount(start, actor);
+        if (includeRecordings) {
+          const prepared = await db.rpc("kissa_prepare_place_audio", {
+            p_room: place.id, p_revision: place.revision, p_confirm_all: true,
+          });
+          const files: unknown = prepared.data;
+          const prefix = "rooms/" + place.id + "/";
+          if (prepared.error || !Array.isArray(files) || !files.every(path =>
+            typeof path === "string" && path.startsWith(prefix) &&
+            /^[a-zA-Z0-9_.-]+$/.test(path.slice(prefix.length)) &&
+            ![".", ".."].includes(path.slice(prefix.length))
+          )) throw new KissaError("denied", "Unable to confirm the recordings.");
+          for (let offset = 0; offset < files.length; offset += 100) {
+            checkAccount(start, actor);
+            const {error} = await db.storage.from("kissa-audio").remove(files.slice(offset, offset+100));
+            if (error) throw new KissaError("network", "Recording removal interrupted.");
+          }
+          checkAccount(start, actor);
+        }
+        // The RPC rechecks ownership, revision and actual remaining files.
         const { data, error } = await db.rpc("kissa_delete_place", {
           p_room: place.id, p_revision: place.revision,
         });

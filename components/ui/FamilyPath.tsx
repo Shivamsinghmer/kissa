@@ -1,5 +1,6 @@
 import { Check, House, BookHeart, Send, Users } from "lucide-react";
 import { useApp } from "../i18n/AppProviders";
+import { entryPhrase } from "./entryPhrase";
 import ui from "./familyPath.module.css";
 
 type Stage = "name" | "describe" | "check" | "share" | "invite" | "join";
@@ -84,11 +85,10 @@ export function FamilyPath({ stage }: { stage: Stage }) {
         ["Check", "देखें"],
         ["Stories", "यादें"],
       ];
-  if (!en && !hindi) return null;
   return (
     <ol
       className={ui.progress}
-      aria-label={hindi ? "घर बनाने के चरण" : "Your home progress"}
+      aria-label={entryPhrase(lang, "Your home progress", "घर बनाने के चरण")}
     >
       {labels.map(([eng, hi], i) => (
         <li
@@ -97,7 +97,7 @@ export function FamilyPath({ stage }: { stage: Stage }) {
           data-done={i < current}
         >
           <span>{i < current ? <Check aria-hidden size={15} /> : i + 1}</span>
-          {hindi ? hi : eng}
+          {entryPhrase(lang, eng, hi)}
         </li>
       ))}
     </ol>

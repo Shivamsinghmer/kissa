@@ -2,6 +2,8 @@
 
 ## Connected family home · review pending
 
+The [release verification](TESTING.md#release-verification) adds two-account evidence and a fictional walkthrough. Each reviewer still needs to check the room and whole-place warnings, confirm the invitation boundary and record a decision. No review decision is inferred from automation.
+
 [Candidate d6c2e4b](TESTING.md#day-5-release-evidence) passed CI and production checks. No new review decision has been reported. On a fresh home, follow [the rehearsal](DAY-5.md#two-distinct-runs). For each row below, record the reviewer, date, tested commit, decision and any blocker with retest evidence. Preserve prior decisions and distinguish practice from connected use.
 
 For #72 and #73, check the localized notice **before** choosing a studio file, correct the transcript, and compare this action with separately consenting to share a family recording. Check original text on caption failure, the one-minute playback warning and the second-bed reply after reload.

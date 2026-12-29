@@ -1,10 +1,10 @@
 # Kissa handoff · Dec 29 · Day 5
 
-**Family editor and My places** · [First visit and place controls](GUIDED-HOMES.md#first-visit-and-place-controls) covers the open entrance hall, identical manual and guided models, one-tap dictation, invites, stable doorway art and permanent owner-only place deletion. The separate [database function](supabase/README.md#owner-only-place-deletion) is installed. Individual room removal remains local. See PR #80 for deployment checks.
+**Family editor and My places** · [First visit and place controls](GUIDED-HOMES.md#first-visit-and-place-controls) covers the open entrance hall, identical manual and guided models, one-tap dictation, invites, stable doorway art and permanent owner-only place deletion. The separate [database function](supabase/README.md#owner-only-place-deletion) is installed. [Room removal and recording cleanup](TESTING.md#release-verification) are installed on Supabase. The [final submission pack](docs/FINAL-SUBMISSION.md) includes the fictional walkthrough and the remaining human checks.
 
 **Walking near a keepsake** · The right-hand prompt offers E or tap to interact and a separate memory player for saved objects. [Walkthrough and playback](GUIDED-HOMES.md#mithu-and-the-home-interview).
 
-**Local Mithu prompt bar** · In editable saved homes, use the bottom bar for a typed or dictated request. The [review flow](GUIDED-HOMES.md#mithu-and-the-home-interview) includes corrections, approval and story retries for multiple courtyard objects. The [branch checks](team/SHIVAM.md#mithu-prompt-bar) use fictional rooms. The prompt bar itself does not require a schema change. Keep migration 14 local for review.
+**Mithu prompt bar** · In editable saved homes, use the bottom bar for a typed or dictated request. The [review flow](GUIDED-HOMES.md#mithu-and-the-home-interview) includes corrections, approval and story retries for multiple courtyard objects. The [branch checks](team/SHIVAM.md#mithu-prompt-bar) use fictional rooms. The prompt bar itself does not require a schema change.
 
 **Saved home edits** · [Ask Mithu](GUIDED-HOMES.md#mithu-and-the-home-interview) can prepare a simple room addition on the device. Confirm the requested floor before approving. [Live interview and local edit checks](team/SHIVAM.md#dec-29--voice-review-and-release).
 
@@ -12,7 +12,7 @@
 
 **Mithu v3** · The hosted home interviewer now follows the walk from the entrance. See [the summary flow](GUIDED-HOMES.md#mithu-and-the-home-interview) and [PR #77 verification](team/SHIVAM.md#dec-29--voice-review-and-release). Keep the object interview separate. The app saves the approved layout. The call summary is temporary.
 
-**Local room deletion** · [Practice instructions](GUIDED-HOMES.md#removing-a-room-in-local-practice) and [migration 14 for review](supabase/README.md#room-removal-review). The shared database remains unchanged. [Final submission](https://tally.so/r/GeLR4p?utm_source=luma) closes at 00:00 IST on Dec 30. Finish on Dec 29. No final submission made here.
+**Room deletion** · [Review, cancel or undo](GUIDED-HOMES.md#removing-a-room-in-local-practice). [Migration 14](supabase/README.md#room-removal-review) passed a live save, reload and undo. [Final submission](https://tally.so/r/GeLR4p?utm_source=luma) closes at 00:00 IST on Dec 30. Finish on Dec 29. No final submission made here.
 
 **Mithu voice v2** · The hosted Kissa Home Interviewer now has faster speech and earlier turn detection. Kissa adds a parrot voice effect to playback and a shorter English and Hindi introduction. See [voice checks](team/SHIVAM.md#dec-29--mithu-voice-v2). The object interviewer keeps its own agent.
 

@@ -9,6 +9,7 @@ type Mapped = { code: ErrorCode; status: number; message: string };
 const MESSAGES: Record<string, Mapped> = {
   unauthenticated: { code: "unauthenticated", status: 401, message: "Sign in to continue." },
   denied: { code: "denied", status: 403, message: "You do not have access to this room." },
+  room_has_memories: { code: "invalid", status: 409, message: "room_has_memories" },
   room_not_found: { code: "not_found", status: 404, message: "That room does not exist." },
   proposal_not_found: { code: "not_found", status: 404, message: "That proposal does not exist." },
   invite_not_found: { code: "not_found", status: 404, message: "That invitation does not exist." },

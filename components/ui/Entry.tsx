@@ -582,32 +582,43 @@ function DeletePlace({place,duplicate,done}:{place:RoomSummary;duplicate:boolean
   const {api,user,lang} = useApp();
   const dialog = useRef<HTMLDialogElement>(null);
   const [confirming,confirm] = useState(false);
+  const [audio,showAudio] = useState(false);
+  const [included,include] = useState(false);
+  const opened = useRef(place);
   useEffect(()=>{ if(confirming)dialog.current?.showModal(); },[confirming]);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const phrase = (en:string,hi:string)=>entryPhrase(lang,en,hi);
   const label = phrase("Delete place","जगह हटाएँ");
   async function remove(){
-    if (busy || !user) return;
+    if (busy || !user || (audio && !included)) return;
     setBusy(true);
     try {
-      const result = await api.deletePlace(place,user.id);
+      const result = await api.deletePlace(opened.current,user.id,audio && included);
+      if (result==="audio" && !audio) {
+        showAudio(true);
+        return;
+      }
       if (result==="deleted"){dialog.current?.close(); done();return;}
-      setError(result==="audio" ? phrase("Remove the saved voice recordings first. This place has been kept.","पहले सहेजी हुई रिकॉर्डिंग हटाएँ। जगह सुरक्षित है।") : phrase("This place changed. Close this window and open My places again.","इस जगह में बदलाव हुआ है। मेरी जगहें दोबारा खोलें।"));
+      setError(result==="audio" ? phrase("Some recordings remain. Close this dialog and retry from My places.","कुछ रिकॉर्डिंग बची हैं। मेरी जगहें से फिर कोशिश करें।") : phrase("This place changed. Close this window and open My places again.","इस जगह में बदलाव हुआ है। मेरी जगहें दोबारा खोलें।"));
     }catch{
-      setError(phrase("Couldn’t confirm deletion. Check My places again.","जगह हटने की पुष्टि नहीं हुई। मेरी जगहें फिर देखें।"));
+      setError(audio ? phrase("Removal stopped. Some recordings may already be gone. Reopen My places and retry.", "कुछ रिकॉर्डिंग हट चुकी होंगी। मेरी जगहें खोलकर फिर कोशिश करें।") : phrase("Couldn’t confirm deletion. Check My places again.","जगह हटने की पुष्टि नहीं हुई। मेरी जगहें फिर देखें।"));
     }finally{setBusy(false)}
   }
   return <>
     <button type="button" aria-describedby={duplicate ? `room-${place.id} suffix-${place.id}` : "room-"+place.id} className={d.delete} aria-haspopup="dialog"
-      onClick={()=>{setError("");confirm(true)}}><Trash2 size={17}/>{label}</button>
+      onClick={()=>{opened.current=place;showAudio(false);include(false);setError("");confirm(true)}}><Trash2 size={17}/>{label}</button>
     {confirming && <dialog onClose={()=>confirm(false)} className={d.confirm} ref={dialog} aria-labelledby={"delete-"+place.id} onCancel={e=>{if(busy)e.preventDefault()}}>
       <h2 id={"delete-"+place.id}>{phrase("Delete this place?","यह जगह हटाएँ?")}</h2>
       <strong><bdi>{place.title}</bdi>{duplicate && <> · <bdi dir="ltr">{place.id.slice(-6)}</bdi></>}</strong>
       <p>{phrase("Everyone will lose access. All rooms, stories and invitations here will be permanently deleted. You can’t undo this.","सभी की पहुँच खत्म हो जाएगी। यहाँ के सभी कमरे, कहानियाँ और निमंत्रण हमेशा के लिए हट जाएँगे। इसे वापस नहीं ला सकते।")}</p>
+      {audio && <label className={d.audioConsent}>
+        <input type="checkbox" disabled={busy} checked={included} onChange={e=>include(e.target.checked)}/>
+        {phrase("Also permanently delete every voice recording here, including recordings from guests.", "मेहमानों की आवाज़ सहित यहाँ की सभी रिकॉर्डिंग हमेशा के लिए हटाएँ।")}
+      </label>}
       {error && <p role="alert">{error}</p>}
       <button type="button" disabled={busy} onClick={()=>dialog.current?.close()}>{phrase("Keep this place","जगह रहने दें")}</button>
-      <button type="button" className={d.erase} disabled={busy || !!error} onClick={remove}>{busy ? phrase("Deleting…","हटा रहे हैं…") : phrase("Delete permanently","हमेशा के लिए हटाएँ")}</button>
+      <button type="button" className={d.erase} disabled={busy || !!error || (audio && !included)} onClick={remove}>{busy ? phrase("Deleting…","हटा रहे हैं…") : audio ? phrase("Delete place and recordings","जगह और रिकॉर्डिंग हटाएँ") : phrase("Delete permanently","हमेशा के लिए हटाएँ")}</button>
     </dialog>}
   </>;
 }
@@ -954,7 +965,7 @@ export function Join({ token }: { token: string }) {
         <Mail />
         <h1>{t.join}</h1>
         <p>{t.joinInfo}</p>
-        {(lang==="en"||lang==="hi") && <FamilyPath stage="join"/>}
+        <FamilyPath stage="join"/>
         <Listen text={t.joinInfo} />
         {!live && <small>{t.sameBrowser}</small>}
         <Feedback error={error === t.liveInvite && !user ? (entryPhrase(lang, "Use your email to sign in and return to this invitation.", "ईमेल से साइन इन करके इसी निमंत्रण पर लौटें।")) : error} />

@@ -82,7 +82,13 @@
     "Two": "দুটা",
     "Upstairs": "ওপৰ মহলাত",
     "Home": "ঘৰ",
-    "Close": "বন্ধ কৰক"
+    "Close": "বন্ধ কৰক",
+    "Delete a room": "কোঠা মচক",
+    "Delete room": "কোঠা মচক",
+    "Cancel deletion": "বাতিল কৰক",
+    "Next question": "পৰৱৰ্তী প্ৰশ্ন",
+    "Skip question": "প্ৰশ্ন এৰক",
+    "Skip interview": "সাক্ষাৎকাৰ এৰক"
   },
   "bn": {
     "Let’s build your home": "চলুন আপনার বাড়ি তৈরি করি",
@@ -167,7 +173,13 @@
     "Two": "দুটি",
     "Upstairs": "উপরে",
     "Home": "হোম",
-    "Close": "বন্ধ করুন"
+    "Close": "বন্ধ করুন",
+    "Delete a room": "ঘর মুছুন",
+    "Delete room": "ঘর মুছুন",
+    "Cancel deletion": "বাতিল করুন",
+    "Next question": "পরের প্রশ্ন",
+    "Skip question": "প্রশ্ন এড়িয়ে যান",
+    "Skip interview": "সাক্ষাৎকার এড়িয়ে যান"
   },
   "brx": {
     "Let’s build your home": "फै जों नोंनि न'खौ लुयो",
@@ -252,7 +264,13 @@
     "Two": "मोन्नै",
     "Upstairs": "सालायाव",
     "Home": "न'",
-    "Close": "बन्द'"
+    "Close": "बन्द'",
+    "Delete a room": "खथा खोमोर",
+    "Delete room": "खथा खोमोर",
+    "Cancel deletion": "बातिल खालाम",
+    "Next question": "उननि सोंलु",
+    "Skip question": "सोंलु बाद हो",
+    "Skip interview": "सावरायनाय बाद हो"
   },
   "doi": {
     "Let’s build your home": "आओ तुंदा घर बनाइए",
@@ -337,7 +355,13 @@
     "Two": "दो",
     "Upstairs": "उप्पर",
     "Home": "घर",
-    "Close": "बंद करो"
+    "Close": "बंद करो",
+    "Delete a room": "कमरा हटाओ",
+    "Delete room": "कमरा हटाओ",
+    "Cancel deletion": "रद्द करो",
+    "Next question": "अगला सुआल",
+    "Skip question": "सुआल छोड़ो",
+    "Skip interview": "गल्लबात छोड़ो"
   },
   "gu": {
     "Let’s build your home": "ચાલો તમારું ઘર બનાવીએ",
@@ -422,7 +446,13 @@
     "Two": "બે",
     "Upstairs": "ઉપરના માળે",
     "Home": "ઘર",
-    "Close": "બંધ કરો"
+    "Close": "બંધ કરો",
+    "Delete a room": "ઓરડો કાઢો",
+    "Delete room": "ઓરડો કાઢો",
+    "Cancel deletion": "રદ કરો",
+    "Next question": "આગળનો પ્રશ્ન",
+    "Skip question": "પ્રશ્ન છોડો",
+    "Skip interview": "વાતચીત છોડો"
   },
   "kn": {
     "Let’s build your home": "ನಿಮ್ಮ ಮನೆಯನ್ನು ನಿರ್ಮಿಸೋಣ",
@@ -507,7 +537,13 @@
     "Two": "ಎರಡು",
     "Upstairs": "ಮೇಲಿನ ಮಹಡೆ",
     "Home": "ಮನೆ",
-    "Close": "ಮುಚ್ಚು"
+    "Close": "ಮುಚ್ಚು",
+    "Delete a room": "ಕೋಣೆ ಅಳಿಸಿ",
+    "Delete room": "ಕೋಣೆ ಅಳಿಸಿ",
+    "Cancel deletion": "ರದ್ದು ಮಾಡಿ",
+    "Next question": "ಮುಂದಿನ ಪ್ರಶ್ನೆ",
+    "Skip question": "ಪ್ರಶ್ನೆ ಬಿಟ್ಟುಬಿಡಿ",
+    "Skip interview": "ಸಂದರ್ಶನ ಬಿಟ್ಟುಬಿಡಿ"
   },
   "kok": {
     "Let’s build your home": "तुमचें घर बांदूया",
@@ -592,7 +628,13 @@
     "Two": "दोन",
     "Upstairs": "वयर",
     "Home": "घर",
-    "Close": "बंद कर"
+    "Close": "बंद कर",
+    "Delete a room": "कूड काडात",
+    "Delete room": "कूड काडात",
+    "Cancel deletion": "रद्द करात",
+    "Next question": "फुडलो प्रस्न",
+    "Skip question": "प्रस्न सोडात",
+    "Skip interview": "मुलाखत सोडात"
   },
   "ks": {
     "Let’s build your home": "اَسو تُہُنٛد گَرٕ بناوِو",
@@ -677,7 +719,13 @@
     "Two": "دۄہ",
     "Upstairs": "اُپرِ کُن",
     "Home": "گَرٕ",
-    "Close": "بَنٛد کٔرِو"
+    "Close": "بَنٛد کٔرِو",
+    "Delete a room": "کمرٕ ہٹٲوِو",
+    "Delete room": "کمرٕ ہٹٲوِو",
+    "Cancel deletion": "منسوخ کٔرِو",
+    "Next question": "بیٚیہِ سُوال",
+    "Skip question": "سُوال ترٲوِو",
+    "Skip interview": "کَتھ باتھ ترٲوِو"
   },
   "mai": {
     "Let’s build your home": "आउ अहाँक घर बनाबी",
@@ -762,7 +810,13 @@
     "Two": "दू",
     "Upstairs": "ऊपर",
     "Home": "घर",
-    "Close": "बंद करू"
+    "Close": "बंद करू",
+    "Delete a room": "कोठरी हटाउ",
+    "Delete room": "कोठरी हटाउ",
+    "Cancel deletion": "रद्द करू",
+    "Next question": "अगिला प्रश्न",
+    "Skip question": "प्रश्न छोड़ू",
+    "Skip interview": "बातचीत छोड़ू"
   },
   "ml": {
     "Let’s build your home": "നമുക്ക് നിങ്ങളുടെ വീട് നിർമ്മിക്കാം",
@@ -847,7 +901,13 @@
     "Two": "രണ്ട്",
     "Upstairs": "മുകളിലത്തെ നിലയിൽ",
     "Home": "ഹോം",
-    "Close": "അടയ്ക്കുക"
+    "Close": "അടയ്ക്കുക",
+    "Delete a room": "മുറി നീക്കുക",
+    "Delete room": "മുറി നീക്കുക",
+    "Cancel deletion": "റദ്ദാക്കുക",
+    "Next question": "അടുത്ത ചോദ്യം",
+    "Skip question": "ചോദ്യം ഒഴിവാക്കുക",
+    "Skip interview": "അഭിമുഖം ഒഴിവാക്കുക"
   },
   "mni": {
     "Let’s build your home": "ꯑꯗꯣꯝꯒꯤ ꯌꯨꯝ ꯑꯗꯨ ꯁꯦꯝꯁꯥꯕꯤꯌꯨ",
@@ -932,7 +992,13 @@
     "Two": "ꯑꯅꯤ",
     "Upstairs": "ꯃꯊꯛꯇ",
     "Home": "ꯌꯨꯝ",
-    "Close": "ꯊꯤꯡꯕꯤꯌꯨ"
+    "Close": "ꯊꯤꯡꯕꯤꯌꯨ",
+    "Delete a room": "ꯀꯥ ꯃꯨꯠꯂꯨ",
+    "Delete room": "ꯀꯥ ꯃꯨꯠꯂꯨ",
+    "Cancel deletion": "ꯇꯣꯛꯂꯨ",
+    "Next question": "ꯃꯊꯪꯒꯤ ꯋꯥꯍꯪ",
+    "Skip question": "ꯋꯥꯍꯪ ꯀꯥꯟꯊꯣꯛꯎ",
+    "Skip interview": "ꯋꯥꯔꯤ ꯀꯥꯟꯊꯣꯛꯎ"
   },
   "mr": {
     "Let’s build your home": "चला तुमचे घर बांधूया",
@@ -1017,7 +1083,13 @@
     "Two": "दोन",
     "Upstairs": "वरच्या मजल्यावर",
     "Home": "होम",
-    "Close": "बंद करा"
+    "Close": "बंद करा",
+    "Delete a room": "खोली हटवा",
+    "Delete room": "खोली हटवा",
+    "Cancel deletion": "रद्द करा",
+    "Next question": "पुढचा प्रश्न",
+    "Skip question": "प्रश्न वगळा",
+    "Skip interview": "मुलाखत वगळा"
   },
   "ne": {
     "Let’s build your home": "आउनुहोस् तपाईंको घर बनाऔं",
@@ -1102,7 +1174,13 @@
     "Two": "दुई",
     "Upstairs": "माथि",
     "Home": "घर",
-    "Close": "बन्द गर्नुहोस्"
+    "Close": "बन्द गर्नुहोस्",
+    "Delete a room": "कोठा हटाउनुहोस्",
+    "Delete room": "कोठा हटाउनुहोस्",
+    "Cancel deletion": "रद्द गर्नुहोस्",
+    "Next question": "अर्को प्रश्न",
+    "Skip question": "प्रश्न छोड्नुहोस्",
+    "Skip interview": "अन्तर्वार्ता छोड्नुहोस्"
   },
   "or": {
     "Let’s build your home": "ଆସନ୍ତୁ ଆପଣଙ୍କ ଘର ତିଆରି କରିବା",
@@ -1187,7 +1265,13 @@
     "Two": "ଦୁଇଟି",
     "Upstairs": "ଉପର ମହଲାରେ",
     "Home": "ଘର",
-    "Close": "ବନ୍ଦ କରନ୍ତୁ"
+    "Close": "ବନ୍ଦ କରନ୍ତୁ",
+    "Delete a room": "କୋଠରି ହଟାନ୍ତୁ",
+    "Delete room": "କୋଠରି ହଟାନ୍ତୁ",
+    "Cancel deletion": "ବାତିଲ କରନ୍ତୁ",
+    "Next question": "ପରବର୍ତ୍ତୀ ପ୍ରଶ୍ନ",
+    "Skip question": "ପ୍ରଶ୍ନ ଛାଡ଼ନ୍ତୁ",
+    "Skip interview": "ସାକ୍ଷାତକାର ଛାଡ଼ନ୍ତୁ"
   },
   "pa": {
     "Let’s build your home": "ਆਓ ਤੁਹਾਡਾ ਘਰ ਬਣਾਈਏ",
@@ -1272,7 +1356,13 @@
     "Two": "ਦੋ",
     "Upstairs": "ਉੱਪਰ",
     "Home": "ਘਰ",
-    "Close": "ਬੰਦ ਕਰੋ"
+    "Close": "ਬੰਦ ਕਰੋ",
+    "Delete a room": "ਕਮਰਾ ਮਿਟਾਓ",
+    "Delete room": "ਕਮਰਾ ਮਿਟਾਓ",
+    "Cancel deletion": "ਰੱਦ ਕਰੋ",
+    "Next question": "ਅਗਲਾ ਸਵਾਲ",
+    "Skip question": "ਸਵਾਲ ਛੱਡੋ",
+    "Skip interview": "ਗੱਲਬਾਤ ਛੱਡੋ"
   },
   "sa": {
     "Let’s build your home": "भवतः गृहं निर्मामः।",
@@ -1357,7 +1447,13 @@
     "Two": "द्वे",
     "Upstairs": "ऊर्ध्वम्",
     "Home": "गृहम्",
-    "Close": "निर्दिशतु।"
+    "Close": "निर्दिशतु।",
+    "Delete a room": "कक्षं निष्कासयतु",
+    "Delete room": "कक्षं निष्कासयतु",
+    "Cancel deletion": "निरस्यतु",
+    "Next question": "अग्रिमः प्रश्नः",
+    "Skip question": "प्रश्नं त्यजतु",
+    "Skip interview": "संवादं त्यजतु"
   },
   "sat": {
     "Let’s build your home": "ᱪᱚᱞᱚ ᱟᱢᱟᱜ ᱚᱲᱟᱜ ᱵᱚᱱ ᱵᱮᱱᱟᱣᱟ",
@@ -1442,7 +1538,13 @@
     "Two": "ᱵᱟᱨᱭᱟ",
     "Upstairs": "ᱪᱮᱛᱟᱱ ᱯᱟᱦᱴᱟ ᱨᱮ",
     "Home": "ᱚᱲᱟᱜ",
-    "Close": "ᱵᱚᱸᱫᱚ"
+    "Close": "ᱵᱚᱸᱫᱚ",
+    "Delete a room": "ᱠᱚᱴᱷᱟ ᱢᱮᱴᱟᱣ",
+    "Delete room": "ᱠᱚᱴᱷᱟ ᱢᱮᱴᱟᱣ",
+    "Cancel deletion": "ᱵᱟᱹᱰᱨᱟᱹ",
+    "Next question": "ᱛᱟᱭᱚᱢ ᱠᱩᱠᱞᱤ",
+    "Skip question": "ᱠᱩᱠᱞᱤ ᱵᱟᱹᱜᱤ",
+    "Skip interview": "ᱵᱟᱠᱷᱮᱲᱟ ᱵᱟᱹᱜᱤ"
   },
   "sd": {
     "Let’s build your home": "अचो तव्हांजो घरु ठाहियूं",
@@ -1527,7 +1629,13 @@
     "Two": "ॿ",
     "Upstairs": "मथे",
     "Home": "घर",
-    "Close": "बंद करियो"
+    "Close": "बंद करियो",
+    "Delete a room": "ڪمرو ختم ڪريو",
+    "Delete room": "ڪمرو ختم ڪريو",
+    "Cancel deletion": "رد ڪريو",
+    "Next question": "اڳيون سوال",
+    "Skip question": "سوال ڇڏيو",
+    "Skip interview": "ڳالهه ٻولهه ڇڏيو"
   },
   "ta": {
     "Let’s build your home": "உங்கள் வீட்டை உருவாக்குவோம்",
@@ -1612,7 +1720,13 @@
     "Two": "இரண்டு",
     "Upstairs": "மேலே",
     "Home": "வீடு",
-    "Close": "மூடு"
+    "Close": "மூடு",
+    "Delete a room": "அறையை நீக்கு",
+    "Delete room": "அறையை நீக்கு",
+    "Cancel deletion": "ரத்து செய்",
+    "Next question": "அடுத்த கேள்வி",
+    "Skip question": "கேள்வியைத் தவிர்",
+    "Skip interview": "நேர்காணலைத் தவிர்"
   },
   "te": {
     "Let’s build your home": "మీ ఇల్లు కట్టుకుందాం",
@@ -1697,7 +1811,13 @@
     "Two": "రెండు",
     "Upstairs": "పై అంతస్తు",
     "Home": "హోమ్",
-    "Close": "మూసివేయి"
+    "Close": "మూసివేయి",
+    "Delete a room": "గదిని తొలగించు",
+    "Delete room": "గదిని తొలగించు",
+    "Cancel deletion": "రద్దు చేయి",
+    "Next question": "తదుపరి ప్రశ్న",
+    "Skip question": "ప్రశ్నను దాటవేయి",
+    "Skip interview": "సంభాషణను దాటవేయి"
   },
   "ur": {
     "Let’s build your home": "آئیے آپ کا گھر بنائیں",
@@ -1782,6 +1902,12 @@
     "Two": "دو",
     "Upstairs": "اوپر",
     "Home": "گھر",
-    "Close": "بند کریں"
+    "Close": "بند کریں",
+    "Delete a room": "کمرہ حذف کریں",
+    "Delete room": "کمرہ حذف کریں",
+    "Cancel deletion": "منسوخ کریں",
+    "Next question": "اگلا سوال",
+    "Skip question": "سوال چھوڑیں",
+    "Skip interview": "انٹرویو چھوڑیں"
   }
 }

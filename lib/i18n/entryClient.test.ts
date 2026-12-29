@@ -172,3 +172,22 @@ it("keeps practice admission and cancellation consistent across storage failures
   vi.stubGlobal("navigator", {});
   await expect(api.revokePracticeInvite(token, token)).rejects.toMatchObject({ code: "unavailable" });
 });
+
+it("requires a separate owner decision for recordings and rechecks the cascade after Storage", async()=>{
+  const place = {id:"p",title:"Home",role:"host" as const,revision:5,updatedAt:""};
+  const rpc=vi.fn().mockResolvedValueOnce({data:"audio"}).mockResolvedValueOnce({data:["rooms/p/a.m4a"]}).mockResolvedValueOnce({data:"deleted"});
+  const remove=vi.fn().mockResolvedValue({error:null});
+  const from=vi.fn(()=>({remove}));
+  vi.mocked(supabase).mockResolvedValue({auth:{getUser:async()=>({data:{user:{id:"owner"}}})},rpc,storage:{from}} as unknown as Awaited<ReturnType<typeof supabase>>);
+  const api=entryClient(true);
+  await expect(api.deletePlace(place,"owner")).resolves.toBe("audio");
+  expect(remove).not.toHaveBeenCalled();
+  await expect(api.deletePlace(place,"owner",true)).resolves.toBe("deleted");
+  expect(from).toHaveBeenCalledWith("kissa-audio");
+  expect(remove).toHaveBeenCalledWith(["rooms/p/a.m4a"]);
+  expect(rpc.mock.calls.map(c=>c[0])).toEqual(["kissa_delete_place","kissa_prepare_place_audio","kissa_delete_place"]);
+  rpc.mockResolvedValueOnce({data:["rooms/elsewhere/b.m4a"]});
+  await expect(api.deletePlace(place,"owner",true)).rejects.toMatchObject({code:"denied"});
+  await expect(api.deletePlace({...place,role:"guest"},"owner",true)).rejects.toMatchObject({code:"denied"});
+  expect(remove).toHaveBeenCalledTimes(1);
+});

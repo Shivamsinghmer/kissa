@@ -8,15 +8,15 @@ This release combines [family entry](team/ANSHIKA.md) and [private home editing]
 2. Try “A rectangular hall at the entrance, then an open space with a bathroom on the left and a kitchen on the right.” The ground floor uses two connected open zones. The plan shows their names and the 3D view uses different floor finishes. These are parts of the central floor, with no extra furniture or dividing wall.
 3. Check the preview. In a shared home, share and approve the proposed layout before inviting someone. Both editing modes use the same furniture and floor selection.
 4. Use **Share a private link** or **Invite**. Each person needs their own link. Choose an object together, then use **Hear or share a memory** to listen or add a story.
-5. In **My places**, the owner can choose **Delete place**. Check the name and confirm with **Delete permanently** or cancel with **Keep this place**. Deletion removes the entire place, invitations, layout history and memories for everyone. Places with stored voice files are protected from deletion. The server rechecks ownership and the layout revision.
+5. In **My places**, the owner can choose **Delete place**. Check the name and confirm with **Delete permanently** or cancel with **Keep this place**. Deletion removes the entire place, invitations, layout history and memories for everyone. If any recordings exist, read the extra warning. To include all clips, even guests’ clips, check the box and choose **Delete place and recordings**. File removal runs in batches. If interrupted, some clips may already be gone. Reopen **My places** to check and retry. The server rechecks ownership and the layout revision.
 
 ## Removing a room in local practice
 
-Open a saved practice home, choose a floor and use **Delete a room** below **Add a room**. You can also ask Mithu “Delete the puja room” or “मंदिर हटा दो”. A direct request with one matching room opens a preview. If several bedrooms match, use the selector to choose by position.
+These steps work in both practice and shared homes. Open a saved home, choose a floor and use **Delete a room** below **Add a room**. You can also ask Mithu “Delete the puja room” or “मंदिर हटा दो”. A direct request with one matching room opens a preview. If several bedrooms match, use the selector to choose by position.
 
 Check the floor, side, room and any attached keepsakes. **Cancel deletion** leaves the home alone. **Delete room** removes the room and its furnishings. **Undo last change** restores them. You can also share the preview across tabs and compare it with the saved layout first.
 
-A saved story or question on a room, its furniture or a keepsake blocks deletion. Loose courtyard objects stay in place. Shared homes need [migration 14](supabase/README.md#room-removal-review) before the selector appears. The migration and its SQL checks remain local for review.
+A saved story or question on a room, its furniture or a keepsake blocks deletion. Loose courtyard objects stay in place. The shared database now has [migration 14](supabase/README.md#room-removal-review). Older installations hide this option until the capability is installed.
 
 ## Mithu and the home interview
 

@@ -116,6 +116,12 @@ export function MemoryPanel({
   const checkRemote = useRef<(() => Promise<void>) | null>(null);
   const saving = useRef(false);
   const writeVersion = useRef(0);
+  // A slow read must not override a tab the visitor has already chosen.
+  const requestedTab = useRef<MemoryTab | null>(null);
+  function chooseTab(next: MemoryTab) {
+    requestedTab.current = next;
+    setTab(next);
+  }
   const afterSave = useRef<MemoryTab | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -138,6 +144,7 @@ export function MemoryPanel({
 
   useEffect(() => {
     let active = true;
+    requestedTab.current = null;
     edit(undefined);
     fail(false);
     saving.current = false;
@@ -158,7 +165,7 @@ export function MemoryPanel({
           setTab("stories");
           return;
         }
-        const preferred = afterSave.current ?? destination.current?.tab;
+        const preferred = requestedTab.current ?? afterSave.current ?? destination.current?.tab;
         afterSave.current = null;
         setTab(preferred ?? (
           result.status === "ready" &&
@@ -333,7 +340,7 @@ export function MemoryPanel({
     const nextButton = tabButtons[nextIndex];
     if (!discard()) return;
     nextButton.focus();
-    setTab(nextButton.dataset.tab === "questions" ? "questions" : "stories");
+    chooseTab(nextButton.dataset.tab === "questions" ? "questions" : "stories");
   }
 
   function keepFocusInPanel(event: ReactKeyboardEvent<HTMLDivElement>) {
@@ -519,7 +526,7 @@ export function MemoryPanel({
             aria-controls="memory-tab-panel"
             tabIndex={tab === "stories" ? 0 : -1}
             data-tab="stories"
-            onClick={() => tab !== "stories" && discard() && setTab("stories")}
+            onClick={() => tab !== "stories" && discard() && chooseTab("stories")}
             onKeyDown={moveTab}
           >
             {messages.stories} {viewState.status === "ready" ? `(${stories.length})` : ""}
@@ -533,7 +540,7 @@ export function MemoryPanel({
             aria-controls="memory-tab-panel"
             tabIndex={tab === "questions" ? 0 : -1}
             data-tab="questions"
-            onClick={() => tab !== "questions" && discard() && setTab("questions")}
+            onClick={() => tab !== "questions" && discard() && chooseTab("questions")}
             onKeyDown={moveTab}
           >
             {messages.questions} {viewState.status === "ready" ? `(${questions.length})` : ""}
