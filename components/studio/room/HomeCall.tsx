@@ -193,6 +193,25 @@ export function HomeCall({
         }
         const plan = conversationPlan.parse(await response.json());
         signal.throwIfAborted();
+        // A valid but empty model response must not consume a room answer.
+        if (!plan.levels.length && !hasPreview.current) {
+          const local = localCallPlan(turns, language);
+          if (
+            local.levels.length &&
+            render(
+              {
+                ...local,
+                setting:
+                  local.setting ?? plan.setting ?? summary?.setting ?? null,
+                floors: plan.floors ?? summary?.floors ?? null,
+                people: plan.people ?? summary?.people,
+                outside: local.outside || plan.outside,
+              },
+              true,
+            )
+          )
+            return;
+        }
         if (render(plan)) return;
       } catch {
         if (signal.aborted) return;

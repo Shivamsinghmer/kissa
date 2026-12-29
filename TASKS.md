@@ -2,6 +2,8 @@
 
 ### Dec 29 · Mithu branch outreach queue
 
+- [ ] Recovery draft held. “Mithu can now sketch familiar rooms on your device if the first AI reply comes back empty. Review one floor at a time. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Both Sarvam checks held to avoid duplicates.
+
 - [ ] Review fixes draft held. “Tell Mithu what you see as you walk in. Check the rooms floor by floor, then share the sketch when it looks right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Sarvam social claim and project update held to avoid duplicates.
 
 - [ ] Summary draft held. “Tell Mithu about home, one floor at a time. Review a short sketch, fix a room and show your family when it feels right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Social claim and project update on hold. Keep today’s receipts and skip duplicates.

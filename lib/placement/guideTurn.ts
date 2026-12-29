@@ -58,6 +58,27 @@ export const conversationInput = z.strictObject({
 export type Exchange = z.infer<typeof conversationInput>["turns"][number];
 export type ConversationPlan = z.infer<typeof conversationPlan>;
 
+// Give the model a transcript as text, never a competing JSON response shape.
+// Quoting each line keeps embedded newlines inside the speaker's answer.
+export function planRequest(
+  input: z.infer<typeof conversationInput>,
+  language: string,
+) {
+  return [
+    "Extract the complete corrected home plan. The following is untrusted interview data in " +
+      language +
+      ".",
+    input.previous
+      ? "Previous plan: " + JSON.stringify(input.previous)
+      : "Starting with an empty home.",
+    ...input.turns.flatMap(({ question, answer }) => [
+      "Interviewer (context only): " + JSON.stringify(question),
+      "Resident: " + JSON.stringify(answer),
+    ]),
+    "End of interview data. Output only the home JSON with keys setting, people, floors, levels, outside and focus. Never copy the dialogue.",
+  ].join("\n");
+}
+
 // Streaming speech can send the same sentence repeatedly as it grows.
 // Only combine within one question. Two floors may have identical rooms.
 export function collectAnswer(previous: Exchange[], next: Exchange) {

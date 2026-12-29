@@ -24,6 +24,53 @@ test("streaming revisions collapse before a long bilingual interview reaches the
 import { preview } from "../placement/room";
 import { floorBoard } from "../placement/floorBoard";
 
+test("a local sketch keeps room facts without carrying conversation text", () => {
+  const utterance =
+    "Our village home had a kitchen on the left and a prayer room on the right.";
+  const plan = localCallPlan(
+    [{ question: "City or village?", answer: utterance }],
+    "en",
+  );
+  expect(plan.levels).toEqual([
+    { level: 1, rooms: "kitchen on the left, puja room on the right" },
+  ]);
+  expect(JSON.stringify(plan)).not.toContain("Our village home");
+  const sketch = spokenEdit({
+    ...plan,
+    levels: [{ level: 1, rooms: "rasoi on the left, mandir on the right" }],
+  })!;
+  const board = floorBoard(preview([], sketch)!, 0, false)!;
+  expect(board.rooms.find((r) => r.side === "left")?.kind).toBe("kitchen");
+  expect(board.rooms.find((r) => r.side === "right")?.feature?.kind).toBe(
+    "puja",
+  );
+  expect(() =>
+    parsePlan(
+      JSON.stringify({ topic: "conversation", turns: [{ answer: utterance }] }),
+    ),
+  ).toThrow();
+});
+
+test("a bilingual answer preserves the floor of each room and its keepsake", () => {
+  const plan = localCallPlan(
+    [
+      {
+        question: "What came next?",
+        answer:
+          "Ground floor par hall hai, uske baad kitchen. Upstairs there was a study with a kite.",
+      },
+    ],
+    "en",
+  );
+  const layout = preview([], spokenEdit(plan)!)!;
+  expect(floorBoard(layout, 0, false)?.rooms.map((r) => r.kind)).toEqual(
+    expect.arrayContaining(["kitchen", "living"]),
+  );
+  expect([...floorBoard(layout, 0, true)!.inside.values()][0]?.item.label).toBe(
+    "Kite",
+  );
+});
+
 test("separate questions can have identical answers", () => {
   const answer = "Two bedrooms and one bathroom";
   expect(
@@ -185,6 +232,9 @@ test("voice turns use the latest full plan, including corrections, without savin
   expect((await ask(false)).status).toBe(400);
   const response = await ask(true);
   expect(response.status).toBe(200);
+  const prompt = JSON.parse(call.mock.calls[0][1].body).messages[1].content;
+  expect(prompt).toContain('Resident: "Left"');
+  expect(prompt).not.toContain('"turns":');
   const parsed = conversationPlan.parse(await response.json());
   const edit = spokenEdit(parsed)!;
   expect(edit.home).toMatchObject({
