@@ -1,3 +1,4 @@
+import { roomText } from "../roomText";
 import { useStoryLanguage } from "../StoryLanguage";
 import type { Language } from "../../../lib/languages";
 import { Mic, Square, LoaderCircle, X } from "lucide-react";
@@ -9,13 +10,24 @@ export function Voice({
   onText,
   command = false,
   onActive,
+  guided = false,
+  enabled = true,
+  disabled = false,
+  uiLanguage,
 }: {
   hi: boolean;
   onText: (text: string, language?: Language, engine?: string) => void;
+  guided?: boolean;
+  enabled?: boolean;
+  disabled?: boolean;
+  uiLanguage?: Language;
   command?: boolean;
   onActive?: (value: boolean) => void;
 }) {
-  const { lang, auto } = useStoryLanguage();
+  const { lang, auto, ui } = useStoryLanguage();
+  const t = (en: string, hindi: string) =>
+    roomText(uiLanguage ?? (hi ? "hi" : ui), en, hindi);
+  const [needPermission, ask] = useState(false);
   const [phase, set] = useState<
     "idle" | "starting" | "recording" | "sending" | "error"
   >("idle");
@@ -67,7 +79,7 @@ export function Voice({
       const { text, language, engine } = await res.json();
       if (typeof text !== "string" || !text.trim()) throw Error();
       if (!job.signal.aborted) {
-        onText(text.slice(0, 500), language, engine);
+        onText(guided ? text : text.slice(0, 500), language, engine);
         retry.current = null;
         set("idle");
       }
@@ -132,6 +144,7 @@ export function Voice({
       }
     }
   }
+  const translated = (uiLanguage ?? ui) !== "en" && !hi;
   const recording = phase === "recording",
     busy = phase === "starting" || phase === "sending";
   return (
@@ -139,38 +152,63 @@ export function Voice({
       <button
         type="button"
         aria-label={
-          recording
-            ? hi
-              ? "रोकें"
-              : "Stop recording"
-            : command
-              ? hi
-                ? "कमरे का निर्देश बोलें"
-                : "Record scene command"
-              : hi
-                ? "बोलें"
-                : "Record voice"
+          guided
+            ? undefined
+            : recording
+              ? t("Stop recording", "रोकें")
+              : translated
+                ? t("Tap to speak", "बोलने के लिए दबाएँ")
+                : command
+                  ? hi
+                    ? "कमरे का निर्देश बोलें"
+                    : "Record scene command"
+                  : hi
+                    ? "बोलें"
+                    : "Record voice"
         }
         aria-pressed={recording}
         title={
-          recording
-            ? hi
-              ? "रोकें"
-              : "Stop recording"
-            : hi
-              ? "बोलें"
-              : "Record voice"
+          guided
+            ? undefined
+            : recording
+              ? t("Stop recording", "रोकें")
+              : translated
+                ? t("Tap to speak", "बोलने के लिए दबाएँ")
+                : hi
+                  ? "बोलें"
+                  : "Record voice"
         }
-        disabled={busy}
-        onClick={start}
+        disabled={busy || disabled}
+        onClick={() => {
+          if (!enabled) {
+            ask(true);
+            return;
+          }
+          ask(false);
+          void start();
+        }}
       >
         {busy ? <LoaderCircle /> : recording ? <Square /> : <Mic />}
+        {guided &&
+          (busy
+            ? t("Processing your voice…", "आवाज़ समझ रहे हैं…")
+            : recording
+              ? t("Tap again to stop", "रोकने के लिए फिर दबाएँ")
+              : t("Tap to speak", "बोलने के लिए दबाएँ"))}
       </button>
+      {guided && needPermission && !enabled && (
+        <small role="status">
+          {t(
+            "Allow access to speak, or type below.",
+            "बोलने के लिए अनुमति दें या लिखें।",
+          )}
+        </small>
+      )}
       {(recording || busy || retry.current) && (
         <button
           type="button"
           onClick={cancel}
-          aria-label={hi ? "रिकॉर्डिंग रद्द करें" : "Cancel recording"}
+          aria-label={t("Cancel recording", "रिकॉर्डिंग रद्द करें")}
         >
           <X size={18} />
         </button>
@@ -178,14 +216,15 @@ export function Voice({
       {phase === "error" && retry.current && (
         <button
           type="button"
+          disabled={!enabled || disabled}
           onClick={() => transcribe(retry.current!, session.current!)}
         >
-          {hi ? "फिर भेजें" : "Retry clip"}
+          {t("Retry clip", "फिर भेजें")}
         </button>
       )}
       {phase === "error" && (
         <small role="alert">
-          {hi ? "आवाज़ नहीं मिली। लिखकर देखें।" : "Voice unavailable. Try typing."}
+          {t("Voice unavailable. Try typing.", "आवाज़ नहीं मिली। लिखकर देखें।")}
         </small>
       )}
     </>

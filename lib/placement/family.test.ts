@@ -71,7 +71,7 @@ test("all household models and courtyard pieces have specific bilingual prompts"
         memoryPrompt(item, true),
       );
     }
-  expect(prompts.size).toBe(42);
+  expect(prompts.size).toBe(households.flatMap(([, , group]) => [...group]).length);
   for (const asset of assets)
     expect(
       memoryPrompt(

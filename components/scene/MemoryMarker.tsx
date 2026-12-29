@@ -2,6 +2,8 @@ import { Billboard, Html } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useState } from "react";
 import { householdModel, type Household } from "../../lib/placement/household";
+import {catalogue} from "../../lib/catalogue";
+import {assets, type Scene} from "../../lib/scene";
 import { Boundary, useModel } from "./Artifact";
 
 function Keepsake({ id, onMount }: {
@@ -66,10 +68,18 @@ function Pin() {
   );
 }
 
-export function MemoryMarker({ label }: { label: string }) {
-  // Always mount the label in this canvas's own wrapper, even during loading.
+function ExtraPiece({asset}:{asset:Scene[number]}){
+  const model=useModel(asset==="pump"?"rooms/handpump":asset);
+  const [w,h,d]=catalogue[asset].size;
+  const scale=Math.min(.57/Math.max(w,d),.96/h,1);
+  return <primitive object={model} dispose={null} scale={scale}/>;
+}
+
+export function MemoryMarker({ label, caption = label }: { label: string; caption?: string | null }) {
+  // Labels live in this canvas's wrapper, separate from model lookup.
   const wrapper = useThree((state) => state.gl.domElement.parentElement);
   const id = householdModel(label);
+  const extra=assets.find(a=>catalogue[a].placement==="ground" && (catalogue[a].en===label || catalogue[a].hi===label));
   const [mounted, setMounted] = useState<Household[0]>();
   // A known keepsake gets a close-up camera even if its file fails to load.
   const fallback = <group scale={0.42}><Pin /></group>;
@@ -81,10 +91,10 @@ export function MemoryMarker({ label }: { label: string }) {
             <Keepsake id={id} onMount={setMounted} />
           </Suspense>
         </Boundary>
-      ) : <Pin />}
-      <Html wrapperClass="kissa-marker-wrapper" portal={wrapper ? { current: wrapper } : undefined} center position={[0, 1.28, 0]} zIndexRange={[1, 0]} pointerEvents="none">
-        <span className="marker-tag" data-model={mounted === id ? id : undefined} dir="auto">{label}</span>
-      </Html>
+      ) : extra ? <Boundary key={extra} fallback={fallback}><Suspense fallback={fallback}><ExtraPiece asset={extra}/></Suspense></Boundary> : <Pin />}
+      {caption && <Html wrapperClass="kissa-marker-wrapper" portal={wrapper ? { current: wrapper } : undefined} center position={[0, 1.28, 0]} zIndexRange={[1, 0]} pointerEvents="none">
+        <span className="marker-tag" data-model={mounted === id ? id : undefined} dir="auto">{caption}</span>
+      </Html>}
     </group>
   );
 }

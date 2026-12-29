@@ -36,10 +36,10 @@ export function useModel(name: string) {
   }, [scene]);
 }
 
-function Finished({ item, active }: { item: ArtifactItem; active: boolean }) {
+function Finished({ item, active, guided }: { item: ArtifactItem; active: boolean; guided: boolean }) {
   const side = item.asset === "left" || item.asset === "right";
   const name = side || item.asset === "back" ? "wall" : item.asset;
-  const model = useModel(name);
+  const model = useModel(guided && name === "pump" ? "rooms/handpump" : name);
   const animate = useMemo(() => mechanism(model), [model]);
   const reduced = useReducedMotion();
   const hinge = useMemo(
@@ -90,15 +90,17 @@ export function Artifact({
   item,
   children,
   active = false,
+  guided = false,
 }: {
   active?: boolean;
+  guided?: boolean;
   item: ArtifactItem;
   children: ReactNode;
 }) {
   return (
     <Boundary fallback={children}>
       <Suspense fallback={children}>
-        <Finished item={item} active={active} />
+        <Finished item={item} active={active} guided={guided} />
       </Suspense>
     </Boundary>
   );

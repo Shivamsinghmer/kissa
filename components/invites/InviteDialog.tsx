@@ -63,6 +63,14 @@ export function InviteDialog({
       wait(false);
     }
   }
+  async function share() {
+    if (!link || busy) return;
+    try {
+      await navigator.share({ title: "Kissa", url: link.url });
+    } catch (e) {
+      if (!(e instanceof Error && e.name === "AbortError")) say(t.manual);
+    }
+  }
   async function copy() {
     if (!link || busy) return;
     wait(true);
@@ -115,6 +123,9 @@ export function InviteDialog({
             <small>
               {t.expires} · {new Date(link.expiresAt).toLocaleString(lang)}
             </small>
+            {typeof navigator.share === "function" && (
+              <button className={s.primary} onClick={share} disabled={busy}>{t.share}</button>
+            )}
             <button className={s.primary} onClick={copy} disabled={busy}>
               {t.copy}
             </button>

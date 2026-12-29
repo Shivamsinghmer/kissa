@@ -1,0 +1,326 @@
+import { expect, test } from "@playwright/test";
+
+test("a family member can build, find a memory and revisit it without manual editing", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click({ timeout: 15000 });
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("summer@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Nani");
+  await press("Continue");
+  await page.getByRole("link", { name: "Create a place" }).click();
+  await page.getByLabel("Place name").fill("A summer home");
+  await press("Create a place");
+  await expect(
+    page.getByRole("heading", { name: "Where was your home?" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Add to room")).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => document.body.scrollWidth))
+    .toBe(390);
+  await expect(page.locator('img[src="/story/summer.webp"]')).toBeVisible();
+  await press("City");
+  await expect(page.locator('img[src="/story/city.webp"]')).toBeVisible();
+  await press("Tap to speak");
+  await expect(page.getByText(/Allow access to speak/)).toBeVisible();
+  await page.getByLabel("What do you remember?").fill("zzzzzz");
+  await press("Show me a preview");
+  await expect(page.locator("aside").getByRole("alert")).toContainText(
+    "No matching",
+  );
+  const intro = "We returned to this old house every summer. ".repeat(36);
+  const field = page.getByLabel("What do you remember?");
+  await field.fill(
+    "A two-storey cottage. Ground floor had a hall, which was big, a kitchen and a bedrroom. A mango tree beside it and on the first floor a store room and a bathroom. A well outside.",
+  );
+  await press("Show me a preview");
+  await expect(
+    page.getByText("Left · Kitchen / Back · Sitting room / Right · Bedroom", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Upstairs · Left · Storeroom \/ Right · Bathroom/),
+  ).toBeVisible();
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Mango tree",
+  );
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Water well",
+  );
+  await press("Upper floor");
+  await press("Ground floor");
+  await press("Keep it as before");
+  await field.fill(
+    "Dining hall and puja room. A hand pump. Upstairs a study and wash area.",
+  );
+  await press("Show me a preview");
+  await expect(
+    page.getByRole("button", { name: "Ground floor" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Hand pump",
+  );
+  await press("Keep it as before");
+  const first =
+    intro +
+    "Bedroom on the right. Upstairs there was a kitchen at the back and a sewing machine.";
+  await field.fill(first);
+  await expect(field).toHaveValue(first);
+  await press("Show me a preview");
+  await expect(
+    page.getByText("Right · Bedroom", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(/Upstairs · Back · Kitchen/)).toBeVisible();
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Sewing machine",
+  );
+  await press("Upper floor");
+  await expect(
+    page.getByRole("button", { name: "Upper floor" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await press("Floor plan");
+  await press("Ground floor");
+  await press("3D");
+  await press("Keep it as before");
+  await expect(field).toHaveValue(first);
+  await field.fill(intro + "Kitchen on the left. A radio in the front.");
+  await press("Show me a preview");
+  await expect(page.getByText("Left · Kitchen", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Upper floor" })).toHaveCount(
+    0,
+  );
+  await press("Keep it as before");
+  await page.getByLabel("What do you remember?").fill("Bedroom on the right");
+  await press("Show me a preview");
+  await expect(page.getByText("Right · Bedroom")).toBeVisible();
+  await expect(page.getByText(/Kitchen/)).toHaveCount(0);
+  await press("Keep it as before");
+  await page
+    .getByLabel("What do you remember?")
+    .fill("A neem tree in the courtyard and a kitchen on the left");
+  await press("Show me a preview");
+  await expect(page.getByText(/Does this look right/)).toBeVisible();
+  await press("Keep it as before");
+  await expect(page.getByLabel("What do you remember?")).toHaveValue(
+    "A neem tree in the courtyard and a kitchen on the left",
+  );
+  await expect(
+    page.getByRole("button", { name: "City", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await press("Show me a preview");
+  await press("Keep changes");
+  await press("Hear or share a memory");
+  await press("Neem tree");
+  await press("Add a story");
+  await page.getByLabel("Your story").fill("Summer shade");
+  await press("Save");
+  await expect(page.getByText("Summer shade", { exact: true })).toBeVisible();
+  const key = await page
+    .locator('[id^="memory-story-"]')
+    .first()
+    .getAttribute("id");
+  await page.keyboard.press("Escape");
+  const home = page.url();
+  await page.goto("/dashboard");
+  await page.goto(
+    home + "#memory=neem-1&story=" + key!.slice("memory-story-".length),
+  );
+  await expect(page.getByText("Summer shade", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(home);
+  await page.keyboard.press("Escape");
+  await press("Walk through home");
+  await press("Visit a room");
+  await expect(
+    page.getByRole("dialog").getByRole("button", { name: /Kitchen/ }),
+  ).toBeVisible();
+  await press("Close");
+  await press("Next room · Kitchen · left");
+  await press("Back to home");
+  await press("Edit house manually");
+  await expect(page.getByLabel("Add to room")).toBeVisible();
+  await press("Back to guided view");
+  await expect
+    .poll(() => page.evaluate(() => document.body.scrollWidth))
+    .toBe(390);
+});
+
+test.use({
+  permissions: ["microphone"],
+  launchOptions: {
+    args: ["--use-fake-device-for-media-stream", "--enable-unsafe-swiftshader"],
+  },
+});
+test("microphone requires consent and leaves the transcript editable before preview", async ({
+  page,
+}) => {
+  test.setTimeout(80000);
+  let recordings = 0;
+  let sent = "";
+  await page.route("**/api/memory", async (route) => {
+    const body = route.request().postDataBuffer()!;
+    if (body.includes('name="file"')) {
+      recordings++;
+      return route.fulfill({ json: { text: "a radio", engine: "saaras" } });
+    }
+    sent = body.toString();
+    return route.fulfill({
+      json: {
+        actions: ["neem", "radio"],
+        home: {
+          setting: "city",
+          finish: "ochre",
+          left: "none",
+          back: "none",
+          right: "none",
+        },
+        engine: "105b",
+      },
+    });
+  });
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click({ timeout: 10000 });
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("speech@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Nani");
+  await press("Continue");
+  await page.getByRole("link", { name: "Create a place" }).click();
+  await page.getByLabel("Place name").fill("A quiet home");
+  await press("Create a place");
+  await press("City");
+  const field = page.getByLabel("What do you remember?");
+  await field.fill("a tree and");
+  await press("Tap to speak");
+  await expect(page.getByText(/Allow access to speak/)).toBeVisible();
+  await page.getByLabel(/Allow Sarvam to process/).check();
+  await press("Tap to speak");
+  await expect(
+    page.getByRole("button", { name: "Tap again to stop" }),
+  ).toBeVisible();
+  await press("Cancel recording");
+  expect(recordings).toBe(0);
+  await press("Tap to speak");
+  await expect(
+    page.getByRole("button", { name: "Tap again to stop" }),
+  ).toBeVisible();
+  await page.waitForTimeout(420); // Let the synthetic audio encoder produce a frame.
+  await press("Tap again to stop");
+  await expect(field).toHaveValue("a tree and a radio");
+  expect(recordings).toBe(1);
+  expect(sent).toBe("");
+  await field.fill("a neem tree and a radio");
+  await press("Show me a preview");
+  await expect(page.getByText(/Does this look right/)).toBeVisible();
+  expect(sent).toContain("a neem tree and a radio");
+  expect(sent).toContain('"setting":"city"');
+  expect(sent).not.toContain('"kitchen"');
+  await press("Keep it as before");
+  await field.fill(
+    "Kitchen, large hall and bedrroom. A mango tree. Upstairs a bathroom and a store room.",
+  );
+  await press("Show me a preview");
+  await expect(
+    page.getByText(/Upstairs · Left · Bathroom \/ Right · Storeroom/),
+  ).toBeVisible();
+  await expect(page.getByText(/Does this look right/)).toContainText(
+    "Mango tree",
+  );
+  await expect(page.getByText(/Does this look right/)).not.toContainText(
+    "Neem tree",
+  );
+});
+
+test("a larger family home keeps extra sections after reload and a subsequent edit", async ({
+  page,
+}) => {
+  // Two reloads of furnished homes on software WebGL can exceed 100 seconds.
+  test.setTimeout(210000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click({ timeout: 14000 });
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("sections@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link", { name: "Create a place" }).click();
+  await page.getByLabel("Place name").fill("Garden home");
+  await press("Create a place");
+  await page
+    .getByLabel("What do you remember?")
+    .fill(
+      "6 bedrooms. Upstairs 4 bathrooms and a study. A mango tree and a well, a bucket, a stool, a water tap, a cooler and a lota.",
+    );
+  await press("Show me a preview");
+  const sections = page.getByLabel("Home section", { exact: true });
+  await expect(sections).toBeVisible();
+  await sections.selectOption("1");
+  await expect(
+    page.getByText(/Left · Bedroom.*Back · Bedroom.*Right · Bedroom/),
+  ).toBeVisible();
+  await press("Upper floor");
+  await expect(
+    page.locator("small").filter({ hasText: /Upstairs.*Bathroom.*Study/ }),
+  ).toBeVisible();
+  await press("Keep changes");
+  await expect(page.getByLabel("Add a room", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(sections).toBeVisible();
+  await page.getByLabel("Add a room", { exact: true }).selectOption("dining");
+  await expect(sections).toHaveValue("2");
+  await expect(page.getByText(/Left · Dining room/)).toBeVisible();
+  await press("Keep changes");
+  await expect(page.getByLabel("Add a room", {exact:true})).toBeVisible();
+  await page.reload();
+  await sections.selectOption("2");
+  await expect(page.getByText(/Left · Dining room/)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.body.scrollWidth))
+    .toBe(390);
+});
+
+test("a remembered clothesline opens above the living floors and survives reload", async ({page}) => {
+  test.setTimeout(90000);
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click({timeout:12000});
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("terrace@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link",{name:"Create a place"}).click();
+  await page.getByLabel("Place name").fill("Summer terrace");
+  await press("Create a place");
+  const input=page.getByLabel("What do you remember?");
+  await input.fill("A kitchen. Upstairs a storeroom and a bathroom.");
+  await press("Show me a preview");
+  await press("Keep changes");
+  await press("Describe your home");
+  await input.fill("Above the upper floor we have a big chat, where a wires to dry clothes were hanging");
+  const models = ["terrace","clothesline"].map(name=>page.waitForResponse(r=>r.url().endsWith("/rooms/"+name+".glb") && r.ok()));
+  await press("Show me a preview");
+  const roof=page.getByRole("button",{name:"Rooftop",exact:true});
+  await expect(roof).toHaveAttribute("aria-pressed","true");
+  await Promise.all(models);
+  await press("Keep changes");
+  await expect(page.getByLabel("Add a room",{exact:true})).toBeVisible();
+  await page.reload();
+  await press("Upper floor");
+  await expect(page.locator("small").filter({hasText:/Upstairs.*Storeroom.*Bathroom/})).toBeVisible();
+  await roof.click();
+  await press("Walk through home");
+  await press("Visit a room");
+  await expect(page.getByRole("dialog").getByRole("button",{name:"Rooftop",exact:true})).toBeVisible();
+});

@@ -37,6 +37,7 @@ export type MemoryPanelProps = {
   objectLabel: string;
   target?: FamilyTarget;
   initialReply?: string;
+  arrival?: { tab: MemoryTab; id: string };
   client: MemoryPanelClient;
   initialLanguage?: Language;
   practice?: boolean;
@@ -67,12 +68,13 @@ export function MemoryPanel({
   objectId,
   objectLabel,
   client,
-  onClose, onChanged, practice, target, initialReply, initialLanguage,
+  onClose, onChanged, practice, target, initialReply, initialLanguage, arrival,
 }: MemoryPanelProps) {
   const { api, lang, user } = useApp();
   const messages = memoryMessages(lang);
   const hi = lang === "hi";
   const incoming = useRef(initialReply);
+  const destination = useRef(arrival);
   const [clipKey, newClip] = useState(0);
   const [preferredCaption, chooseCaption] = useState<Language>(
     () => api.choices().preferences.captions,
@@ -156,7 +158,7 @@ export function MemoryPanel({
           setTab("stories");
           return;
         }
-        const preferred = afterSave.current;
+        const preferred = afterSave.current ?? destination.current?.tab;
         afterSave.current = null;
         setTab(preferred ?? (
           result.status === "ready" &&
@@ -347,7 +349,7 @@ export function MemoryPanel({
     if (event.shiftKey && document.activeElement === first) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
+    } else if (!event.shiftKey && (document.activeElement === last || (document.activeElement && !!(last.compareDocumentPosition(document.activeElement) & Node.DOCUMENT_POSITION_FOLLOWING)))) {
       event.preventDefault();
       first.focus();
     }
@@ -453,6 +455,12 @@ export function MemoryPanel({
     setRemoteMemories(null);
   }, [refreshBlocked, remoteMemories, currentMemories]);
 
+  useEffect(() => {
+    const target = destination.current;
+    if (!target || viewState.status !== "ready" || tab !== target.tab) return;
+    destination.current = undefined;
+    document.getElementById("memory-" + (tab === "questions" ? "question-" : "story-") + target.id)?.focus();
+  }, [viewState.status, tab]);
   const newItems = viewState.newItems;
   const syncStatus = viewState.status !== "ready" ? ""
     : remoteMemories?.status === "offline" ? messages.reconnect
@@ -693,7 +701,7 @@ export function MemoryPanel({
             (questions.length ? (
               <div className={styles.list}>
                 {questions.map((question) => (
-                  <div key={question.id}>
+                  <div key={question.id} id={"memory-question-" + question.id} tabIndex={-1}>
                 <QuestionCard question={question} messages={messages} renderCaptions={renderCaptions}
                   isNew={newItems?.questions.has(question.id)} newReplyIds={newItems?.replies} />
                 {!draft && client.answerQuestion && (

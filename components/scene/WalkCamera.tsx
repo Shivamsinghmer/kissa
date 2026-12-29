@@ -30,11 +30,13 @@ export function WalkCamera({
   home,
   upstairs,
   changeFloor,
+  onRoof = false,
   overhead,
 }: {
   home: Home;
   upstairs: boolean;
   changeFloor: () => void;
+  onRoof?: boolean;
   overhead: boolean;
   items: PlacedObject[];
   controls: RefObject<Controls>;
@@ -46,18 +48,18 @@ export function WalkCamera({
   const { gl, camera } = useThree();
   const reduced = useReducedMotion();
   const inside = useMemo(
-    () => (upstairs ? terrace(home) : district(home)),
-    [home, upstairs],
+    () => onRoof ? ({x,z}: Spot) => Math.abs(x) < 3.55 && Math.abs(z) < 2.6 : (upstairs ? terrace(home) : district(home)),
+    [home, upstairs, onRoof],
   );
   const motor = useRef({
-    pos: upstairs
+    pos: onRoof ? {x: 0, z: 2.52} : upstairs
       ? { ...landing }
       : home.upper
         ? { x: 4.8, z: 10.9 }
         : { x: 7, z: 9.25 },
     flight: false,
-    yaw: home.upper ? 0.21 : gl.domElement.clientWidth < 600 ? 1.02 : 1.31,
-    pitch: home.upper ? 0.15 : 0.008,
+    yaw: onRoof ? 0 : home.upper ? 0.21 : gl.domElement.clientWidth < 600 ? 1.02 : 1.31,
+    pitch: onRoof ? -.08 : home.upper ? 0.15 : 0.008,
     path: [] as Spot[],
     nearest: "",
     steps: 0,
@@ -113,7 +115,7 @@ export function WalkCamera({
       pos = m.pos;
     if (camera instanceof PerspectiveCamera) {
       // Widen the lens for close furniture on portrait displays only.
-      const inspecting = active && "interior" in active && !overhead;
+      const inspecting = active && ("interior" in active || (active.asset === "marker" && active.visit)) && !overhead;
       const goal = inspecting
         ? MathUtils.clamp(68 + (1 - camera.aspect) * 42, 68, 94)
         : 68;
@@ -225,7 +227,7 @@ export function WalkCamera({
       m.yaw += reduced ? turn : turn * (1 - Math.exp(-dt * 7));
       const pitch =
         Math.atan2(
-          ("name" in target
+          (target.asset === "marker" && target.visit ? target.visit.height : "name" in target
             ? 1.28
             : Math.min(
                 2.3,

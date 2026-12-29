@@ -1,3 +1,4 @@
+import { featureFor } from "../placement/homeFeatures";
 import { householdModel, type Household } from "../placement/household";
 import { interiors } from "../placement/interiors";
 import type { FamilyTarget } from "../placement/family";
@@ -84,6 +85,15 @@ const prompts = {
   kite: ["Which roof did you fly it from?", "पतंग किस छत से उड़ाई?"],
   football: ["What marked the goalposts?", "गोलपोस्ट कैसे बनाते थे?"],
   "gilli-danda": ["How did you measure the distance?", "दूरी कैसे नापते थे?"],
+  well: ["Who drew water from the well?", "कुएँ से पानी कौन भरता था?"],
+  mango: ["Who picked the first mango of the summer?", "गर्मी का पहला आम किसने तोड़ा था?"],
+  bucket: ["Who brought water home?", "घर में पानी कौन लाता था?"],
+  "water-mug": ["Where did you keep the mug?", "मग्गा कहाँ रखते थे?"],
+  lota: ["Who polished the lota?", "लोटा कौन चमकाता था?"],
+  "plastic-stool": ["What did you climb up to reach?", "स्टूल पर चढ़कर क्या उतारते थे?"],
+  "water-drum": ["When did you fill the drum?", "पानी का ड्रम कब भरते थे?"],
+  "water-tap": ["What time did water come from the tap?", "नल में पानी कितने बजे आता था?"],
+  "air-cooler": ["Who slept closest to the cooler?", "कूलर के पास कौन सोता था?"],
   kanche: ["Which marble did you never trade?", "कौन सा कंचा कभी नहीं दिया?"],
   radio: [
     "What programme did everyone gather to hear?",
@@ -127,7 +137,7 @@ export function journal(target: FamilyTarget) {
 }
 export function memoryPrompt(target: FamilyTarget, hi: boolean) {
   const key =
-    target.asset === "marker" ? householdModel(target.title) : target.asset;
+    target.asset === "marker" ? (householdModel(target.title) ?? featureFor(target.title)?.kind) : target.asset;
   const index = hi ? 1 : 0;
   if (key && Object.hasOwn(prompts, key))
     return prompts[key as keyof typeof prompts][index];

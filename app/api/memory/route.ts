@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { descriptionLimit, positionsSchema } from "../../../lib/placement/description";
 import { homeSchema } from "../../../lib/placement/homeSchema";
 import { schema, fixture, assets } from "../../../lib/scene";
 import {
@@ -18,7 +19,8 @@ export async function POST(req: Request) {
     return fail("Clip too large");
   const form = await req.formData().catch(() => null);
   if (!form) return fail("Invalid input");
-  const input = z.string().trim().min(1).max(500).safeParse(form.get("text"));
+  const detailed = form.has("home") && form.get("translate") !== "yes";
+  const input = z.string().trim().min(1).max(detailed ? descriptionLimit : 500).safeParse(form.get("text"));
   const scene = schema.safeParse(form.getAll("asset"));
   if (!scene.success) return fail("Invalid scene");
   const home = form.has("home")
@@ -132,7 +134,7 @@ export async function POST(req: Request) {
       temperature: 0,
       response_format: { type: "json_object" },
       reasoning_effort: null,
-      max_tokens: home ? 360 : 180,
+      max_tokens: home ? 1000 : 180,
       messages: [
         {
           role: "system",
@@ -144,7 +146,7 @@ export async function POST(req: Request) {
             (home
               ? ". Also return home, the full updated plan based on " +
                 JSON.stringify(home.data) +
-                ". Keep unmentioned fields. setting village|city, finish ochre|blue|rose. left,right,back each kitchen|bedroom|living|none. Optional upper with those three wings for two storeys. Do not add beds just because a bedroom is mentioned."
+                ". Keep unmentioned fields. If a room has no direction, assign it to the first empty wing (left, back, right). Do not create rooms the user did not mention. For unrelated text return unchanged home and empty actions. setting village|city, finish ochre|blue|rose. left,right,back each kitchen|bedroom|living|none. Optional upper with those three wings for two storeys. Read the entire description including the final sentence. Keep upstairs and downstairs separate. Use living for a hall, preferring back for a large hall unless directed. Treat common misspellings of bedroom as bedroom. Wells (kuan, कुआँ) are not hand pumps. Wells, mango trees, storerooms, bathrooms, toilets, dining rooms, puja rooms, studies and laundry areas are handled as separate named models by the client. Never replace them with neem, other objects or bedrooms. Leave those wings empty. For two bedrooms assign two distinct wings. Do not add beds just because a bedroom is mentioned. For explicit courtyard object locations include positions, an array of {\"asset\":\"neem\",\"x\":\"left\",\"z\":\"back\"} with optional x (left|middle|right), optional z (back|middle|front), index 1 or 2 for charpai. Only position objects explicitly located in the description. No walls or floor in positions. Omit unspecified axes. Do not add rooms, walls or objects based on the example."
               : ""),
         },
         ...(home
@@ -160,7 +162,7 @@ export async function POST(req: Request) {
               {
                 role: "system",
                 content:
-                  "Return only actions and home. Rooms belong only inside home. Do not include upper unless specified or already present. Never output null. Include all five fields setting, finish, left, right, back.",
+                  "Return only actions, home and optional positions. Rooms belong only inside home. Do not include upper unless specified or already present. Never output null. Include all five fields setting, finish, left, right, back.",
               },
             ]
           : [
@@ -178,6 +180,7 @@ export async function POST(req: Request) {
       ...(home && output.home
         ? { home: homeSchema.strict().parse(output.home) }
         : {}),
+      ...(home && output.positions != null ? {positions: positionsSchema.parse(output.positions)} : {}),
       engine: "105b",
     });
   } catch {

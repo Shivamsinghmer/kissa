@@ -26,6 +26,7 @@ test("studio plan travels into a new place on a phone without sample memories", 
   await button("Keep changes").click();
   await expect(button("Walk through home")).toBeVisible();
   await button("Forget studio plan").click();
+  await button("Edit house manually").click();
   await page.getByLabel("Select object").selectOption("neem-1");
   await button("Open memories").click();
   await expect(page.getByText("No stories for this object yet.")).toBeVisible();

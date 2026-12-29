@@ -18,7 +18,8 @@ describe("room plans", () => {
     expect(room.some(item => item.asset === "radio")).toBe(true);
     for (let i = 1; i < 4; i++) room = preview(room, add())!;
     expect(room.find(o => o.id === first.id)).toMatchObject({label: first.label});
-    expect(preview(room, add())).toBeNull();
+    const larger=preview(room,add())!;
+    expect(larger.filter(o=>o.asset==="marker")).toHaveLength(5);
     expect(preview(room, { type: "move", id: first.id, x: 12, z: 12, rotation: 0 })).toBeNull();
   });
   it("preserves IDs while clamping and anchoring the floor, walls and openings", () => {

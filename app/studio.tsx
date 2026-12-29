@@ -29,7 +29,7 @@ import { Voice } from "../components/studio/walk/Voice";
 import { carryPlan } from "../lib/placement/transfer";
 import { BrowserDictation } from "../components/studio/BrowserDictation";
 import type { SelectionHandler } from "../lib/contracts/scene";
-import { isMarker, makeMarker, markerPosition, suggestedName, type DemoItem } from "../lib/placement/markers";
+import { isMarker, makeMarker, markerLimit, markerPosition, suggestedName, type DemoItem } from "../lib/placement/markers";
 import { MarkerDialog } from "../components/studio/MarkerDialog";
 import { HouseholdOptions } from "../components/studio/HouseholdOptions";
 import { householdLabel } from "../lib/placement/household";
@@ -1607,7 +1607,7 @@ function Editor({
                                 roomText(locale, catalogue[asset].en, catalogue[asset].hi)}
                             </option>
                           ))}
-                          <HouseholdOptions hi={locale === "hi"} disabled={!markerPosition(scene)} />
+                          <HouseholdOptions limit={markerLimit} hi={locale === "hi"} disabled={!markerPosition(scene)} />
                         </select>
                       </>
                     )}

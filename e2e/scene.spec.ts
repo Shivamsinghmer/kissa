@@ -183,6 +183,9 @@ test("a practice host and invited guest compare, discard and approve after an in
   await button(other,"Join as a guest").click();
   await expect(other).toHaveURL(page.url());
   await expect(button(other,"Invite")).toHaveCount(0);
+  // Private practice homes now open in guided mode. The host uses the wall
+  // editor and the guest can return to guided approval after a reload.
+  for (const p of [page, other]) await button(p,"Edit house manually").click();
   await expect(other.getByText("Revision 0")).toBeVisible();
   const share = async (asset: string) => {
     await page.getByLabel("Add to room").selectOption(asset);
@@ -201,7 +204,7 @@ test("a practice host and invited guest compare, discard and approve after an in
   await other.reload();
   await expect(other.getByText(/Shared preview/)).toBeVisible();
   await button(other,"Floor plan").click();
-  await expect(button(other, "Approve")).toBeInViewport();
+  await expect(button(other, "Yes, keep this")).toBeInViewport();
   await other.screenshot({path:"test-results/shared-preview.png", animations:"disabled"});
   await other.evaluate(() => {
     const write = Storage.prototype.setItem;
@@ -213,16 +216,20 @@ test("a practice host and invited guest compare, discard and approve after an in
       return write.call(this, key, value);
     };
   });
-  await button(other,"Approve").click();
+  await button(other,"Yes, keep this").click();
   await expect(other.getByRole("main").getByRole("alert")).toContainText("Couldn’t save");
-  for (const p of [page, other]) {
-    await expect(p.getByText("Revision 0")).toBeVisible();
-    await expect(button(p,"Approve")).toBeVisible();
-  }
-  await button(other,"Approve").click();
+  await expect(page.getByText("Revision 0")).toBeVisible();
+  await expect(button(page,"Approve")).toBeVisible();
+  await expect(button(other,"Yes, keep this")).toBeVisible();
+  expect(await other.evaluate(() => {
+    const key = "kissa:floor-plan:v1:" + location.pathname.split("/").at(-1);
+    return JSON.parse(localStorage.getItem(key)!).revision;
+  })).toBe(0);
+  await button(other,"Yes, keep this").click();
   await expect(page.getByText("Revision 1")).toBeVisible();
   for (const p of [page, other]) {
     await p.reload();
+    await button(p,"Edit house manually").click();
     await expect(p.getByText("Revision 1")).toBeVisible();
     const list = p.getByLabel("Select object");
     await expect(list.locator("option[value=left-1]")).toHaveCount(0);

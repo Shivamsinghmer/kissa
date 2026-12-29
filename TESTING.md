@@ -1,5 +1,17 @@
 # Verification
 
+## Floor plan checks
+
+Run `npm run verify` for the full local suite. GitHub runs unit tests and a production build on each of three machines. Each runs one Playwright shard with one browser worker. All shards must pass. The [drag test](e2e/arrange.spec.ts) checks a blocked move, a bed, a whole-room swap, a touch drag at 390 px, both floors, saving, reloading and undo. Touch emulation is separate from hardware testing. [Database evidence](supabase/README.md#floor-arrangement) covers shared approval. After deployment, verify the same bed on reload in a fictional home and remove the test records.
+
+## Guided family homes
+
+PR [#68](https://github.com/Shivamsinghmer/kissa/pull/68) combines both UX branches. The local production build passed. The unit suite passed 250 tests including the last change to group identical labels without losing selection. Four guided Chrome journeys passed, including a saved rooftop clothesline, intact upstairs rooms after reload and the roof walk. The wider local pass exposed an old assumption that a new home opens in manual mode. The corrected two-tab test opens manual editing explicitly and checks guided approval after reload. It passed with the interrupted write, unchanged revision, retry and undo assertions. See the PR for the full CI result.
+
+- Run `npm run verify` on a clean checkout with `KISSA_FIXTURE_MODE=1`. Entry, dictation and playback cases live in [entry](e2e/entry.spec.ts) and [place listening](e2e/place-listen.spec.ts). [Guided home cases](e2e/guided-home.spec.ts) cover revising a description, microphone consent, an editable transcript, reopening a memory and growing a house across three sections at 390 CSS pixels.
+- [Placement tests](lib/placement/sections.test.ts) cover 210 markers, repeated outdoor models, stable IDs, independent footprints and rejection of invalid sections. [SQL trial](supabase/tests/home_sections.sql) checks authenticated approval and undo with a story on the final marker. [Rollout evidence](supabase/README.md#larger-homes) includes the existing-layout checks.
+- For deployment verification use only a fictional account and the [example](README.md#build-your-family-home). Confirm each section, the outdoor GLBs and the saved result after reload. Add another room, reload and verify it remains. Check the dashboard and remove only the temporary records. Record results in the release PR. Browser fixtures alone do not verify production persistence or pronunciation.
+
 ## Day 4 release evidence
 
 | Check | Result and limits |

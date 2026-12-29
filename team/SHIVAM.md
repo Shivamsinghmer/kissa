@@ -1,5 +1,77 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Floor plan editing · Dec 28
+
+[ArrangePlan](../components/studio/room/ArrangePlan.tsx), [floorBoard](../lib/placement/floorBoard.ts), the layout contract, RoomEditor, 3D walk, family targets and [migration 13](../supabase/README.md#floor-arrangement) now carry each move across views. Local evidence includes 254 unit tests, a production build, the drag and touch case, isolated SQL suites and the shared rollback trial. The original 106-case GitHub run timed out on the large home. Check the three replacement shards and the live save, reload and cleanup record on [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68). The fixed sets and shape changes are documented in [the guide](../GUIDED-HOMES.md#rearrange-a-floor). Outreach remains queued in TASKS.md.
+
+## Repeated labels in the guided home
+
+The editor and walk now use `markerCaptions` to show one count on repeated pieces. Selecting a copy moves the label to that piece. The description and review summaries group identical text. The 250 unit tests include the count and selection case. Check the repeated bucket example on the deployed client. X draft — “Twelve buckets used to give us twelve overlapping labels. Now one count follows the bucket you pick.” Evidence is the fictional local preview and placement test. Unsent. Sarvam social and project forms await approval.
+
+## Rooftop and combined release
+
+See [the full change list](../GUIDED-HOMES.md). The guided editor, room projections, walk and camera support a roof above the living floors. The separate Blender generator exports a terrace and clothesline. See the placement, bounds and guided Chrome tests. The interrupted-save test in `e2e/scene.spec.ts` passed after exercising manual editing and guided retry together. Record final GitHub and live evidence in [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68). Next collect real-device feedback on roof navigation.
+
+X draft — “Where did your family hang the washing? Describe the chhat in Kissa and check the clothesline above the upstairs rooms.” Candidate evidence is a fictional terrace preview. Unsent. Sarvam social claim awaits publication and project update awaits approval. No points claimed.
+
+## Larger homes and courtyard models · Dec 28
+
+Saved homes can grow past four markers and 18 entries. `lib/placement/{room,markers,homeFeatures,guidedHome}.ts` allocates independent footprints while retaining IDs. Use **Add a room** on the desired floor or describe repeated objects. **Home section** switches the preview, floor plan and walk when space runs out. `RoomEditor`, `FamilyPlan`, `HomeFeature`, `MemoryMarker`, `HouseholdOptions`, `world` and `Walk` use the new paths. Each section retains up to three wings per floor and two floors. Repeated furniture uses named miniature models. The standalone demo is unchanged. Very large descriptions should be split into smaller batches. Supabase guards the whole proposed layout at 1 MiB.
+
+[Migration 12](../supabase/README.md#larger-homes) applied after a verified encrypted backup. All isolated SQL suites passed. The authenticated rollback trial shared and approved 210 objects, attached a story to the last, edited and undid the change, and rejected malformed layouts and nonmember reads. After commit all eight existing layouts, histories, pending previews and function permissions matched. No test records retained.
+
+247 unit tests passed on this branch. The combined family welcome build passed 248 tests, the production build and three [Chrome journeys](../e2e/guided-home.spec.ts), including a 390 px reload and adding another room in section three. Browser tests used fixtures. In Chrome, checked a six-bedroom home with a mango tree, well and hand pump. [Blender sources and previews](../components/scene/models/README.md) cover the revised mango, well, hand pump, bathroom and laundry models. Next deploy the compatible editor before sharing expanded homes with older clients and repeat on two signed-in devices.
+
+X draft — “Six bedrooms, four bathrooms and a study. And outside, the mango tree we used to climb. Kissa’s local build now makes space for more rooms as you describe them.” Evidence available in the fictional Chrome run and Blender renders. Unsent. Sarvam social claim awaits an approved public post. Project update awaits deployment and approval. No points claimed.
+
+## Everyday rooms and the village well · earlier build
+
+The [Blender catalogue and rebuild instructions](../components/scene/models/README.md) cover 17 new GLBs. `everyday.py` exports seven furnished spaces, a mango tree, a water well, a hand pump and seven loose pieces. The guided editor recognises the new English and Hindi names, common variants of hand pump, “kuan” and bedroom typos. A large hall prefers the wider back wing unless a direction was given. Use the named spaces when a stated room count is inconsistent.
+
+`guidedHome.ts`, `homeFeatures.ts`, `FamilyPlan.tsx`, the memory route, the private room editor and the walk share the new placement rules. `HomeFeature.tsx` lifts the pail when visiting the well. The saved layout keeps existing IDs and uses one named marker per extra room, tree, well or loose item. The three standard room types and the pump retain their original contracts. Manual floor editing uses the marker anchors. Each furnished set has one memory target. The earlier four-marker restriction was lifted in the rollout above. New set names use English or Hindi. The client has no unrestricted building generator. No schema or hosted data changes.
+
+244 unit tests passed on this branch. With the family welcome branch included, 245 tests, the production build and both guided Chrome tests passed. A separate Chrome run loaded all 17 new models across fictional homes, reloaded a saved layout, visited the well and showed the raised bucket and its memory question. Provider replies were mocked in the consent test. The larger-home update above covers the subsequent approval and capacity checks.
+
+X draft — “Who drew water from the well? In our Kissa development build, walk past the mango tree, visit the कुआँ and save the story there. We also modelled a hand pump and seven furnished spaces in Blender.” Candidate evidence includes the two Blender renders and the fictional local walk. Unsent. Sarvam social claim awaits a public post. Project update awaits deployment and approval. No points claimed.
+
+## Long descriptions and distinct previews
+
+`FamilyPlan.tsx`, `Voice.tsx`, `lib/placement/description.ts` and the memory route now support 8,000 characters for private home descriptions. The counter shows overflow without cutting pasted text. Device matching shows recognised details while typing. Giving permission sends the description to Sarvam for interpretation. Discarding a draft keeps the text and setting for corrections within the same room.
+
+`guidedHome.ts` and `room.ts` interpret levels, repeated bedrooms, named household pieces and directions. A placement keeps other items and identities intact and must fit the layout. `RoomEditor.tsx` and `app/world.tsx` show the selected floor in 3D and overhead. The existing plan supports up to three wings per floor over two levels. Rooms use kitchen, sitting room and bedroom furnishings. Household models share the four marker slots. Complex or unrecognised requests can still map to the same plan.
+
+239 unit tests passed on the branch. The combined production build and both guided browser cases passed. Checked two fictional descriptions with identical openings over 1,000 characters. The final sentence swapped the kitchen and neem tree and changed the upper rooms. Reviewed four rendered views. Provider schema and forwarding checks use simulated responses. Next check free-form multilingual examples with the live model and consent. No actual family descriptions used.
+
+X draft — “Same opening, different ending. Our Kissa preview tests swapped the kitchen and neem tree and changed the upstairs rooms using only the end of a long description.” Unsent. Sarvam social claim awaits a public post. Project update awaits deployment and approval. No points claimed.
+
+## Private editor access follow-up
+
+The local preview previously had Supabase credentials with shared layouts disabled. Verified the family layout function and authenticated grant, then enabled `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS=1` and `NEXT_PUBLIC_KISSA_REALTIME=1` in ignored local configuration and rebuilt. Both flags must be present at build and runtime for this configuration. No database changes. `components/studio/room/RoomEditor.tsx` now hides unavailable manual editing and offers reload for read-only views. Membership checks remain server-side.
+
+The combined production build, 236 unit tests and both guided editor Playwright cases passed. In the signed-in local preview the room showed Shared room, the setting selector, microphone, description and manual editing. No edits were submitted to the user's room. Check legacy read-only rooms separately before release.
+
+X draft — “Our latest Kissa preview lets family members start with a spoken detail or open the manual editor. We also fixed the misleading edit button on read-only rooms.” Unsent. Sarvam social claim pending a public post. Project update pending release and approval. No points claimed.
+
+## Personalised home preview · feat/shivam-guided-home
+
+In private rooms, `RoomEditor.tsx` and `FamilyPlan.tsx` begin with no assigned rooms. The city option shows the Kissa city render. The furnished example stays behind manual editing. `lib/placement/guidedHome.ts` matches supported objects and room labels locally. Optional Sarvam processing uses the existing memory endpoint for speech and free-form layout interpretation. Recording requires permission. Check the editable transcript before previewing. An unsupported or unchanged description gets a correction prompt.
+
+`app/world.tsx` shows the selected ground-floor wings using the same furniture and object IDs as the walk. Upper rooms remain available in the walk. `Guide.tsx`, `FamilySearch.tsx`, `Voice.tsx`, `Walk.tsx`, `roomText.ts` and `messages/studio/guided.json` carry the interface language through this flow. Personal names and stories remain verbatim. New translations await fluent review.
+
+Standalone checks passed with 235 unit tests, a production build, practice stories, transfer, guided navigation and simulated dictation. With Anshika’s entry changes, 236 unit tests, a production build and four targeted Chrome tests passed. The 390 px sign-in and guided-home sweep covered all 23 interface languages without horizontal overflow. See `lib/placement/guidedHome.test.ts` and `e2e/guided-home.spec.ts`. Repeat with a real microphone, live Sarvam interpretation and a consenting first-time user. No live family data was needed for the browser checks.
+
+X draft — “Tell Kissa there was a kitchen on the left and a neem tree outside. You can check the words, look around the preview and change your mind before sharing it with family.” Unsent. The Sarvam social claim awaits a published link and the project update awaits deployment and approval. No points claimed.
+
+## Guided private homes · feat/shivam-guided-home
+
+`components/studio/room` gives a new family home a guided description, setting choice, preview, saved confirmation and an object list. The manual editor remains available. `components/studio/walk` offers a room directory and successive room visits. `MemoryPanel.tsx` can open the story or question identified by Anshika’s dashboard after matching the saved object. The public studio and demo room retain their controls.
+
+The first local pass completed 232 unit tests, a production build and the guided-home and transfer cases. The combined local build (84efc12 and 822da84) passed 233 unit tests. Nine of ten selected browser cases passed on the first run. The last case exposed inconsistent discard wording. After the fix, all three rerun cases passed, including preserving the description and city choice on discard, reopening a story through its shortcut and opening the kitchen tour. Reviewed mobile images at 320 and 390 CSS pixels. See `e2e/guided-home.spec.ts`. Browser practice data cannot establish how a first-time elder will use a live invitation or a microphone. Original voice storage still requires text and consent.
+
+Proposed X draft — “Dadi can choose a room by name or go straight to the neem tree’s stories. We’re making Kissa easier to use without learning camera controls. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+
+The draft covers the two guided-home changes. X is unsent. The Sarvam social claim and project update are held for approval. No points claimed.
+
 ## Dec 28 · Connected family home
 
 Work on `feat/connected-family` includes `app/studio.tsx`, the memory and recent-story routes, the room editor, walk and memory components, placement contracts and prompts. Review the new [migration](../supabase/migrations/202612280100_family_homes.sql) alongside [the matching fixture](../supabase/tests/family_homes.sql). The fixed village walk and measured courtyard use the same saved piece IDs. Selecting the same item upstairs or in another wing must open a different story.

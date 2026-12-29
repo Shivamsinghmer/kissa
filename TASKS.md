@@ -1,5 +1,18 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+## Floor plan release · Dec 28
+
+- Implemented room swaps, furniture and courtyard moves with preview, approval and undo. Migration 13 applied and verified. Track release evidence on [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68).
+- X draft, unsent — “Was the bed on the other side? In Kissa you can move a bed, swap two rooms and check the result in 3D. The story stays with the bed.”
+- Sarvam social claim is unsent pending an approved post and permalink. Project update is unsent pending deployment evidence and approval. Check existing receipts first. No points claimed.
+
+## Guided homes release
+
+- [x] Combine the family entry and private editor changes with main. See the [change list](GUIDED-HOMES.md).
+- [x] Verify migration 12, existing layout compatibility, shared approval, undo and the last object's story.
+- [ ] Record GitHub checks, the production release and a fictional save and reload check in the release PR.
+- [ ] Review pronunciation on real devices and run a consenting first-time session. Social updates remain queued in [Shivam's guide](team/SHIVAM.md) and [Anshika's guide](team/ANSHIKA.md).
+
 ## Dec 28 · Connected family home
 
 - [x] Connect the studio, approved family house, walk, invitation entry point, private recording review, captions, questions and return visits.

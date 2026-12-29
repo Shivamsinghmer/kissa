@@ -1,5 +1,11 @@
 # Kissa architecture · review draft 1
 
+## Floor arrangement contract
+
+[Migration 13](supabase/README.md#floor-arrangement) accepts an optional `arrangement` on a floor with a home. Each section and storey has a permutation of original wings and offsets keyed by source wing, room, footprint and asset. The [board](lib/placement/floorBoard.ts) checks room bounds, doors and collisions. SQL validates the shape, key formats, coordinate bounds and grid. The original plan and object IDs remain the source of story identity. The editor, walk and memory targets derive the displayed positions from that plan. Missing arrangements retain the original positions.
+
+A sequence of local moves replays on the original draft and is submitted as one layout through the existing membership, revision, approval and undo path. The public studio uses its existing scene contract.
+
 ## Family home revision contract
 
 ```mermaid
@@ -23,7 +29,7 @@ flowchart TD
     Audio -->|Withdraw| Revoke[Block new playback and keep text]
 ```
 
-The house lives on the floor as an optional, strictly validated `home`. That keeps the courtyard, furniture, ground floor, optional upper floor and setting in the same approval and undo history. The existing 18-item limit and four marker slots still apply to the courtyard. Furnishings come from the house wings. The walk uses a fixed architectural footprint and the editor retains the measured floor and wall openings.
+The house lives on the floor as an optional, strictly validated `home`. That keeps the courtyard, furniture, ground floor, optional upper floor and setting in the same approval and undo history. [Migration 12](supabase/README.md#larger-homes) replaces the saved home's item counts with a 1 MiB proposal budget. A named marker can include a positive section number. An absent number means the original section. Layout validation groups collisions by section. The client projects named rooms onto empty wings and rooftop markers onto a separate terrace view. Labels resolve models while UUIDs anchor memories. Furnishings come from the house wings. The walk uses a fixed architectural footprint and the editor retains the measured floor and wall openings.
 
 `FamilyPlan` parses basic local commands or sends a consented description and catalogue data to `/api/memory`. Saaras handles speech, Prism checks possible negation and 105B returns a validated plan and additions. A proposal stays editable until shared. The browser stores only enumerated layout choices in the optional studio handoff.
 
