@@ -1,5 +1,11 @@
 # Kissa architecture · review draft 1
 
+## Studio audio
+
+The [studio picker](app/studio.tsx) displays its accessible name and linked processing notice in the selected language. Choosing a file starts upload to [the scene endpoint](app/api/memory/route.ts). The [server check](lib/server/sceneClip.ts) reads the packet timestamps with Mediabunny, including WebM without duration metadata. It rejects unreadable files, empty files, sizes above 3,900,000 bytes, non-audio MIME types, multiple tracks and durations of zero or less or at least 30 seconds. Accepted containers are WAV, WebM, MP4, Ogg, MP3, FLAC and ADTS.
+
+A valid clip goes to Saaras with the original bytes and MIME parameters removed. The user can correct the transcript before previewing a change. This path does not create a family recording. Private voice notes require their own consent and storage path. [Boundary checks](TESTING.md#day-5-release-evidence) cover both sides of 30 seconds.
+
 ## Floor arrangement contract
 
 [Migration 13](supabase/README.md#floor-arrangement) accepts an optional `arrangement` on a floor with a home. Each section and storey has a permutation of original wings and offsets keyed by source wing, room, footprint and asset. The [board](lib/placement/floorBoard.ts) checks room bounds, doors and collisions. SQL validates the shape, key formats, coordinate bounds and grid. The original plan and object IDs remain the source of story identity. The editor, walk and memory targets derive the displayed positions from that plan. Missing arrangements retain the original positions.

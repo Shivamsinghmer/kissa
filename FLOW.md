@@ -1,5 +1,9 @@
 # End-to-end flow
 
+## First story in the studio
+
+In an edited courtyard, **Voices** keeps the 3D scene visible while there are no stories. Select an object and add the first memory. To describe a scene by audio, read the notice before picking a file. Selection starts upload immediately. Correct the transcript and explicitly request a preview. [Studio transcription](ARCHITECTURE.md#studio-audio) and private voice-note sharing have separate controls.
+
 ## Rearranging a saved home
 
 Select a section and floor → **Floor plan** → drag a piece or room name, or choose it from the list and use the buttons → inspect in **3D** → discard or confirm the proposal. [Full instructions](GUIDED-HOMES.md#rearrange-a-floor) cover touch, zoom and undo.
@@ -10,7 +14,8 @@ Select a section and floor → **Floor plan** → drag a piece or room name, or 
 2. Open an existing home, follow an activity shortcut or create a place. **Listen** reads a typed place name when the matching local voice is available. Check the spelling before continuing.
 3. Choose the setting. Describe the rooms by floor and the objects outside. Type for local matching or consent to processing, record and review the transcript. Correct unsupported details or open the manual editor.
 4. Inspect the preview from each **Home section** and floor. Switch between plan and 3D or walk through a room. Discard a draft to correct the text. A shared proposal must be decided before the next edit.
-5. After approval use **Add a room** on the desired floor or add named pieces. Open a saved object to attach a memory or question. Reload to return to the same object. Undo affects the saved layout.
+5. After approval use **Add a room** on the desired floor or add named pieces. Choose **Hear or share a memory**, select an object and add a story or question. Undo affects the saved layout.
+   - On return through **My places**, the list opens automatically for 1–12 memory targets. Expand it manually for a larger home. Choose Charpai 2, answer and reload. Check Charpai 1 remains clear.
 6. The dashboard shows recent activity on active targets. An expired membership or a missing target cannot be used to bypass the room checks. Read-only views offer a reload instead of editing controls.
 
 ## Connected family home

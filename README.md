@@ -2,7 +2,7 @@
 
 **For judges** · [Open Kissa](https://kissa-sage.vercel.app/) or [try the sample without signing in](https://kissa-sage.vercel.app/demo). Choose **Sample courtyard** and select the radio. The sample voices are generated. For a private home, sign in and follow the steps below. Keep invitation links and codes private.
 
-**Try a return visit** · Describe a courtyard with a neem tree and two charpais. Keep the preview. Open **Hear or share a memory → Charpai 2 → Questions → Ask a question**. Save a fictional question. Return through **My places**, answer the question and reload. Charpai 1 should still have no questions.
+**Try a return visit** · In a private place, describe a courtyard with a neem tree and two charpais. Keep the preview. Open **Hear or share a memory → Charpai 2 → Questions → Ask a question**. Save a fictional question. Reopen through **My places**. With up to 12 saved memory targets, the choices open automatically on return. In larger homes, expand **Hear or share a memory**. Answer on Charpai 2 and reload. Charpai 1 should still have no questions.
 
 In a family home, open **Floor plan** to move individual pieces or drag a room name to swap rooms. Check the result in 3D before keeping it. [See the controls and limits](GUIDED-HOMES.md#rearrange-a-floor).
 
@@ -68,7 +68,7 @@ A judge should be able to tell the product from the stand-ins, so here is the li
 
 **Audio.** Kissa configures Sarvam narration for 11 languages (Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu). The other 12 choices depend on device voices. Text remains available if playback fails. The speech input path maps all 23 language codes. Recorded examples cover Hindi and English. The remaining languages still need microphone checks with fluent speakers.
 
-**Known limits.** Voices has no stories to play until someone adds a memory. The 21 additional room catalogues beyond English and Hindi include machine translations awaiting fluent review. Some secondary controls still use English.
+**Known limits.** Before the first story, **Voices** keeps the courtyard visible and prompts you to add a memory. The 21 additional room catalogues beyond English and Hindi include machine translations awaiting fluent review. Some secondary controls still use English.
 
 **Credits.** The [Blender sources and model notes](components/scene/models/README.md) document the team's assets. [DM Sans](app/fonts/dm-sans-LICENSE.txt) and [Fraunces](app/fonts/fraunces-LICENSE.txt) use the SIL Open Font License. The server reads clip durations with [Mediabunny](https://github.com/Vanilagy/mediabunny) under MPL 2.0.
 
@@ -170,7 +170,7 @@ Run `npm run verify` with Google Chrome installed and port 3189 free. It runs Vi
 
 Copy .env.example to .env.local. Restart after changes. Use fictional inputs.
 
-- Set SARVAM_API_KEY server-side for [105B](https://docs.sarvam.ai/api/token-factory/chat-completions), [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) and [Translate](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate). Selecting a studio clip starts upload immediately. The server checks format, size and duration before forwarding a single audio track under 30 seconds. Live mode consumes credits. Keep it local until access and quota controls land.
+- Set SARVAM_API_KEY server-side for [105B](https://docs.sarvam.ai/api/token-factory/chat-completions), [Saaras](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras) and [Translate](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate). Read the localized notice before selecting a studio clip. Selection starts upload immediately. The server accepts one audio track up to 3,900,000 bytes and strictly under 30 seconds. [Studio transcription](ARCHITECTURE.md#studio-audio) is separate from consenting to save a family voice note. Live mode consumes credits. Keep it local until access and quota controls land.
 - For host login set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY from a development project. Enable email OTP and include {{ .Token }} in the signup and login email templates. For a new project apply the SQL files in `supabase/migrations` in order. The shared project has already been migrated. Allow the exact `/login` URL on your app origin for magic links. Keep service role keys out of the browser.
 - For email delivery outside the project team, follow the [Resend SMTP setup](docs/resend.md). The local owner command configures Supabase Auth once. Fixture mode needs no mail credentials.
 - Enable `NEXT_PUBLIC_KISSA_SHARED_LAYOUTS=1` and `NEXT_PUBLIC_KISSA_REALTIME=1` at build and runtime on a migrated project. Set `KISSA_FIXTURE_MODE=0` there. The public courtyard and room plan remain practice areas.

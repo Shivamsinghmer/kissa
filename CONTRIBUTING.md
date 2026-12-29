@@ -29,7 +29,7 @@ A new page, export or test in a guide is a planned deliverable. Check current fi
 - One person edits each path. A parent directory in a guide means only the files allocated there. A consumer can read the source or import a merged export. Ask the named person for changes to their files. If two tasks need one file, split the dependency into a small PR first. Never copy another branch’s work into yours.
 - Shivam coordinates `package.json`, `package-lock.json`, root tool configuration, CI, `app/style.css`, `AGENTS.md` and shared Markdown. Send dependency requests with the package, reason and affected PR. Use CSS modules beside your components. Keep fixture data and tests in your own paths.
 - Keep daily notes in your PR or your own guide. Send Shivam a short summary for `TASKS.md` and `HANDOFF.md`. After a commit or important change, run `npm run outreach`, queue an X draft or link the existing post covering it, and flag project and social update checks. Janvi consolidates evidence. Only publish or submit when specifically authorized. Never put personal contact data in the repo.
-- At **13:00 IST** compare interfaces, missing exports and blockers. At **20:00 IST** run the joined flow on phone and laptop. Report commit, steps tested, failures and who needs to act next. Feature freeze is Dec 28 evening. The internal submission target is Dec 29 at 16:00 IST.
+- Use the [Dec 29 release schedule](DAY-5.md) for final coordination. Send the tested commit, results, limitations and review decision by noon IST. Reserve the release candidate for critical corrections. Recheck any affected flow on the intended deployment before recording. The internal submission target is 16:00 IST.
 
 ## How the pages connect
 
@@ -54,7 +54,7 @@ flowchart TD
   G -->|Leave| E
 ```
 
-Anshika switches `/` to the landing page only when the same PR also serves the current studio at `/demo` and moves the three original browser tests there. Until that merge, `/` is the working demo. Never create a second root via a route group. Shivam creates `/room/[roomId]` and imports Anshika’s invite dialog and Janvi’s panel. Nandi exposes data operations. No extra pages for overlays. Do not route a failed private join into a demo.
+The landing page is at `/` and the standalone studio at `/demo`. Keep private homes at `/room/[roomId]` with the invitation dialog and object memory panel inside the editor. Preserve the original destination through sign-in and require explicit acceptance of a private invitation. Never send a failed private join to a demo.
 
 ## Connections to agree before integration
 

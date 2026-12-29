@@ -2,6 +2,10 @@
 
 **Today** · Use the [Day 5 plan](DAY-5.md) for the four assignments, remaining earlier checks and submission schedule. Older unchecked drafts and implementation notes are historical. The [current checklist](#day-5--dec-29) takes priority.
 
+## Dec 29 · Release status
+
+[Deployed candidate d6c2e4b](HANDOFF.md) passed combined CI and [production checks](TESTING.md#day-5-release-evidence). The team still needs to rehearse, record decisions and confirm the final submission route. Use the [Day 5 checklist](#day-5--dec-29) for the remaining work.
+
 ## Dec 29 · Floor plan release and X posts
 
 [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68) is live. Before submission the leaderboard showed rank 126, 301 points and 20 approved posts. Sarvam acknowledged the project update with the public repository, live site, previous walkthrough and all 11 credited products for BRX Devs. Project review is pending.
@@ -341,15 +345,17 @@ All times IST. The [release plan](DAY-5.md) distinguishes the saved return visit
 - [x] Five X posts published and five social claims acknowledged. One project update acknowledged. Awards await verification.
 - [x] Shivam · [live return visit](team/SHIVAM.md#dec-29--release-checks) in the original fictional room. One answer on Charpai 2 survived reload. Charpai 1 had zero questions.
 - [x] Local Motorola · touch movement of a bed and radio, room swap, 3D, persistence after reload, roof walk and expired invitation. See the same device record.
-- [ ] Shivam · confirm the Discord instructions and official closing time. Janvi’s separate participant check is still open.
+- [x] Shivam · [Official event window](https://www.sarvam.ai/year-end-hackathon/faq) ends at 00:00 IST on Dec 30.
+- [ ] Shivam · confirm the final form and submission instructions in Discord. Janvi’s separate participant check is still open.
 - [ ] All four · rehearse in a fresh home, report blockers and record individual decisions in [REVIEW.md](REVIEW.md). Confirm the release commit at noon.
 - [ ] Nandi · check concurrent approvals, access, recovery and release configuration. Repeat live login and reopen at 13:00.
-- [x] Anshika · prepared safe landing, dashboard and invite captures, tested return, expiry, language and empty states locally. The branch is awaiting her account.
+- [x] Shivam · #72 merged and deployed. The scene upload guard rejected malformed and 30-second audio in production. Judge instructions and language limits are current.
+- [x] Anshika · #73 merged and deployed. Verified the localized audio picker, empty Voices state and guided return on production. Safe captures prepared. Expired invitation checked locally on the Motorola.
 - [ ] Anshika · obtain first-time user and fluent speaker feedback, record her own review decision and share approved captures with Janvi.
 - [ ] Janvi · verify the phone results, collect evidence and record the walkthrough at 13:00. Deliver a playable video and limitations by 15:00.
 - [ ] Shivam · verify all links signed out. Submit through the official final route with authorization by 16:00 if open. Record the receipt privately.
 - [ ] Shivam and Janvi · by 20:00 confirm entry and demo access, then check Shipped status and awards separately. Resolve any issues before 23:59 tonight.
 
-**Documentation follow-up, held** · “Which charpai did Dadi mean? Today we’re reopening a Kissa courtyard to see whether we can answer yesterday’s question and find the reply on the right bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+**Held X draft for #71–73 and documentation** · “Two charpais, one question. We reopened yesterday’s courtyard in Kissa and found the reply on Charpai 2. The first bed was still clear. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 
 Keep the draft unsent. No sixth post, duplicate claim or repeat project update for these notes. Recheck only after new evidence and authorization.

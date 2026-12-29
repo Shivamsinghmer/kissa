@@ -144,14 +144,13 @@ Kissa is a private, shared 3D space where families rebuild places they remember 
 
 | When the family… | What Kissa does | Status |
 |---|---|---|
-| Describes the courtyard | Saaras turns a recorded or uploaded clip into editable text. Sarvam 105B suggests objects. The app validates and previews them. | Live API checks passed. Scene microphone controls tested with synthetic audio. |
-| Reads Dadi’s words | Sarvam Translate produces Hindi or English captions. | On-demand translation works. The studio supports 22 scheduled languages and English, with a separate caption choice. Shared preferences are planned. |
-| Adds familiar objects | The 3D renderer displays a floor, three walls, neem, charpais and radio. | The separate local room plan supports openings, floor resizing, dragging and rotation. |
-| Builds a house | The family arranges two storeys of separate furnished rooms. | Working in the local village and city walk with stairs, per-floor maps, preview, undo and browser storage. |
-| Changes their mind | People can discard, confirm or undo. | Working locally. The studio asks which bed to move. Shared review and markers are planned. |
-| Comes back later | The browser can restore accepted layouts and undo history in demo mode. | Local only. Cloud persistence, invitations, remembered guests and simultaneous editing are planned. |
-| Keeps a story or asks a question | An object becomes a place for consented recordings, notes, translated captions and replies. | Planned. Uploading a clip for transcription does not save a story. |
-| Wants spoken guidance | Bulbul could read questions aloud. Transliteration could show Hindi in Roman letters. | Proposed. The family uses its own call app. Kissa does not place calls. |
+| Describes the courtyard | Type locally or review an editable transcript. Kissa previews proposed changes before saving. | The studio validates an uploaded clip before transcription. [See audio limits](ARCHITECTURE.md#studio-audio). |
+| Reads Dadi’s words | Request captions and keep the original available. | 23 interface choices. Fluent review is still needed for translated copy. |
+| Builds a home | Choose village or city, arrange furnished rooms, add sections and explore the roof. | [Floor plan and 3D](GUIDED-HOMES.md) share the saved arrangement. |
+| Changes their mind | Review a proposal, discard it or keep it. Undo a saved layout change. | Shared homes save revisions. The simultaneous approval check is still open. |
+| Comes back later | Reopen a private place through My places and select the second charpai. | The [saved return](TESTING.md#day-5-release-evidence) preserved one reply on bed 2 and none on bed 1. The public practice room stays in the browser. |
+| Keeps a story | Family members can save written stories, questions and replies. A recording requires separate consent. | [Two phones](tests/usability/2026-12-28-family-session.md) confirmed that withdrawing audio left the written story available. |
+| Wants spoken guidance | Narration uses a configured Sarvam voice in 11 languages. Other choices depend on device support. | Text remains available. The family uses its own calling app. |
 
 **Try the current demo.** Follow the [setup guide](README.md). Start blank, then try “Ek bada aangan tha”, “तीन दीवारें”, “Neem + two charpais” and “Radio”. Preview and keep each change. Undo the radio. Ask a teammate where they remember it being.
 

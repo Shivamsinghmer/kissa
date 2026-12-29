@@ -2,6 +2,10 @@
 
 ## Connected family home · review pending
 
+[Candidate d6c2e4b](TESTING.md#day-5-release-evidence) passed CI and production checks. No new review decision has been reported. On a fresh home, follow [the rehearsal](DAY-5.md#two-distinct-runs). For each row below, record the reviewer, date, tested commit, decision and any blocker with retest evidence. Preserve prior decisions and distinguish practice from connected use.
+
+For #72 and #73, check the localized notice **before** choosing a studio file, correct the transcript, and compare this action with separately consenting to share a family recording. Check original text on caption failure, the one-minute playback warning and the second-bed reply after reload.
+
 Review the [Dec 28 release checks](TESTING.md#day-4-release-evidence) and [two-phone session](tests/usability/2026-12-28-family-session.md). The voice test covers a required written story and explicit consent. The storage checks cover expiry and removal separately. Each reviewer still needs to record their decision and the commit reviewed.
 
 - Check the [revision and object identity contract](ARCHITECTURE.md#family-home-revision-contract) against a pre-existing room. A floor with no house must remain readable. Confirm that no older client in use will reject a new house plan before enabling writes.
