@@ -22,6 +22,7 @@ type Decision = Omit<Proposal, "targets"> & {
     requestId: string;
     sent?: boolean;
   })[];
+  memberId?: string;
   revision: number;
 };
 
@@ -46,7 +47,7 @@ export function FamilyHelper({
   previewRemoval: (edit: RoomRemoval) => void;
   visit: (section: number, upper: boolean, id?: string) => void;
 }) {
-  const { api } = useApp();
+  const { api, user } = useApp();
   const {
     ask,
     answer,
@@ -67,7 +68,10 @@ export function FamilyHelper({
   const [expanded, expand] = useState(false);
   const [needsVoice, needVoice] = useState(false);
   const prompt = useRef<HTMLTextAreaElement>(null);
-  const [revisionStory, setRevisionStory] = useState<string>();
+  const [revisionStory, setRevisionStory] = useState<{
+    request: string;
+    text: string;
+  }>();
   const [replace, setReplace] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
   const [decision, review] = useState<Decision>();
@@ -142,7 +146,12 @@ export function FamilyHelper({
       review({
         ...suggestion,
         revision: room.revision,
-        story: revisionStory ?? suggestion.story,
+        memberId: user?.id,
+        story:
+          revisionStory &&
+          (revisionStory.request === original || !suggestion.story.trim())
+            ? revisionStory.text
+            : suggestion.story,
         targets: suggestion.targets.map(({ index, targetId, label }) => ({
           index,
           targetId,
@@ -177,6 +186,8 @@ export function FamilyHelper({
   async function approve() {
     if (
       !decision ||
+      !user ||
+      user.id !== decision.memberId ||
       inFlight.current ||
       locked ||
       room.revision !== decision.revision
@@ -213,6 +224,7 @@ export function FamilyHelper({
         };
         review(pending);
         for (const [index, target] of targets.entries()) {
+          if (!alive.current || user.id !== decision.memberId) return;
           if (target.sent) continue;
           const client = local
             ? practiceMemories(roomId, target.targetId, api.client)
@@ -221,6 +233,7 @@ export function FamilyHelper({
           const receipt = await client.addStory(roomId, target.targetId, {
             text: story.trim(),
             requestId: target.requestId,
+            ...(!local && { expectedMemberId: decision.memberId }),
             language: lang,
           });
           if (receipt.objectId !== target.targetId || receipt.roomId !== roomId)
@@ -568,7 +581,10 @@ export function FamilyHelper({
                   disabled={saving || !!failed || speaking}
                   onChange={(e) => {
                     warn("");
-                    setRevisionStory(e.target.value);
+                    setRevisionStory({
+                      request: answer.trim(),
+                      text: e.target.value,
+                    });
                     review({ ...decision, story: e.target.value });
                   }}
                 />
@@ -594,7 +610,7 @@ export function FamilyHelper({
                           return;
                         }
                         warn("");
-                        setRevisionStory(text);
+                        setRevisionStory({ request: answer.trim(), text });
                         review({ ...decision, story: text });
                       }}
                     />

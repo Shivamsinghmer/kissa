@@ -607,6 +607,8 @@ export async function suggestPrompt(
     )
   )
     return;
+  const mentioned = command.match(new RegExp(floorPhrase.source, "gi")) ?? [];
+  if (new Set(mentioned.map(location)).size > 1) return;
   const courtyard = /\b(?:courtyard|a+nga+n)\b|आ[ँं]?गन/i.test(command);
   const info = details(command, locale);
   const items = info?.d.households ?? [];

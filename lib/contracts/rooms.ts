@@ -115,6 +115,8 @@ export type Memories = {
 };
 
 export type StoryDraft = {
+  /** Local session guard for multi-object approvals. Never sent to the server. */
+  expectedMemberId?: string;
   requestId?: string;
   text: string;
   language: Language;

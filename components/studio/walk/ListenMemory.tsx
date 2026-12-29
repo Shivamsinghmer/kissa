@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  type RefObject,
+  useImperativeHandle,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Square, Volume2 } from "lucide-react";
 import { useStoryLanguage } from "../StoryLanguage";
 import { roomText } from "../roomText";
@@ -12,7 +18,15 @@ export type ReadMemory = (walkId: string) => Promise<{
 
 // Mounted for exactly one walk target. A late response cannot start audio
 // after the member walks away, changes floors or opens another object.
-export function ListenMemory({ id, read }: { id: string; read: ReadMemory }) {
+export function ListenMemory({
+  id,
+  read,
+  stop,
+}: {
+  id: string;
+  read: ReadMemory;
+  stop?: RefObject<(() => void) | null>;
+}) {
   const { ui: locale } = useStoryLanguage();
   const t = (en: string, hi: string) => roomText(locale, en, hi);
   const [state, set] = useState<
@@ -21,6 +35,9 @@ export function ListenMemory({ id, read }: { id: string; read: ReadMemory }) {
   const [caption, show] = useState("");
   const current = useRef<AbortController | null>(null);
   useEffect(() => () => current.current?.abort(), []);
+  useImperativeHandle(stop, () => () => {
+    if (current.current) void toggle();
+  });
   const busy = state === "waiting" || state === "playing";
   async function toggle() {
     if (current.current) {

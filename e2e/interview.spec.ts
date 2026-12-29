@@ -248,6 +248,7 @@ test("Mithu reviews a courtyard memory, accepts spoken corrections and saves onc
   await expect(dialog).toHaveCount(0);
   await input.press("Enter");
   await expect(dialog.getByText("Cricket bat", { exact: true })).toBeVisible();
+  await dialog.getByRole("textbox").fill("Earlier edit");
   await press("Edit request");
   await page.setViewportSize({ width: 390, height: 844 });
   const request =

@@ -127,7 +127,7 @@ function Editor({
   mode: Mode;
   state: ReturnType<typeof useRoom>;
 }) {
-  const { lang: ui, setLang, api, dir, t: shell } = useApp();
+  const { lang: ui, setLang, api, dir, user, t: shell } = useApp();
   const hi = ui === "hi";
   const t = (en: string, hindi: string) => roomText(ui, en, hindi);
   const guided = roomId !== FIXTURE_ROOM_ID;
@@ -576,7 +576,7 @@ function Editor({
               .filter(item => item.roomId === roomId && item.objectId === target.id)
               .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
             if (!story) return null;
-            const recording = story.audioRef && memories.audio?.consent && client.getPlaybackUrl
+            const recording = story.audioRef && client.getPlaybackUrl
               ? await client.getPlaybackUrl(roomId, story.id) : undefined;
             return { text: story.text, language: story.language, url: recording?.url };
           }}
@@ -1234,7 +1234,7 @@ function Editor({
             )}
           </aside>
           {guided && editable && supportsHouse && supportsMarkers && room.objects.some(o=>o.asset==="floor")
-            && !openMemoryTarget && <FamilyHelper room={room} roomId={roomId} local={local}
+            && !openMemoryTarget && <FamilyHelper key={user?.id} room={room} roomId={roomId} local={local}
                   setting={baseHome?.setting??"village"} activeLevel={extraFloor || (upstairs ? 2 : 1)} locked={locked} commit={commit} previewRemoval={preview}
                 visit={(next,upper,key)=>{
                   setPage(next);showUpper(upper);selectRoof(false);toggle(false);setManual(false);select(null);

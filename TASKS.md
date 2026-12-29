@@ -2,6 +2,8 @@
 
 ### Dec 29 · Mithu branch outreach queue
 
+- [ ] Review fixes draft. “Changed your mind about a memory? Mithu now uses your corrected story and checks the account before saving. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#mithu-prompt-bar). X unsent. Both Sarvam forms held.
+
 - [ ] Walk draft held. “Walk up to a cricket bat in Kissa. Press E to interact or listen to the family story saved there. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#mithu-prompt-bar). X unsent. Sarvam social claim and project update both held.
 
 - [ ] Prompt bar draft held. “Every evening we played cricket and gilli danda in the courtyard. Tell Mithu once, check both objects and save the story on each. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Local evidence](team/SHIVAM.md#mithu-prompt-bar). X unsent. Sarvam social claim and project update both on hold. No new points claimed.

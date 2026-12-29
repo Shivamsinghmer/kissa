@@ -70,9 +70,10 @@ const ERROR_CODES: readonly ErrorCode[] = [
   "invalid",
 ];
 
-export async function accessToken() {
+export async function accessToken(expectedMemberId?: string) {
   const client = await supabase();
   const { data } = await client.auth.getSession();
+  if (expectedMemberId && data.session?.user.id !== expectedMemberId) throw new KissaError("unauthenticated", "Session changed.");
   const token = data.session?.access_token;
   if (!token) throw new KissaError("unauthenticated", "Sign in to continue.");
   return token;
@@ -85,9 +86,9 @@ export async function accessToken() {
  */
 export async function routeCall<T>(
   path: string,
-  init: { method?: string; body?: unknown; signal?: AbortSignal } = {},
+  init: { method?: string; body?: unknown; signal?: AbortSignal; expectedMemberId?: string } = {},
 ): Promise<T> {
-  const token = await accessToken();
+  const token = await accessToken(init.expectedMemberId);
   const response = await fetch(path, {
     signal: init.signal,
     method: init.method ?? "GET",
@@ -318,6 +319,7 @@ export function createLiveClient(): KissaClient {
         "/api/rooms/" + encodeURIComponent(roomId) + "/memories/stories",
         {
           method: "POST",
+          expectedMemberId:draft.expectedMemberId,
           body: {
             objectId,
             text: draft.text,

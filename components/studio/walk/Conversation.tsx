@@ -192,7 +192,9 @@ export function Conversation({
       .catch(() => {});
     return () => ctrl.abort();
   }, [question, lang, target, live]);
+  const stopMemory=useRef<(()=>void)|null>(null);
   async function listen() {
+    stopMemory.current?.();
     const synth = window.speechSynthesis;
     if (!synth) {
       noVoice(true);
@@ -321,7 +323,7 @@ export function Conversation({
         {family && <button type="button" onClick={() => family(latest?.reply)}>
           {latest ? hi ? "जवाब को कहानी बनाएं" : "Review reply as a story" : hi ? "यादें पढ़ें" : "Open memories"}
         </button>}
-        {readMemory && !speaking && <ListenMemory id={item.id} read={readMemory}/>}
+        {readMemory && !speaking && <ListenMemory id={item.id} read={readMemory} stop={stopMemory}/>}
         </div>
         {latest && (
           <details>

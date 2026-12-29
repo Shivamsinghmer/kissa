@@ -19,6 +19,15 @@ test("courtyard memories preserve the narration and reuse existing objects acros
   const offline = async () => {
     throw new Error("unexpected model call");
   };
+  expect(
+    await suggestPrompt(
+      original,
+      "Add cricket to the ground floor courtyard and gilli danda to the upper floor",
+      "en",
+      1,
+      offline,
+    ),
+  ).toBeUndefined();
   const cricket = "In the courtyard we play cricket every time in the evening.";
   const first = await suggestPrompt(original, cricket, "en", 2, offline);
   expect(first?.story).toBe(cricket);
