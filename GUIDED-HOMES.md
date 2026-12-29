@@ -134,3 +134,11 @@ The bed keeps its story when its bedroom moves. Furniture stays inside its own r
 - Recent activity covers up to 24 memberships and 60 recent records per category. These are dashboard summaries. They do not limit how many rooms can be added to a home.
 - [Migration 12](supabase/README.md#larger-homes) replaces two functions. It is already applied on Kissa. It removes both the four-marker and 18-entry limits from shared layouts. A proposed layout must fit within 1 MiB. Existing homes need no conversion. Use the current client for expanded layouts.
 - See [architecture](ARCHITECTURE.md#family-home-revision-contract), [test instructions](TESTING.md#guided-family-homes) and the release PR for verification. Real pronunciation and a consenting first-time user's observations remain separate checks.
+
+## Describing objects in everyday language
+
+Open the bathroom in **Hear or share a memory**, close its panel and tell Mithu “यहाँ मग्गा रखो” or “Place the mugga here.” Mithu uses the room you just inspected. If several destinations are possible, choose the one you mean. You can also name it directly. “बाथरूम में बाल्टी और मग्गा रखो” proposes a bucket and a bathing mug together. Look at the proposal and approve or deny it. The two items have separate memory IDs.
+
+A story after “क्योंकि” stays in its original words. In the home interview, an answer like “बाल्टी और मग्गा” can refer back to the bathroom in a question when that bathroom is already on the plan.
+
+The local matcher recognizes the English and Hindi catalogue and selected regional names. Spellings and phrasing vary. Sarvam can interpret additional wording when text sharing is enabled. Review the proposed objects before saving. Dictation still sends audio to Sarvam.

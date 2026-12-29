@@ -228,3 +228,9 @@ A production build, 306 unit tests and 29 targeted Playwright cases passed local
 On the earlier #82 production build the Motorola confirmed both kitchen panels fit and the cricket story saved without reopening a dialog. Closing the soft keyboard changed the available height during approval. Retest with the new height lock, explicitly open the story and reload. Check the old sample links as signed out. Never put credentials or session details in test output.
 
 The local walkthrough also exposed a direction moving to the next room after a comma. The additional regression checks both “on the left, a kitchen” and “kitchen on the left, bathroom at the back” through the summary and floor board. All 20 interview unit tests passed.
+
+## Dec 29 · Household names and room context
+
+On `feat/mithu-local-object-names`, npm test passed 346 cases and npm run build passed. Playwright passed all 21 cases in interview, home-call, guided-home and room. A 390 × 844 simulated voice test chose a destination, denied the first suggestion, inspected the bathroom, dictated a Hindi mugga request, approved once and checked the model and original Hindi story after reload. The microphone and transcript were simulated.
+
+The parser tests cover all 49 English and Hindi catalogue pairs. A small draft vocabulary across 23 interface languages covers bathroom, here, bucket, bathing mug, lota and kite. The tests check mapping to IDs, not translation quality. Confirm remaining regional names and real transcription with fluent speakers. No live calls, new accounts, migrations or production deployment were used for this branch.

@@ -541,3 +541,22 @@
 @media (max-height: 360px) {
   .dialog .row { position: static; }
 }
+
+.destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-kissa-room] .destinations button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--green);
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--green);
+}
+[data-kissa-room] .destinations button:is(:focus-visible, :hover) {
+  color: var(--paper);
+  background: var(--green);
+}
