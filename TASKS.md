@@ -1,5 +1,13 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+### Dec 29 · Saved floors and mobile walking
+
+The draft and both pending checks below also cover the [PR #89](https://github.com/Shivamsinghmer/kissa/pull/89) review fixes for stairs, upstairs room labels and outdoor objects.
+
+- [ ] X draft held for approval. “In Kissa, tap an arrow to walk from the front door to a family memory. Take the stairs or jump straight to the rooftop clothesline. We tested a five-storey home, including a study and dining room. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Sarvam social claim unsent. Wait for approval and a public permalink, then check for an existing receipt before claiming once.
+- [ ] Sarvam project update unsent. Check the deployment and current receipts first. [Local evidence](TESTING.md#saved-floors-and-mobile-walking) covers the floor controls, room proposals and walkthrough. No new score claimed.
+
 ### Dec 29 · Responsive fixes
 
 - [ ] [Landing rehearsal](components/ui/REHEARSAL.md) draft. “Explore the same home from outside, on the floor plan and upstairs. Listen to one family story and switch the captions as it plays. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” X draft only. Hold social claim and project update.

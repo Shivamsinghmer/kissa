@@ -525,3 +525,43 @@
 @media (prefers-reduced-motion: no-preference) {
   .controls[open] { animation: enter var(--panel-open-dur) var(--panel-ease); }
 }
+
+.flights { display: flex; align-items: flex-end; flex-direction: column-reverse; gap: 6px; }
+.walk .floorPicker { width: auto; max-width: 100%; min-height: 44px; padding-inline: 16px; }
+@media (max-width: 800px), (max-height: 540px) {
+  .flights { flex-direction: row; width: max-content; max-width: calc(100vw - 24px); }
+  .walk .flights button { line-height: 1.2; padding: 6px 9px; }
+}
+@media (max-height: 540px) {
+  .walk[data-guided="true"] .travel { top: 68px; }
+  .walk .walkActions { flex-direction: row; width: max-content; }
+}
+
+.walk[data-guided="true"] .pad { display: none; }
+@media (max-width: 800px), (pointer: coarse) {
+  .walk[data-guided="true"] .pad {
+    display: grid;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(3, 48px);
+    gap: 5px;
+  }
+  .walk .pad button { width: 48px; height: 48px; touch-action: none; }
+  .walk .pad svg { width: 23px; height: 23px; pointer-events: none; }
+  .walk[data-guided="true"] .pad ~ .bottom {
+    left: auto;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: none;
+    max-width: calc(100% - 190px);
+  }
+  .walk[data-guided="true"] .bottom button { min-width: 0; padding: 8px 12px; font-size: 14px; overflow-wrap: anywhere; }
+}
+@media (max-width: 490px) {
+  .walk .nearby { bottom: calc(126px + env(safe-area-inset-bottom)); max-height: max(98px, calc(100dvh - 380px)); }
+  .walk .nearby ~ .bottom { display: none; }
+}
+@media (max-height: 540px) and (min-width: 491px) {
+  .walk .nearby { right: auto; left: 178px; width: min(210px, calc(100% - 370px)); }
+  .walk .nearby ~ .bottom { display: none; }
+}

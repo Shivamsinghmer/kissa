@@ -657,3 +657,6 @@
  .room[data-guided=true] {height:100dvh;grid-template-rows:auto minmax(0,1fr)}
  .room[data-guided=true] aside {min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:22px}
 }
+
+.room .roomList summary { cursor: pointer; padding-block: 12px; font-weight: 600; }
+.room .roomList button { flex: 1 1 145px; font-size: 15px; }

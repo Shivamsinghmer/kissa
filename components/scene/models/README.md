@@ -28,7 +28,7 @@ Describe a dining room, study, puja room, bathroom, toilet, storeroom or wash ar
 
 ![Mango tree with arching leaf clusters, a ridged trunk and ripening fruit](mango.jpg)
 
-Each extra room, tree, well or loose object gets a stable marker ID in a saved home. Repeated pieces can be added from the room editor. Each section has up to three wings on each of two floors. When a floor or courtyard runs out of space, the editor allocates another section. Use **Home section** to move between them and **Add a room** for another furnished space. The guided view and walk project marker IDs into that section. The manual floor editor shows the original marker anchors. Model names are matched in English or Hindi. See [migration 12](../../../supabase/README.md) for shared homes.
+Each extra room, tree, well or loose object gets a stable marker ID in a saved home. Repeated pieces can be added from the room editor. Each section has up to three wings on each of two floors. When a floor or courtyard runs out of space, the editor allocates another section. Storage groups stay internal. Use **Find a room** to reach additional rooms and **Add a room** for another furnished space. The guided view and walk project marker IDs into that section. The manual floor editor shows the original marker anchors. Model names are matched in English or Hindi. See [migration 12](../../../supabase/README.md) for shared homes.
 
 Regenerate all 17 GLBs in Blender 5.3 from the repository root with the first command. The remaining commands also regenerate the review images.
 

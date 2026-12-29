@@ -1,5 +1,6 @@
 import { useMemo, useEffect } from "react";
 import * as T from "three";
+import { stairPoint, outerZ } from "../../lib/placement/walkLevels";
 import {
   type Home,
   houseWalls,
@@ -19,7 +20,9 @@ const wood = "#753b25",
 type Kind = "cube" | "leaf" | "pole" | "roof";
 type Shape = [T.Matrix4, T.Color];
 // Static scenery is batched by geometry, including all trim and railings.
-function landscape(base: Home, map: boolean, upstairs: boolean) {
+function landscape(base: Home, map: boolean, storeys: Home[], current: number, hasRoof: boolean) {
+  const top = storeys.length - 1 + Number(hasRoof);
+  const tower = storeys.length>1;
   let home = base,
     elevation = 0;
   const groups: Record<Kind, Shape[]> = {
@@ -343,9 +346,22 @@ function landscape(base: Home, map: boolean, upstairs: boolean) {
   }
   if (home.upper) {
     // Keep the copper line above the flight and clear of the landing.
-    if (!map)
+    if (!map && !tower)
       for (const z of [3.64, 4.47])
         box("#292520", 3.4, 5.7, z, 16, 0.023, 0.023);
+    if(tower && !map){
+      // Terminate both street wires on insulated hooks outside the wall.
+      for (const z of [3.64,4.47]) {
+        pole("#624b37",-4.6,2.89,z,.055,5.78);
+        pole(trim,-4.6,5.68,z,.085,.19);
+      }
+      // Aligned floor plates and shaded returns support unoccupied upper wings.
+      for(const x of [-3.93,-1.14,1.14]){
+        box(trim,x,1.49,3.95,.25,2.98,.25);
+        box(brick,x,.24,3.95,.38,.48,.38);
+      }
+      box(trim,-.99,3.05,3.55,6.21,.25,1.18);
+    }
     // The flight starts on the lane and arrives at the gallery.
     for (let n = 0; n < 17; n++) {
       const x = 7.875 - n * 0.25,
@@ -366,16 +382,78 @@ function landscape(base: Home, map: boolean, upstairs: boolean) {
     );
     for (const x of [-3.8, 3.8]) box(teal, x, rise / 2, 0.74, 0.14, rise, 0.14);
   }
-  for (const high of base.upper ? [false, true] : [false]) {
-    if (map && high !== upstairs) continue;
-    elevation = high ? rise : 0;
-    home = high ? { ...base, ...base.upper } : base;
-    const cut = map && high === upstairs;
+  // Only build geometry within the camera's visible range on tall homes.
+  const first = Math.max(0,current-20);
+  const last = Math.min(top,current+20);
+  for (let i=first;i<=last;i++) {
+    if (map && i!==current) continue;
+    elevation = i * rise;
+    const high = i > 0;
+    if (!map && tower && i<top) {
+      // A screened stair tower on the east side leaves the verandah clear.
+      // The lane flight enters from the right. Higher flights turn at half height.
+      for(const x of [2.15,7.64]){
+        box(paint,x,1.6,5.81,.32,rise,.34);
+        box(trim,x,1.61,6,.12,rise,.055);
+        box(brick,x,.16,5.82,.4,.32,.42);
+      }
+      box(paint,4.9,.38,5.81,5.35,.76,.2);
+      box(trim,4.9,.8,5.82,5.5,.12,.31);
+      box(paint,4.9,3.01,5.81,5.6,.62,.24);
+      box(trim,4.9,3.14,5.86,5.9,.18,.56);
+      box(brick,4.9,3.26,5.87,5.92,.08,.59);
+      // Recessed terracotta jaali, with a deep reveal between the pilasters.
+      for(const x of [3.16,4.9,6.64]) {
+        box(wood,x,1.79,5.67,1.65,1.9,.08);
+        for(let row=0;row<9;row++){
+          box("#c47446",x,.91+row*.218,5.75,1.61,.075,.18);
+          for(let col=-3;col<=3;col++) {
+            box(row%2?"#af5736":"#ca6942",x+col*.221+(row%2 ? .045 : -.045),1.015+row*.218,5.75,.07,.155,.16);
+          }
+        }
+        box(trim,x,2.8,5.91,1.64,.09,.54);
+      }
+      for(const x of [4.03,5.77]) box(paint,x,1.78,5.8,.16,1.94,.27);
+      if(i>0){
+        box(paint,7.6,1.6,4.47,.2,rise,2.62);
+        box(paint,2.16,1.6,4.47,.2,rise,2.62);
+        box(paint,5.78,1.6,3.07,3.77,rise,.14);
+        box(trim,3,-.09,5.07,1.8,.18,1.4);
+        box(trim,6.9,rise/2-.09,4.46,1.21,.18,2.6);
+        for(const out of [false,true]){
+          const z=out?outerZ:3.8;
+          for(let j=0;j<10;j++){
+            const x=3.88+(j+.5)*.245, y=(out?20-j:j+1)*rise/20;
+            box("#b39270",x,y-.115,z,.247,.23,1.23);
+            box(trim,x,y,z,.263,.035,1.24);
+            box(teal,x,y+.43,4.43,.036,.86,.036);
+          }
+          box(wood,5.1,(out ? .75 : .25)*rise+.92,4.43,2.98,.07,.08,Math.atan((out?-1:1)*rise/4.9));
+        }
+      } else {
+        box(paint,2.16,1.65,4.47,.2,rise,2.6);
+        box(brick,4.9,.16,5.95,5.8,.32,.14);
+      }
+    }
+    if(!map && tower && i===top) {
+      box(paint,2.19,-1.66,4.94,.19,3.32,1.65);
+      box(trim,4.86,-.11,4.5,5.88,.22,2.95);
+      box(paint,4.86,.32,5.84,5.76,.64,.2);
+      box(trim,4.86,.67,5.84,5.9,.09,.31);
+    }
+    if(i===storeys.length) {
+      const x=stairPoint(i).x;
+      box(trim,x,-.1,3.6,1.64,.2,1.63);
+      box(teal,x,.46,4.39,1.6,.92,.09);
+      continue;
+    }
+    home = high ? storeys[i] : base;
+    const cut = map;
     if (high) {
       if (!map) {
         // Open ground-floor wings need columns under an occupied floor.
         for (const side of wings) {
-          if (base[side] !== "none" || home[side] === "none") continue;
+          if (storeys[i-1][side] !== "none" || !storeys.slice(i).some(level=>level[side]!=="none")) continue;
           const [x, z] = centers[side];
           for (const a of [-1, 1])
             for (const b of [-1, 1])
@@ -417,10 +495,60 @@ function landscape(base: Home, map: boolean, upstairs: boolean) {
       box(trim, 0, -0.095, 0.35, 8, 0.19, 2.3);
       box(trim, -0.39, -0.095, -1.9, 1.9, 0.19, 2.2);
       box(trim, 3, -0.095, 2.97, 1.8, 0.19, 2.94);
-      rail(-0.95, 1.47, 6.1);
-      rail(2.13, 2.96, 2.96, true);
-      rail(3, 4.4, 1.8);
-      rail(3.85, 2.33, 1.68, true);
+      if (tower && !map) {
+        // Continuous shaded balconies, framed windows and timber shutters.
+        box(trim,-.98,-.105,2.77,6.22,.21,2.61);
+        box(brick,-.98,-.19,4.06,6.27,.12,.15);
+        box(paint,-.98,1.57,2.15,6.06,3.14,.2);
+        box(paint,2.13,1.56,3.19,.19,3.13,2.1);
+        box(trim,3.03,-.09,2.95,2.04,.18,3.2);
+        box(paint,3.96,1.57,2.17,.18,3.15,2.2);
+        box(paint,-2.67,1.57,-.77,2.66,3.14,.17);
+        box(paint,2.28,1.57,-.77,3.44,3.14,.17);
+        box(paint,-3.98,1.58,2.64,.17,3.16,2.86);
+        box(paint,-1,3.13,2.1,6.39,.22,4.15);
+        box(trim,-1,3.22,4.14,6.45,.14,.3);
+        for(const x of [-3.93,-1.04,2.04]){
+          box(paint,x,1.58,3.94,.23,3.16,.23);
+          for(const y of [.15,2.92])box(trim,x,y,3.94,.34,.3,.34);
+          for(const sign of [-1,1])box(wood,x+sign*.23,2.84,3.93,.7,.09,.15,sign*.76);
+        }
+        for(const x of [-2.46,.46]) {
+          windowAt(x,1.55,2.27,1);
+          for(const sign of [-1,1]){
+            const sx=x+sign*.89;
+            box(teal,sx,1.55,2.305,.47,1.58,.095);
+            for(let j=-5;j<6;j++)box("#50796b",sx,1.55+j*.12,2.379,.37,.054,.05);
+          }
+          rail(x,4.04,2.78);
+          box(paint,x,.18,4.02,2.74,.36,.14);
+          box(trim,x,.37,4.02,2.78,.07,.18);
+          const pot=x+(i%2 ? .82 : -.82);
+          pole(brick,pot,.33,3.69,.19,.48);
+          pole("#d9895b",pot,.57,3.69,.226,.09);
+          for(let j=0;j<12;j++)shape("leaf",j%2?"#72983f":"#395e38",pot+Math.sin(j*2.4)*.23,.8+j*.034,3.7+Math.cos(j*2.4)*.19,.1,.27,.11,Math.sin(j)*.94);
+        }
+        // The open end is the real entrance from the stairs to the gallery.
+        box(paint,3.01,2.77,2.15,1.92,.79,.2);
+        box(wood,3.01,2.34,2.15,1.96,.11,.26);
+        if(i===storeys.length-1){
+          box(paint,0,3.58,3.97,8,.6,.16);
+          box(trim,0,3.91,3.98,8.22,.09,.29);
+          for (const x of [-3.92,-1,2.05,3.91]){
+            box(paint,x,3.65,3.99,.26,.76,.26);
+            box(trim,x,4.05,3.99,.38,.095,.38);
+          }
+          for(let j=-7;j<=7;j++){
+            box(brick,j*.49,3.61,4.065,.24,.24,.032,Math.PI/4);
+            box(trim,j*.49,3.61,4.085,.125,.125,.024,Math.PI/4);
+          }
+        }
+      } else {
+        rail(-0.95, 1.47, 6.1);
+        rail(2.13, 2.96, 2.96, true);
+        rail(3, 4.4, 1.8);
+        rail(3.85, 2.33, 1.68, true);
+      }
       rail(-2.67, -0.77, 2.66);
       rail(2.28, -0.77, 3.44);
       rail(-1.31, -1.9, 2.2, true);
@@ -452,6 +580,15 @@ function landscape(base: Home, map: boolean, upstairs: boolean) {
       box(brick, x, h, z, w + 0.1, 0.14, d + 0.1);
     }
     for (const side of [-1, 1]) {
+      if(tower && !map && home[side<0?"left":"right"]==="none" &&
+        storeys.some(h=>h[side<0?"left":"right"]!=="none")){
+        const x=side*6;
+        box(paint,x,1.57,2.45,4,3.15,.2);
+        box(paint,side*7.98,1.57,-.2,.22,3.15,5.5);
+        box(trim,x,3.13,0,4.25,.18,6.32);
+        box(brick,x,3.25,0,4.4,.1,6.41);
+        windowAt(x,1.54,2.57,1);
+      }
       if (high && !map && home[side < 0 ? "left" : "right"] !== "none")
         windowAt(side * 6, 1.54, 3.09, 1);
       if (!high && !map) {
@@ -692,29 +829,33 @@ function Sign({
 export function District({
   home,
   roomName,
+  storeys, current, hasRoof,
   upstairs,
   map,
   hi,
 }: {
   home: Home;
   roomName?:(side: (typeof wings)[number])=>string;
+  storeys: Home[];
+  current: number;
+  hasRoof: boolean;
   upstairs: boolean;
   map: boolean;
   hi: boolean;
 }) {
   const layout = useMemo(
-    () => landscape(home, map, upstairs),
-    [home, map, upstairs],
+    () => landscape(home, map, storeys, current, hasRoof),
+    [home, map, storeys, current, hasRoof],
   );
   return (
     <>
       {!map && (
-        <mesh>
+        <mesh position-y={current*rise}>
           <sphereGeometry args={[90, 32, 16]} />
           <shaderMaterial
             side={T.BackSide}
             depthWrite={false}
-            vertexShader="varying vec3 ray;void main(){ray=position-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}"
+            vertexShader="varying vec3 ray;void main(){ray=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}"
             fragmentShader={
               "varying vec3 ray; void main(){vec3 v=normalize(ray);vec3 sky=mix(vec3(.98,.82,.63),vec3(.21,.6,.89),smoothstep(-.04,.52,v.y));float sun=pow(max(0.,dot(v,normalize(vec3(-1.,.52,.13)))),36.);gl_FragColor=vec4(sky+sun*vec3(.62,.41,.2),1.);\n#include <colorspace_fragment>\n}"
             }
@@ -727,7 +868,7 @@ export function District({
       {!map && (
         <>
           <Sign label={hi ? "अपना घर" : "Apna Ghar"} pos={[0, 2.84, 3.14]} />
-          <group position-y={upstairs ? rise : 0}>
+          <group position-y={current*rise}>
             {wings.map((side) =>
               (upstairs && home.upper ? home.upper : home)[side] ===
               "none" ? null : (

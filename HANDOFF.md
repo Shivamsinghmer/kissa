@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 29 · Day 5
 
+## Dec 29 · Saved home walkthrough
+
+Local branch `fix/walk-saved-storeys` reads the same saved levels in the editor and walkthrough. The room finder keeps older room and memory IDs accessible. No schema changes or removal of saved rooms. The exterior now uses a screened side staircase with balconies and shutters. [Local checks](TESTING.md#saved-floors-and-mobile-walking) cover the roof, room models, directional controls and Mithu's rear-wing suggestion. Physical phone and deployment verification remain open. Outreach is queued in TASKS.md.
+
 ## Dec 29 · Landing and room follow-up
 
 On `feat/landing-family-story`, the hero stays as shipped. The [landing rehearsal](components/ui/REHEARSAL.md) covers the six sections below it. Mithu keeps one review open during a write. After success, the editor stays visible with **Change saved**. Choose **Open memories** to read the first saved story. Kitchen titles now wrap without shifting the sheet. See the [regression path](TESTING.md#responsive-room-and-landing-checks). The test results below predate this change. Check the pull request for production verification.

@@ -18,13 +18,14 @@ import { useStoryLanguage } from "../StoryLanguage";
 import { interiors } from "../../../lib/placement/interiors";
 import { RoomAction } from "../../scene/RoomAction";
 import { Artifact } from "../../scene/Artifact";
-import { WalkCamera, type Journey } from "../../scene/WalkCamera";
+import { WalkCamera, type Controls, type Journey } from "../../scene/WalkCamera";
 import { District } from "../../scene/District";
 import { Model } from "../../../app/world";
 import { markerCaptions, type DemoItem } from "../../../lib/placement/markers";
 import { HomeFeature } from "../../scene/HomeFeature";
-import { levelKey, origin } from "../../../lib/placement/arrangement";
-import { featureName, placeFeatures } from "../../../lib/placement/homeFeatures";
+import { walkLevels, stairPoint, floorRooms } from "../../../lib/placement/walkLevels";
+import { origin } from "../../../lib/placement/arrangement";
+import { featureName } from "../../../lib/placement/homeFeatures";
 import { MemoryMarker } from "../../scene/MemoryMarker";
 import { PassageFloor } from "../../scene/PassageFloor";
 import { entranceHall, isPassage, passageIn } from "../../../lib/placement/passage";
@@ -33,8 +34,7 @@ import {
   centers,
   upperItems,
   rise,
-  foot,
-  landing,
+
   wings,
   furnished,
   rooms,
@@ -70,7 +70,8 @@ export default function Walk({
   initialDraft,
   guided = false,
   onRoof = false,
-  section = 0,
+  section: initialSection = 0,
+  startUpper = false,
   family,
   readMemory,
   readOnly,
@@ -86,6 +87,7 @@ export default function Walk({
   guided?: boolean;
   onRoof?: boolean;
   section?: number;
+  startUpper?: boolean;
   family?: (id: string, reply?: string) => void;
   readMemory?: ReadMemory;
   readOnly?: boolean;
@@ -110,33 +112,70 @@ export default function Walk({
   const [stopIndex, setStopIndex] = useState(0);
   const [draft, preview] = useState<Home | null>(initialDraft),
     [map, showMap] = useState(false);
-  const plan = draft ?? home,
-    overhead = map || !!draft;
-  const [floor, setFloor] = useState(false);
+  const building = useMemo(()=>walkLevels(scene, draft ?? home, guided),[scene,draft,home,guided]);
+  const startingPage = building.pages.find(p=>p.section===initialSection) ?? building.pages[0];
+  const [floor, setFloor] = useState(onRoof && building.roof ? building.height :
+    startingPage.number ? startingPage.number - 1 : startUpper ? 1 : 0);
+  const [fromStairs,setFromStairs]=useState(false);
+  const [pageId,setPageId] = useState(initialSection);
   const [editFloor, setEditFloor] = useState(!!initialDraft?.upper);
-  const upstairs = !!plan.upper && (draft ? editFloor : floor);
-  const base = scene.find(o=>o.asset==="floor");
-  const arrangement = base?.asset==="floor" ? base.arrangement : undefined;
-  const lower=arrangement?.[levelKey(section,false)], higher=arrangement?.[levelKey(section,true)];
-  const features=useMemo(()=>placeFeatures(plan,guided ? scene.filter(o=>o.asset==="marker") : [],lower,higher),[plan,scene,guided,lower,higher]);
+  const overhead = map || !!draft;
+  const index = draft ? Number(editFloor && !!draft.upper) : floor;
+  const roof = !draft && index===building.height ? building.roof : undefined;
+  const groups = building.levels.find(l=>l.number===index+1)?.pages ?? [];
+  const page = (roof ? building.roofPage : groups.find(p=>p.section===pageId)) ?? groups[0] ?? building.vacant;
+  const {plan,section,features,lower,higher} = page;
+  const upstairs = index===1 && !roof;
+  const high = index>0;
   const level=upstairs && features.display.upper ? features.display.upper : features.display;
   const floorFeatures=features.onLevel(upstairs);
-  const passage = guided ? passageIn(scene) : undefined;
-  const ground = useMemo(
-    () => [...furnished(features.display, features.project(scene.filter(item=>!guided || item.asset!=="marker" || !isPassage(item.label)),false),lower), ...vendors],
-    [scene,features,lower,guided],
-  );
+  const passage = !high && guided ? passageIn(page.markers) : undefined;
+  const ground = useMemo(() => {
+    const local = scene.filter(o=>!guided || o.asset==="floor" ||
+      (o.asset==="marker" ? (o.section??0)===section && !isPassage(o.label) : !section));
+    const projected = features.project(local,false).map(o=>
+      building.height>1 && features.placed.get(o.id)?.kind==="well" ? {...o,z:7.6} : o);
+    return high ? projected.filter(o=>o.asset!=="floor") :
+      [...furnished(features.display,projected,lower),...vendors];
+  },[scene,features,lower,guided,section,high,building.height]);
   const upper = useMemo(() => [...upperItems(features.display,higher), ...features.project([],true)], [features,higher]);
-  const roof = onRoof && features.roof;
-  const items = roof ? [roof.item] : upstairs ? upper : ground;
-  const visible = roof || overhead ? items : [...ground, ...upper];
+  const items = useMemo(()=>roof ? [roof.item] : upstairs ? upper : ground,[roof,upstairs,upper,ground]);
+  const visible = items;
+  const storeys = useMemo(()=>{
+    const blank = {left:"none",right:"none",back:"none"} as const;
+    const plans: Home[] = Array.from({length:building.height},()=>({...home,...blank}));
+    for (const {number,pages} of building.levels) {
+      const p = pages.find(p=>p.section===page.section) ?? pages[0];
+      const shell = p.features.shell;
+      plans[number-1] = number===2 ? {...shell,...shell.upper} : shell;
+    }
+    return plans;
+  },[building,home,page]);
+  const top = building.height - 1 + Number(!!building.roof);
+  const shell = useMemo(()=>({
+    ...storeys[0], upper: top ? storeys[Math.max(1,index)] ?? {left:"none",right:"none",back:"none"} : undefined,
+  } as Home),[storeys,index,top]);
+  function floorLabel(i:number) {
+    if (i===building.height && building.roof) return t("Rooftop","छत");
+    return i===0 ? t("Ground floor","भूतल") : i===1 ? t("Upper floor","ऊपरी मंज़िल") : t("Floor ","मंज़िल ")+(i+1);
+  }
   const props = useMemo(() => items.filter(landmark), [items]);
   const [active, open] = useState<Encounter>(),
     [near, setNear] = useState<Encounter>();
   const captions = guided ? markerCaptions(visible, active?.id ?? near?.id) : null;
   const [journey, go] = useState<Journey | null>(null);
   const [turns, remember] = useState<Record<string, Turn[]>>({});
-  const keys = useRef({ keys: new Set<string>(), drag: false });
+  const keys = useRef<Controls>({ keys: new Set<string>(), drag: false });
+  function move(key:string,pointer:number|null) {
+    if(journey) stop();
+    keys.current.step={key,pointer,remaining:.19};
+  }
+  function releaseStep(pointer:number,cancel=false) {
+    const step=keys.current.step;
+    if(step?.pointer!==pointer) return;
+    if(cancel) keys.current.step=undefined;
+    else step.pointer=null;
+  }
   const [seen, visit] = useState<string[]>([]);
   const [start, reset] = useState(0);
   const [lightweight, simplify] = useState(false);
@@ -175,6 +214,7 @@ export default function Walk({
       setSwitched((values) => ({ ...values, [active.id]: false }));
     }
     keys.current.keys.clear();
+    keys.current.step=undefined;
     go(null);
     open(undefined);
   }
@@ -183,11 +223,21 @@ export default function Walk({
     showMap(false);
     go({ to, object, room });
   }
-  function stairs() {
-    if (roof || !home.upper || draft || active || journey) return;
+  function jump(next:number, group=0, climbed=false) {
+    setFromStairs(climbed);
+    stop();
+    directory.current?.close();
+    setNear(undefined);
+    setStopIndex(0);
+    showMap(false);
+    setPageId(group);
+    setFloor(next);
+  }
+  function stairs(next:number) {
+    if (draft || active || journey || next<0 || next>top) return;
     stop();
     showMap(false);
-    go({ to: upstairs ? landing : foot, stairs: true });
+    go({to: roof ? {x:0,z:2.4} : stairPoint(floor), stairs:next});
   }
   function arrive(o?: Encounter) {
     go(null);
@@ -198,7 +248,8 @@ export default function Walk({
     stop();
     showMap(false);
     setNear(undefined);
-    setFloor(false);
+    setFromStairs(false);
+    setFloor(0);
     reset((n) => n + 1);
   }
   useEffect(() => {
@@ -244,7 +295,7 @@ export default function Walk({
       }
     }
     const up = (e: KeyboardEvent) => current.keys.delete(e.key.toLowerCase());
-    const release = () => current.keys.clear();
+    const release = () => { current.keys.clear(); current.step=undefined; };
     window.addEventListener("keydown", keydown);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", release);
@@ -254,10 +305,10 @@ export default function Walk({
       window.removeEventListener("blur", release);
     };
   });
-  const destinations: Record<string, Spot> = roof ? { [hi ? "छत" : "Rooftop"]: {x:0,z:2.15} } : upstairs
+  const destinations: Record<string, Spot> = roof ? { [hi ? "छत" : "Rooftop"]: {x:0,z:2.15} } : high
     ? {
-        [hi ? "छत" : (copy?.terrace ?? "Gallery")]: { x: 0, z: 0.43 },
-        [hi ? "सीढ़ियाँ" : (copy?.stairs ?? "Stairs")]: landing,
+        [hi ? "बरामदा" : (copy?.terrace ?? "Gallery")]: { x: 0, z: 0.43 },
+        [hi ? "सीढ़ियाँ" : (copy?.stairs ?? "Stairs")]: stairPoint(index),
       }
     : {
         [hi ? "आँगन" : (copy?.courtyard ?? "Courtyard")]: { x: 0, z: 1.28 },
@@ -298,15 +349,15 @@ export default function Walk({
         >
           {!lightweight && <CheckFrameRate simplify={() => simplify(true)} />}
           <color attach="background" args={["#b8dfed"]} />
-          {!overhead && <fog attach="fog" args={["#f9dfbf", 11, 54]} />}
+          {!overhead && <fog attach="fog" args={["#f9dfbf", top>1 ? 23 : 11, 65]} />}
           <hemisphereLight
-            intensity={1.84}
+            intensity={1.47}
             color="#f6fbff"
             groundColor="#eec097"
           />
           <directionalLight
             castShadow={!lightweight}
-            position={[-9, 16, 7]}
+            position={[-10, 19 + index * rise, 10]}
             color="#ffebc4"
             intensity={2.72}
             shadow-normalBias={0.023}
@@ -317,11 +368,15 @@ export default function Walk({
             shadow-camera-bottom={-16}
             shadow-mapSize={[1536, 1536]}
           />
-          {!roof && <District upstairs={upstairs} home={features.shell} roomName={roomName} map={overhead} hi={hi} />}
+          {(!roof || !overhead) && <District upstairs={high} home={shell} storeys={storeys} current={index}
+            hasRoof={!!building.roof} roomName={roomName} map={overhead} hi={hi} />}
+          {building.roof && !roof && !overhead && <group position-y={building.height * rise}>
+            <HomeFeature kind={building.roof.kind} active={false}/>
+          </group>}
           {passage && !roof && !upstairs && <PassageFloor passage={passage}/>}
           <mesh
             rotation-x={-Math.PI / 2}
-            position-y={0.016 + (upstairs ? rise : 0)}
+            position-y={0.016 + index * rise}
             onClick={(event) => {
               if (!keys.current.drag && !draft && !active)
                 walk({ x: event.point.x, z: event.point.z });
@@ -330,39 +385,34 @@ export default function Walk({
             <planeGeometry args={[60, 30]} />
             <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
-          {!roof && plan.upper && !overhead && (
-            <mesh
-              position={[5.85, rise / 2, 3.8]}
-              rotation-z={-Math.atan(rise / 4.25)}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!keys.current.drag) stairs();
-              }}
-            >
-              <boxGeometry args={[5.45, 0.32, 1.24]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            </mesh>
-          )}
+          {!overhead && [index-1,index].filter(i=>i>=0 && i<top).map(i=>{
+            const a=stairPoint(i), b=i ? {x:6.33,z:3.8} : stairPoint(i+1);
+            return <mesh key={i} position={[(a.x+b.x)/2,(i+(i ? .25 : .5))*rise,3.8]}
+              rotation-z={Math.atan((i ? .5 : 1)*rise/(b.x-a.x))}
+              onClick={e=>{e.stopPropagation(); if(!keys.current.drag) stairs(i===index?i+1:i)}}>
+              <boxGeometry args={[Math.hypot(b.x-a.x,(i ? .5 : 1)*rise),.31,1.24]}/>
+              <meshBasicMaterial transparent opacity={0} depthWrite={false}/>
+            </mesh>;
+          })}
           {visible
             .filter((o) => o.asset === "floor" || landmark(o))
             .map((o) => {
               const feature=features.placed.get(o.id);
-              const onUpper=feature?.upper ?? o.id.startsWith("upper-");
               const acting =
                 "interior" in o ? !!switched[o.id] : o.id === active?.id;
               return (
                 <group
                   key={o.id}
-                  position={[o.x, onUpper ? rise : 0, o.z]}
+                  position={[o.x, index * rise, o.z]}
                   rotation-y={o.rotation}
                   onClick={(event) => {
-                    if (!landmark(o) || onUpper !== upstairs)
+                    if (!landmark(o))
                       return;
                     event.stopPropagation();
                     if (!keys.current.drag && !draft && !active) walk(o, o);
                   }}
                 >
-                  {feature ? <HomeFeature layout={onUpper?higher:lower} side={feature.side} kind={feature.kind} active={acting}/> : o.asset === "marker" ? (
+                  {feature ? <HomeFeature layout={upstairs?higher:lower} side={feature.side} kind={feature.kind} active={acting}/> : o.asset === "marker" ? (
                     <MemoryMarker label={o.label} caption={captions ? captions.get(o.id) ?? null : o.label} />
                   ) : "name" in o ? (
                     <Neighbor
@@ -432,7 +482,6 @@ export default function Walk({
                   )}
                   {!active &&
                     !draft &&
-                    upstairs === onUpper &&
                     landmark(o) && (
                       <mesh
                         position={[
@@ -451,17 +500,16 @@ export default function Walk({
               );
             })}
           <WalkCamera
-            key={start}
+            key={start+":"+index+":"+section}
             onRoof={!!roof}
-            upstairs={upstairs}
-            changeFloor={() => {
-              stop();
-              setNear(undefined);
-              setFloor(!upstairs);
-            }}
+            floor={index}
+            height={top}
+            screenedStairs={storeys.length>1}
+            fromStairs={fromStairs}
+            changeFloor={next=>jump(next,0,true)}
             items={props}
             controls={keys}
-            home={features.shell}
+            home={shell}
             overhead={overhead}
             active={active}
             near={setNear}
@@ -496,7 +544,7 @@ export default function Walk({
             <Map />
             {hi ? "नक्शा" : (copy?.map ?? "Map")}
           </button>
-          {!readOnly && <button
+          {!readOnly && section===0 && !roof && <button
             className={ui.green}
             onClick={() => {
               stop();
@@ -566,17 +614,19 @@ export default function Walk({
       ) : (
         <>
           <div className={ui.travel}>
-            {!roof && plan.upper && !journey && (
-              <button className={ui.green} onClick={stairs}>
-                {upstairs
-                  ? hi
-                    ? "नीचे जाएँ"
-                    : (copy?.down ?? "Go downstairs")
-                  : hi
-                    ? "ऊपर जाएँ"
-                    : (copy?.up ?? "Go upstairs")}
-              </button>
-            )}
+            {!journey && top>0 && <div className={ui.flights}>
+              {index>0 && <button className={ui.green} onClick={()=>stairs(index-1)}>
+                <ArrowDown/>{hi ? "नीचे जाएँ" : (copy?.down ?? "Go downstairs")}
+              </button>}
+              {index<top && <button className={ui.green} onClick={()=>stairs(index+1)}>
+                <ArrowUp/>{index+1===building.height ? t("Go to rooftop","छत पर जाएँ") : hi ? "ऊपर जाएँ" : (copy?.up ?? "Go upstairs")}
+              </button>}
+            </div>}
+            {guided && top>0 && !journey && <select className={ui.floorPicker} aria-label={t("Go to floor","मंज़िल चुनें")} value={index}
+              onChange={e=>{e.currentTarget.blur();jump(Number(e.target.value))}}>
+              {storeys.map((_,i)=><option key={i} value={i}>{floorLabel(i)}</option>)}
+              {building.roof && <option value={building.height}>{floorLabel(building.height)}</option>}
+            </select>}
             {!guided && !journey && !upstairs && (
               <button
                 className={ui.green}
@@ -588,12 +638,11 @@ export default function Walk({
             )}
             {guided && <>
               <div className={ui.walkActions}>
-              <button className={ui.green} onClick={() => { keys.current.keys.clear(); directory.current?.showModal(); }}>
+              <button className={ui.green} onClick={() => { stop(); directory.current?.showModal(); }}>
                 <Map/>{t("Visit a room", "कहाँ चलें?")}
               </button>
               <button aria-haspopup="dialog" onClick={() => {
-                keys.current.keys.clear();
-                if (journey) stop();
+                stop();
                 controlsGuide.current?.showModal();
               }}>
                 <CircleHelp/>{t("Controls", "कैसे घूमें")}
@@ -613,7 +662,7 @@ export default function Walk({
                   <div><dt><kbd>Esc</kbd></dt><dd>{t("Close a panel, stop walking or leave the tour", "खुला पैनल बंद करें, रुकें या बाहर जाएँ")}</dd></div>
                 </dl>
                 <dl className={ui.touchGuide}>
-                  <div><dt>{t("Walk", "चलें")}</dt><dd>{t("Tap the floor where you want to go.", "जहाँ जाना है, वहाँ फ़र्श पर छुएँ।")}</dd></div>
+                  <div><dt>{t("Walk", "चलें")}</dt><dd>{t("Tap an arrow to step, hold it to keep moving, or tap the floor.", "एक कदम के लिए तीर दबाएँ, चलते रहने के लिए दबाए रखें या फ़र्श पर छुएँ।")}</dd></div>
                   <div><dt>{t("Look", "देखें")}</dt><dd>{t("Drag one finger across the view.", "एक उँगली से स्क्रीन खींचें।")}</dd></div>
                   <div><dt>{t("Interact", "बात करें")}</dt><dd>{t("Tap an object, or tap Interact when you’re near it.", "चीज़ को छुएँ या पास पहुँचकर बात करें दबाएँ।")}</dd></div>
                   {readMemory && <div><dt>{t("Listen", "सुनें")}</dt><dd>{t("Tap Listen to memory to hear a saved story. Tap Stop memory to end playback.", "याद सुनें दबाएँ। बंद करने के लिए याद रोकें दबाएँ।")}</dd></div>}
@@ -622,7 +671,18 @@ export default function Walk({
               </dialog>
               <dialog className={ui.directory} ref={directory} aria-labelledby="destinations" onKeyDown={event => event.stopPropagation()}>
                 <h2 id="destinations">{t("Where would you like to go?", "कहाँ चलें?")}</h2>
-                {[...roomStops, ...Object.keys(destinations).filter(key => !roomStops.has(key))].map(key =>
+                {groups.length>1 && <fieldset>
+                  <legend>{t("Rooms on this floor","इस मंज़िल के कमरे")}</legend>
+                  {floorRooms(groups,index+1,hi).map(r=><button key={r.name} onClick={()=>{
+                    jump(index,r.section);
+                    if(r.side) {
+                      const [x,z]=centers[r.side];
+                      walk({x,z:z+.47},undefined,true);
+                    }
+                  }}>{r.name}{r.side && " · "+direction(r.side)}</button>)}
+                </fieldset>}
+                {building.roof && !roof && <button onClick={()=>jump(building.height)}>{floorLabel(building.height)}</button>}
+                {[...roomStops, ...Object.keys(destinations).filter(key => !roomStops.has(key))].filter(key=>groups.length<=1 || !wings.some(side=>key===roomName(side)+" · "+direction(side))).map(key =>
                   <button key={key} onClick={() => {
                     directory.current?.close();
                     walk(destinations[key], undefined, roomStops.has(key));
@@ -667,26 +727,26 @@ export default function Walk({
               ))}
             </select>}
           </div>
-          {!guided && !journey && !map && (
-            <div className={ui.pad}>
-              {(
-                [
-                  ["w", ArrowUp],
-                  ["a", ArrowLeft],
-                  ["s", ArrowDown],
-                  ["d", ArrowRight],
-                ] as const
-              ).map(([k, Icon]) => (
-                <button
-                  key={k}
-                  aria-label={k}
-                  onPointerDown={(e) => {
+          {!map && (
+            <div className={ui.pad} role="group" aria-label={t("Move around","चलने के तीर")} dir="ltr">
+              {([
+                ["w", ArrowUp, t("Move forward","आगे बढ़ें")],
+                ["a", ArrowLeft, t("Move left","बाएँ चलें")],
+                ["s", ArrowDown, t("Move backward","पीछे चलें")],
+                ["d", ArrowRight, t("Move right","दाएँ चलें")],
+              ] as const).map(([key,Icon,name]) => (
+                <button key={key} type="button" aria-label={name}
+                  onPointerDown={e=>{
+                    if(e.button!==0) return;
                     e.currentTarget.setPointerCapture(e.pointerId);
-                    keys.current.keys.add(k);
+                    move(key,e.pointerId);
                   }}
-                  onLostPointerCapture={() => keys.current.keys.delete(k)}
-                >
-                  <Icon />
+                  onPointerUp={e=>releaseStep(e.pointerId)}
+                  onPointerCancel={e=>releaseStep(e.pointerId,true)}
+                  onLostPointerCapture={e=>releaseStep(e.pointerId,true)}
+                  onContextMenu={e=>e.preventDefault()}
+                  onClick={e=>{if(e.detail===0) move(key,null)}}>
+                  <Icon aria-hidden="true"/>
                 </button>
               ))}
             </div>
@@ -708,7 +768,7 @@ export default function Walk({
                 <Footprints />
                 {hi ? "रुकें" : (copy?.stopWalking ?? "Stop walking")}
               </button>
-            ) : guided && !map && roomStops.size ? (
+            ) : guided && near && !map ? null : guided && !map && roomStops.size ? (
               <button className={ui.green} onClick={() => {
                 const stops = Array.from(roomStops);
                 walk(destinations[stops[stopIndex % stops.length]], undefined, true);
@@ -720,18 +780,19 @@ export default function Walk({
                   ? "चलने के लिए ज़मीन या वस्तु चुनें"
                   : (copy?.tap ?? "Tap the ground or an object to walk there")}
               </span>
-            ) : guided && near ? null : near ? (
+            ) : near ? (
               <button className={ui.green} onClick={() => walk(near, near)}>
                 <Footprints />
                 {label(near)} · E
               </button>
             ) : (
-              <span>
-                {hi
+              <>
+                <span className={ui.touchGuide}>{t("Use the arrows to move · Drag to look","तीर से चलें · देखने के लिए खींचें")}</span>
+                <span className={ui.desktopGuide}>{hi
                   ? "चलने के लिए ज़मीन छुएँ · देखने के लिए खींचें"
                   : (copy?.tap ??
-                    "WASD or tap to walk · Drag to look · Tap a gold marker")}
-              </span>
+                    "WASD or tap to walk · Drag to look · Tap a gold marker")}</span>
+              </>
             )}
             {temporary && (
               <small>

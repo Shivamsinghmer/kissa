@@ -3,7 +3,8 @@ import { useReducedMotion } from "./useReducedMotion";
 import { useEffect, useRef, useMemo, type RefObject } from "react";
 import { MathUtils, PerspectiveCamera } from "three";
 import type { Encounter as PlacedObject } from "../../lib/placement/walk";
-import { type Home, rise, foot, landing } from "../../lib/placement/home";
+import { stairPoint, stairRoute, flightHeight } from "../../lib/placement/walkLevels";
+import { type Home, rise } from "../../lib/placement/home";
 import {
   canStand,
   district,
@@ -15,11 +16,15 @@ import {
 
 export type Journey = {
   to: Spot;
-  stairs?: boolean;
+  stairs?: number;
   object?: PlacedObject;
   room?: boolean;
 };
-export type Controls = { keys: Set<string>; drag: boolean };
+export type Controls = {
+  keys: Set<string>;
+  drag: boolean;
+  step?: { key:string; pointer:number | null; remaining:number };
+};
 export function WalkCamera({
   items,
   controls,
@@ -28,14 +33,20 @@ export function WalkCamera({
   active,
   near,
   home,
-  upstairs,
+  floor,
+  height,
+  screenedStairs,
+  fromStairs,
   changeFloor,
   onRoof = false,
   overhead,
 }: {
   home: Home;
-  upstairs: boolean;
-  changeFloor: () => void;
+  floor: number;
+  height: number;
+  screenedStairs:boolean;
+  fromStairs: boolean;
+  changeFloor: (next:number) => void;
   onRoof?: boolean;
   overhead: boolean;
   items: PlacedObject[];
@@ -47,19 +58,20 @@ export function WalkCamera({
 }) {
   const { gl, camera } = useThree();
   const reduced = useReducedMotion();
+  const upstairs = floor>0;
+  const tall = height>=1 && !fromStairs && !onRoof;
+  const landing = stairPoint(floor);
   const inside = useMemo(
-    () => onRoof ? ({x,z}: Spot) => Math.abs(x) < 3.55 && Math.abs(z) < 2.6 : (upstairs ? terrace(home) : district(home)),
-    [home, upstairs, onRoof],
+    () => onRoof ? ({x,z}: Spot) => Math.abs(x) < 3.55 && Math.abs(z) < 2.6 : (upstairs ? terrace(home) : district(home,screenedStairs)),
+    [home, upstairs, onRoof,screenedStairs],
   );
   const motor = useRef({
-    pos: onRoof ? {x: 0, z: 2.52} : upstairs
+    pos: onRoof ? {x: 0, z: 2.52} : upstairs || fromStairs
       ? { ...landing }
-      : home.upper
-        ? { x: 4.8, z: 10.9 }
-        : { x: 7, z: 9.25 },
+      : tall ? {x:-2.8,z:11.93} : { x: 7, z: 9.25 },
     flight: false,
-    yaw: onRoof ? 0 : home.upper ? 0.21 : gl.domElement.clientWidth < 600 ? 1.02 : 1.31,
-    pitch: onRoof ? -.08 : home.upper ? 0.15 : 0.008,
+    yaw: tall && !upstairs ? -.22 : onRoof || upstairs ? 0 : fromStairs ? Math.PI : gl.domElement.clientWidth < 600 ? 1.02 : 1.31,
+    pitch: onRoof ? -.23 : upstairs ? -.1 : tall ? Math.min(.47,.11*height) : 0.008,
     path: [] as Spot[],
     nearest: "",
     steps: 0,
@@ -67,15 +79,15 @@ export function WalkCamera({
   });
   useEffect(() => {
     const m = motor.current;
-    if (m.flight && journey?.stairs) return;
+    if (m.flight && journey?.stairs !== undefined) return;
     if (m.flight) {
-      m.pos = { ...(upstairs ? landing : foot) };
+      m.pos = onRoof ? {x:0,z:2.52} : {...stairPoint(floor)};
       m.flight = false;
     }
     m.path = journey
       ? pathTo(m.pos, journey.to, items, journey.object, inside)
       : [];
-  }, [items, journey, inside, upstairs]);
+  }, [items, journey, inside, floor, onRoof]);
   useEffect(() => {
     const canvas = gl.domElement;
     const m = motor.current;
@@ -118,7 +130,9 @@ export function WalkCamera({
       const inspecting = active && ("interior" in active || (active.asset === "marker" && active.visit)) && !overhead;
       const goal = inspecting
         ? MathUtils.clamp(68 + (1 - camera.aspect) * 42, 68, 94)
-        : 68;
+        : tall && !upstairs && !overhead
+          ? 68 + MathUtils.clamp((pos.z-7)/4,0,1)*Math.min(camera.aspect<.8 ? 37 : 23, height*8)
+          : onRoof ? (camera.aspect<.8 ? 98 : 82) : 68;
       if (camera.fov !== goal) {
         camera.fov =
           reduced || overhead || Math.abs(goal - camera.fov) < 0.03
@@ -136,15 +150,21 @@ export function WalkCamera({
         ),
         5,
       );
-      camera.position.y += upstairs ? rise : 0;
-      camera.lookAt(0, upstairs ? rise : 0, -1.6);
+      camera.position.y += floor*rise;
+      camera.lookAt(0, floor*rise, -1.6);
       return;
     }
-    const held = (key: string) => Number(controls.current.keys.has(key));
+    // Consume short taps in simulation time, even between two slow WebGL frames.
+    const step = controls.current.step;
+    const held = (key: string) => Number(controls.current.keys.has(key) || step?.key===key);
+    if(step){
+      step.remaining-=dt;
+      if(step.pointer===null && step.remaining<=0) controls.current.step=undefined;
+    }
     let moved = false;
     if (journey) {
-      if (journey.stairs && !m.path.length && !m.flight) {
-        m.path = [upstairs ? foot : landing];
+      if (journey.stairs !== undefined && !m.path.length && !m.flight) {
+        m.path = stairRoute(floor,journey.stairs);
         m.flight = true;
       }
       // Follow every segment, even when a slow frame spans multiple grid cells.
@@ -161,13 +181,10 @@ export function WalkCamera({
         remaining -= length;
         moved = true;
       }
-      if (!m.path.length && journey.stairs) {
+      if (!m.path.length && journey.stairs !== undefined) {
         if (m.flight) {
           m.flight = false;
-          m.pos = { ...(upstairs ? foot : landing) };
-          m.yaw = upstairs ? Math.PI : 0;
-          m.pitch = -0.13;
-          changeFloor();
+          changeFloor(journey.stairs);
           return;
         }
       } else if (!m.path.length) {
@@ -209,11 +226,12 @@ export function WalkCamera({
           : 1.47;
     m.height = reduced ? eye : MathUtils.damp(m.height, eye, 7, dt);
     if (m.flight) {
-      const yaw = upstairs ? -Math.PI / 2 : Math.PI / 2;
+      const next=m.path[0];
+      const yaw = next ? Math.atan2(pos.x-next.x,pos.z-next.z) : m.yaw;
       m.yaw +=
         Math.atan2(Math.sin(yaw - m.yaw), Math.cos(yaw - m.yaw)) *
         (1 - Math.exp(-dt * 9));
-      m.pitch = MathUtils.damp(m.pitch, upstairs ? -0.69 : 0.32, 7, dt);
+      m.pitch = MathUtils.damp(m.pitch, (journey?.stairs ?? floor)<floor ? -0.69 : 0.32, 7, dt);
     } else if (journey && !target && distance(pos, journey.to) > 0.45) {
       const a = Math.atan2(pos.x - journey.to.x, pos.z - journey.to.z);
       m.yaw +=
@@ -243,13 +261,14 @@ export function WalkCamera({
       m.pitch = reduced ? pitch : MathUtils.damp(m.pitch, pitch, 7, dt);
     }
     if (moved) m.steps += dt * 10;
+    let elevation = floor * rise;
+    if (m.flight && journey?.stairs !== undefined) {
+      const base=Math.min(floor,journey.stairs);
+      elevation = rise*(base + (base===0 ? MathUtils.clamp((8-pos.x)/4.25,0,1) : flightHeight(pos.x,m.path.length,journey.stairs>floor)));
+    }
     camera.position.set(
       pos.x,
-      (m.flight
-        ? rise * MathUtils.clamp((8 - pos.x) / 4.25, 0, 1)
-        : upstairs
-          ? rise
-          : 0) +
+      elevation +
         m.height +
         (moved && !reduced ? 0.018 * Math.sin(m.steps) : 0),
       pos.z,

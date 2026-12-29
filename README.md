@@ -18,7 +18,7 @@ For a voice conversation, choose **Talk to Mithu** at the first question before 
 
 > Six bedrooms and a kitchen. Outside we had a mango tree, a well and a hand pump. Upstairs there were four bathrooms and a study.
 
-Select **Show me a preview**. Change **Home section** and floor to check each part. Use **Keep it as before** to revise the description or **Keep changes** to save locally. In a shared room, show your family the proposal and approve it. Use **Add a room** to extend the saved home. The standalone practice demo has its own fixed sites.
+Select **Show me a preview**. Check the floors of your home. When a floor has more rooms than fit in the view, use **Find a room** to reach them by name. Use **Keep it as before** to revise the description or **Keep changes** to save locally. In a shared room, show your family the proposal and approve it. Use **Add a room** to extend the saved home. The standalone practice demo has its own fixed sites.
 
 In the saved editor, open **Ask Mithu** and try “Put a kite in the third floor storeroom because we flew it every afternoon.” Check the proposed room, object and story before approving. [How it works](GUIDED-HOMES.md#mithu-and-the-home-interview)
 

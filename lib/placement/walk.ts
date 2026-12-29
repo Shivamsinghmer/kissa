@@ -63,7 +63,7 @@ export function terrace(home: Home) {
     );
   };
 }
-export function district(home: Home) {
+export function district(home: Home, screenedStairs=false) {
   const blocks: Block[] = [
     ...houseWalls(home),
     [0, 12.7, 60, 0.6],
@@ -80,6 +80,7 @@ export function district(home: Home) {
   ];
   return (p: Spot) =>
     inDistrict(p.x, p.z, home) &&
+    !(screenedStairs && p.x>1.84 && p.x<7.99 && p.z>3 && p.z<6.18) &&
     !blocks.some(
       ([x, z, w, d]) =>
         Math.abs(p.x - x) < w / 2 + 0.16 && Math.abs(p.z - z) < d / 2 + 0.16,
