@@ -9,7 +9,7 @@ import { entranceHall, openSpace, passageIn } from "./passage";
 import { floorNumber, floorPrefix, keepsake } from "./levels";
 import { origin, type Side } from "./arrangement";
 import { floorBoard } from "./floorBoard";
-import { roomsOnFloor } from "./removeRoom";
+import { roomsOnFloor, type RoomRemoval } from "./removeRoom";
 import { familyTargets } from "./family";
 import { interiors, interiorAssets } from "./interiors";
 import { type Layout, type Edit, sectionOf } from "./room";
@@ -673,7 +673,54 @@ type PromptSuggestion = {
   device: boolean;
 };
 
+// Parse direct replacements locally. Never infer destructive intent from a
+// generated paraphrase or a story. Keep the user's floor and side explicit.
+export function roomReplacement(layout: Layout, text: string, activeLevel: number) {
+  const command = text.normalize().trim().toLowerCase().replace(/[,.!।]+/g, " ").replace(/\s+/g," ").trim();
+  const level = location(command) ?? activeLevel;
+  // "Replace the upstairs bedroom..." is equivalent to "Upstairs, replace the bedroom...".
+  const located = command.replace(/^(replace|turn|convert|change|remove|delete) (the |a |one )?(upstairs|downstairs|upper floor|ground floor) /, "$3 $1 $2");
+  const withoutPrefix = located
+    .replace(/^(?:(?:in|on) )?(?:the )?(?:ground floor|upper floor|upstairs|downstairs|(?:first|second|third|[1-9]\d{0,2}(?:st|nd|rd|th)?) floor|floor [1-9]\d{0,2}|ऊपर|नीचे|भूतल|पहली मंज़?िल|दूसरी मंज़?िल)(?: पर| में| का| की)? /,"")
+  const rest = (withoutPrefix !== located ? withoutPrefix :
+    located.replace(/ (?:on |in )?(?:the )?(?:ground floor|upper floor|upstairs|downstairs|third floor|floor \d+)$/,""))
+    .replace(/^please /,"");
+  const names = [
+    ["bedroom","bedroom","bed room","बेडरूम","शयनकक्ष"],
+    ["kitchen","kitchen","रसोई","किचन"],
+    ["bathroom","bathroom","bath room","स्नानघर","बाथरूम"],
+    ["puja","puja room","pooja room","मंदिर","पूजा घर"],
+    ["storeroom","storeroom","store room","भंडार कक्ष"],
+    ["living","living room","sitting room","hall","बैठक"],
+    ["toilet","toilet","शौचालय"],["study","study","study room"],["dining","dining room","भोजन कक्ष"],
+  ] as const;
+  const kind = (name: string) => names.find(([, ...words])=>words.some(w=>w===name))?.[0];
+  const parts = /^(?:i want (?:one |a )?(.+?) )?(?:remove|delete) (.+?) (?:and |then )?(?:add|build|make) (.+)$/.exec(rest);
+  const swap = /^(?:replace|change|turn|convert) (.+?) (?:with|into|to) (.+)$/.exec(rest)
+    ?? /^(.+?) (?:की जगह|हटाकर|हटा कर|को हटाकर) (.+?) (?:बनाओ|बना दो|बनाएँ)$/.exec(rest);
+  if (!parts && !swap) return;
+  const clean=(s:string)=>s.replace(/^(?:a|one|the|एक) /,"");
+  const source = clean(parts?.[2] ?? swap![1]);
+  const side = /^(left|right|back) /.exec(source)?.[1];
+  const from = kind(source.replace(/^(left|right|back) /,""));
+  const to = kind(clean(parts?.[3] ?? swap![2]));
+  if (!from || !to || from===to || (parts?.[1] && kind(parts[1])!==to)) return;
+  const options: PlacementRoom[]=[];
+  for (const section of new Set(layout.map(sectionOf))) {
+    for (const r of roomsOnFloor(layout,section,level===2)) {
+      if ((r.floor || (r.edit.upper?2:1))!==level || r.kind!==from || (side && side!==r.edit.side)) continue;
+      const label = floorPrefix(level) + featureName({kind:to,upper:level===2},false);
+      options.push({
+        level, section, side:r.edit.side, name:featureName({kind:from,upper:false},false),
+        swap: { ...r.edit, replacement: {id:crypto.randomUUID(),label} },
+      });
+    }
+  }
+  return { options, from, to, level };
+}
+
 export type PlacementRoom = {
+  swap?: RoomRemoval;
   name: string;
   side?: Side;
   section: number;

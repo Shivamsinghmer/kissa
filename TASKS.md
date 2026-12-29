@@ -421,3 +421,9 @@ Keep the draft unsent. No sixth post, duplicate claim or repeat project update f
 - Local evidence in TESTING.md. Review regional words and speech recognition before claiming full dialect coverage.
 - X draft held — “At home we said मग्गा. Tell Mithu ‘बाथरूम में बाल्टी और मग्गा रखो’ and review the two objects together. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - Social claim held until an approved post exists. Project update held until publication and authorization. No points recorded. Keep the final form unsubmitted.
+
+## Dec 29 · Walkthrough and room replacement
+
+- Evidence in TESTING.md. Check a physical phone and a consenting shared test room when available.
+- X draft held — “Which bedroom did you mean? Mithu lets you pick a side and review the new bathroom before saving. In the walkthrough, press E to interact or L to hear a saved memory. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- Sarvam project update and social claim held for authorization. No post, form submission or points claimed.

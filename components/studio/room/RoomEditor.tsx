@@ -265,6 +265,11 @@ function Editor({
   const deletable = guided && !interviewing && editable && !locked && baseHome && !roof
     ? roomsOnFloor(layout,section,upstairs) : [];
   const removal = room && (reviewing || current?.edit.type==="removeRoom") ? removedRoom(room.objects,reviewing?.objects??layout) : undefined;
+  const replacement = removal && roomsOnFloor(reviewing?.objects ?? layout, removal.edit.section, removal.edit.upper)
+    .find(r=>r.edit.side===removal.edit.side && r.marker && !room?.objects.some(item=>item.id===r.marker));
+  const replaceLabel = replacement ? featureName({kind:replacement.kind,upper:false},hi) : "";
+  const confirmRemoval = replacement ? t("Replace room","कमरा बदलें") : t("Delete room","कमरा हटाएँ");
+  const cancelRemoval = replacement ? t("Cancel replacement","बदलाव रद्द करें") : t("Cancel deletion","कमरा रहने दें");
   const roomTitle=(r:ReturnType<typeof roomsOnFloor>[number])=>[
     r.floor ? t("Floor ","मंज़िल ")+r.floor : r.edit.upper?t("Upper floor","ऊपरी मंज़िल"):t("Ground floor","भूतल"),
     r.edit.section && !r.floor ? t("Section ","हिस्सा ")+r.edit.section : "",
@@ -441,7 +446,7 @@ function Editor({
     }
   }
   const summary =
-    removal ? roomTitle(removal) + " — " + t("Remove this room and its furnishings","यह कमरा और इसका सामान हटाएँ") +
+    removal ? roomTitle(removal) + " — " + (replacement ? t("Replace this room and its furnishings with ", "कमरे और उसके सामान की जगह बनाएँ · ") + replaceLabel : t("Remove this room and its furnishings","यह कमरा और इसका सामान हटाएँ")) +
       (removal.inside.length ? " · " + removal.inside.map(v=>v.item.label).join(", ") : "") :
     edit?.type === "arrange" ? t("Rearranged floor plan","बदला हुआ नक्शा") + " · " + edit.edits.length :
     edit?.type === "opening"
@@ -1169,14 +1174,14 @@ function Editor({
                 {!comparing && (
                   <div className={styles.line}>
                     <button disabled={busy} onClick={() => decide("discard")}>
-                      {removal ? t("Cancel deletion","कमरा रहने दें") : simple ? t("Keep it as before", "पहले जैसा रखें") : t("Discard", "हटाएँ")}
+                      {removal ? cancelRemoval : simple ? t("Keep it as before", "पहले जैसा रखें") : t("Discard", "हटाएँ")}
                     </button>
                     <button
                       disabled={busy}
                       className={styles.primary}
                       onClick={() => decide("accept")}
                     >
-                      {removal ? t("Delete room","कमरा हटाएँ") : simple ? t("Yes, keep this", "हाँ, ऐसा ही रखें") : t("Approve", "मंज़ूर करें")}
+                      {removal ? confirmRemoval : simple ? t("Yes, keep this", "हाँ, ऐसा ही रखें") : t("Approve", "मंज़ूर करें")}
                     </button>
                   </div>
                 )}
@@ -1196,11 +1201,11 @@ function Editor({
                           "The room changed. Check your edit again.",
                           "कमरा बदला। बदलाव फिर जाँचें।",
                         )
-                      : (removal ? t("Delete this room?", "यह कमरा हटाएँ?") : simple ? t("Does this look right?", "क्या ऐसा ही था?") : t("Preview", "झलक")) + " · " + summary}
+                      : (replacement ? t("Replace this room?", "यह कमरा बदलें?") : removal ? t("Delete this room?", "यह कमरा हटाएँ?") : simple ? t("Does this look right?", "क्या ऐसा ही था?") : t("Preview", "झलक")) + " · " + summary}
                 </p>
                 <div className={styles.line}>
                   <button disabled={busy} onClick={() => decide("discard")}>
-                    {draft.edit.type==="removeRoom" ? t("Cancel deletion","कमरा रहने दें") : simple ? t("Keep it as before", "पहले जैसा रखें") : t("Discard", "हटाएँ")}
+                    {draft.edit.type==="removeRoom" ? cancelRemoval : simple ? t("Keep it as before", "पहले जैसा रखें") : t("Discard", "हटाएँ")}
                   </button>
                   {pending || (stale && draft.edit.type==="removeRoom") ? null : stale ? (
                     <button disabled={busy} onClick={() => preview(draft.edit)}>
@@ -1213,7 +1218,7 @@ function Editor({
                       onClick={() => decide(local ? "accept" : "share")}
                     >
                       {local
-                        ? removal ? t("Delete room","कमरा हटाएँ") : t("Keep changes", "बदलाव रखें")
+                        ? removal ? confirmRemoval : t("Keep changes", "बदलाव रखें")
                         : simple ? t("Show my family", "परिवार को दिखाएँ") : t("Share preview", "झलक साझा करें")}
                     </button>
                   )}

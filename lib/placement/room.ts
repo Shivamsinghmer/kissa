@@ -295,7 +295,15 @@ function appendMarkers(items:Layout, additions:Addition[]) {
 
 export function preview(items: Layout, edit: Edit): Layout | null {
   if(edit.type==="removeRoom"){
-    const next=removeRoom(items,edit);
+    let next=removeRoom(items,edit);
+    if (next && edit.replacement) {
+      const {id,label}=edit.replacement;
+      if (items.some(o=>o.id===id)) return null;
+      if (!next.some(o=>o.id===id))
+        next=appendMarkers(next,[{id,label,side:edit.side,targetSection:edit.section}]);
+      const slot=next && floorBoard(next,edit.section,edit.upper)?.rooms.find(r=>r.side===edit.side);
+      if (slot?.feature?.item.id!==id) return null;
+    }
     return next && layoutSchema.safeParse(next).success ? next : null;
   }
   if(edit.type==="arrange"){

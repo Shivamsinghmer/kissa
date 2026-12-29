@@ -233,3 +233,7 @@ HomeCall checks room facts against the latest answer before replacing the sketch
 ## Dec 29 · Regional object names
 
 Work is on `feat/mithu-local-object-names` from merged PR #83. See GUIDED-HOMES.md for the bathroom example. The matcher translates input to catalogue labels only. Keep saved names and story content stable. Local aliases work without text sharing. The guide prompts use the same list for consented Sarvam interpretation. Regional wording is a draft pending fluent review. No database changes or submission actions.
+
+## Dec 29 · Walkthrough help and replacing rooms
+
+The right-side Controls guide distinguishes touch and keyboard input. Mithu recognizes explicit room substitutions, asks which matching room, and uses the existing protected room-removal preview. See GUIDED-HOMES.md for phrasing and TESTING.md for coverage. No schema change. Verify on a physical phone when available.

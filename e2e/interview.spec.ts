@@ -393,6 +393,11 @@ test("approach a bat, hear its saved story and use E to interact", async ({
     });
   });
   await press("Walk through home");
+  await press("Controls");
+  await expect(dialog.getByText("Walk forward or back")).toBeVisible();
+  await expect(dialog.getByText("Play or stop its saved story")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
   await press("Visit a room");
   await dialog.getByText("Walk to an object").click();
   await dialog
@@ -404,6 +409,10 @@ test("approach a bat, hear its saved story and use E to interact", async ({
   await expect(
     nearby.getByRole("button", { name: /Press E to interact/ }),
   ).toBeVisible();
+  await page.keyboard.press("l");
+  await expect(page.locator("body")).toHaveAttribute("data-playing", story);
+  await page.keyboard.press("l");
+  await expect(page.locator("body")).not.toHaveAttribute("data-playing", story);
   await press("Listen to memory");
   await expect(page.locator("body")).toHaveAttribute("data-playing", story);
   await page.keyboard.press("e");
@@ -413,7 +422,12 @@ test("approach a bat, hear its saved story and use E to interact", async ({
   await expect(page.locator("body")).not.toHaveAttribute("data-playing", story);
   await press("Close conversation");
   await page.setViewportSize({ width: 390, height: 844 });
-  await nearby.getByRole("button", { name: /interact/ }).click();
+  await press("Controls");
+  await expect(dialog.getByText("Walk forward or back")).not.toBeVisible();
+  await expect(dialog.getByText(/Tap the floor where/)).toBeVisible();
+  await expect(dialog.getByText(/Tap Listen to memory/)).toBeVisible();
+  await press("Close controls");
+  await nearby.getByRole("button", { name: "Interact", exact:true }).click();
   await press("Open memories");
   await expect(dialog.getByText(story, { exact: true })).toBeVisible();
 });
@@ -498,4 +512,39 @@ test("Mithu places a dictated Hindi mugga in the visited bathroom and keeps its 
   });
   await press("Ground · Bathroom · Water mug");
   await expect(dialog.getByText(story, { exact: true })).toHaveCount(1);
+});
+
+test("Mithu replaces an upstairs bedroom with a bathroom only after review", async ({page})=>{
+  test.setTimeout(90000);
+  const press = (name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("replace@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link",{name:"Create a place"}).click();
+  await page.getByLabel("Place name").fill("Two storeys");
+  await press("Create a place");
+  await press("Skip interview");
+  await page.getByLabel("What do you remember?").fill("Kitchen on the ground floor. Upstairs a bedroom on the left and a bedroom on the right.");
+  await press("Show me a preview");
+  await press("Keep changes");
+  const bar=page.getByRole("region",{name:"Ask Mithu"});
+  const request=async()=>{
+    const input=bar.getByLabel("Your change and story");
+    await input.fill("In upper floor, I want one bathroom, remove one bedroom and add one bathroom.");
+    await input.press("Enter");
+    await expect(bar.getByText("Which room should I replace?")).toBeVisible();
+    await press("Upper floor · Bedroom · Left");
+    await expect(page.getByText(/Replace this room.*Upper floor · Left · Bedroom.*Bathroom/)).toBeVisible();
+  };
+  await request();
+  await press("Cancel replacement");
+  await request();
+  await press("Replace room");
+  await expect(page.getByRole("button",{name:"Undo last change"})).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Upstairs.*Left · Bathroom.*Right · Bedroom/)).toBeVisible({timeout:15000});
 });

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { floorBoard, rearrange } from "./floorBoard";
 import { emptyHome } from "./guidedHome";
-import { deletionRequest } from "./interview";
+import { deletionRequest, roomReplacement } from "./interview";
 import { preview, type Layout } from "./room";
 import { removedRoom, roomsOnFloor, type RoomRemoval } from "./removeRoom";
 import { roomStore, layoutKey, proposeScene } from "./roomStore";
@@ -144,6 +144,11 @@ test.each([diya, puja, "floor1-upper-left-bedroom-wardrobe"])(
     expect(() => store.reviewProposal(draft, "accept")).toThrow(
       "room_has_memories",
     );
+    if (target.startsWith("floor")) {
+      const replacement = roomReplacement(start, "Replace the upstairs bedroom with a bathroom", 1)!.options[0].swap!;
+      const swap = proposeScene(store.getScene(), replacement)!;
+      expect(() => store.reviewProposal(swap,"accept")).toThrow("room_has_memories");
+    }
     expect(store.getScene().objects).toEqual(start);
   },
 );
@@ -180,4 +185,40 @@ test("a private layout advertises removal only after the database opts in", () =
   const upgraded = { ...scene, removalVersion: 1 };
   expect(readRoom("x", scene).removalVersion).toBeUndefined();
   expect(readRoom("x", upgraded).removalVersion).toBe(1);
+});
+
+const change = "In upper floor, I want one bathroom, remove one bedroom and add one bathroom.";
+test("Mithu offers one atomic replacement on the requested floor", () => {
+  const swap = roomReplacement(start,change,1)!.options[0].swap!;
+  expect(swap).toMatchObject({upper:true,side:"left"});
+  const draft = preview(start,swap)!;
+  expect(roomsOnFloor(draft,0,true)).toMatchObject([{kind:"bathroom", edit:{side:"left"}}]);
+  expect(roomsOnFloor(draft,0,false)).toEqual(roomsOnFloor(start,0,false));
+  expect(roomsOnFloor(start,0,true)[0].kind).toBe("bedroom");
+  expect(roomReplacement(start,"ऊपर का बेडरूम हटाकर बाथरूम बना दो",1)?.options[0].swap?.replacement?.label).toBe("Upstairs · Bathroom");
+  for (const text of ["Don't replace the bedroom with a bathroom","We used to replace a bedroom with a kitchen",change+" And delete the kitchen.","Upstairs replace a bedroom with a bathroom downstairs","Remove the bedroom and add a kite","Replace the bedroom with a bedroom"]) {
+    expect(roomReplacement(start,text,2)).toBeUndefined();
+  }
+});
+test("choose among upstairs bedrooms, retain the unchosen bedroom and its ID",()=>{
+  const layout = preview(start,{type:"marker",id:crypto.randomUUID(),label:"Upstairs · Bedroom"})!;
+  const options = roomReplacement(layout,change,1)!.options;
+  expect(options).toHaveLength(2);
+  for(const option of options) {
+    const next = preview(layout,option.swap!)!;
+    const rooms = roomsOnFloor(next,0,true);
+    expect(rooms.find(r=>r.edit.side===option.side)?.kind).toBe("bathroom");
+    const other = roomsOnFloor(layout,0,true).find(r=>r.edit.side!==option.side);
+    expect(rooms.find(r=>r.edit.side!==option.side)).toEqual(other);
+  }
+});
+test("a room swap on floor three keeps its section and leaves floor four alone",()=>{
+  const house = preview([], {type:"house",assets:["floor"],home:emptyHome,markers:[
+    {id:crypto.randomUUID(),label:"Floor 3 · Bedroom",side:"right"},
+    {id:crypto.randomUUID(),label:"Floor 4 · Study"},
+  ]})!;
+  const edit = roomReplacement(house,"Replace the bedroom with a bathroom on the third floor",1)!.options[0].swap!;
+  const next = preview(house,edit)!;
+  expect(roomsOnFloor(next,1,false)).toMatchObject([{floor:3,kind:"bathroom",edit:{side:"right"}}]);
+  expect(roomsOnFloor(next,2,false)).toEqual(roomsOnFloor(house,2,false));
 });

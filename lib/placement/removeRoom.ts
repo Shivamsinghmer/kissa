@@ -14,6 +14,7 @@ import type { Layout } from "./room";
 
 export type RoomRemoval = {
   type: "removeRoom";
+  replacement?: { id: string; label: string };
   section: number;
   upper: boolean;
   side: Side;
@@ -85,7 +86,7 @@ export function removedRoom(before: Layout, after: Layout) {
 
 export function removeRoom(
   layout: Layout,
-  { section, upper, side }: RoomRemoval,
+  { section, upper, side, replacement }: RoomRemoval,
 ): Layout | null {
   const board = floorBoard(layout, section, upper);
   const picked = roomsOnFloor(layout, section, upper).find(
@@ -95,6 +96,17 @@ export function removeRoom(
   const { base, level } = board;
   const home = { ...board.base.home };
   const omit = new Set(picked.inside.map((v) => v.item.id));
+  // Reuse the slot, never its identity. Keeping the marker in order also
+  // preserves sections when this is the last room on a numbered floor.
+  if (picked.marker && replacement) {
+    const pieces = Object.fromEntries(Object.entries(level.pieces).filter(
+      ([key]) => key[0] !== origin(level, side)[0],
+    ));
+    const arrangement = { ...base.arrangement, [levelKey(section, upper)]: { ...level, pieces } };
+    return layout.filter(o => !omit.has(o.id)).map(o =>
+      o === base ? { ...base, arrangement } :
+      o.id === picked.marker && o.asset === "marker" ? { ...o, id: replacement.id, label: replacement.label } : o);
+  }
   if (picked.marker) omit.add(picked.marker);
   else {
     const wing = origin(level, side);
