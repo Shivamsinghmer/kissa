@@ -19,7 +19,8 @@
     "Stories": "কাহিনী",
     "Delete place": "ঠাই মচক",
     "Keep this place": "ঠাই ৰাখক",
-    "Share a private link": "ব্যক্তিগত লিংক পঠিয়াওক"
+    "Share a private link": "ব্যক্তিগত লিংক পঠিয়াওক",
+    "Your home progress": "ঘৰ সজাৰ ধাপ"
   },
   "bn": {
     "Say the name": "নাম বলুন",
@@ -41,7 +42,8 @@
     "Stories": "গল্প",
     "Delete place": "জায়গা মুছুন",
     "Keep this place": "জায়গা রাখুন",
-    "Share a private link": "ব্যক্তিগত লিঙ্ক পাঠান"
+    "Share a private link": "ব্যক্তিগত লিঙ্ক পাঠান",
+    "Your home progress": "ঘর তৈরির ধাপ"
   },
   "brx": {
     "Say the name": "मुंखौ बुं",
@@ -63,7 +65,8 @@
     "Stories": "सल'",
     "Delete place": "जायगा खोमोर",
     "Keep this place": "जायगा दोन",
-    "Share a private link": "गावारि लिंक दैथाय"
+    "Share a private link": "गावारि लिंक दैथाय",
+    "Your home progress": "न' लुनायनि थाखो"
   },
   "doi": {
     "Say the name": "नांऽ आखो",
@@ -85,7 +88,8 @@
     "Stories": "क्हानियां",
     "Delete place": "थाह्र हटाओ",
     "Keep this place": "थाह्र रक्खो",
-    "Share a private link": "निजी लिंक भेजो"
+    "Share a private link": "निजी लिंक भेजो",
+    "Your home progress": "घर बनाने दे चरण"
   },
   "gu": {
     "Say the name": "નામ બોલો",
@@ -107,7 +111,8 @@
     "Stories": "વાર્તાઓ",
     "Delete place": "જગ્યા કાઢો",
     "Keep this place": "જગ્યા રાખો",
-    "Share a private link": "ખાનગી લિંક મોકલો"
+    "Share a private link": "ખાનગી લિંક મોકલો",
+    "Your home progress": "ઘર બનાવવાના પગલાં"
   },
   "kn": {
     "Say the name": "ಹೆಸರನ್ನು ಹೇಳಿ",
@@ -129,7 +134,8 @@
     "Stories": "ಕಥೆಗಳು",
     "Delete place": "ಸ್ಥಳ ಅಳಿಸಿ",
     "Keep this place": "ಸ್ಥಳ ಉಳಿಸಿ",
-    "Share a private link": "ಖಾಸಗಿ ಲಿಂಕ್ ಕಳುಹಿಸಿ"
+    "Share a private link": "ಖಾಸಗಿ ಲಿಂಕ್ ಕಳುಹಿಸಿ",
+    "Your home progress": "ಮನೆ ಕಟ್ಟುವ ಹಂತಗಳು"
   },
   "kok": {
     "Say the name": "नांव सांग",
@@ -151,7 +157,8 @@
     "Stories": "काणयो",
     "Delete place": "सुवात काडात",
     "Keep this place": "सुवात दवरात",
-    "Share a private link": "खाजगी लिंक धाडात"
+    "Share a private link": "खाजगी लिंक धाडात",
+    "Your home progress": "घर बांदपाचे टप्पे"
   },
   "ks": {
     "Say the name": "نام وُنِو",
@@ -173,7 +180,8 @@
     "Stories": "دَلیٖل",
     "Delete place": "جاے ہٹٲوِو",
     "Keep this place": "جاے تھٲوِو",
-    "Share a private link": "ذاتی لِنک سوزِو"
+    "Share a private link": "ذاتی لِنک سوزِو",
+    "Your home progress": "گَرٕ بناونُک مرحلہٕ"
   },
   "mai": {
     "Say the name": "नाम कहू",
@@ -195,7 +203,8 @@
     "Stories": "कथा",
     "Delete place": "ठाम हटाउ",
     "Keep this place": "ठाम राखू",
-    "Share a private link": "निजी लिंक पठाउ"
+    "Share a private link": "निजी लिंक पठाउ",
+    "Your home progress": "घर बनेबाक चरण"
   },
   "ml": {
     "Say the name": "പേര് പറയുക",
@@ -217,7 +226,8 @@
     "Stories": "കഥകൾ",
     "Delete place": "സ്ഥലം നീക്കുക",
     "Keep this place": "സ്ഥലം നിലനിർത്തുക",
-    "Share a private link": "സ്വകാര്യ ലിങ്ക് അയയ്ക്കുക"
+    "Share a private link": "സ്വകാര്യ ലിങ്ക് അയയ്ക്കുക",
+    "Your home progress": "വീട് നിർമ്മിക്കുന്ന ഘട്ടങ്ങൾ"
   },
   "mni": {
     "Say the name": "ꯃꯤꯡ ꯍꯥꯏꯕꯤꯌꯨ",
@@ -239,7 +249,8 @@
     "Stories": "ꯋꯥꯔꯤ",
     "Delete place": "ꯃꯐꯝ ꯃꯨꯠꯂꯨ",
     "Keep this place": "ꯃꯐꯝ ꯊꯝꯃꯨ",
-    "Share a private link": "ꯄ꯭ꯔꯥꯏꯚꯦꯠ ꯂꯤꯉ꯭ꯛ ꯊꯥꯔꯣ"
+    "Share a private link": "ꯄ꯭ꯔꯥꯏꯚꯦꯠ ꯂꯤꯉ꯭ꯛ ꯊꯥꯔꯣ",
+    "Your home progress": "ꯌꯨꯝ ꯁꯥꯕꯒꯤ ꯊꯥꯛ"
   },
   "mr": {
     "Say the name": "नाव सांगा",
@@ -261,7 +272,8 @@
     "Stories": "गोष्टी",
     "Delete place": "जागा हटवा",
     "Keep this place": "जागा ठेवा",
-    "Share a private link": "खासगी लिंक पाठवा"
+    "Share a private link": "खासगी लिंक पाठवा",
+    "Your home progress": "घर बांधण्याचे टप्पे"
   },
   "ne": {
     "Say the name": "नाम भन्नुहोस्",
@@ -283,7 +295,8 @@
     "Stories": "कथाहरू",
     "Delete place": "ठाउँ हटाउनुहोस्",
     "Keep this place": "ठाउँ राख्नुहोस्",
-    "Share a private link": "निजी लिङ्क पठाउनुहोस्"
+    "Share a private link": "निजी लिङ्क पठाउनुहोस्",
+    "Your home progress": "घर बनाउने चरणहरू"
   },
   "or": {
     "Say the name": "ନାମ କୁହନ୍ତୁ",
@@ -305,7 +318,8 @@
     "Stories": "କାହାଣୀ",
     "Delete place": "ସ୍ଥାନ ହଟାନ୍ତୁ",
     "Keep this place": "ସ୍ଥାନ ରଖନ୍ତୁ",
-    "Share a private link": "ବ୍ୟକ୍ତିଗତ ଲିଙ୍କ ପଠାନ୍ତୁ"
+    "Share a private link": "ବ୍ୟକ୍ତିଗତ ଲିଙ୍କ ପଠାନ୍ତୁ",
+    "Your home progress": "ଘର ତିଆରିର ପଦକ୍ଷେପ"
   },
   "pa": {
     "Say the name": "ਨਾਮ ਬੋਲੋ",
@@ -327,7 +341,8 @@
     "Stories": "ਕਹਾਣੀਆਂ",
     "Delete place": "ਥਾਂ ਮਿਟਾਓ",
     "Keep this place": "ਥਾਂ ਰੱਖੋ",
-    "Share a private link": "ਨਿੱਜੀ ਲਿੰਕ ਭੇਜੋ"
+    "Share a private link": "ਨਿੱਜੀ ਲਿੰਕ ਭੇਜੋ",
+    "Your home progress": "ਘਰ ਬਣਾਉਣ ਦੇ ਪੜਾਅ"
   },
   "sa": {
     "Say the name": "नाम वद।",
@@ -349,7 +364,8 @@
     "Stories": "कथाः",
     "Delete place": "स्थानं निष्कासयतु",
     "Keep this place": "स्थानं रक्षतु",
-    "Share a private link": "निजीसम्पर्कसूत्रं प्रेषयतु"
+    "Share a private link": "निजीसम्पर्कसूत्रं प्रेषयतु",
+    "Your home progress": "गृहनिर्माणस्य चरणाः"
   },
   "sat": {
     "Say the name": "ᱧᱩᱛᱩᱢ ᱞᱟᱹᱭ ᱢᱮ",
@@ -371,7 +387,8 @@
     "Stories": "ᱠᱟᱛᱷᱟ",
     "Delete place": "ᱴᱷᱟᱶ ᱢᱮᱴᱟᱣ",
     "Keep this place": "ᱴᱷᱟᱶ ᱫᱚᱦᱚ",
-    "Share a private link": "ᱱᱤᱡᱮᱨ ᱞᱤᱝᱠ ᱠᱩᱞ"
+    "Share a private link": "ᱱᱤᱡᱮᱨ ᱞᱤᱝᱠ ᱠᱩᱞ",
+    "Your home progress": "ᱚᱲᱟᱜ ᱵᱮᱱᱟᱣ ᱫᱷᱟᱯ"
   },
   "sd": {
     "Say the name": "नालो चवो",
@@ -393,7 +410,8 @@
     "Stories": "ڪهاڻيون",
     "Delete place": "جاءِ ختم ڪريو",
     "Keep this place": "جاءِ رکو",
-    "Share a private link": "ذاتي لنڪ موڪليو"
+    "Share a private link": "ذاتي لنڪ موڪليو",
+    "Your home progress": "گهر ٺاهڻ جا مرحلا"
   },
   "ta": {
     "Say the name": "பெயரைச் சொல்லுங்கள்",
@@ -415,7 +433,8 @@
     "Stories": "கதைகள்",
     "Delete place": "இடத்தை நீக்கு",
     "Keep this place": "இடத்தை வைத்திரு",
-    "Share a private link": "தனிப்பட்ட இணைப்பை அனுப்பு"
+    "Share a private link": "தனிப்பட்ட இணைப்பை அனுப்பு",
+    "Your home progress": "வீடு அமைக்கும் படிகள்"
   },
   "te": {
     "Say the name": "పేరు చెప్పండి",
@@ -437,7 +456,8 @@
     "Stories": "కథలు",
     "Delete place": "స్థలాన్ని తొలగించు",
     "Keep this place": "స్థలాన్ని ఉంచు",
-    "Share a private link": "వ్యక్తిగత లింక్ పంపండి"
+    "Share a private link": "వ్యక్తిగత లింక్ పంపండి",
+    "Your home progress": "ఇల్లు నిర్మించే దశలు"
   },
   "ur": {
     "Say the name": "نام بتائیں",
@@ -459,6 +479,7 @@
     "Stories": "کہانیاں",
     "Delete place": "جگہ حذف کریں",
     "Keep this place": "جگہ رکھیں",
-    "Share a private link": "نجی لنک بھیجیں"
+    "Share a private link": "نجی لنک بھیجیں",
+    "Your home progress": "گھر بنانے کے مراحل"
   }
 }

@@ -88,7 +88,7 @@ export function FamilyPath({ stage }: { stage: Stage }) {
   return (
     <ol
       className={ui.progress}
-      aria-label={hindi ? "घर बनाने के चरण" : "Your home progress"}
+      aria-label={entryPhrase(lang, "Your home progress", "घर बनाने के चरण")}
     >
       {labels.map(([eng, hi], i) => (
         <li

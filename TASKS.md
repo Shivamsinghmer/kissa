@@ -2,6 +2,8 @@
 
 ### Dec 29 · Final release queue
 
+- [ ] [Review fixes](TESTING.md#release-verification) draft. “Two relatives try one invitation at once. Only one gets in. We also checked what happens when someone starts a recording as a place is being deleted. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Hold X, the social claim and the project update.
+
 - [ ] Film [3b6a3d0](https://github.com/Shivamsinghmer/kissa/commit/3b6a3d01d6c9de9e7e5fa149b8aa869228f5eca8) draft. “Which story did Dadi tell on the second charpai? Watch two family members find the answer in Kissa. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” X, social claim and project update held.
 - [ ] [Release evidence](TESTING.md#release-verification) draft. “A room with stories stays protected. We checked removal, reload and undo on two floors, and fixed a lost tap on Questions. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” X, social claim and project update held. Five daily claims already recorded. Avoid duplicates.
 - [ ] Review [the entry](docs/FINAL-SUBMISSION.md) and verify the production player. Final Tally remains unsent.

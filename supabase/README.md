@@ -1,6 +1,6 @@
 # Kissa database: migrations, environment and rollback
 
-The shared Kissa project uses all 16 dated SQL files as of Dec 29. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
+The shared Kissa project uses the dated SQL files listed below as of Dec 29. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
 
 ## Owner-only place deletion
 
@@ -30,8 +30,11 @@ For an empty development project, apply these files in timestamp order.
 | 14 | [Room removal](migrations/202612290100_room_removal.sql) | Preview and protect remembered rooms during approval. |
 | 15 | [Whole place](migrations/202612290200_delete_place.sql) | Owner only, revision checked, refuses remaining files. |
 | 16 | [Recording cleanup](migrations/202612290300_place_audio_cleanup.sql) | Separate owner confirmation for private recordings. |
+| 17 | [Review fixes](migrations/202612290400_removal_guards.sql) | Prioritize original wings for keepsakes and serialize audio insertion with place deletion. |
 
 ### Recording cleanup
+
+Apply file 17 after the three preceding removal files. It preserves the original insert policy and adds a restrictive one. An authorized insert holds a key-share lock on the place until commit. The owner’s deletion waits and rechecks files, or the insert sees no place and fails. Run [the guard test](tests/removal_guards.sql) on an isolated copy. To roll back the guard only, stop deletion first, drop policy `serialize_place_audio_insert` on `storage.objects`, then drop `public.kissa_lock_audio_upload(text)` and restore just the prior `kissa_check_room_removal` definition. Avoid replaying the trigger creation.
 
 The [tests](tests/place_audio_cleanup.sql) cover confirmation, ownership, revision, path and expiry. Kissa reserves only the current place’s exact files for five minutes. The Storage policies allow batch removal only. They grant no additional download or listing permission. The UI removes up to 100 files per request, then requests whole-place deletion under the original revision. Storage and Postgres cannot commit atomically. An interruption can leave a place with missing recordings. Reopen the place list and retry after checking its state.
 
