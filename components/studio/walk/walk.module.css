@@ -502,6 +502,7 @@
 .controls dt { color: #25483f; font-weight: 650; flex: 0 0 88px; }
 .controls kbd {
   display: inline-block;
+  white-space: nowrap;
   padding: 4px 8px;
   border: 1px solid #cedbcf;
   border-bottom-width: 3px;

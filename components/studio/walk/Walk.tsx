@@ -607,7 +607,7 @@ export default function Walk({
                 <dl className={ui.desktopGuide}>
                   <div><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>{t("Walk forward or back", "आगे या पीछे चलें")}</dd></div>
                   <div><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>{t("Step left or right", "बाएँ या दाएँ चलें")}</dd></div>
-                  <div><dt><kbd>← ↑ ↓ →</kbd></dt><dd>{t("Look around, or drag with the mouse", "चारों ओर देखें या माउस से खींचें")}</dd></div>
+                  <div><dt><kbd dir="ltr">←↑↓→</kbd></dt><dd>{t("Look around, or drag with the mouse", "चारों ओर देखें या माउस से खींचें")}</dd></div>
                   <div><dt><kbd>E</kbd></dt><dd>{t("Interact with the nearby object", "पास की चीज़ से बातचीत करें")}</dd></div>
                   {readMemory && <div><dt><kbd>L</kbd></dt><dd>{t("Play or stop its saved story", "उसकी याद सुनें या रोकें")}</dd></div>}
                   <div><dt><kbd>Esc</kbd></dt><dd>{t("Close a panel, stop walking or leave the tour", "खुला पैनल बंद करें, रुकें या बाहर जाएँ")}</dd></div>

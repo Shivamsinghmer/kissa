@@ -427,3 +427,4 @@ Keep the draft unsent. No sixth post, duplicate claim or repeat project update f
 - Evidence in TESTING.md. Check a physical phone and a consenting shared test room when available.
 - X draft held — “Which bedroom did you mean? Mithu lets you pick a side and review the new bathroom before saving. In the walkthrough, press E to interact or L to hear a saved memory. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - Sarvam project update and social claim held for authorization. No post, form submission or points claimed.
+- Controls follow-up — Checked 1366 × 768, 390 × 844, 320 × 568 and 844 × 390 with fixture data. Keep the four arrow keys together. Held X draft — “On a phone, tap to walk. At a laptop, use WASD and the arrows. Open Controls in your Kissa home for a reminder.” Both Sarvam updates remain unsent.
