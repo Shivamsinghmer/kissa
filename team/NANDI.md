@@ -1,6 +1,6 @@
 # Nandi · Kissa · December 25–29, 2026
 
-**Day 1 foundation merged.** The fixture client works offline. The live room reader still uses legacy asset names. Day 2 starts with invitation redemption, then confirmed object snapshots and undo. See [the database checklist](../supabase/README.md) before testing on a development project.
+**Current handoff** · [Day 5](../DAY-5.md) and [production evidence](../TESTING.md#day-5-release-evidence) supersede the early implementation lists. Shared layouts, invites, decisions, undo and object memories are deployed. Migrations through 13 are applied. #72 and #73 require no further schema change. Access and service capacity were confirmed earlier.
 
 ## Paste this into your coding agent
 
@@ -100,8 +100,11 @@ The tree has “Who planted it?” and both beds start empty. Janvi should add t
 
 ## December 29 · Validate production readiness
 
-- [ ] 08:00 observe the return visit and compare both clients’ revision numbers. 10:00 fix access, save and reconnect failures. Document migration order, environment variable names, rollback plan and failed checks in `supabase/README.md`.
-- [ ] Noon verify live versus fixture indicators and share safe evidence for the demo. At 13:00 test login, permissions and room reopening on the intended release. Stay available for regressions through submission.
+- [x] Server-side duration validation and localized scene notices from [#72](https://github.com/Shivamsinghmer/kissa/pull/72) and [#73](https://github.com/Shivamsinghmer/kissa/pull/73) are live. The single-account return passed. Storage cleanup and two-phone withdrawal evidence are recorded above.
+- [ ] With Shivam, approve the same proposal concurrently from two clients at the same revision. Confirm one commit, compare IDs and revisions after reload and check interrupted-save recovery before retrying.
+- [ ] Finish the [permission review](../REVIEW.md). Check host invitations, member decisions and undo, contributor deletion, simultaneous invite redemption, invalid or expired codes, revocation and reconnect. Reuse valid evidence and flag any missing cases.
+- [ ] Verify environment names, migration order and rollback against [the runbook](../supabase/README.md). Do not replay migrations. Report blockers and the tested SHA by noon.
+- [ ] Confirm live versus practice indicators and repeat sign-in, permissions and reopening on the agreed build at 13:00. Stay available through submission.
 
 **If time runs short**, keep private access, expiring invitations, approval transactions and durable text. Postpone optional products.
 

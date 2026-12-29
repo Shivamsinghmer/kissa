@@ -2,21 +2,21 @@
 
 ## Dec 29 · Release checks
 
-**Production at #71** · The original account reopened the fictional room from My places. The manual object selector opened Charpai 2. One fictional English reply was saved once and survived a full reload. Charpai 1 had zero questions. The room was preserved. No new invitation was sent. The guided list had been collapsed, so the separate local return test starts from an expanded list in a small home.
+**Production at #73** · [#72](https://github.com/Shivamsinghmer/kissa/pull/72) and [#73](https://github.com/Shivamsinghmer/kissa/pull/73) are deployed together at [d6c2e4b](../TESTING.md#day-5-release-evidence). The saved home reopened through My places with both bed choices visible. After reload Charpai 2 had one answered question with one reply and Charpai 1 had none. No repeat write. Production rejected malformed audio and an exactly 30-second WAV.
+
+**Earlier visit at #71** · In the original account the manual selector opened Charpai 2. A single fictional English reply was saved and verified after reload. The guided list was collapsed. This motivated the change in #73. Preserve that home and use a separate one for rehearsal.
 
 **Local phone** · On Motorola Chrome, the first fixture sign-in timed out while entering the code. A fresh practice run with the form ready passed. Automated touch input moved a quilted bed, swapped its room and moved a radio. After 3D → Keep changes → reload the bed was in the swapped room. The roof appeared in the walk. The expired invitation showed its rejection. The temporary tab, test storage and USB forwards were cleared. This is separate from a four-person rehearsal.
 
-**Branches** · `fix/shivam-day5-release` checks packet timestamps before forwarding a studio file in `app/api/memory/route.ts` and `lib/server/sceneClip.ts`. Single-track WebM, WAV, MP4, Ogg, MP3, FLAC and ADTS are recognized. The 3.9 MB size cap still applies. Exactly 30 seconds, a longer clip, an unreadable file and an empty recording were rejected before any provider call. A short WebM and 29.999-second WAV passed with mocked responses. See `lib/api.test.ts`, `lib/languages.test.ts` and `lib/testSceneClip.ts`. The README and [rehearsal script](../docs/demo-script.md) describe the judge path, language limits and credits.
+**Merged guard** · #72 checks packet timestamps before forwarding a studio file in `app/api/memory/route.ts` and `lib/server/sceneClip.ts`. Single-track WebM, WAV, MP4, Ogg, MP3, FLAC and ADTS are recognized. The 3.9 MB size cap still applies. Exactly 30 seconds, a longer clip, an unreadable file and an empty recording were rejected before any provider call. A short WebM and 29.999-second WAV passed with mocked responses. See `lib/api.test.ts`, `lib/languages.test.ts` and `lib/testSceneClip.ts`. The README and [rehearsal script](../docs/demo-script.md) describe the judge path, language limits and credits.
 
-**Validation** · Shivam alone passed 259 tests and Anshika alone passed 255. Both production builds succeeded. A separate combined checkout passed 260 tests, a production build and 108 Chrome checks. After the final caption and reset label edits the combined build, 260 tests, 22 focused browser checks and synthetic scene voice test passed. Real voice quality and fluent translations remain unverified.
+**Validation** · The final combined tree passed 260 unit tests, a production build, 108 Chrome tests and the synthetic scene voice check. Real voice quality and translation accuracy require separate human checks.
 
 **Next** · Review the connected editor on the integrated commit, rehearse with all participants, record the actual freeze decision and verify the submission route. No approval is inferred. The five social claims and project update have receipts. Hold the [queued draft](../TASKS.md#day-5--dec-29) and do not repeat either submission.
 
-## Dec 29 · Morning plan before the checks
+## Dec 29 · Handoff
 
-Use the [Day 5 schedule](../DAY-5.md) and [shared checklist](../TASKS.md#day-5--dec-29). The 08:00 return visit still needs evidence. Check the official final form in Discord now. Keep the prepared home separate from the four-person rehearsal. Record the reviewed commit, freeze decision, limitations, public links and final receipt status before tonight’s cutoff.
-
-The [floor plan release](https://github.com/Shivamsinghmer/kissa/pull/68) is live. Five social claims and one project update have receipts. The older outreach queue below is historical. Today’s documentation branch covers DAY-5.md, TASKS.md, HANDOFF.md and this guide. Local checks on the #70 baseline passed all 254 unit tests and the production build. These checks leave the human and live release steps open.
+Use the [schedule](../DAY-5.md) and [shared checklist](../TASKS.md#day-5--dec-29). Confirm the final route, video limit and exact time in Discord now. Record the release decision, public links and receipt status. The older queue below is historical.
 
 ## Floor plan editing · Dec 28
 
@@ -352,7 +352,8 @@ Record the time, devices, network, revision, object match and result without pri
 
 - [x] Reopen yesterday’s room and answer a question. Check both beds after reload.
 - [ ] Resolve any critical rehearsal defects and confirm release with Nandi after integration.
-- [ ] Noon consolidate handoffs. Check the public README, demo URL, permissions and licence credits. At 13:00 rehearse the two-minute story with Janvi. Show verified features only.
+- [x] Updated the public README, judge steps, licence credits and limitations. Checked the live site and demo signed out.
+- [ ] Consolidate handoffs by noon and rehearse the two-minute story with Janvi at 13:00. Check video permissions and the complete package signed out before submission.
 - [ ] Target 16:00 for the authorized final submission. Treat the leaderboard form separately. Verify links from a clean browser and record evidence by 20:00.
 
 **If time runs short**, preserve blank → preview → approve → select → reopen. Defer new models, effects and complex layouts.

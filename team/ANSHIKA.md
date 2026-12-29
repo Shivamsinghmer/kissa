@@ -2,9 +2,9 @@
 
 ## Dec 29 · Returning visitors and speech
 
-The `fix/anshika-day5-entry` changes were prepared from #71 and tested alongside #72’s studio audio guard. This branch covers interface changes only. The combined checkout passed 260 unit tests and 108 Chrome checks. After the final caption and reset label changes the build, all 260 unit tests, 22 targeted browser cases and the synthetic voice check passed again.
+[PR #73](https://github.com/Shivamsinghmer/kissa/pull/73) was published from Anshika’s account and merged after #72. The [combined deployment](../TESTING.md#day-5-release-evidence) passed all 260 unit tests, a production build, 108 browser checks and the synthetic voice flow on the final tree.
 
-For production verification, check the picker name and notice when switching languages, add a first story to only one of two beds, then reopen a small saved home through My places. The private editor should show its memory choices immediately. Keep personal content and invitation links out of the record.
+- [x] On production, checked picker labels and disclosures in 23 languages on desktop and at 360 px. Voices kept the scene visible through the first story. In the private home the saved question opened from the guided list on Charpai 2 only, with one reply after reload. No extra writes were needed.
 
 - [x] In `app/studio.tsx` and `app/style.css`, keep the regular scene visible through the first memory. Add a first-story prompt, a focus outline, a localized audio picker linked to its disclosure, and translated reset and caption labels. Check all 21 additional catalogues in `messages/studio/room.json` with `lib/voiceCopy.test.ts`.
 - [x] In `Guide.tsx` and `RoomEditor.tsx`, show the memory choices on return for small homes with up to 12 targets. Larger homes keep a collapsible list. Collapsed choices are hidden from assistive technology. Test through `e2e/return-visit.spec.ts` at phone width. Ask and answer on Charpai 2 across visits, then verify no question on Charpai 1.
@@ -292,8 +292,9 @@ Ask a consenting newcomer to use a fresh practice profile. Give them a goal with
 
 ## December 29 · Final pass
 
-- [ ] 08:00 verify the return path on the same device and an expired invitation on another. 10:00 fix only blockers. Noon confirm navigation, language selection and empty states in the release.
-- [ ] At 13:00 provide the landing, dashboard and invitation capture sequence. Avoid showing real emails, codes or tokens. Send remaining limitations to Shivam before the 16:00 target.
+- [x] Verified the saved return on production, expired invitation in local Motorola practice, and language selection and first-story states in the deployed browser checks.
+- [ ] Join the rehearsal on the host laptop. Observe an uncoached newcomer, get fluent feedback where possible and record the remaining gaps. Review corrections, original-caption fallback and the one-minute playback warning.
+- [ ] Share the prepared landing, dashboard and invitation captures privately with Janvi for 13:00. Exclude emails, codes and tokens. Report the narrow-screen truncation and remaining translation limitations to Shivam.
 
 **If time runs short**, finish try-demo, sign-in, create, join and reopen first. Keep settings minimal and defer decorative work.
 

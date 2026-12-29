@@ -1,6 +1,6 @@
 # Janvi · Kissa · December 25–29, 2026
 
-**First outcome.** Click the neem tree, see “Who planted it?”, answer it, and switch to a charpai without carrying the answer or draft across. Reopen the tree and see the answer on the right object.
+**Current handoff** · Use [Day 5](../DAY-5.md) and [the judge script](../docs/demo-script.md). The [two-phone session](../tests/usability/2026-12-28-family-session.md) and [Shivam’s original account return](../TESTING.md#day-5-release-evidence) passed. A participant return and the full-team rehearsal are still open. Earlier checklists record development history.
 
 ## Paste this into your coding agent
 
@@ -131,9 +131,12 @@ The [browser cases](../e2e/memories-room.spec.ts) exercise Hindi controls with E
 
 ## December 29 · Return visit and demonstration
 
-- [ ] 08:00 have a relative reopen the room and answer yesterday’s question. Confirm correct object, language and access. At 10:00 retest critical fixes. By noon collect safe screenshots and verified product evidence.
+- [x] [#67](https://github.com/Shivamsinghmer/kissa/pull/67) records three successful returns from Floor plan to 3D.
+- [ ] Confirm the device, browser mode and selection outcome with Shivam and Nandi. Repeat only missing checks.
+- [ ] Use a separate fictional question for a consenting relative. Verify access, object and language after return. Leave the already answered room untouched. If nobody is available, mark this unobserved.
+- [ ] Join Nandi on the guest phone for rehearsal. Check that scrolling a panel leaves the camera steady. Verify speech correction and caption fallback separately from saved voice notes. Gather safe screenshots from Anshika by noon and record your [privacy and demo decision](../REVIEW.md).
 - [ ] At 13:00 record a two-minute fictional walkthrough. Use 0–15s for the photograph, 15–30s for the room and invite, 30–65s for the spoken build, 65–80s for a correction, 80–95s for a story and 95–120s for a question and return. Use only working features and hide links, codes, contact details and private messages.
-- [ ] Send the video, setup steps, known limitations and draft post to Shivam before 16:00. Check project and social review separately by 20:00. Record confirmed results only. Do not resubmit the Day 1 link.
+- [ ] By 15:00 send a playable link, setup steps, limitations and a held draft to Shivam. Check sound, captions and signed-out link access. At 20:00 verify the entry receipt and leaderboard separately. Five social claims and one project update already have receipts.
 
 **If time runs short**, keep text stories, questions, answers and correct attachment. Skip audio, timeline and activity feed until storage and consent work.
 

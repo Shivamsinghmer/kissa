@@ -4,6 +4,10 @@
 
 **First action for Shivam** — Find the official Discord announcement now. Check the track, format, video limit, link permissions and timezone. If the link is missing, ask an organizer early and have the package ready offline. The leaderboard update, social receipts, earlier checkpoints and [TTS survey](https://tally.so/r/jex4QY) are separate.
 
+## Release candidate
+
+[Main at d6c2e4b](https://github.com/Shivamsinghmer/kissa/commit/d6c2e4b) includes [#72](https://github.com/Shivamsinghmer/kissa/pull/72) and [#73](https://github.com/Shivamsinghmer/kissa/pull/73). [CI passed](https://github.com/Shivamsinghmer/kissa/actions/runs/52458917696). Vercel deployed both. [Production checks](TESTING.md#day-5-release-evidence) passed for the upload guard, language controls, empty Voices view and saved return. No open PRs at 11:25 IST. The team still needs to agree on the release commit and record each review.
+
 ## Plan for today
 
 | IST | Owner | Deliverable |
@@ -19,7 +23,7 @@
 
 ## Two distinct runs
 
-1. **Yesterday’s home.** Open the saved Dec 29 home from My places in the original account. At setup there was one open question on Charpai 2 and none on Charpai 1. Answer once, reload and verify the language and correct bed. Preserve the home. Record a consenting relative’s return separately if available. Never share account access.
+1. **Saved home · passed.** Shivam answered once on Charpai 2. After #73 the saved home reopened from My places with both choices visible. One answered question survived reload on bed 2. Bed 1 stayed clear. Preserve the room unchanged. Janvi’s consenting participant needs a separate fictional question in another room.
 2. **New fictional home.** Shivam and Anshika use the host laptop. Nandi and Janvi use a separate guest account on a phone. Check that the title stays hidden until joining via private invite. Discard a wall and confirm it stays gone. Preview two charpais and approve on the other device. Compare object IDs and revisions. Ask about bed 2, reload both devices, answer on the phone and check bed 1 is clear. Swap operators, interrupt a save, reconnect and compare revisions before retrying only if needed. Expect exactly one saved change and no lost edits. See the [rehearsal script](team/SHIVAM.md#four-person-rehearsal-still-required).
 
 If someone cannot join, record who participated and which steps actually passed. Keep the full-team item open. Never include private room links, sign-in details or real family content in evidence.
@@ -28,7 +32,9 @@ If someone cannot join, record who participated and which steps actually passed.
 
 ### [Shivam](team/SHIVAM.md)
 
-- [ ] **Earlier** — Lead the full rehearsal, close the unconfirmed freeze and record the connected editor decision. The practice editor approval and local Motorola drag checks are recorded separately.
+- [x] Reopened the saved home, verified the live fixes and updated the README, judge instructions, limitations and licence credits. Local Motorola checks covered dragging, room swaps, persistence and roof access.
+- [ ] Confirm the official submission route and time. Lead the rehearsal, retest blockers with Nandi and record the connected editor decision. Agree on the release commit by noon.
+- [ ] Rehearse with Janvi at 13:00, check the public package signed out, submit once authorized and verify the receipt.
 - [ ] **Today** — Resolve any blocked edits, wrong-object replies or lost saves with Nandi. Confirm room and furniture moves match 3D after approval and reload. Update the README, licence credits, judge instructions and limitations. Rehearse with Janvi, consolidate evidence and own the final submission.
 
 ### [Nandi](team/NANDI.md)
@@ -39,20 +45,31 @@ If someone cannot join, record who participated and which steps actually passed.
 ### [Anshika](team/ANSHIKA.md)
 
 - [ ] **Earlier** — Observe a consenting newcomer creating a place, choosing languages and inviting family without coaching. Give Janvi anonymous observations. Seek fluent feedback on Hindi, English, Hinglish and another language, including the open Manipuri doorway and window wording. Record transcript correction, original-text fallback and withdrawal wording decisions.
-- [ ] **Today** — The local return, expired invitation, phone, language, Voices and capture checks passed. Publish the local branch from Anshika’s account, verify the release with Janvi and share the fictional captures privately.
+- [x] Published and merged #73 from Anshika’s account. Verified language controls, first-story prompts and the saved return on production. The expired invite check used local Motorola Chrome.
+- [ ] Give Janvi the sanitized landing, dashboard and invite captures privately. Report any remaining navigation or language issues before recording.
 
 ### [Janvi](team/JANVI.md)
 
 - [ ] **Earlier** — Share the [phone findings](https://github.com/Shivamsinghmer/kissa/pull/67) with Shivam and Nandi. Confirm original device, browser mode and selection retention. Repeat only missed steps. Record demo scope, privacy, evidence and timing in REVIEW.md.
-- [ ] **Today** — Verify the return, story and answer on the correct object, phone scrolling without camera movement and fixes from Anshika. Check spoken input, correction and captions separately from the [voice-note test](tests/usability/2026-12-28-family-session.md). Collect safe screenshots by noon.
+- [ ] **Today** — Arrange a separate consenting relative’s return if available. Check object, language, access, phone scrolling and voice correction with captions. Log gaps separately from the [two-phone recording test](tests/usability/2026-12-28-family-session.md). Collect safe screenshots by noon.
 - [ ] **Video** — Use fictional material. Aim for two minutes unless the official form says otherwise. Show a photo (0–15s), room and invite (15–30s), spoken build (30–65s), correction (65–80s), story (80–95s) and return with reply (95–120s). Send Shivam the playable link, setup steps, limitations and an unsent draft by 15:00.
 
 ## Follow-up from Nandi’s merged PRs
 
-- [x] **Shivam** — Corrected the [#70](https://github.com/Shivamsinghmer/kissa/pull/70) counts in the release branch. The [registry](lib/languages.ts) has 22 scheduled languages plus English. Eleven choices have a configured Sarvam speaker. The other twelve depend on a device voice. Keep tested examples separate from general language support.
-- [x] **Shivam + Anshika** — The release branch checks duration before forwarding audio. The separate local entry branch localizes the picker and binds it to the [#69](https://github.com/Shivamsinghmer/kissa/pull/69) notice. Both were tested together. Fluent feedback and deployed verification remain open.
+- [x] **Shivam** — #72 corrected the [#70](https://github.com/Shivamsinghmer/kissa/pull/70) counts. There are 23 interface choices, 11 configured Sarvam narrations and 12 device-dependent choices with text fallback.
+- [x] **Shivam + Anshika** — #72 checks clip duration before forwarding. #73 links the localized picker to the [#69](https://github.com/Shivamsinghmer/kissa/pull/69) notice. Production rejected malformed and exactly 30-second clips. All 23 picker labels and disclosures were checked at desktop and narrow widths. Fluent feedback is still due.
 
 ## Release decision
+
+Use this record when the team meets. Keep any private confirmation outside Git.
+
+| Item | Current evidence | Needed to close |
+| --- | --- | --- |
+| Release | Candidate `d6c2e4b` deployed | Agreed commit, time, owners and exceptions |
+| Rehearsal | Single-account return passed | Fresh-room host and guest results, including interrupted save and revision count |
+| Review | Earlier practice approval only | Each person’s connected release decision in [REVIEW.md](REVIEW.md) |
+| Recording | [Script](docs/demo-script.md) and entry captures prepared | Playable public URL checked signed out |
+| Final entry | Social and project receipts logged separately | Official instructions, submission timestamp and private receipt check |
 
 Prioritize private access, saving without duplicates, correct story ownership, reopening the home and links a judge can open. Withhold any unsafe path. If voice fails, show typed input and describe the limitation. If a volunteer is unavailable, leave the human check open. Defer new models, integrations and cosmetic changes. Use the [test evidence](TESTING.md) and [release notes](GUIDED-HOMES.md) before repeating historical tasks.
 
@@ -60,4 +77,4 @@ Record the commit, deployment, device, outcome, blocker owner and retest in the 
 
 ## Message for the group
 
-> BRX Devs, please join the two-device rehearsal at 10:30 IST. I’ll handle the return visit, release and submission. Nandi, check access, simultaneous approvals and recovery. Anshika, check onboarding and languages and capture the invite flow. Janvi, verify the reply and prepare the walkthrough. Send blockers immediately and your tested commit, result and limitations by noon. Recording at 1 PM, video by 3 PM, submission target 4 PM. Please share the official Discord submission announcement in the group as soon as you see it.
+> BRX Devs, #72 and #73 are live. Please join the two-device rehearsal now using a fresh fictional room. I’ll host and confirm the submission form. Nandi, check access, concurrent approvals and reconnect. Anshika, check entry and languages and share safe captures privately. Janvi, verify the second-bed reply and prepare the 13:00 recording. Send your result for d6c2e4b and any blockers by noon. We need a playable link by 15:00 for our 16:00 submission target.

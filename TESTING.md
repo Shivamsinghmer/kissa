@@ -1,5 +1,20 @@
 # Verification
 
+## Day 5 release evidence
+
+**29 Dec 2026 · [d6c2e4b](https://github.com/Shivamsinghmer/kissa/commit/d6c2e4b)** · [#72 CI](https://github.com/Shivamsinghmer/kissa/actions/runs/52456303833) and [#73 CI](https://github.com/Shivamsinghmer/kissa/actions/runs/52457891196) passed. The earlier main run was cancelled when #73 landed. The [combined main workflow](https://github.com/Shivamsinghmer/kissa/actions/runs/52458917696) passed all three shards. Vercel reported success.
+
+| Scope | Observed result |
+| --- | --- |
+| Final source tree | 260 unit tests across 46 files, production build, 108 Chrome tests and [synthetic scene voice](e2e/scene-voice.mjs) passed. Covered correction, retry, denial, cancellation and localized controls. The documentation refresh repeated the unit suite and build in fixture mode. |
+| [Audio boundary](lib/api.test.ts) | A short WebM and a 29.999 s WAV passed with a mocked provider. Empty, malformed, 30 s and 45 s cases were rejected before forwarding. Production returned HTTP 400 for malformed input and a synthetic 30 s WAV. No new paid success check. |
+| Signed out on [production](https://kissa-sage.vercel.app/) | Chrome at 360×800, 390×844 and 1440×930 opened home, login, protected dashboard, demo and practice. Kept a furnished courtyard, switched Floor plan → 3D and reloaded. No uncaught page errors. Voices kept the scene visible before the first story. A browser-local story stayed on the second bed. |
+| Language and layout | All 23 picker names matched their tooltips and linked disclosures at 360 px and desktop. Checked English, Hindi, Tamil and Urdu at 390 px. No horizontal page overflow. At 360 px the header shortened and the placeholder clipped. Actions remained reachable. Translation and pronunciation still need fluent review. |
+| Signed in on production | The original account answered one fictional question on Charpai 2 under #71. After #73, My places reopened the guided choices without manual editing. Reload preserved one answer on that bed and none on Charpai 1. No second write. See [the regression test](e2e/return-visit.spec.ts). |
+| Physical Motorola | [Local practice checks](team/SHIVAM.md#dec-29--release-checks) covered touch edits, room swap, persistence, roof walk and expired invite. The production viewport checks above used desktop Chrome. [Janvi’s earlier physical retest](https://github.com/Shivamsinghmer/kissa/pull/67) covered three successful 3D returns. |
+
+Use a different fictional home for the [four-person rehearsal](DAY-5.md#two-distinct-runs). Record the tested commit, devices, revisions, duplicate count, failures and retests. The rehearsal, newcomer observations and relative’s return remain open.
+
 ## Floor plan checks
 
 Run `npm run verify` for the full local suite. GitHub runs unit tests and a production build on each of three machines. Each runs one Playwright shard with one browser worker. All shards must pass. The [drag test](e2e/arrange.spec.ts) checks a blocked move, a bed, a whole-room swap, a touch drag at 390 px, both floors, saving, reloading and undo. Touch emulation is separate from hardware testing. [Database evidence](supabase/README.md#floor-arrangement) covers shared approval. After deployment, verify the same bed on reload in a fictional home and remove the test records.

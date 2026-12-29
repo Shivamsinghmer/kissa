@@ -1,5 +1,13 @@
 # BRX Devs leaderboard runbook
 
+## Dec 29 · Final entry still open
+
+[Five social claims and one project update](TASKS.md#dec-29--floor-plan-release-and-x-posts) have receipts. Before these submissions the board showed rank 126, 301 points and 20 approved posts. No subsequent award is recorded. Hold the [release draft](TASKS.md#day-5--dec-29) and both update checks. Do not repeat today’s submissions.
+
+Use [Sarvam’s Discord instructions](https://www.sarvam.ai/year-end-hackathon#update) to confirm the final route, deadline, video limit and access requirements. Follow [the submission schedule](DAY-5.md). Record the final timestamp and confirmation privately. Check Shipped status and leaderboard points separately.
+
+## Earlier evidence and outreach history
+
 ### Connected family home evidence
 
 The [Dec 28 X post](https://x.com/ShivamSinghMer/status/2137466672105852989) uses four screenshots from the [live practice room](https://kissa-sage.vercel.app/room/demo-home) and a fictional family exchange. Sarvam acknowledged the [social claim and project update](TASKS.md#dec-28--connected-family-home). The [Dec 28 score log](TASKS.md#day-4-x-posts) shows rank 69 with 301 points at 17:08 IST, including a 46/50 project score and 80 points for 20 approved posts. The five additional approvals reached today’s limit. No resubmission is needed. See [the family walkthrough](FLOW.md#connected-family-home) and [verification notes](TESTING.md#family-home-verification) for the separate two-account test. Indus Cowork is a manual exchange. The TV and album display files locally.

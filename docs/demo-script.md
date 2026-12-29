@@ -11,9 +11,11 @@ Use the [live site](https://kissa-sage.vercel.app/) and a new fictional home. Ke
 | 30–65 | Choose Village. Speak or type “आँगन में एक नीम का पेड़ और दो चारपाइयाँ थीं।” Review the wording and preview the result. | “Start with one detail in your own words. Check the transcript and see what Kissa understood.” |
 | 65–80 | Keep the courtyard. Move a bed in Floor plan, return to 3D and keep the change. | “That bed was closer to the tree. Move it, check the view and save.” |
 | 80–95 | In Hear or share a memory, choose Charpai 2 and ask “Which story did Dadi tell us here?” | “Ask about this bed. The question belongs to this object.” |
-| 95–120 | Reopen on the second device, answer and reload. Check Charpai 1 separately. | “A sparrow planted a mango seed. The reply stays with the second bed, ready for the next visit.” |
+| 95–120 | Reopen the small home through My places on the second device. Choose Charpai 2 from the visible list, answer and reload. Check Charpai 1 separately. | “A sparrow planted a mango seed. The reply stays with the second bed, ready for the next visit.” |
 
 If editing the courtyard in Floor plan is unavailable, use a furnished home for the move or demonstrate correcting the transcript before preview. Show the path that works on the recording device. Label any practice footage. A return on one device proves persistence only. Only show collaboration after both devices receive the change.
+
+**Recording handoff** · Use [the current release](../TESTING.md#day-5-release-evidence). Keep a typed fallback ready. If using a studio file, read the notice first and use a fictional single-track clip under 30 seconds and at most 3,900,000 bytes. Send Shivam a playable link by 15:00 IST. Verify access, captions and audio signed out before submission.
 
 ## Earlier sample-only cut
 

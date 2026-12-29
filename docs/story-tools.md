@@ -1,6 +1,6 @@
 # Story tools for a family visit
 
-On `feat/sarvam-memory-tools`, open `/demo`. Pick an object in the courtyard, then **Add a memory → Story tools**. The demo works with labelled examples when services are off. To use connected actions, sign in first. Never test with a real family recording.
+Open [the studio](https://kissa-sage.vercel.app/demo). Pick an object in the courtyard, then **Add a memory → Story tools**. The demo works with labelled examples when services are off. To use connected actions, sign in first. Never test with a real family recording.
 
 ## What to try
 
@@ -26,6 +26,8 @@ Use Node 24, Chrome, `npm ci` and `npm run dev`. The development and production 
 4. Cowork uses the storyteller’s own browser session. Only copy an approved brief. Clear shared clipboards and remove downloaded text files after use.
 
 ## Boundaries
+
+The limits below apply to Story tools. The separate [scene transcription endpoint](../ARCHITECTURE.md#studio-audio) requires a single audio track strictly under 30 seconds and at most 3,900,000 bytes.
 
 - Maximum 12 selected recent quotes, 500 characters per quote, 200 characters per search. A closest match can be weak. Check the displayed quote.
 - Files up to 4 MB. Choose audio of 30 seconds or less. For dubbing use WAV, MP3 or MP4 audio. A dub over 3 MB is rejected. Assets and sessions can be retained by the provider. Credits can be consumed even if you close the panel. Check job history before retrying.
