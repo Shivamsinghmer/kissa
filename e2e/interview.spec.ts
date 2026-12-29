@@ -318,3 +318,82 @@ test("Mithu reviews a courtyard memory, accepts spoken corrections and saves onc
   await press("Deny");
   expect(await memories()).toEqual([[story], [story]]);
 });
+
+test("approach a bat, hear its saved story and use E to interact", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const press = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("bat@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link", { name: "Create a place" }).click();
+  await page.getByLabel("Place name").fill("Garden house");
+  await press("Create a place");
+  await press("Skip interview");
+  await page
+    .getByLabel("What do you remember?")
+    .fill("Kitchen, hall and bedroom.");
+  await press("Show me a preview");
+  await press("Keep changes");
+  const bar = page.getByRole("region", { name: "Ask Mithu" });
+  const input = bar.getByLabel("Your change and story");
+  const dialog = page.getByRole("dialog");
+
+  const story = "We played cricket in the courtyard after school.";
+  await input.fill(story);
+  await input.press("Enter");
+  await press("Approve");
+  await expect(dialog.getByText(story, { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: /Close memories/ }).click();
+  await page.evaluate(() => {
+    Object.defineProperty(speechSynthesis, "getVoices", {
+      value: () => [{ localService: true, lang: "en-IN" }],
+    });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {
+        constructor(public text: string) {}
+      },
+    });
+    Object.defineProperty(speechSynthesis, "speak", {
+      value: (line: SpeechSynthesisUtterance) => {
+        document.body.dataset.playing = line.text;
+      },
+    });
+    Object.defineProperty(speechSynthesis, "cancel", {
+      value: () => {
+        delete document.body.dataset.playing;
+      },
+    });
+  });
+  await press("Walk through home");
+  await press("Visit a room");
+  await dialog.getByText("Walk to an object").click();
+  await dialog
+    .getByRole("button", { name: "Cricket bat", exact: true })
+    .click();
+  await press("Close conversation");
+  const nearby = page.getByRole("region", { name: "Nearby object" });
+  await expect(nearby).toContainText("Cricket bat");
+  await expect(
+    nearby.getByRole("button", { name: /Press E to interact/ }),
+  ).toBeVisible();
+  await press("Listen to memory");
+  await expect(page.locator("body")).toHaveAttribute("data-playing", story);
+  await page.keyboard.press("e");
+  await expect(
+    page.getByRole("button", { name: "Open memories" }),
+  ).toBeVisible();
+  await expect(page.locator("body")).not.toHaveAttribute("data-playing", story);
+  await press("Close conversation");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nearby.getByRole("button", { name: /interact/ }).click();
+  await press("Open memories");
+  await expect(dialog.getByText(story, { exact: true })).toBeVisible();
+});

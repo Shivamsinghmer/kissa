@@ -566,6 +566,20 @@ function Editor({
                 positions: current?.edit.type === "house" ? current.edit.positions : undefined,
               });
           }}
+          readMemory={!guided || locked || !home ? undefined : async (walkId) => {
+            const target = targets.find(item => item.walkId === walkId);
+            if (!target) throw Error("Unknown object");
+            const client = local ? practiceMemories(roomId, target.id, api.client) : memoryClient;
+            if (!client) throw Error("Missing memory client");
+            const memories = await client.getMemories(roomId, target.id);
+            const story = memories.stories
+              .filter(item => item.roomId === roomId && item.objectId === target.id)
+              .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+            if (!story) return null;
+            const recording = story.audioRef && memories.audio?.consent && client.getPlaybackUrl
+              ? await client.getPlaybackUrl(roomId, story.id) : undefined;
+            return { text: story.text, language: story.language, url: recording?.url };
+          }}
           family={
             locked || !home
               ? undefined

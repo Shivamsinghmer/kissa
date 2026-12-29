@@ -2,6 +2,8 @@
 
 ## Mithu prompt bar
 
+PR #80 also updates `Walk.tsx`, `Conversation.tsx`, `ListenMemory.tsx`, `walk.module.css` and `RoomEditor.tsx`. The nearby prompt stays visible with Next room. E and tap open the encounter. Listen reads only the latest story matching the confirmed room and object. No preview reads. Checked the cricket bat at desktop and phone widths, playback cancellation on interaction and opening the same saved story in Chrome. The additional walk test in `e2e/interview.spec.ts`, 296 unit tests and production build passed locally.
+
 Local branch `feat/mithu-prompt-bar`. Saved private and practice homes with edit access now have a bottom bar and a centered review. See the [walkthrough](../GUIDED-HOMES.md#mithu-and-the-home-interview). The public demo is unchanged.
 
 - `components/studio/room/FamilyHelper.tsx`, `Mithu.tsx` and `mithu.module.css` handle text, consent, dictation, request edits, story corrections and approval. Each confirmed target gets a separate story and retry key. A partial write can be retried from the open dialog.

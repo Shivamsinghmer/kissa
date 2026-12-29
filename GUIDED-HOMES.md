@@ -12,6 +12,12 @@ A saved story or question on a room, its furniture or a keepsake blocks deletion
 
 ## Mithu and the home interview
 
+**Hear a memory while walking**
+
+Choose **Walk through home**. Approach the bat and face it, or choose **Visit a room → Walk to an object → Cricket bat**. Press **E** or tap the interaction button to start a conversation. Choose **Listen to memory** on the right or inside the conversation to hear the latest saved story. **Open memories** shows the full collection.
+
+The player uses the family recording when available. It reads written stories with a matching local voice and shows the words if that voice is missing. Leaving the object stops playback. Unsaved previews cannot read private memories.
+
 **Ask Mithu in a saved home**
 
 1. Type in the bar at the bottom of the home, or tap the microphone, allow Sarvam to process the recording and tap the microphone again. Stop recording to check the words. Press **Enter** or tap the arrow to review. **Shift+Enter** starts another line.
