@@ -1,9 +1,19 @@
-import { redirect } from "next/navigation";
 import Studio from "../studio";
 
 export const dynamic = "force-dynamic";
 
 export default function Page() {
-  if (process.env.KISSA_FIXTURE_MODE !== "1") redirect("/login");
-  return <Studio live={false} auth={false} />;
+  const fixture = process.env.KISSA_FIXTURE_MODE === "1";
+  return (
+    <Studio
+      live={!fixture && !!process.env.SARVAM_API_KEY}
+      auth={
+        !fixture &&
+        !!(
+          process.env.NEXT_PUBLIC_SUPABASE_URL &&
+          process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        )
+      }
+    />
+  );
 }
