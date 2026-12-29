@@ -185,3 +185,25 @@ test("an interviewer can refer to a bathroom that is already on the plan", () =>
     ],
   );
 });
+
+test("romanized and spoken refusals stay local, while the story may contain a negative", async () => {
+  const ask = vi.fn(async () => undefined);
+  for(const command of ["bathroom mein mugga na rakho", "बाथरूम में मग्गा न रखो"])
+    expect(await suggestPrompt(saved(),command,"hi",1,ask)).toBeUndefined();
+  expect(ask).not.toHaveBeenCalled();
+  const note = await suggestPrompt(saved(), "Add a story to the bucket: We did not use this in winter.", "en",1,ask);
+  expect(note?.story).toBe("We did not use this in winter.");
+});
+
+test("Marathi then does not add a second object", () => {
+  expect(localDescription("मग बाथरूम मध्ये बादली ठेव",emptyHome,"mr").households).toEqual(["bucket"]);
+});
+
+test.each(["left","right"])("a mug stays with the %s bathroom named by the interviewer", side=>{
+  const previous = localCallPlan([{question:"Ground floor?",answer:"bathroom on the left, bathroom on the right"}],"en");
+  const next = reconcileCallPlan(previous,[{question:side+" bathroom",answer:"mug"}],"en",previous)!;
+  expect(next.outside).toBe("");
+  const layout = preview([], spokenEdit(next)!)!;
+  const board = floorBoard(layout,0,false)!;
+  expect([...board.inside.values()].map(x=>[x.side,x.item.label])).toEqual([[side,"Water mug"]]);
+});

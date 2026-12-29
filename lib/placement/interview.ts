@@ -253,15 +253,15 @@ export function interviewEdit(state: Interview, locale: string): HouseEdit {
     }
     // The extractor keeps each room and its objects in a single phrase.
     // Never attach to a guessed room when several names occur together.
-    const groups =
-      info.rooms.length === 1
-        ? [info]
-        : answer.split(/[,;।]/).map((part) => details(part, locale));
-    for (const group of groups) {
+    const phrases = info.rooms.length === 1 ? [answer] : answer.split(/[,;।]/);
+    for (const phrase of phrases) {
+      const group = info.rooms.length === 1 ? info : details(phrase, locale);
       if (!group || group.rooms.length !== 1) continue;
       const kind = group.rooms[0].kind;
-      if (info.rooms.filter((r) => r.kind === kind).length !== 1) continue;
-      const name = featureName({ kind, upper: false }, false);
+      const matches = info.rooms.filter((r) => r.kind === kind);
+      const side = sideOf(phrase);
+      if (matches.length !== 1 && (!side || matches.filter(r=>r.side===side).length!==1)) continue;
+      const name = featureName({ kind, upper: false }, false) + (matches.length > 1 ? " ("+side+")" : "");
       for (const asset of group.d.actions) {
         if (catalogue[asset].placement !== "ground") continue;
         // A furnished wing already owns its radio or water pot.
@@ -342,7 +342,7 @@ function sketchLabels(
       info.rooms.length === 1 && objects.length
         ? " with " + objects.join(" and ").toLowerCase()
         : "";
-    return name + contents + side;
+    return name + side + contents;
   });
   if (info.d.passage)
     rooms.unshift(
@@ -426,7 +426,7 @@ export function reconcileCallPlan(
   model?: ConversationPlan,
 ): ConversationPlan | undefined {
   if (turns.some(({answer}) =>
-    /\b(?:not|no|never|without|remove|delete|move|replace|instead|actually|wrong|don't|don’t|nahi|nahin)\b|नहीं|हटा|बदलो/i.test(answer)
+    negativePlacement(answer) || /\b(?:not|no|never|without|remove|delete|move|replace|instead|actually|wrong|don't|don’t|nahi|nahin)\b|नहीं|हटा|बदलो/i.test(answer)
   )) return model;
   // A short object answer can refer back to a confirmed room on this floor.
   // Never infer a new room from the interviewer's words.
@@ -439,14 +439,15 @@ export function reconcileCallPlan(
     if (!info?.d.households?.length || info.rooms.length) return turn;
     const prior = details(last.rooms, "en");
     const question = details(turn.question, locale);
+    const side = question?.rooms.length === 1 ? sideOf(turn.question) : undefined;
     const candidates = prior?.rooms.filter(room =>
       question?.rooms.length === 1
-        ? room.kind === question.rooms[0].kind
+        ? room.kind === question.rooms[0].kind && (!side || side===room.side)
         : /\bhere\b/.test(command),
     );
     if (candidates?.length !== 1) return turn;
     const room = featureName({...candidates[0],upper:false},false);
-    return {...turn,answer:room+" with "+command};
+    return {...turn,answer:room+(side ? " on the "+side : "")+" with "+command};
   });
   const heard = localCallPlan(contextual, locale, previous?.focus ?? 1);
   if (!heard.levels.length && !heard.outside) return model;
@@ -472,7 +473,7 @@ export function reconcileCallPlan(
         const parts = current.split(/[,;।]/);
         const matching = parts.filter(part=>{
           const group = details(part,"en");
-          return group?.rooms.length===1 && group.rooms[0].kind===kind;
+          return group?.rooms.length===1 && group.rooms[0].kind===kind && (!sideOf(phrase) || sideOf(phrase)===sideOf(part));
         });
         if (matching.length===1 && addition.d.households?.length) {
           const part = matching[0];
@@ -768,9 +769,17 @@ export async function suggestPrompt(
   here?: PlacementRoom,
 ): Promise<PromptSuggestion | undefined> {
   const original = value.trim();
-  if (negativePlacement(splitStory(original).command)) return;
+  // Check the instruction only. Negation in an attached memory is allowed.
+  const note =
+    /^(?:(?:please\s+)?(?:add|attach|save|tell|leave)\s+)?(?:a |this |my )?(?:story|memory|note)\s+(?:to|for|on|about)\s+(.+?)\s*(?:[:–—]|[.]\s+)\s*(.+)$/is.exec(
+      original,
+    );
+  const parts = note
+    ? { command: note[1], story: note[2] }
+    : splitStory(original);
+  if (negativePlacement(parts.command)) return;
   const baseFloor = room.objects.find((o) => o.asset === "floor");
-  if (baseFloor?.asset === "floor" && baseFloor.home) {
+  if (!note && baseFloor?.asset === "floor" && baseFloor.home) {
     // A floor is a layout edit, not an object or a story target. Only
     // match a complete request so compound requests aren't silently truncated.
     if (/^(?:(?:please |can you |could you )?(?:add|create|build|make)\s+(?:(?:me|us)\s+)?(?:(?:another|one more|one|a|an)(?:\s+(?:new|extra|additional))?|new|extra|additional)\s+(?:floor|storey|story)(?:\s+(?:to (?:the|my|our) (?:house|home)|please))?|(?:एक और|एक नई|एक)\s+(?:मंज़?िल|फ़?्लोर)\s+(?:जोड़ो|जोड़ें|बनाओ|जोड़ दो|बना दो)|ek (?:aur |naya )?(?:floor|manzil) (?:add karo|bana do|jod do))[.?!।]*$/iu.test(original)) {
@@ -850,15 +859,6 @@ export async function suggestPrompt(
       };
     }
   }
-  // Separate an explicit note from its destination before matching objects.
-  // A game mentioned inside the note should never become another addition.
-  const note =
-    /^(?:(?:please\s+)?(?:add|attach|save|tell|leave)\s+)?(?:a |this |my )?(?:story|memory|note)\s+(?:to|for|on|about)\s+(.+?)\s*(?:[:–—]|[.]\s+)\s*(.+)$/is.exec(
-      original,
-    );
-  const parts = note
-    ? { command: note[1], story: note[2] }
-    : splitStory(original);
   const narrative =
     !note &&
     /\b(?:we|i|my|our|used to|every (?:day|evening|morning|night))\b|हम|मैं|मेरी|मेरे|हर शाम|रोज़?/i.test(

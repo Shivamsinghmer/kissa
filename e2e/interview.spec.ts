@@ -466,6 +466,12 @@ test("Mithu places a dictated Hindi mugga in the visited bathroom and keeps its 
   await bar.getByRole("button", { name: /Bathroom · / }).click();
   await expect(dialog).toContainText("Ground · Bathroom · Water mug");
   await press("Deny");
+  const savedLayout = () => page.evaluate(() =>
+    localStorage.getItem("kissa:floor-plan:v1:" + location.pathname.split("/").pop())
+  );
+  const afterDenial = await savedLayout();
+  expect(afterDenial).toBeTruthy();
+  expect(afterDenial).not.toContain("Water mug");
   await expect(page.locator('[data-model="water-mug"]')).toHaveCount(0);
   if (
     !(await page

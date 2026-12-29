@@ -406,6 +406,9 @@ export function FamilyHelper({
     return label
       .split(" · ")
       .map((part) => {
+        if (part === "left") return t("Left", "बाएँ");
+        if (part === "right") return t("Right", "दाएँ");
+        if (part === "back") return t("Back", "पीछे");
         const id = householdModel(part);
         const feature = featureFor(part);
         const hi = id

@@ -314,6 +314,7 @@ function Editor({
   }, [confirmed?.id]);
   function choose(value: string | null) {
     if (!locked) {
+      rememberVisit(undefined);
       select(value);
       warn(null);
     }
