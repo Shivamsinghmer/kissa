@@ -1,5 +1,7 @@
 # Kissa handoff · Dec 29 · Day 5
 
+**Voice recovery** · A production test caught an echoed conversation instead of a plan. See [test evidence](team/SHIVAM.md#dec-29--voice-review-and-release) and [the beginner flow](GUIDED-HOMES.md#mithu-and-the-home-interview). Review the named rooms before approval. Local recovery can miss unusual wording.
+
 **Mithu v3** · The hosted home interviewer now follows the walk from the entrance. See [the summary flow](GUIDED-HOMES.md#mithu-and-the-home-interview) and [PR #77 verification](team/SHIVAM.md#dec-29--voice-review-and-release). Keep the object interview separate. The app saves the approved layout. The call summary is temporary.
 
 **Local room deletion** · [Practice instructions](GUIDED-HOMES.md#removing-a-room-in-local-practice) and [migration 14 for review](supabase/README.md#room-removal-review). The shared database remains unchanged. [Final submission](https://tally.so/r/GeLR4p?utm_source=luma) closes at 00:00 IST on Dec 30. Finish on Dec 29. No final submission made here.

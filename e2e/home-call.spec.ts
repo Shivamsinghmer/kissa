@@ -65,7 +65,7 @@ test("Mithu redraws during a call, ignores stale results and stops on exit", asy
       json: {
         setting: "city",
         floors: 1,
-        levels: [{ level: 1, rooms }],
+        levels: results.length === 1 ? [] : [{ level: 1, rooms }],
         outside: "",
         focus: 1,
       },
@@ -127,8 +127,12 @@ test("Mithu redraws during a call, ignores stale results and stops on exit", asy
     );
   await send("bot", "Which room was on the right?");
   expect(results).toEqual([]);
-  await send("user", "kitchen on the right");
+  await send("user", "I remember our village home had a kitchen on the right.");
   await expect(page.locator("output")).toHaveText("kitchen");
+  await expect(page.getByText(/rough sketch on this device/)).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Your home so far" }),
+  ).not.toContainText("I remember");
   await send("user", "hall on the right");
   await expect.poll(() => results.length).toBe(2);
   await send("user", "bedroom on the right");

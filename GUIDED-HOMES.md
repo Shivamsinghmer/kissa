@@ -12,6 +12,10 @@ A saved story or question on a room, its furniture or a keepsake blocks deletion
 
 ## Mithu and the home interview
 
+**Start with a walk.** Describe what you saw as you came in. Say which floor you mean when you go upstairs. If a room is missing, stop and use **Edit summary** to change that floor. You can leave directions out. Suggested positions are approximate until you review them.
+
+The model receives separate interviewer and resident lines. A transcript-shaped reply fails validation. When the first reply is empty or unusable, a labelled local sketch can recover recognized room and object names. It uses catalogue labels to avoid carrying the original sentences into the next request. The summary lasts only for the current interview.
+
 Home Interviewer v3 follows a walk through the home. Its instructions call for up to six follow-ups, accepting a skip and avoiding repeated questions about directions. The household count is optional. Switching the interface language keeps the interview in its starting language. The guide accepts up to 64,000 bytes per request and budgets 20 calls per signed-in person and 100 in total per minute on each server worker.
 
 Home Interviewer v2 uses 1.15× speed, +0.14 pitch, the Eager response setting and short follow-ups. Interruptions remain enabled. English and Hindi have a shorter in-app greeting. The local browser raises the pitch of the incoming home agent audio, preserving the SDK’s chunk duration. The separate Listen control uses device speech synthesis with its own pitch and rate. The effect leaves the microphone stream and family stories alone.

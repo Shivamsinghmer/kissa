@@ -298,6 +298,50 @@ const floorPhrase =
   /\b(?:upstairs|downstairs|(?:ground|upper|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th)?)[- ]floor|floor \d+)\b|ऊपर|नीचे|भूतल|(?:पहली|दूसरी|तीसरी|चौथी|पाँचवीं) मंज़?िल/i;
 const floorBoundary = new RegExp("(?=" + floorPhrase.source + ")", "i");
 
+// A fallback sketch can become context for the next answer. Build that
+// context exclusively from recognized labels, never from the speaker's prose.
+function sketchLabels(
+  text: string,
+  info: NonNullable<ReturnType<typeof details>>,
+) {
+  const objects = [
+    ...info.d.actions
+      .filter((a) => catalogue[a].placement === "ground")
+      .map((a) => catalogue[a].en),
+    ...(info.d.households ?? []).map(
+      (key) => householdLabel("household:" + key, false)!,
+    ),
+  ];
+  const yard = (info.d.features ?? [])
+    .filter(exterior)
+    .map((f) => featureName(f, false));
+  if (!info.rooms.length) {
+    yard.push(...objects);
+    if (/\bcourtyard\b|आँगन|आंगन/i.test(text)) yard.push("courtyard");
+  }
+  const rooms = info.rooms.map((f) => {
+    const name =
+      f.kind === "living"
+        ? /\b(big|large|central)\b|बड़ा|बीच/i.test(text)
+          ? "large hall"
+          : "hall"
+        : featureName({ ...f, upper: false }, false).toLowerCase();
+    const side =
+      f.side &&
+      (sideOf(text) === f.side ||
+        (f.side === "right" && /\bright\b|दाईं|दाएँ/i.test(text)) ||
+        (f.side === "back" && /\bback\b|पीछे/i.test(text)))
+        ? " on the " + f.side
+        : "";
+    const contents =
+      info.rooms.length === 1 && objects.length
+        ? " with " + objects.join(" and ").toLowerCase()
+        : "";
+    return name + contents + side;
+  });
+  return { rooms, yard };
+}
+
 // Offline recovery works only from the person's answers. The question can
 // supply a floor, never a room or object that the speaker did not confirm.
 export function localCallPlan(
@@ -327,8 +371,10 @@ export function localCallPlan(
       const info = details(text, locale);
       if (!info) continue;
       const list = rows.get(level) ?? [];
+      const { rooms, yard } = sketchLabels(text, info);
       if (info.rooms.length) {
-        if (!list.includes(text)) list.push(text);
+        const description = rooms.join(", ");
+        if (!list.includes(description)) list.push(description);
         rows.set(level, list);
         focus = level;
       } else if (
@@ -343,12 +389,8 @@ export function localCallPlan(
           list[list.length - 1] =
             list[list.length - 1] + " on the " + sideOf(text);
       }
-      if (
-        (!info.rooms.length && info.d.actions.some((a) => a !== "floor")) ||
-        info.d.features?.some(exterior) ||
-        (!info.rooms.length && info.d.households?.length)
-      )
-        outside.push(text);
+      for (const label of yard)
+        if (!outside.includes(label)) outside.push(label);
     }
   }
   return {
