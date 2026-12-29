@@ -35,10 +35,17 @@ export function readPassage(input: string) {
     entry.test(ground) &&
     !/\bdining\s+hall\b/i.test(ground);
   const passage: Passage = hasHall ? entranceHall : openSpace;
-  // A pause after "on the right side," belongs with the following room.
+  // Join a leading direction ("on the right, a kitchen"), but retain
+  // separators in a plan such as "kitchen on the right, bathroom on the left".
   const connected = (hasHall ? ground.replace(hall, " ") : ground).replace(
     /(\b(?:right|left)(?: side)?|दाईं ओर|बाईं ओर|दाएँ|बाएँ)\s*,\s*/giu,
-    "$1 ",
+    (pause, direction, index, source: string) => {
+      const before = source.slice(0, index).split(/[,;.!?।\n]/).at(-1)!.trim();
+      return /^(?:and\s*)?(?:(?:on|to|at)\s*)?(?:the)?$/i.test(before) ||
+        /\b(?:space|area|passage|where|turn|go)(?:\s+(?:on|to|at|the|its))*$|जगह(?: के)?$/iu.test(before)
+        ? direction + " "
+        : pause;
+    },
   );
   return { passage, input: connected + input.slice(ground.length) };
 }

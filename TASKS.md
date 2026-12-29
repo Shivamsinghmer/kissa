@@ -413,3 +413,5 @@ Keep the draft unsent. No sixth post, duplicate claim or repeat project update f
 - Local evidence in TESTING.md. Verify production sign-in, room placement and reload after merge. Keep credentials private.
 - X draft held for approval — “We asked Mithu for a kite in the bedroom. Now we can check its spot, tell the story and revisit it together. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - Social form held pending an authorized post and permalink. Project form held pending live evidence and authorization. No new claims or points recorded. Keep the final submission unsent.
+
+- Follow-up placement check — The open-space walkthrough exposed a comma moving the kitchen to the back. Regression coverage now checks left kitchen, back bathroom and right bedroom after summary parsing. X draft held — “One little pause can put a kitchen on the wrong wall. We’re testing Mithu with spoken directions and checking the actual floor plan.” Both Sarvam forms remain unsent.

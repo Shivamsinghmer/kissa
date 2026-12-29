@@ -412,6 +412,17 @@ test.each(["As we go light to it, there is a kitchen and a bathroom.",
     }
   },
 );
+test("a direction stays with its room across a comma after an open space", () => {
+  for (const answer of [
+    "open space, kitchen on the left, bathroom at the back, bedroom on the right",
+    "open space, on the left, a kitchen, bathroom at the back and a bedroom on the right",
+  ]) {
+    const plan = localCallPlan([{question:"Ground floor?",answer}],"en");
+    const board = floorBoard(preview([],spokenEdit(plan)!)!,0,false)!;
+    expect(Object.fromEntries(board.rooms.map(r=>[r.side, r.feature?.kind ?? r.kind])))
+      .toEqual({left:"kitchen",back:"bathroom",right:"bedroom"});
+  }
+});
 test("follow-ups preserve other floors without reviving corrections", () => {
   const previous = localCallPlan([{question:"Upstairs?",answer:"bedroom"}],"en");
   const turns = [{question:"What else?", answer:"a kitchen"}];
