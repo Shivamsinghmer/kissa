@@ -1,5 +1,19 @@
 # Anshika · Kissa · December 25–29, 2026
 
+## Dec 29 · Returning visitors and speech
+
+The `fix/anshika-day5-entry` changes were prepared from #71 and tested alongside #72’s studio audio guard. This branch covers interface changes only. The combined checkout passed 260 unit tests and 108 Chrome checks. After the final caption and reset label changes the build, all 260 unit tests, 22 targeted browser cases and the synthetic voice check passed again.
+
+For production verification, check the picker name and notice when switching languages, add a first story to only one of two beds, then reopen a small saved home through My places. The private editor should show its memory choices immediately. Keep personal content and invitation links out of the record.
+
+- [x] In `app/studio.tsx` and `app/style.css`, keep the regular scene visible through the first memory. Add a first-story prompt, a focus outline, a localized audio picker linked to its disclosure, and translated reset and caption labels. Check all 21 additional catalogues in `messages/studio/room.json` with `lib/voiceCopy.test.ts`.
+- [x] In `Guide.tsx` and `RoomEditor.tsx`, show the memory choices on return for small homes with up to 12 targets. Larger homes keep a collapsible list. Collapsed choices are hidden from assistive technology. Test through `e2e/return-visit.spec.ts` at phone width. Ask and answer on Charpai 2 across visits, then verify no question on Charpai 1.
+- [x] Checked an expired fixture invitation on the physical Motorola. Captured the landing page, dashboard and invitation dialog before generating a link using fictional data. Shared review images stay outside Git.
+- [x] Review evidence for Anshika — `e2e/scene-voice.mjs` checks a corrected transcript and localized audio controls with synthetic input. `MemoryCaption.tsx` keeps the original visible on translation failure. The withdrawal message warns that existing playback links can last up to one minute while text remains. See [the two-phone record](../tests/usability/2026-12-28-family-session.md).
+- [ ] Anshika must record her own [decision](../REVIEW.md). No newcomer or fluent volunteer evidence has been supplied. Run [the anonymous newcomer exercise](#janvis-usability-handoff), check the new strings and Manipuri doorway/window terms with fluent speakers, send observations to Janvi and retest blockers.
+
+Held draft — “Two charpais in one courtyard. Return to the second one, answer yesterday’s question, and find the first bed just as you left it.” No post sent. [Today’s five claims and project update](../TASKS.md) already have receipts. Await approval and new release evidence before considering further submissions.
+
 ## Place name playback
 
 `components/ui/Entry.tsx` and `Welcome.tsx` use the current place name for explicit Listen requests. Empty fields read the instruction. A change or recording stops playback. For names the device must offer a local voice for the detected or interface language. A missing voice shows a notice. Sign-in information stays out of playback.

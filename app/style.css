@@ -1172,6 +1172,22 @@
   & > .studio-composer {
     bottom: 2%;
   }
+  & .studio-composer .first-memory {
+    margin: 0 auto 8px;
+    padding: 8px 16px;
+    border-radius: 16px;
+    width: fit-content;
+    max-width: 100%;
+    text-align: center;
+    color: var(--ink, #382417);
+    background: var(--surface);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  & label:has(input[type="file"]:focus-visible) {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
   & > .studio-composer > nav {
     flex-wrap: nowrap;
     justify-content: safe center;
