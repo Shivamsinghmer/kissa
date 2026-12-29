@@ -1,16 +1,33 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+**Today** · Use the [Day 5 plan](DAY-5.md) for the four assignments, remaining earlier checks and submission schedule. Older unchecked drafts and implementation notes are historical. The [current checklist](#day-5--dec-29) takes priority.
+
+## Dec 29 · Floor plan release and X posts
+
+[PR #68](https://github.com/Shivamsinghmer/kissa/pull/68) is live. Before submission the leaderboard showed rank 126, 301 points and 20 approved posts. Sarvam acknowledged the project update with the public repository, live site, previous walkthrough and all 11 credited products for BRX Devs. Project review is pending.
+
+| Dec 29 IST | Public evidence | Social receipt | Award |
+| --- | --- | --- | --- |
+| 1 | [Floor plan and matching 3D view](https://x.com/ShivamSinghMer/status/2137762329802789153) | Received, do not resubmit | Pending |
+| 2 | [23 interface languages and native scripts](https://x.com/ShivamSinghMer/status/2137764597591621635) | Received, do not resubmit | Pending |
+| 3 | [Walk up to the rooftop clothesline](https://x.com/ShivamSinghMer/status/2137764984780439760) | Received, do not resubmit | Pending |
+| 4 | [A larger home across three sections](https://x.com/ShivamSinghMer/status/2137765245028651118) | Received, do not resubmit | Pending |
+| 5 | [Twelve buckets with separate memory targets](https://x.com/ShivamSinghMer/status/2137765530622931403) | Received, do not resubmit | Pending |
+
+All five Dec 29 links were published with live screenshots and submitted once each. Sarvam acknowledged all five. No additional project update was submitted for posts 2–5. The daily social target is complete. Approval and points are pending.
+
+Check the [leaderboard](https://www.sarvam.ai/year-end-hackathon#leaderboard) after review. Only record points once confirmed.
+
 ## Floor plan release · Dec 28
 
 - Implemented room swaps, furniture and courtyard moves with preview, approval and undo. Migration 13 applied and verified. Track release evidence on [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68).
-- X draft, unsent — “Was the bed on the other side? In Kissa you can move a bed, swap two rooms and check the result in 3D. The story stays with the bed.”
-- Sarvam social claim is unsent pending an approved post and permalink. Project update is unsent pending deployment evidence and approval. Check existing receipts first. No points claimed.
+- Published Dec 29 using the fictional home from the live verification. Both submissions are recorded above.
 
 ## Guided homes release
 
 - [x] Combine the family entry and private editor changes with main. See the [change list](GUIDED-HOMES.md).
 - [x] Verify migration 12, existing layout compatibility, shared approval, undo and the last object's story.
-- [ ] Record GitHub checks, the production release and a fictional save and reload check in the release PR.
+- [x] Recorded GitHub checks, deployment, the fictional save and reload check and cleanup in [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68).
 - [ ] Review pronunciation on real devices and run a consenting first-time session. Social updates remain queued in [Shivam's guide](team/SHIVAM.md) and [Anshika's guide](team/ANSHIKA.md).
 
 ## Dec 28 · Connected family home
@@ -319,9 +336,17 @@ The pre-post score included 30 for progress, 40 for products, 10 for streak, 45 
 
 ## Day 5 · Dec 29
 
-Unsent X draft for the return visit, pending rehearsal evidence and authorization — “Which charpai did Dadi mean? Today we’re reopening a Kissa courtyard to see whether we can answer yesterday’s question and find the reply on the right bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+All times IST. The [release plan](DAY-5.md) distinguishes the saved return visit from the new rehearsal home.
 
-- [ ] Open the separate Dec 29 return room, answer the saved Charpai 2 question and verify the reply stays off Charpai 1 after reloading. Submit a new social URL only after publication. Check for new project evidence before sending a project update.
-- [ ] 08:00 return visit, 10:00 fixes, noon setup and 13:00 two-minute video. Track five [daily X posts](HACKATHON.md#daily-x-checklist) separately, including the final post. Use verified outcomes only.
-- [ ] Submit via Discord instructions by 16:00 IST, then update Shipped separately
-- [ ] Verify approvals and demo access by 20:00 before midnight deadline
+- [x] Five X posts published and five social claims acknowledged. One project update acknowledged. Awards await verification.
+- [ ] Shivam · confirm official Discord instructions now and finish the overdue return visit with Janvi. Reload and verify the answer stays on Charpai 2 only.
+- [ ] All four · rehearse in a fresh home, report blockers and record individual decisions in [REVIEW.md](REVIEW.md). Confirm the release commit at noon.
+- [ ] Nandi · check concurrent approvals, access, recovery and release configuration. Repeat live login and reopen at 13:00.
+- [ ] Anshika · check return, expiry, language and empty states. Hand over safe landing, dashboard and invite captures for 13:00.
+- [ ] Janvi · verify the phone results, collect evidence and record the walkthrough at 13:00. Deliver a playable video and limitations by 15:00.
+- [ ] Shivam · verify all links signed out. Submit through the official final route with authorization by 16:00 if open. Record the receipt privately.
+- [ ] Shivam and Janvi · by 20:00 confirm entry and demo access, then check Shipped status and awards separately. Resolve any issues before 23:59 tonight.
+
+**Documentation follow-up, held** · “Which charpai did Dadi mean? Today we’re reopening a Kissa courtyard to see whether we can answer yesterday’s question and find the reply on the right bed. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+
+Keep the draft unsent. No sixth post, duplicate claim or repeat project update for these notes. Recheck only after new evidence and authorization.

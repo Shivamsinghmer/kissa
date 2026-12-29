@@ -1,5 +1,11 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Dec 29 · Final handoff
+
+Use the [Day 5 schedule](../DAY-5.md) and [shared checklist](../TASKS.md#day-5--dec-29). The 08:00 return visit still needs evidence. Check the official final form in Discord now. Keep the prepared home separate from the four-person rehearsal. Record the reviewed commit, freeze decision, limitations, public links and final receipt status before tonight’s cutoff.
+
+The [floor plan release](https://github.com/Shivamsinghmer/kissa/pull/68) is live. Five social claims and one project update have receipts. The older outreach queue below is historical. Today’s documentation branch covers DAY-5.md, TASKS.md, HANDOFF.md and this guide. Local checks on the #70 baseline passed all 254 unit tests and the production build. These checks leave the human and live release steps open.
+
 ## Floor plan editing · Dec 28
 
 [ArrangePlan](../components/studio/room/ArrangePlan.tsx), [floorBoard](../lib/placement/floorBoard.ts), the layout contract, RoomEditor, 3D walk, family targets and [migration 13](../supabase/README.md#floor-arrangement) now carry each move across views. Local evidence includes 254 unit tests, a production build, the drag and touch case, isolated SQL suites and the shared rollback trial. The original 106-case GitHub run timed out on the large home. Check the three replacement shards and the live save, reload and cleanup record on [PR #68](https://github.com/Shivamsinghmer/kissa/pull/68). The fixed sets and shape changes are documented in [the guide](../GUIDED-HOMES.md#rearrange-a-floor). Outreach remains queued in TASKS.md.
