@@ -2,6 +2,8 @@
 
 ## Family editor and owner controls
 
+The owner test in `e2e/place-owner.spec.ts` now waits for the confirmation dialog to unmount and checks the dashboard link directly. Three consecutive Chrome repeats passed. An isolated Storage fixture also confirmed that a voice file prevents deletion and an anonymous session cannot delete a place.
+
 PR #80 extends RoomEditor, FamilyHelper, the walkthrough, Entry, the entry client and the invite flow. See [the guide](../GUIDED-HOMES.md#first-visit-and-place-controls) and [database notes](../supabase/README.md#owner-only-place-deletion). A short draft is held in TASKS.md.
 
 297 unit tests and production build passed. Six focused browser tests covered the entrance hall and manual plan, deletion and cancellation, duplicate names in RTL, one-tap speech, review corrections, room undo and bat interaction. The owner-only RPC passed the isolated SQL suites and a shared rollback trial before installation. Check the deployed client next. Keep the separate room-removal migration and test local.

@@ -42,11 +42,14 @@ test("open hall survives manual mode and a host can cancel or confirm deleting t
   await press("My places");
   await press("Delete place");
   await press("Keep this place");
-  await expect(page.getByText("Our home")).toBeVisible();
+  await expect(page.locator("dialog")).toHaveCount(0);
+  const homeLink = page.getByRole("link", { name: /Our home/ });
+  await expect(homeLink).toBeVisible();
   await press("Delete place");
   await press("Delete permanently");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await expect(homeLink).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("heading", { name: "My places" })).toBeVisible();
-  await expect(page.getByText("Our home")).toHaveCount(0);
+  await expect(homeLink).toHaveCount(0);
 });

@@ -2,6 +2,8 @@
 
 ### Dec 29 · Mithu branch outreach queue
 
+- [ ] Deletion walkthrough draft. “Owners can check the place name and back out before deleting a family home. We tested cancel, confirm and reload in Chrome. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#family-editor-and-owner-controls). X, social claim and project update held.
+
 - [ ] Family editor draft. “From the entrance hall, the kitchen was on the right. Describe it to Mithu, check the floor plan and invite someone who remembers it too. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#family-editor-and-owner-controls). X unsent. Sarvam social and project forms held.
 
 - [ ] Review fixes draft. “Changed your mind about a memory? Mithu now uses your corrected story and checks the account before saving. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#mithu-prompt-bar). X unsent. Both Sarvam forms held.
