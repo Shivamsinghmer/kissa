@@ -326,7 +326,10 @@ function sketchLabels(
     .filter(exterior)
     .map((f) => featureName(f, false));
   if (!info.rooms.length) {
-    yard.push(...objects);
+    yard.push(...objects.map(name => {
+      const position = info.d.positions?.find(p => catalogue[p.asset].en === name);
+      return [name, position?.x, position?.z].filter(Boolean).join(" ");
+    }));
     if (/\bcourtyard\b|आँगन|आंगन/i.test(text)) yard.push("courtyard");
   }
   const rooms = info.rooms.map((f) => {
@@ -394,7 +397,8 @@ export function localCallPlan(
         new RegExp(storeyCount.source,"gi"),
         "",
       )
-      .split(floorBoundary);
+      .split(floorBoundary)
+      .flatMap(part => part.split(/(?=\b(?:outside|outdoors|in the yard)\b|बाहर)/i));
     for (const chunk of chunks) {
       level = location(chunk) ?? level;
       const text = chunk.replace(floorPhrase, " ").trim();

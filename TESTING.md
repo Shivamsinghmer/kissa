@@ -2,7 +2,7 @@
 
 ## Saved floors and mobile walking
 
-Local branch `fix/walk-saved-storeys` uses fictional places. The 358 unit tests and production build passed. The guided home, interview and storeys files passed 14 Chrome scenarios. No real account, microphone, provider credits or shared database changes were needed.
+Local branch `fix/walk-saved-storeys` uses fictional places. The 361 unit tests and production build passed. The three additional regression tests sample the stair route in both directions, check the label for an empty upper landing and preserve an outdoor pump’s position in a three-storey description. The guided home, interview and storeys files passed 14 Chrome scenarios. No real account, microphone, provider credits or shared database changes were needed.
 
 1. In `e2e/guided-home.spec.ts` create a five-storey home, save it and reload. Confirm five living levels plus a rooftop. Check that Study and Dining room have successful GLB responses on their named floors. Inspect the street, phone and roof captures. Switch between the map and walk, then use the stairs to reach the rooftop and return.
 2. For a floor with six bedrooms, check that **Find a room** opens the later bedrooms by name. Reload, add a dining room, save and return to it. Extra rooms must not increase the building height.

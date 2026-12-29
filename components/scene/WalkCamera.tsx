@@ -264,7 +264,7 @@ export function WalkCamera({
     let elevation = floor * rise;
     if (m.flight && journey?.stairs !== undefined) {
       const base=Math.min(floor,journey.stairs);
-      elevation = rise*(base + (base===0 ? MathUtils.clamp((8-pos.x)/4.25,0,1) : flightHeight(pos.x,pos.z)));
+      elevation = rise*(base + (base===0 ? MathUtils.clamp((8-pos.x)/4.25,0,1) : flightHeight(pos.x,m.path.length,journey.stairs>floor)));
     }
     camera.position.set(
       pos.x,

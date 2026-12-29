@@ -61,8 +61,12 @@ export function floorRooms(pages:WalkPage[], level:number, hi:boolean) {
       if(kind && kind!=="none") list.push({section:page.section,side,name:featureName({kind,upper:false},hi)});
     }
     if (!list.length) {
-      const item = page.markers.find(m=>!isPassage(m.label) && !rooftop(featureFor(m.label)?.kind));
-      list.push({section:page.section,name:item?.label ?? (hi?"आँगन":"Courtyard")});
+      const item = page.markers.find(({label})=>{
+        const feature = featureFor(label);
+        if (isPassage(label) || rooftop(feature?.kind)) return false;
+        return (floorNumber(label) || keepsake(label)?.level || (feature?.upper ? 2 : 1)) === level;
+      });
+      list.push({section:page.section,name:item?.label ?? (level===1 ? (hi?"आँगन":"Courtyard") : (hi?"खाली जगह":"Open space"))});
     }
     return list;
   });
@@ -83,7 +87,12 @@ export function stairRoute(from:number,to:number) {
   const turns=[{x:turnX,z:landing.z},{x:turnX,z:outerZ},{x:landing.x,z:outerZ}];
   return [...(from<to ? turns : turns.reverse()), landing];
 }
-export function flightHeight(x:number,z:number) {
+export function flightHeight(x:number,remaining:number,ascending:boolean) {
+  // The return path shares the start coordinates, one storey higher.
+  // Use the four route segments, including the flat intermediate landing.
+  if (ascending && remaining === 1) return 1;
+  if (!ascending && remaining === 4) return 1;
+  if (remaining === (ascending ? 3 : 2)) return .5;
   const t = Math.max(0,Math.min(1,(x-3.88)/2.45));
-  return z<(landing.z+outerZ)/2 ? t*.5 : 1-t*.5;
+  return remaining === (ascending ? 4 : 1) ? t*.5 : 1-t*.5;
 }
