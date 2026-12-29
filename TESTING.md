@@ -4,6 +4,8 @@
 
 ### First story on a slow connection
 
+**Separate return-visit race** · In [the return check](e2e/return-visit.spec.ts), adding one second of latency to the browser storage lock showed that the previous assertion matched the draft textarea. Reload then interrupted the pending save. The test now waits for the saved question article and reply paragraph, verifies the first dialog closes, then checks a single visible reply on the second bed after reload. The same delayed-write experiment passed. This finding concerns the automated check. Avoid refreshing while a save is in progress.
+
 On the [post-merge run for #74](https://github.com/Shivamsinghmer/kissa/actions/runs/52464171885), the canvas check timed out after saving a first story. Eight normal local repeats passed. Holding back the Voices JavaScript chunk reproduced a blank courtyard on `4a797aa`. This establishes a rendering gap without establishing why that particular runner timed out.
 
 The [studio](app/studio.tsx) now keeps the regular courtyard mounted until the new renderer is available. The [browser case](e2e/scene.spec.ts) holds chunk requests while saving, checks for a visible canvas, releases the requests, waits for the Voices renderer and checks the second bed. Three local repeats passed, as did the separate delayed-chunk probe, 260 unit tests and a production build. No shared room or family recording was used.
