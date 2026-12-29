@@ -1,4 +1,12 @@
-# Kissa handoff · Dec 28 · Day 4
+# Kissa handoff · Dec 29 · Day 5
+
+Start with the [submission plan and individual handoffs](DAY-5.md). The morning return visit, full-team rehearsal, connected-home decisions, release freeze, video and final receipt are still open. Track [today’s X and project receipts](TASKS.md) separately. The team is aiming for 16:00 IST submission and 20:00 verification before tonight’s 23:59 cutoff.
+
+**Current baseline** · [Main at 16f10c9](https://github.com/Shivamsinghmer/kissa/commit/16f10c9) includes the language notes in #70. [GitHub checks](https://github.com/Shivamsinghmer/kissa/actions/runs/52446638565) and Vercel reported success. The [#68 live check](https://github.com/Shivamsinghmer/kissa/pull/68) covered room and furniture changes, approval, reload, dashboard return and cleanup in a fictional account. The household used for that check is separate from the saved return visit.
+
+**Dec 28 freeze history** · At 20:09 IST, [d7879cb](https://github.com/Shivamsinghmer/kissa/commit/d7879cb76e39ae12e8e9e8192c94d664d9f975f7) had [passing checks](https://github.com/Shivamsinghmer/kissa/actions/runs/52313237997) and a successful deployment status. Home, login and demo returned HTTP 200. The production alias and team agreement on that commit were unconfirmed. Subsequent merges supersede that candidate. Record the actual agreed release commit and any exceptions today.
+
+## Dec 28 and earlier records
 
 ## Floor plan update · PR #68
 
