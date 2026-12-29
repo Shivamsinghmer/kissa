@@ -168,6 +168,7 @@ export type KissaClient = {
 
   // Identity
   requestSignIn(email: string): Promise<{ sent: true }>;
+  signInWithPassword?(email: string, password: string): Promise<SessionUser>;
   verifyCode(email: string, code: string): Promise<SessionUser>;
   signOut(): Promise<void>;
   onSessionChange(observer: (user: SessionUser | null) => void): Unsubscribe;

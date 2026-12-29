@@ -407,3 +407,9 @@ All times IST. The [release plan](DAY-5.md) distinguishes the saved return visit
 **Held X draft for #71–74 and documentation** · “Two charpais, one question. We reopened yesterday’s courtyard in Kissa and found the reply on Charpai 2. The first bed was still clear. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 
 Keep the draft unsent. No sixth post, duplicate claim or repeat project update for these notes. Recheck only after new evidence and authorization.
+
+## Dec 29 · Judge access, voice and bedroom fixes
+
+- Local evidence in TESTING.md. Verify production sign-in, room placement and reload after merge. Keep credentials private.
+- X draft held for approval — “We asked Mithu for a kite in the bedroom. Now we can check its spot, tell the story and revisit it together. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- Social form held pending an authorized post and permalink. Project form held pending live evidence and authorization. No new claims or points recorded. Keep the final submission unsent.

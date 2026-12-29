@@ -349,6 +349,18 @@ test("approach a bat, hear its saved story and use E to interact", async ({
   const input = bar.getByLabel("Your change and story");
   const dialog = page.getByRole("dialog");
 
+  await input.fill("Add a kite to the bedroom.");
+  await input.press("Enter");
+  await expect(dialog).toContainText("Ground · Bedroom · Kite");
+  await press("Approve");
+  await expect(bar.getByRole("status")).toContainText("Change saved");
+  await input.fill("Add one more floor");
+  await input.press("Enter");
+  await expect(dialog).toContainText("Upper floor");
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  await press("Approve");
+  await expect(page.getByRole("button", { name: "Upper floor", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await press("Ground floor");
   const story = "We played cricket in the courtyard after school.";
   await input.fill(story);
   await input.press("Enter");

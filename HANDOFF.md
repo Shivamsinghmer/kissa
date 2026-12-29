@@ -223,3 +223,9 @@ Node 24 on Windows. The baseline includes mocked provider checks, mobile and des
 6. Test both charpais on a physical phone, then record the two-device acceptance result and review the already submitted claims. Use [the checklist](TASKS.md) before new outreach.
 
 Share [KISSA-STORY.md](KISSA-STORY.md) for the spoken product vision. Use the README and model guide for what reviewers can try today.
+
+## Dec 29 · Entry and Mithu follow-ups
+
+PR #82 passed post-merge CI. The follow-up removes public sample routes and links. Use /login and the ordinary Supabase account flow. The shared fictional account is for judges only. Retire it after judging. Landing voice examples and the public walkthrough remain available. Direct /demo and /room/demo-home require explicit fixture mode for development.
+
+HomeCall checks room facts against the latest answer before replacing the sketch. FamilyHelper reviews a bedroom kite and an additional storey without writing before approval. No schema change. Verify on production after deployment, including the mobile keyboard and a saved story. The final submission remains a private draft.

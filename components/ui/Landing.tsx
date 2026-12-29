@@ -116,12 +116,8 @@ function Hero() {
         </h1>
         <p>{t.intro}</p>
         <div className={s.actions}>
-          <Link className={s.primary} href="/demo">
-            <Play size={16} fill="currentColor" />
-            {t.tryDemo}
-          </Link>
           <Link
-            className={s.secondary}
+            className={s.primary}
             prefetch={user ? null : true}
             href={user ? "/dashboard" : "/login"}
           >
@@ -168,10 +164,10 @@ function Tour() {
         <p className={s.kicker}>{t.how}</p>
         <Heading text={t.buildTitle} accent="home look" />
         <p>{t.buildCopy}</p>
-        <Link href="/demo" className={s.primary}>
-          {t.walk}
-          <ArrowRight size={18} />
-        </Link>
+        <a href="#listen" className={s.primary}>
+          {t.memories}
+          <ArrowDown size={18} />
+        </a>
       </div>
       <div className={`${s.art} ${s.tour}`}>
         <div className={s.photos}>
@@ -624,7 +620,7 @@ function Family({
 }
 
 function Questions() {
-  const { t, lang } = useApp();
+  const { t } = useApp();
   return (
     <section className={s.questions} data-chapter="" id="questions">
       <div className={s.copy}>
@@ -633,11 +629,7 @@ function Questions() {
         <Doorway id="Nani" />
         <a className={s.more} href="/walkthrough.html">
           <Film size={20} aria-hidden />
-          {lang === "en"
-            ? "Watch the walkthrough"
-            : lang === "hi"
-              ? "वीडियो देखें"
-              : t.walk}{" "}
+          {t.walk}{" "}
           <span dir="ltr">1:29</span>
         </a>
       </div>
@@ -684,9 +676,6 @@ function Closing() {
             >
               {user ? t.places : t.start}
               <ArrowRight size={18} />
-            </Link>
-            <Link href="/demo" className={s.secondary}>
-              {t.walk}
             </Link>
           </div>
         </div>

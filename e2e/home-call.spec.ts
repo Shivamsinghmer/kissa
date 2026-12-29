@@ -65,7 +65,7 @@ test("Mithu redraws during a call, ignores stale results and stops on exit", asy
       json: {
         setting: "city",
         floors: 1,
-        levels: results.length === 1 ? [] : [{ level: 1, rooms }],
+        levels: results.length === 1 ? [] : [{ level: 1, rooms: results.length > 4 ? "bedroom on the right, open space" : rooms }],
         outside: "",
         focus: 1,
       },
@@ -142,6 +142,13 @@ test("Mithu redraws during a call, ignores stale results and stops on exit", asy
   await send("user", "unknown");
   await expect(page.getByText(/earlier sketch is still visible/)).toBeVisible();
   await expect(page.locator("output")).toHaveText("bedroom");
+  await send("bot", "What else was on the ground floor?");
+  await send("user", "an open space");
+  const summary = page.getByRole("region", { name: "Your home so far" });
+  await expect(summary).toContainText("open space");
+  await send("user", "As we go light to it, there is a kitchen and a bathroom.");
+  await expect(summary).toContainText("kitchen");
+  await expect(summary).toContainText("bathroom");
   await page.getByRole("button", { name: "Stop and review" }).click();
   expect(await page.evaluate(() => "stopped" in window)).toBe(true);
   await send("user", "late message");
@@ -151,10 +158,11 @@ test("Mithu redraws during a call, ignores stale results and stops on exit", asy
   await expect(page.getByText("Which room was on the right?")).toHaveCount(0);
   await page.getByRole("button", { name: "Edit summary" }).click();
   await expect(page.getByRole("textbox")).toHaveCount(2);
+  await expect(page.getByLabel("Ground floor")).toHaveValue(/open space.*kitchen.*bathroom/);
   await page.getByLabel("Ground floor").fill("kitchen on the right");
   await page.getByRole("button", { name: "Update preview" }).click();
   await expect(page.locator("output")).toHaveText("kitchen");
   await page.getByRole("button", { name: "Review this home" }).click();
   await expect(page).toHaveTitle("review");
-  expect(results).toHaveLength(4);
+  expect(results).toHaveLength(6);
 });

@@ -12,7 +12,8 @@ export function passageIn(
   if (markers.some((item) => item.label === openSpace)) return openSpace;
 }
 export function isPassage(label: string) {
-  return label === entranceHall || label === openSpace;
+  return label === entranceHall || label === openSpace ||
+    /^Floor (?:[3-9]|[1-9]\d{1,2}) · Open space$/.test(label);
 }
 
 export function readPassage(input: string) {

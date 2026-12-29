@@ -14,7 +14,9 @@ export function keepsake(label: string) {
   const match =
     /^(Ground|Upper|Floor (?:[3-9]|[1-9]\d{1,2})) · (.+?) · (.+)$/.exec(label);
   if (!match) return;
-  const [, level, room, name] = match;
+  const [, level, roomLabel, name] = match;
+  const slot = / \((left|right|back)\)$/.exec(roomLabel);
+  const room = slot ? roomLabel.slice(0, slot.index) : roomLabel;
   if (
     !householdModel(name) &&
     !assets.some(
@@ -25,6 +27,7 @@ export function keepsake(label: string) {
   return {
     level: level === "Ground" ? 1 : level === "Upper" ? 2 : floorNumber(label),
     room,
+    origin: slot?.[1],
     name,
   };
 }

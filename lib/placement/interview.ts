@@ -1,11 +1,12 @@
 import { catalogue } from "../catalogue";
-import type { conversationPlan, ConversationPlan, Exchange } from "./guideTurn";
+import { conversationPlan, type ConversationPlan, type Exchange } from "./guideTurn";
 import { localDescription, emptyHome } from "./guidedHome";
 import { wings, type Home } from "./home";
 import { featureName, rooftop, type Feature } from "./homeFeatures";
 import { householdLabel, householdModel } from "./household";
-import { entranceHall, passageIn } from "./passage";
+import { entranceHall, openSpace, passageIn } from "./passage";
 import { floorNumber, floorPrefix, keepsake } from "./levels";
+import { origin, type Side } from "./arrangement";
 import { floorBoard } from "./floorBoard";
 import { roomsOnFloor } from "./removeRoom";
 import { familyTargets } from "./family";
@@ -356,9 +357,10 @@ function sketchLabels(
 export function localCallPlan(
   turns: Exchange[],
   locale: string,
+  initialLevel = 1,
 ): ConversationPlan {
   const rows = new Map<number, string[]>();
-  let level = 1,
+  let level = initialLevel,
     focus: number | null = null,
     setting: ConversationPlan["setting"] = null;
   const outside: string[] = [];
@@ -412,6 +414,59 @@ export function localCallPlan(
     outside: outside.join(", "),
     focus,
   };
+}
+
+// A well-formed model reply may still repeat the previous floor verbatim.
+// Reconcile only affirmative additions. Corrections belong to the full planner.
+export function reconcileCallPlan(
+  previous: ConversationPlan | undefined,
+  turns: Exchange[],
+  locale: string,
+  model?: ConversationPlan,
+): ConversationPlan | undefined {
+  if (turns.some(({answer}) =>
+    /\b(?:not|no|never|without|remove|delete|move|replace|instead|actually|wrong|don't|don’t|nahi|nahin)\b|नहीं|हटा|बदलो/i.test(answer)
+  )) return model;
+  const heard = localCallPlan(turns, locale, previous?.focus ?? 1);
+  if (!heard.levels.length && !heard.outside) return model;
+  const rows = new Map(model?.levels.map(row => [row.level, row.rooms]));
+  let recovered = false;
+  for (const row of [...(previous?.levels ?? []), ...heard.levels]) {
+    let current = rows.get(row.level);
+    if (!current) {
+      rows.set(row.level, row.rooms);
+      recovered = true;
+      continue;
+    }
+    const source = details(row.rooms, "en");
+    if (!source) continue;
+    for (const phrase of sketchLabels(row.rooms, source).rooms) {
+      const existing = details(current, "en");
+      const addition = details(phrase, "en");
+      if (!existing || !addition) continue;
+      if (addition.d.passage && existing.d.passage) continue;
+      const kind = addition.rooms[0]?.kind;
+      if (kind && existing.rooms.some(r => r.kind === kind)) continue;
+      // A different answer to the same explicit side replaces the old one.
+      if (sideOf(phrase) && sideOf(phrase) === sideOf(current)) continue;
+      if (!kind && !addition.d.passage) continue;
+      current += ", " + phrase;
+      rows.set(row.level, current);
+      recovered = true;
+    }
+  }
+  const outside = [...new Set([model?.outside, previous?.outside, heard.outside]
+    .flatMap(value => value?.split(/,\s*/) ?? []).filter(Boolean))].join(", ");
+  if (!recovered && model && outside === model.outside) return model;
+  const result = conversationPlan.safeParse({
+    setting: model?.setting ?? heard.setting ?? previous?.setting ?? null,
+    floors: model?.floors ?? previous?.floors ?? null,
+    people: model?.people ?? previous?.people,
+    focus: heard.focus ?? model?.focus ?? previous?.focus ?? null,
+    levels: [...rows].map(([level, rooms]) => ({level, rooms})),
+    outside,
+  });
+  return result.data;
 }
 
 function location(text: string) {
@@ -537,7 +592,8 @@ export async function suggestFamilyChange(
     adding ? activeLevel : undefined,
   );
   const usable = local && (local.draft || story.trim());
-  if (adding && usable) return { change: local, story, device: true };
+  if (adding && local && (usable || local.targetId))
+    return { change: local, story, device: true };
   try {
     const result = await ask();
     if (result?.command) {
@@ -588,6 +644,30 @@ export async function suggestPrompt(
   const original = value.trim();
   const baseFloor = room.objects.find((o) => o.asset === "floor");
   if (baseFloor?.asset === "floor" && baseFloor.home) {
+    // A floor is a layout edit, not an object or a story target. Only
+    // match a complete request so compound requests aren't silently truncated.
+    if (/^(?:(?:please |can you |could you )?(?:add|create|build|make)\s+(?:(?:me|us)\s+)?(?:(?:another|one more|one|a|an)(?:\s+(?:new|extra|additional))?|new|extra|additional)\s+(?:floor|storey|story)(?:\s+(?:to (?:the|my|our) (?:house|home)|please))?|(?:एक और|एक नई|एक)\s+(?:मंज़?िल|फ़?्लोर)\s+(?:जोड़ो|जोड़ें|बनाओ|जोड़ दो|बना दो)|ek (?:aur |naya )?(?:floor|manzil) (?:add karo|bana do|jod do))[.?!।]*$/iu.test(original)) {
+      let top = baseFloor.home.upper ? 2 : 1;
+      for (const item of room.objects)
+        if (item.asset === "marker") top = Math.max(top, floorNumber(item.label));
+      if (top >= 999) return;
+      const level = top + 1;
+      const anchor = level > 2 ? marker(floorPrefix(level) + openSpace) : undefined;
+      const draft = proposeScene(room, {
+        type: "house",
+        home: { ...baseFloor.home, upper: baseFloor.home.upper ?? { ...blank } },
+        assets: [],
+        markers: anchor ? [anchor] : [],
+      });
+      if (!draft) return;
+      const page = anchor && draft.objects.find(o => o.id === anchor.id);
+      if (anchor && !page) return;
+      const label = locale === "hi" ? "मंज़िल " + level : level === 2 ? "Upper floor" : "Floor " + level;
+      return {
+        change: { draft, section: page ? sectionOf(page) : 0, level, added: [label] },
+        story: "", targets: [], device: true,
+      };
+    }
     const layout = localDescription(original, baseFloor.home, locale);
     if (layout.passage) {
       if (
@@ -785,7 +865,7 @@ export function familyChange(
   const named = location(command);
   if (!named && /\bfloor\b|मंज़?िल/i.test(command)) return;
   const requested = named ?? defaultLevel;
-  const text = command.replace(
+  const text = command.replace(/\bbed[ -]+rooms?\b/gi, "bedroom").replace(
     /\b(?:upstairs|downstairs|(?:ground|first|second|upper|third|\d+\w*)[- ]floor|floor \d+)\b|ऊपर|नीचे|भूतल|(?:पहली|दूसरी|तीसरी) मंज़?िल/gi,
     " ",
   );
@@ -858,7 +938,8 @@ export function familyChange(
   const markers: NonNullable<HouseEdit["markers"]> = [];
   const layout = room.objects;
   const sections = new Set(layout.map(sectionOf));
-  const matches: { section: number; level: number }[] = [];
+  let matches: { section: number; level: number; side: Side; source: Side }[] = [];
+  let roomSlot = "";
   if (feature) {
     for (const section of sections) {
       const first = layout.find(
@@ -866,17 +947,26 @@ export function familyChange(
       );
       const number = first?.asset === "marker" ? floorNumber(first.label) : 0;
       for (const level of number ? [number] : [1, 2]) {
-        if (requested && requested !== level) continue;
+        if ((named || !name) && requested && requested !== level) continue;
         const board = floorBoard(layout, section, level === 2);
         for (const wing of board?.rooms ?? []) {
           if ((wing.feature?.kind ?? wing.kind) === feature.kind)
-            matches.push({ section, level });
+            matches.push({ section, level, side: wing.side, source: origin(board?.level, wing.side) });
         }
       }
     }
+    // Prefer the visible floor, but never invent a duplicate bedroom there
+    // when the only bedroom is on another floor.
+    if (requested && matches.some(m => m.level === requested))
+      matches = matches.filter(m => m.level === requested);
+    if (matches.length > 1 && name && sideOf(command)) {
+      matches = matches.filter(m => m.side === sideOf(command));
+      if (matches.length !== 1) return;
+      roomSlot = " (" + matches[0].source + ")";
+    }
     if (matches.length > 1) return;
   }
-  const level = requested ?? matches[0]?.level ?? 1;
+  const level = matches[0]?.level ?? requested ?? 1;
   if (level > 999 || (level > 1 && !feature)) return;
   if (level === 2 && !home.upper) home.upper = { ...blank };
   const title = feature && featureName({ ...feature, upper: false }, false);
@@ -890,7 +980,7 @@ export function familyChange(
     });
   }
   if (!name && !markers.length) return;
-  const label = title && name ? locatedName(level, title, name) : name;
+  const label = title && name ? locatedName(level, title + roomSlot, name) : name;
   if (label?.length > 48) return;
   const existing = name
     ? layout.filter((o) =>

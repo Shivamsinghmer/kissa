@@ -2,7 +2,7 @@
 
 Kissa rebuilds a family's home out of the way people describe it. Speak or type a memory in an Indian language and it becomes a 3D room where each object carries the voice of the person who remembered it: Sarvam 105B turns a description into objects, Saaras transcribes what was said, Bulbul reads a memory aloud and Mayura carries the same memory between languages.
 
-**For judges** · [Watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (89 seconds, fictional accounts, Bulbul narration). [Open Kissa](https://kissa-sage.vercel.app/) or [try the sample without signing in](https://kissa-sage.vercel.app/demo). Choose **Sample courtyard** and select the radio. The sample voices are generated. For a private home, sign in and follow the steps below. Keep invitation links and codes private.
+**For judges** · [Watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (89 seconds, fictional accounts, Bulbul narration). [Sign in](https://kissa-sage.vercel.app/login) and choose **Use a password** for the shared account supplied privately to judges. Use fictional stories only. You can also use an email code with your own account. Keep invitation links and codes private.
 
 **Try a return visit** · In a private place, describe a courtyard with a neem tree and two charpais. Keep the preview. Open **Hear or share a memory → Charpai 2 → Questions → Ask a question**. Save a fictional question. Reopen through **My places**. With up to 12 saved memory targets, the choices open automatically on return. In larger homes, expand **Hear or share a memory**. Answer on Charpai 2 and reload. Charpai 1 should still have no questions.
 
@@ -24,25 +24,25 @@ In the saved editor, open **Ask Mithu** and try “Put a kite in the third floor
 
 [All changes and remaining limits](GUIDED-HOMES.md) · [Walkthrough](FLOW.md#guided-private-homes) · [Blender catalogue](components/scene/models/README.md) · [Verification](TESTING.md#guided-family-homes)
 
-[Try the courtyard](https://kissa-sage.vercel.app/room/demo-home) · [Device tests and release evidence](TESTING.md#day-4-release-evidence) · [BRX Devs score history](TASKS.md#day-4-x-posts)
+[Open your places](https://kissa-sage.vercel.app/dashboard) · [Device tests and release evidence](TESTING.md#day-4-release-evidence) · [BRX Devs score history](TASKS.md#day-4-x-posts)
 
 ## Try the connected family home locally
 
-Open [the practice room](http://127.0.0.1:3000/room/demo-home). Choose **Describe your home → Try a Hindi example → Preview description**. Use **Walk preview → Build house** to change a room or add a floor, then return and **Keep changes**. Select the radio, open Memories and save a story. Reload, choose **Search this home** and search for a word from the story.
+For local testing only, set `KISSA_FIXTURE_MODE=1` before starting the app. Open [the practice room](http://127.0.0.1:3000/room/demo-home). Choose **Describe your home → Try a Hindi example → Preview description**. Use **Walk preview → Build house** to change a room or add a floor, then return and **Keep changes**. Select the radio, open Memories and save a story. Reload, choose **Search this home** and search for a word from the story.
 
 To start with an existing studio plan, choose **Continue with family · layout only** in the studio, create or open a place and choose **Preview studio plan**. Only standard pieces and the room configuration transfer. Stories, speech, marker labels and exact courtyard positions stay behind. The practice flow uses the current browser.
 
 Shared homes require the [family homes migration](supabase/migrations/202612280100_family_homes.sql). A host can invite family members, share a proposal and review it together. Use fictional data for testing. See [the full flow](FLOW.md#connected-family-home) and [verification and release checks](TESTING.md#family-home-verification).
 
-[Try the sample courtyard](https://kissa-sage.vercel.app/demo) · [Six walkthroughs with screenshots, live results and code](docs/review/day3/README.md)
+[Sign in to Kissa](https://kissa-sage.vercel.app/login) · [Six walkthroughs with screenshots, live results and code](docs/review/day3/README.md)
 
-**BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in one of India’s 22 scheduled languages or English. The demo runs in one browser.
+**BRX Devs** is building Kissa for Sarvam’s Call Family More track. Walk through a village or city, enter a furnished home and start a family story in one of India’s 22 scheduled languages or English. Start a private place or join by invitation.
 
 [Try Kissa](https://kissa-sage.vercel.app) · [Watch the Day 1 walkthrough](https://x.com/ShivamSinghMer/status/2136420282776871073) · [See the Blender models](components/scene/models/README.md) · [Merged studio](https://github.com/Shivamsinghmer/kissa/pull/11) · [Day 2 tasks](TASKS.md#day-2--dec-26)
 
-Start with the [illustrated tour](docs/review/entry/full.jpg) at `/`. Switch between the house, floor plan and bedroom. Choose one of the four Kissa screenshots in **Memories** to hear its Hindi sample. Switch between the village and city at the bottom of the page. The interactive 3D scene opens in `/demo`. **Languages** changes the captions independently. Choose **Start a place** to try sign-in and invitations.
+Start with the [illustrated tour](docs/review/entry/full.jpg) at `/`. Switch between the house, floor plan and bedroom. Choose one of the four Kissa screenshots in **Memories** to hear its Hindi sample. Switch between the village and city at the bottom of the page. Your 3D scene opens in your place. **Languages** changes the captions independently. Choose **Start a place** to try sign-in and invitations.
 
-Choose **Try a courtyard** to open `/demo`. Start with a blank scene or continue a layout saved in this browser. Describe the place, open **Examples** for prompts or choose **Add objects**. Only confirmed layouts enter the history. **Add a memory** saves text for this tab until reload. With objects in the scene, open **Voices** to add or read a memory.
+In local fixture mode only, open `/demo` directly. Start with a blank scene or continue a layout saved in this browser. Describe the place, open **Examples** for prompts or choose **Add objects**. Only confirmed layouts enter the history. **Add a memory** saves text for this tab until reload. With objects in the scene, open **Voices** to add or read a memory.
 
 From a blank scene, choose **Sample courtyard → Play the room** to hear four [generated family voices](public/demo/README.md). **Exit sample** returns to your own workspace. **Use this courtyard** previews the layout alone. The fictional stories and any edits inside the sample stay out of your workspace.
 
@@ -50,7 +50,7 @@ Choose **Explore village → Walk to → Kitchen (left) · Pressure cooker**. St
 
 ## Start here
 
-Open **Try a courtyard** from the landing page to reach [the studio](http://127.0.0.1:3000/demo). For the separate practice account flow, choose **Start a place**. Use fictional details only. Practice rooms and one-use practice invitations work within one browser profile. See [the entry handoff](team/ANSHIKA.md#entry-flow-handoff--featanshika-studio-ui) for sign-in, settings and invite checks.
+In fixture mode open [the studio](http://127.0.0.1:3000/demo). For the separate practice account flow, choose **Start a place**. Use fictional details only. Practice rooms and one-use practice invitations work within one browser profile. See [the entry handoff](team/ANSHIKA.md#entry-flow-handoff--featanshika-studio-ui) for sign-in, settings and invite checks.
 
 ## Sixty seconds
 
@@ -148,7 +148,7 @@ npm ci
 npm run dev
 ```
 
-Open [the studio](http://127.0.0.1:3000). On Windows, use npm.cmd if PowerShell blocks npm.ps1. For a clean demo on a configured machine, add KISSA_FIXTURE_MODE=1 to .env.local and restart. Remove that setting to resume live development.
+Open [the local studio](http://127.0.0.1:3000/demo) with `KISSA_FIXTURE_MODE=1`. On Windows, use npm.cmd if PowerShell blocks npm.ps1. For a clean demo on a configured machine, add KISSA_FIXTURE_MODE=1 to .env.local and restart. Remove that setting to resume live development.
 
 Choose “Ek bada aangan tha”, press the arrow and keep the preview. Add three walls and a neem with two charpais. Drag to orbit, scroll to zoom, undo to revert. The local parser recognizes selected English, Hindi and Hinglish keywords. Without Supabase auth configured, approved asset IDs and undo history persist in this browser. Other people using this browser profile can see the layout. Undo all changes to clear it. Pending previews, text and audio are never written to this cache.
 

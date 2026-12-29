@@ -17,7 +17,6 @@ import {
   Settings as Gear,
   Mail,
   House,
-  Play,
   UserRound,
   KeyRound,
   LoaderCircle,
@@ -184,12 +183,14 @@ export function Login({ invitation = false }: { invitation?: boolean } = {}) {
   const { api, live, user, t, setLang, lang, languageVersion } = useApp(),
     router = useRouter();
   const [email, setEmail] = useState(""),
+    [passwordMode, setPasswordMode] = useState(false),
     [code, setCode] = useState(""),
     [sent, mark] = useState(0),
     [now, tick] = useState(0),
     [busy, wait] = useState(false),
     [error, say] = useState(""),
     [retry, attempt] = useState(0);
+  const password = useRef<HTMLInputElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
   const awaitingSession = live && user === undefined;
   const remain = Math.max(0, 30 - Math.floor((now - sent) / 1000));
@@ -234,14 +235,20 @@ export function Login({ invitation = false }: { invitation?: boolean } = {}) {
     wait(true);
     say("");
     try {
+      if (passwordMode) {
+        if (!password.current?.value || !api.client.signInWithPassword) return;
+        await api.client.signInWithPassword(email.trim(), password.current.value);
+        return;
+      }
       await api.client.requestSignIn(email.trim());
       const at = Date.now();
       mark(at);
       tick(at);
       setCode("");
     } catch {
-      say(t.failed);
+      say(passwordMode ? t.passwordError : t.failed);
     } finally {
+      if (password.current) password.current.value = "";
       wait(false);
     }
   }
@@ -337,6 +344,16 @@ export function Login({ invitation = false }: { invitation?: boolean } = {}) {
               )}
             </span>
           </label>
+          {passwordMode && (
+            <label>
+              {t.password}
+              <span className={s.inputWrap}>
+                <KeyRound size={19} />
+                <input ref={password} type="password" dir="ltr" autoComplete="current-password"
+                  required readOnly={!!user || busy} />
+              </span>
+            </label>
+          )}
           <Feedback
             error={error}
             retry={
@@ -352,7 +369,7 @@ export function Login({ invitation = false }: { invitation?: boolean } = {}) {
             className={s.primary}
             disabled={busy || !!user || awaitingSession}
           >
-            {sent ? t.verify : t.send}
+            {sent ? t.verify : passwordMode ? t.login : t.send}
             {busy || user ? (
               <LoaderCircle className={s.spinner} size={19} />
             ) : (
@@ -382,12 +399,17 @@ export function Login({ invitation = false }: { invitation?: boolean } = {}) {
           </div>
         )}
         {!live && !sent && <small className={s.note}>{t.demoInfo}</small>}
-        {!invitation && <div className={s.demo}>
-          <Link href="/demo">
-            <Play size={14} fill="currentColor" />
-            {t.tryDemo}
-          </Link>
-        </div>}
+        {live && !invitation && !sent && !user && api.client.signInWithPassword && (
+          <div className={s.actions}>
+            <button type="button" disabled={busy} onClick={() => {
+              say("");
+              setPasswordMode(!passwordMode);
+              requestAnimationFrame(() => (email && !passwordMode ? password : emailInput).current?.focus());
+            }}>
+              {passwordMode ? t.code : t.usePassword}
+            </button>
+          </div>
+        )}
       </div>
     </AccessFrame>
   );
@@ -715,10 +737,6 @@ function List() {
             <div>
               <h2>{t.empty}</h2>
               {host && <p>{lang==="en"?"Start with a name. Mithu will help you draw the rooms. Then choose an object and tell its story.":lang==="hi"?"घर का नाम दें। मिट्ठू कमरे बनाने में मदद करेगा। फिर कोई चीज़ चुनकर उसकी कहानी सुनाएँ।":t.emptyNote}</p>}
-              <Link href="/demo">
-                <Play size={15} fill="currentColor" />
-                {t.tryDemo}
-              </Link>
             </div>
           </div>
         )}
