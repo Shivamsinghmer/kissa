@@ -22,9 +22,11 @@ export function ListenMemory({
   id,
   read,
   stop,
+  shortcut,
 }: {
   id: string;
   read: ReadMemory;
+  shortcut?: RefObject<HTMLButtonElement | null>;
   stop?: RefObject<(() => void) | null>;
 }) {
   const { ui: locale } = useStoryLanguage();
@@ -109,7 +111,7 @@ export function ListenMemory({
   }
   return (
     <div className={ui.listen}>
-      <button type="button" onClick={toggle} aria-pressed={busy}>
+      <button ref={shortcut} aria-keyshortcuts={shortcut ? "L" : undefined} type="button" onClick={toggle} aria-pressed={busy}>
         {busy ? <Square /> : <Volume2 />}
         {busy
           ? t("Stop memory", "याद रोकें")

@@ -142,3 +142,9 @@ Open the bathroom in **Hear or share a memory**, close its panel and tell Mithu 
 A story after “क्योंकि” stays in its original words. In the home interview, an answer like “बाल्टी और मग्गा” can refer back to the bathroom in a question when that bathroom is already on the plan.
 
 The local matcher recognizes the English and Hindi catalogue and selected regional names. Spellings and phrasing vary. Sarvam can interpret additional wording when text sharing is enabled. Review the proposed objects before saving. Dictation still sends audio to Sarvam.
+
+## Walking and changing a room
+
+Choose **Walk through home**, then **Controls** on the right. On a laptop, W and S move forward and back, A and D step sideways, and the arrow keys or mouse drag change where you look. Near an object, press E to interact or L to play or stop its saved memory when available. Escape closes help before leaving the walk. On a phone, tap the floor, drag to look, and use **Interact** or **Listen to memory**. **Visit a room** also takes you directly to an object.
+
+Tell Mithu “In upper floor, I want one bathroom, remove one bedroom and add one bathroom.” You can also ask “Replace the upstairs bedroom with a bathroom” or “ऊपर का बेडरूम हटाकर बाथरूम बना दो”. If several bedrooms match, choose a side. Review which room and furnishings will be removed. **Cancel replacement** keeps the previous layout. **Replace room** saves one revision. Saved memories and questions still block removing their targets. Only direct supported commands can replace rooms.

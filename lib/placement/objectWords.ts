@@ -217,9 +217,9 @@ const common = matcher(terms);
 
 export function modelWords(text: string, locale: string) {
   const normalized = cleanWord(text);
-  // In Marathi मग usually means "then". Keep it unless the sentence asks
-  // for an object. A bare मग्गा is always a safe match.
-  if (locale === "mr" && !placingObject(normalized))
+  // In Marathi a leading मग often means "then", including before a
+  // placement verb. The unambiguous मग्गा still names a bathing mug.
+  if (locale === "mr" && (!placingObject(normalized) || /^\s*मग[\s,]/u.test(normalized)))
     return common(
       normalized.replace(/(?<![\p{L}\p{M}])मग(?![\p{L}\p{M}])/gu, " "),
     );
@@ -227,7 +227,7 @@ export function modelWords(text: string, locale: string) {
 }
 
 export const negativePlacement = (text: string) =>
-  /\b(?:mat|nahi+n?|hatao|hata|don't|don’t|no|not|without|remove|delete|never)\b|(?:^|[\s,])(?:नहीं|नही|मत|हटाओ|हटाना|नको|नका|না|না।|નહીં|નથી|வேண்டாம்|వద్దు|ಬೇಡ|വേണ്ട|نہیں|نہ|مت|ਨਹੀਂ)(?=$|[\s.,!?।])/iu.test(
+  /\b(?:mat|na(?=\s+(?:rakh|daal|dal|jod|bana))|nahi+n?|hatao|hata|don't|don’t|no|not|without|remove|delete|never)\b|(?:^|[\s,])(?:नहीं|नही|न|ना|मत|हटाओ|हटाना|नको|नका|না|না।|નહીં|નથી|வேண்டாம்|వద్దు|ಬೇಡ|വേണ്ട|نہیں|نہ|مت|ਨਹੀਂ)(?=$|[\s.,!?।])/iu.test(
     text.normalize(),
   );
 

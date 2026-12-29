@@ -480,3 +480,7 @@ The `FamilyHelper.tsx` change keeps pending writes separate from the visible rev
 ## Dec 29 · Household vocabulary
 
 On `feat/mithu-local-object-names`, see lib/placement/objectWords.ts, placementTerms.ts, guidedHome.ts and interview.ts for catalogue aliases, floor context and placement. FamilyHelper and RoomEditor pass the last inspected room into a review. The room guide route includes object vocabulary in both Sarvam prompts. Coverage is in objectWords.test.ts and e2e/interview.spec.ts. Check TESTING.md before publishing. Remaining checks include fluent review of regional terms and real voice recognition.
+
+## Walkthrough and replacement follow-up
+
+Updated studio/walk, FamilyHelper, RoomEditor and placement preview logic. The controls guide and explicit bedroom-to-bathroom swap have fixture browser coverage in e2e/interview.spec.ts and protection checks in removeRoom.test.ts. Local tests and build passed. Physical phone and fluent review remain open.

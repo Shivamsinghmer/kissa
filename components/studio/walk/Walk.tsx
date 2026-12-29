@@ -9,6 +9,8 @@ import {
   House,
   Map,
   Footprints,
+  CircleHelp,
+  X,
   Undo2,
 } from "lucide-react";
 import {roomText} from "../roomText";
@@ -102,6 +104,8 @@ export default function Walk({
   function direction(side:"left"|"right"|"back") {
     return locale==="en" ? side : {left:t("Left","बाएँ"),right:t("Right","दाएँ"),back:t("Back","पीछे")}[side];
   }
+  const controlsGuide = useRef<HTMLDialogElement>(null);
+  const listen = useRef<HTMLButtonElement>(null);
   const directory = useRef<HTMLDialogElement>(null);
   const [stopIndex, setStopIndex] = useState(0);
   const [draft, preview] = useState<Home | null>(initialDraft),
@@ -200,7 +204,7 @@ export default function Walk({
   useEffect(() => {
     const current = keys.current;
     function keydown(e: KeyboardEvent) {
-      if (directory.current?.open) return;
+      if (directory.current?.open || controlsGuide.current?.open) return;
       if (e.key === "Escape") {
         if (draft) preview(null);
         else if (map) showMap(false);
@@ -220,6 +224,7 @@ export default function Walk({
       )
         return;
       const k = e.key.toLowerCase();
+      if (k === "l" && !e.repeat && !e.isComposing && near && !journey) listen.current?.click();
       if (k === "e" && !e.repeat && !e.isComposing && near && !journey) walk(near, near);
       if (
         [
@@ -582,9 +587,39 @@ export default function Walk({
               </button>
             )}
             {guided && <>
-              <button className={ui.green} onClick={() => directory.current?.showModal()}>
+              <div className={ui.walkActions}>
+              <button className={ui.green} onClick={() => { keys.current.keys.clear(); directory.current?.showModal(); }}>
                 <Map/>{t("Visit a room", "कहाँ चलें?")}
               </button>
+              <button aria-haspopup="dialog" onClick={() => {
+                keys.current.keys.clear();
+                if (journey) stop();
+                controlsGuide.current?.showModal();
+              }}>
+                <CircleHelp/>{t("Controls", "कैसे घूमें")}
+              </button>
+              </div>
+              <dialog ref={controlsGuide} className={ui.controls} aria-labelledby="walk-help" onKeyDown={event => event.stopPropagation()}>
+                <header>
+                  <h2 id="walk-help">{t("How to explore", "घर में कैसे घूमें")}</h2>
+                  <button aria-label={t("Close controls", "निर्देश बंद करें")} onClick={() => controlsGuide.current?.close()}><X/></button>
+                </header>
+                <dl className={ui.desktopGuide}>
+                  <div><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>{t("Walk forward or back", "आगे या पीछे चलें")}</dd></div>
+                  <div><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>{t("Step left or right", "बाएँ या दाएँ चलें")}</dd></div>
+                  <div><dt><kbd dir="ltr">←↑↓→</kbd></dt><dd>{t("Look around, or drag with the mouse", "चारों ओर देखें या माउस से खींचें")}</dd></div>
+                  <div><dt><kbd>E</kbd></dt><dd>{t("Interact with the nearby object", "पास की चीज़ से बातचीत करें")}</dd></div>
+                  {readMemory && <div><dt><kbd>L</kbd></dt><dd>{t("Play or stop its saved story", "उसकी याद सुनें या रोकें")}</dd></div>}
+                  <div><dt><kbd>Esc</kbd></dt><dd>{t("Close a panel, stop walking or leave the tour", "खुला पैनल बंद करें, रुकें या बाहर जाएँ")}</dd></div>
+                </dl>
+                <dl className={ui.touchGuide}>
+                  <div><dt>{t("Walk", "चलें")}</dt><dd>{t("Tap the floor where you want to go.", "जहाँ जाना है, वहाँ फ़र्श पर छुएँ।")}</dd></div>
+                  <div><dt>{t("Look", "देखें")}</dt><dd>{t("Drag one finger across the view.", "एक उँगली से स्क्रीन खींचें।")}</dd></div>
+                  <div><dt>{t("Interact", "बात करें")}</dt><dd>{t("Tap an object, or tap Interact when you’re near it.", "चीज़ को छुएँ या पास पहुँचकर बात करें दबाएँ।")}</dd></div>
+                  {readMemory && <div><dt>{t("Listen", "सुनें")}</dt><dd>{t("Tap Listen to memory to hear a saved story. Tap Stop memory to end playback.", "याद सुनें दबाएँ। बंद करने के लिए याद रोकें दबाएँ।")}</dd></div>}
+                </dl>
+                <p>{map ? t("Close Map to walk around.", "घूमने के लिए नक्शा बंद करें।") : t("Use Visit a room to go straight to a room or an object.", "कहीं भी सीधे जाने के लिए ‘कहाँ चलें?’ दबाएँ।")}</p>
+              </dialog>
               <dialog className={ui.directory} ref={directory} aria-labelledby="destinations" onKeyDown={event => event.stopPropagation()}>
                 <h2 id="destinations">{t("Where would you like to go?", "कहाँ चलें?")}</h2>
                 {[...roomStops, ...Object.keys(destinations).filter(key => !roomStops.has(key))].map(key =>
@@ -660,10 +695,11 @@ export default function Walk({
             <section key={near.id} className={ui.nearby} aria-label={t("Nearby object", "पास की चीज़")}>
               <strong aria-live="polite">{label(near)}</strong>
               <button className={ui.green} aria-keyshortcuts="E" onClick={() => walk(near, near)}>
-                {locale==="hi" ? <>बात करने के लिए <kbd>E</kbd> दबाएँ</> :
-                  <>Press <kbd>E</kbd> to interact</>}
+                <span className={ui.desktopGuide}>{locale==="hi" ? <>बात करने के लिए <kbd>E</kbd> दबाएँ</> :
+                  <>Press <kbd>E</kbd> to interact</>}</span>
+                <span className={ui.touchGuide}>{t("Interact", "बात करें")}</span>
               </button>
-              {readMemory && !("name" in near) && <ListenMemory id={near.id} read={readMemory}/>}
+              {readMemory && !("name" in near) && <ListenMemory shortcut={listen} id={near.id} read={readMemory}/>}
             </section>
           )}
           <div className={ui.bottom}>

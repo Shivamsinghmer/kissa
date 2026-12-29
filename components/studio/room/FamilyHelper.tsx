@@ -3,6 +3,7 @@ import { X, Check, BookHeart, ArrowUp, Pencil } from "lucide-react";
 import { useApp } from "../../i18n/AppProviders";
 import {
   deletionRequest,
+  roomReplacement,
   suggestPrompt,
   type PlacementRoom,
   placementRooms,
@@ -126,7 +127,16 @@ export function FamilyHelper({
     if (!answer.trim() || busy || locked) return;
     warn("");
     const original = answer.trim();
-    const rooms = placementRooms(
+    const replacement = roomReplacement(room.objects,original,activeLevel);
+    if (replacement && !replacement.options.length) {
+      const name = featureName({kind:replacement.from, upper:false}, lang==="hi");
+      warn(t("No matching room on this floor. Check the floor and side.", "इस मंज़िल पर वह कमरा नहीं मिला। मंज़िल और दिशा जाँचें।") + " · " + name + " · " + replacement.level);
+      return;
+    }
+    const rooms = replacement ? {
+      options: replacement.options,
+      current: replacement.options.length === 1 ? replacement.options[0] : undefined,
+    } : placementRooms(
       room,
       original,
       lang,
@@ -149,7 +159,7 @@ export function FamilyHelper({
     chooseRoom(undefined);
     const request = ++generation.current;
     if (
-      /^(?:please )?(?:delete|remove)\b|हटा(?:ओ|एँ| दो| दें)[.।!]?$/i.test(
+      chosen?.swap || /^(?:please )?(?:delete|remove)\b|हटा(?:ओ|एँ| दो| दें)[.।!]?$/i.test(
         original,
       )
     ) {
@@ -162,7 +172,7 @@ export function FamilyHelper({
         );
         return;
       }
-      const edit = deletionRequest(room.objects, original);
+      const edit = chosen?.swap ?? deletionRequest(room.objects, original);
       if (!edit) {
         warn(
           t(
@@ -396,6 +406,9 @@ export function FamilyHelper({
     return label
       .split(" · ")
       .map((part) => {
+        if (part === "left") return t("Left", "बाएँ");
+        if (part === "right") return t("Right", "दाएँ");
+        if (part === "back") return t("Back", "पीछे");
         const id = householdModel(part);
         const feature = featureFor(part);
         const hi = id
@@ -469,7 +482,7 @@ export function FamilyHelper({
           {(expanded || busy || error) && (
             <div className={m.tips}>
               <div className={m.notice}>
-                {choosing ? (
+                {choosing?.[0]?.swap ? t("Which room should I replace?", "कौन सा कमरा बदलूँ?") : choosing ? (
                   (placementTerms[lang]?.["Where should I put it?"] ??
                   "Where should I put it?")
                 ) : error ? (
@@ -511,12 +524,12 @@ export function FamilyHelper({
                 <div className={m.destinations}>
                   {choosing.map((place) => (
                     <button
-                      key={place.side ?? "yard"}
+                      key={place.section + "-" + (place.side ?? "yard")}
                       type="button"
                       onClick={() => void suggest(place)}
                     >
                       {place.side
-                        ? displayLabel(place.name) +
+                        ? (place.swap ? (place.level === 2 ? t("Upper floor","ऊपरी मंज़िल") : t("Floor ","मंज़िल ") + place.level) + (place.section ? " · " + t("Section ","हिस्सा ") + place.section : "") + " · " : "") + displayLabel(place.name) +
                           " · " +
                           {
                             left: t("Left", "बाएँ"),
