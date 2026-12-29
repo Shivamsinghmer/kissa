@@ -162,3 +162,26 @@ test("the studio link opens the public courtyard without a sign-in", async ({ pa
   await expect(page.getByRole("button", { name: "Add a memory" })).toBeVisible();
   await expect(page.locator(".people")).toHaveCount(0);
 });
+
+test("the empty courtyard controls clear the question on a small or sideways phone", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/demo");
+  await page.getByRole("button", { name: "Sample courtyard" }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of [[320, 568], [390, 660], [568, 320], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    const boxes = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const intro = box(".courtyard-start");
+      const menu = document.querySelector(".studio-composer nav")!;
+      return {
+        questionClear: box(".studio-visit").bottom <= intro.top + 1,
+        sampleClear: intro.bottom <= box(".studio-composer").top + 1,
+        scroll: menu.scrollWidth - menu.clientWidth,
+      };
+    });
+    expect(boxes.questionClear, String(width)).toBe(true);
+    expect(boxes.sampleClear, String(width)).toBe(true);
+    expect(boxes.scroll, String(width)).toBeLessThanOrEqual(1);
+  }
+});

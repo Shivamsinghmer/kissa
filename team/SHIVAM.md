@@ -472,3 +472,7 @@ At `/demo`, keep both beds, then preview “Move the charpai right”. Select be
 ## Dec 29 · Connected room removal
 
 [Live evidence](../TESTING.md#release-verification) supersedes earlier local-only notes. Migration 14 is installed. Both floor tests passed through undo. Check the production player after deployment. Keep [submission](../docs/FINAL-SUBMISSION.md) on hold.
+
+## Dec 29 · Mithu review follow-up
+
+The `FamilyHelper.tsx` change keeps pending writes separate from the visible review. The existing request IDs still protect retries. Success shows a dismissible message and a deliberate **Open memories** action for a story. The editor toolbar now styles only its own header. See [regression steps](../TESTING.md#responsive-room-and-landing-checks) and `e2e/interview.spec.ts`. Recheck a slow live save after deployment.

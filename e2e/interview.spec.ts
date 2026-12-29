@@ -194,6 +194,8 @@ test("Mithu interviews one floor at a time, then saves a story only on its appro
   await press("Approve");
   await expect(modal.getByText(/Retry to confirm the story/)).toBeVisible();
   await press("Retry");
+  await expect(modal).toHaveCount(0);
+  await press("Open memories");
   await expect(
     modal.getByText("we flew it every afternoon.", { exact: true }),
   ).toBeVisible();
@@ -306,6 +308,8 @@ test("Mithu reviews a courtyard memory, accepts spoken corrections and saves onc
   });
   await press("Approve");
   await press("Retry");
+  await expect(dialog).toHaveCount(0);
+  await press("Open memories");
   await expect(dialog.getByText(story, { exact: true })).toBeVisible();
   await page.reload();
   await expect(input).toBeVisible();
@@ -349,6 +353,9 @@ test("approach a bat, hear its saved story and use E to interact", async ({
   await input.fill(story);
   await input.press("Enter");
   await press("Approve");
+  await expect(bar.getByRole("status")).toContainText("Change saved");
+  await expect(dialog).toHaveCount(0);
+  await press("Open memories");
   await expect(dialog.getByText(story, { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: /Close memories/ }).click();
   await page.evaluate(() => {

@@ -1,5 +1,9 @@
 # Kissa handoff · Dec 29 · Day 5
 
+## Dec 29 · Landing and room follow-up
+
+On `feat/landing-family-story`, the hero stays as shipped. The [landing rehearsal](components/ui/REHEARSAL.md) covers the six sections below it. Mithu keeps one review open during a write. After success, the editor stays visible with **Change saved**. Choose **Open memories** to read the first saved story. Kitchen titles now wrap without shifting the sheet. See the [regression path](TESTING.md#responsive-room-and-landing-checks). The test results below predate this change. Check the pull request for production verification.
+
 **Family editor and My places** · [First visit and place controls](GUIDED-HOMES.md#first-visit-and-place-controls) covers the open entrance hall, identical manual and guided models, one-tap dictation, invites, stable doorway art and permanent owner-only place deletion. The separate [database function](supabase/README.md#owner-only-place-deletion) is installed. [Room removal and recording cleanup](TESTING.md#release-verification) are installed on Supabase. The [final submission pack](docs/FINAL-SUBMISSION.md) includes the fictional walkthrough and the remaining human checks.
 
 **Walking near a keepsake** · The right-hand prompt offers E or tap to interact and a separate memory player for saved objects. [Walkthrough and playback](GUIDED-HOMES.md#mithu-and-the-home-interview).

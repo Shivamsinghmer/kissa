@@ -18,7 +18,17 @@ import {
   Users,
   BookOpen,
   Phone,
+  House,
+  PanelsTopLeft,
+  BedDouble,
+  Languages,
+  MapPin,
+  Trees,
+  Building2,
+  Film,
+  Radio,
 } from "lucide-react";
+import { Doorway } from "./Doorway";
 import { LanguagePicker } from "./LanguagePicker";
 import type { Language } from "../../lib/languages";
 import { demoVoices } from "../../lib/voices";
@@ -127,26 +137,43 @@ function Hero() {
   );
 }
 
+function Heading({ text, accent }: { text: string; accent: string }) {
+  const { lang } = useApp();
+  const at = lang === "en" ? text.indexOf(accent) : -1;
+  return (
+    <h2>
+      {at < 0 ? (
+        text
+      ) : (
+        <>
+          {text.slice(0, at)}
+          <em>{text.slice(at)}</em>
+        </>
+      )}
+    </h2>
+  );
+}
+
 function Tour() {
   const { t } = useApp();
   const [index, set] = useState(0);
   const slides = [
-    ["exterior", t.house],
-    ["gallery", t.plan],
-    ["room", t.bed],
-  ];
+    ["exterior", t.house, House],
+    ["gallery", t.plan, PanelsTopLeft],
+    ["room", t.bed, BedDouble],
+  ] as const;
   return (
     <section id="build" data-chapter="" className={s.spread}>
       <div className={s.copy}>
         <p className={s.kicker}>{t.how}</p>
-        <h2>{t.buildTitle}</h2>
+        <Heading text={t.buildTitle} accent="home look" />
         <p>{t.buildCopy}</p>
-        <Link href="/demo" className={s.more}>
+        <Link href="/demo" className={s.primary}>
           {t.walk}
           <ArrowRight size={18} />
         </Link>
       </div>
-      <div className={s.art}>
+      <div className={`${s.art} ${s.tour}`}>
         <div className={s.photos}>
           {slides.map(([image, label], i) => (
             <Image
@@ -161,15 +188,69 @@ function Tour() {
             />
           ))}
         </div>
-        <div className={s.options}>
-          {slides.map(([key, label], i) => (
+        <div className={s.options} role="group" aria-label={t.how}>
+          {slides.map(([key, label, Icon], i) => (
             <button key={key} aria-pressed={index === i} onClick={() => set(i)}>
+              <Icon size={19} aria-hidden />
               {label}
             </button>
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+// Peak envelopes from the four bundled demo clips, in playback order.
+// Keep the artwork local so showing a caption never loads audio.
+const envelopes: Record<string, number[]> = {
+  "/demo/nani-neem.wav": [
+    3, 3, 19, 35, 31, 32, 25, 29, 40, 46, 44, 43, 38, 29, 25, 26, 30, 28, 35,
+    34, 31, 30, 27, 21, 9, 23, 24, 22, 23, 25, 27, 24, 5, 5, 21, 23, 19, 16, 11,
+    3, 3, 3, 3, 3, 22, 12, 38, 28, 5, 3, 16, 27, 19, 26, 28, 31, 35, 23, 26, 25,
+    31, 41, 30, 24, 25, 21, 8, 6, 21, 32, 24, 10, 19, 23, 20, 6, 4, 15, 20, 13,
+    12, 9, 3, 3, 3, 3,
+  ],
+  "/demo/papa-charpai.wav": [
+    3, 37, 38, 20, 8, 10, 11, 12, 14, 39, 33, 27, 24, 18, 3, 4, 25, 26, 27, 26,
+    27, 13, 3, 11, 23, 26, 26, 21, 14, 26, 27, 28, 23, 17, 27, 33, 35, 16, 9, 9,
+    36, 35, 27, 21, 40, 35, 19, 4, 3, 25, 30, 24, 30, 33, 32, 31, 31, 43, 46,
+    42, 13, 8, 8, 30, 30, 24, 12, 3, 14, 27, 28, 21, 3, 6, 25, 22, 16, 10, 3, 3,
+    3, 3, 3, 3, 3, 3,
+  ],
+  "/demo/chacha-radio.wav": [
+    5, 9, 13, 14, 34, 43, 36, 34, 30, 23, 15, 10, 6, 18, 22, 24, 31, 25, 7, 8,
+    7, 39, 35, 27, 12, 27, 32, 28, 22, 10, 18, 32, 30, 28, 14, 3, 3, 22, 25, 22,
+    19, 20, 15, 5, 3, 29, 36, 27, 14, 40, 46, 20, 3, 4, 17, 26, 29, 28, 25, 7,
+    3, 7, 32, 24, 3, 10, 22, 31, 24, 19, 8, 4, 20, 18, 14, 3, 3, 9, 13, 11, 8,
+    3, 3, 3, 3, 3,
+  ],
+  "/demo/ma-aangan.wav": [
+    3, 25, 38, 34, 42, 40, 21, 33, 22, 20, 24, 21, 19, 8, 7, 28, 28, 16, 27, 30,
+    21, 3, 16, 28, 23, 25, 36, 36, 40, 16, 9, 8, 35, 26, 13, 4, 30, 29, 19, 9,
+    27, 25, 21, 5, 19, 23, 15, 5, 21, 22, 15, 9, 3, 3, 3, 3, 17, 27, 32, 46, 43,
+    37, 30, 23, 12, 34, 34, 28, 18, 4, 10, 24, 28, 22, 9, 11, 21, 17, 3, 5, 20,
+    13, 7, 3, 3, 3,
+  ],
+};
+
+function VoicePrint({ clip }: { clip?: string }) {
+  const bars = clip ? envelopes[clip] : undefined;
+  if (!bars) return null;
+  return (
+    <div className={s.wave} aria-hidden="true" dir="ltr">
+      {bars.map((height, i) => (
+        <i
+          key={i}
+          style={
+            {
+              height: height * 2 + "%",
+              "--pos": `${(100 * i) / (bars.length - 1)}%`,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </div>
   );
 }
 
@@ -186,6 +267,7 @@ function Stories() {
   const titles = [t.neemPicture, t.bedPicture, t.radioPicture, t.yardPicture];
   const audio = useRef<HTMLAudioElement>(null);
   const progress = useRef<SVGCircleElement>(null);
+  const waveform = useRef<HTMLDivElement>(null);
   const gallery = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [automatic, setAutomatic] = useState(false);
@@ -225,6 +307,7 @@ function Stories() {
         sound.removeAttribute("src");
         sound.load();
       }
+      waveform.current?.style.setProperty("--played", "0%");
       progress.current?.setAttribute("stroke-dashoffset", "1");
       warn(false);
       set((current) => (current + 1) % pictures.length);
@@ -246,6 +329,8 @@ function Stories() {
       return;
     }
     if (i !== index || !sound.getAttribute("src") || sound.error) {
+      waveform.current?.style.setProperty("--played", "0%");
+      progress.current?.setAttribute("stroke-dashoffset", "1");
       sound.src = demoVoices[i].audio!;
       set(i);
     }
@@ -261,13 +346,17 @@ function Stories() {
       <section data-chapter="" id="listen" className={s.spread}>
         <div className={s.copy}>
           <p className={s.kicker}>{t.memories}</p>
-          <h2>{t.listenTitle}</h2>
+          <Heading text={t.listenTitle} accent="storyteller" />
           <p>{t.listenCopy}</p>
           <p>{t.record}</p>
         </div>
-        <div className={s.art} dir="ltr" ref={gallery}>
+        <div className={`${s.art} ${s.memories}`} dir="ltr" ref={gallery}>
           <div className={s.postcard}>
             <div className={s.storyImage}>
+              <span className={s.location} key={index} dir="auto">
+                <MapPin size={16} aria-hidden />
+                {titles[index]}
+              </span>
               <button
                 className={s.scene}
                 onClick={() => toggle(index)}
@@ -355,12 +444,23 @@ function Stories() {
               </button>
             </div>
           </div>
-          <div className={s.reel} role="group" aria-label={t.memories}>
+          <div
+            className={s.reel}
+            data-rotating={rotating}
+            style={
+              {
+                "--story-duration": STORY_INTERVAL_MS + "ms",
+              } as React.CSSProperties
+            }
+            role="group"
+            aria-label={t.memories}
+          >
             {pictures.map((pic, i) => (
               <button
                 key={pic}
                 aria-pressed={index === i}
                 aria-label={titles[i]}
+                title={titles[i]}
                 onClick={() => toggle(i)}
               >
                 <Image
@@ -379,47 +479,61 @@ function Stories() {
         <div data-chapter="" className={s.spread}>
           <div className={s.copy}>
             <p className={s.kicker}>{t.tongues}</p>
-            <h2>{t.languageTitle}</h2>
+            <Heading text={t.languageTitle} accent="many languages" />
             <p>{t.languageCopy}</p>
           </div>
-          <div className={s.art}>
+          <div className={s.art} ref={waveform}>
+            <VoicePrint clip={voice.audio} />
             <div className={s.caption}>
-              <button className={s.read} onClick={() => toggle(index)}>
-                {playing ? <Pause size={17} /> : <Volume2 size={20} />}
-                {playing ? t.pause : t.listenHindi}
-              </button>
-              <p lang="hi" dir="ltr">
-                {voice.original}
-              </p>
-              <div className={s.reading}>
-                {t.read}
-                <LanguagePicker
-                  variant="caption"
-                  label={t.captions}
-                  value={target}
-                  choose={setCaption}
-                />
+              <div className={s.source}>
+                <button className={s.read} onClick={() => toggle(index)}>
+                  {playing ? <Pause size={17} /> : <Volume2 size={20} />}
+                  {playing ? t.pause : t.listenHindi}
+                </button>
+                <p lang="hi" dir="ltr">
+                  {voice.original}
+                </p>
               </div>
-              <blockquote
-                key={target + index}
-                dir="auto"
-                lang={target}
-                aria-live={rotating ? "off" : "polite"}
-              >
-                {quote}
-              </blockquote>
-              {target !== "en" && target !== "hi" && (
-                <small>{t.unreviewed}</small>
-              )}
+              <span className={s.translate} aria-hidden>
+                <Languages size={25} />
+              </span>
+              <div className={s.translation}>
+                <div className={s.reading}>
+                  {t.read}
+                  <LanguagePicker
+                    variant="caption"
+                    label={t.captions}
+                    value={target}
+                    choose={setCaption}
+                  />
+                </div>
+                <blockquote
+                  key={target + index}
+                  dir="auto"
+                  lang={target}
+                  aria-live={rotating ? "off" : "polite"}
+                >
+                  {quote}
+                </blockquote>
+                {target !== "en" && target !== "hi" && (
+                  <small>{t.unreviewed}</small>
+                )}
+              </div>
             </div>
           </div>
         </div>
       </section>
+      <Family
+        failed={error && index === 2}
+        active={playing && index === 2}
+        onListen={() => toggle(2)}
+      />
       <audio
         ref={audio}
         onTimeUpdate={({ currentTarget: a }) => {
           const fraction =
             a.duration && !a.ended ? a.currentTime / a.duration : 0;
+          waveform.current?.style.setProperty("--played", fraction * 100 + "%");
           progress.current?.setAttribute(
             "stroke-dashoffset",
             String(1 - fraction),
@@ -433,13 +547,21 @@ function Stories() {
   );
 }
 
-function Family() {
+function Family({
+  active,
+  onListen,
+  failed,
+}: {
+  failed: boolean;
+  active: boolean;
+  onListen: () => void;
+}) {
   const { user, t, live } = useApp();
   return (
-    <section className={s.spread} data-chapter="">
+    <section id="together" className={s.spread} data-chapter="">
       <div className={s.copy}>
         <p className={s.kicker}>{t.together}</p>
-        <h2>{t.familyTitle}</h2>
+        <Heading text={t.familyTitle} accent="remembers" />
         <p>{t.familyCopy}</p>
         <Link
           className={s.primary}
@@ -454,13 +576,47 @@ function Family() {
       <div className={s.art}>
         <figure className={s.album}>
           <Image
-            src="/story/family.webp"
+            src="/story/courtyard.webp"
             alt={t.yardPicture}
             width={1200}
             height={800}
             unoptimized
           />
-          <figcaption>{t.yardPicture}</figcaption>
+          <figcaption>
+            <button
+              type="button"
+              aria-label={
+                (active ? t.pause : t.listen) +
+                " · " +
+                t.radioPicture +
+                " · " +
+                demoVoices[2].speaker
+              }
+              onClick={onListen}
+            >
+              <Image
+                unoptimized
+                src="/story/radio.webp"
+                width={120}
+                height={120}
+                alt=""
+              />
+              <span>
+                {active ? (
+                  <Pause size={19} fill="currentColor" />
+                ) : (
+                  <Play size={19} fill="currentColor" />
+                )}
+              </span>
+            </button>
+            <div>
+              <small>
+                <Radio size={16} aria-hidden />
+                {demoVoices[2].speaker} · {t.demoVoice}
+              </small>
+              <p>{failed ? t.problem : t.radioQuote}</p>
+            </div>
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -468,12 +624,22 @@ function Family() {
 }
 
 function Questions() {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   return (
     <section className={s.questions} data-chapter="" id="questions">
       <div className={s.copy}>
         <p className={s.kicker}>{t.faq}</p>
-        <h2>{t.answers}</h2>
+        <Heading text={t.answers} accent="begin" />
+        <Doorway id="Nani" />
+        <a className={s.more} href="/walkthrough.html">
+          <Film size={20} aria-hidden />
+          {lang === "en"
+            ? "Watch the walkthrough"
+            : lang === "hi"
+              ? "वीडियो देखें"
+              : t.walk}{" "}
+          <span dir="ltr">1:29</span>
+        </a>
       </div>
       <div className={s.art}>
         {(
@@ -508,7 +674,7 @@ function Closing() {
     <footer data-chapter="">
       <div className={s.sunset}>
         <div className={s.copy}>
-          <h2>{t.ending}</h2>
+          <Heading text={t.ending} accent="bring back" />
           <p>{t.endingNote}</p>
           <div className={s.actions}>
             <Link
@@ -547,9 +713,11 @@ function Closing() {
           </div>
           <div className={s.views}>
             <button aria-pressed={!city} onClick={() => setCity(false)}>
+              <Trees size={18} aria-hidden />
               {t.placeVillage}
             </button>
             <button aria-pressed={city} onClick={() => setCity(true)}>
+              <Building2 size={18} aria-hidden />
               {t.placeCity}
             </button>
           </div>
@@ -608,7 +776,6 @@ export default function Landing() {
       <Hero />
       <Tour />
       <Stories />
-      <Family />
       <Questions />
       <Closing />
     </main>
