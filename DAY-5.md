@@ -6,7 +6,7 @@
 
 ## Release candidate
 
-[Main at d6c2e4b](https://github.com/Shivamsinghmer/kissa/commit/d6c2e4b) includes [#72](https://github.com/Shivamsinghmer/kissa/pull/72) and [#73](https://github.com/Shivamsinghmer/kissa/pull/73). [CI passed](https://github.com/Shivamsinghmer/kissa/actions/runs/52458917696). Vercel deployed both. [Production checks](TESTING.md#day-5-release-evidence) passed for the upload guard, language controls, empty Voices view and saved return. No open PRs at 11:25 IST. The team still needs to agree on the release commit and record each review.
+[Runtime at d6c2e4b](https://github.com/Shivamsinghmer/kissa/commit/d6c2e4b) includes [#72](https://github.com/Shivamsinghmer/kissa/pull/72) and [#73](https://github.com/Shivamsinghmer/kissa/pull/73). [CI passed](https://github.com/Shivamsinghmer/kissa/actions/runs/52458917696). Vercel deployed both. [Production checks](TESTING.md#day-5-release-evidence) passed for the upload guard, language controls, empty Voices view and saved return. [Documentation PR #74](https://github.com/Shivamsinghmer/kissa/pull/74) deployed at `4a797aa`. The team still needs to agree on the release commit and record each review.
 
 ## Plan for today
 
@@ -65,7 +65,7 @@ Use this record when the team meets. Keep any private confirmation outside Git.
 
 | Item | Current evidence | Needed to close |
 | --- | --- | --- |
-| Release | Candidate `d6c2e4b` deployed | Agreed commit, time, owners and exceptions |
+| Release | Candidate `4a797aa` deployed | Agreed commit, time, owners and exceptions |
 | Rehearsal | Single-account return passed | Fresh-room host and guest results, including interrupted save and revision count |
 | Review | Earlier practice approval only | Each person’s connected release decision in [REVIEW.md](REVIEW.md) |
 | Recording | [Script](docs/demo-script.md) and entry captures prepared | Playable public URL checked signed out |
@@ -77,4 +77,4 @@ Record the commit, deployment, device, outcome, blocker owner and retest in the 
 
 ## Message for the group
 
-> BRX Devs, #72 and #73 are live. Please join the two-device rehearsal now using a fresh fictional room. I’ll host and confirm the submission form. Nandi, check access, concurrent approvals and reconnect. Anshika, check entry and languages and share safe captures privately. Janvi, verify the second-bed reply and prepare the 13:00 recording. Send your result for d6c2e4b and any blockers by noon. We need a playable link by 15:00 for our 16:00 submission target.
+> BRX Devs, #72–74 are live. Please join the two-device rehearsal now using a fresh fictional room. I’ll host and confirm the submission form. Nandi, check access, concurrent approvals and reconnect. Anshika, check entry and languages and share safe captures privately. Janvi, verify the second-bed reply and prepare the 13:00 recording. Send your result for 4a797aa and any blockers by noon. We need a playable link by 15:00 for our 16:00 submission target.

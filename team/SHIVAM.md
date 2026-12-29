@@ -2,6 +2,12 @@
 
 ## Dec 29 · Release checks
 
+**Pre-submission check** · [#74](https://github.com/Shivamsinghmer/kissa/pull/74) merged at [4a797aa](https://github.com/Shivamsinghmer/kissa/commit/4a797aa) with six passing checks. Only Markdown changed since #73. The return-visit assertion timed out on the first CI attempt. The exact case passed ten consecutive times locally, and [the failed shard passed on rerun](https://github.com/Shivamsinghmer/kissa/actions/runs/52462306296). The cause remains unconfirmed. Vercel reported success.
+
+- [x] Signed-out checks reached the public repository and site. Chrome at 390 px and 1440 px opened home and login, enforced dashboard sign-in, kept a browser-only story on the second bed, and restored a furnished practice courtyard after Floor plan → 3D → reload. On desktop, the first demo navigation exceeded 16 seconds. A fresh browser with a 45-second allowance completed all steps. These checks did not write to a shared room.
+- [x] Confirmed the midnight IST event cutoff. Prepared a private handoff for Janvi with three fictional entry screenshots, the timed script and rehearsal steps. No messages, social claims or final entries sent.
+- [ ] Confirm the team’s freeze after the live rehearsal. Verify the final video link and capture the official receipt once the organizers publish the form.
+
 **Production at #73** · [#72](https://github.com/Shivamsinghmer/kissa/pull/72) and [#73](https://github.com/Shivamsinghmer/kissa/pull/73) are deployed together at [d6c2e4b](../TESTING.md#day-5-release-evidence). The saved home reopened through My places with both bed choices visible. After reload Charpai 2 had one answered question with one reply and Charpai 1 had none. No repeat write. Production rejected malformed audio and an exactly 30-second WAV.
 
 **Earlier visit at #71** · In the original account the manual selector opened Charpai 2. A single fictional English reply was saved and verified after reload. The guided list was collapsed. This motivated the change in #73. Preserve that home and use a separate one for rehearsal.
