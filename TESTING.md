@@ -1,5 +1,14 @@
 # Verification
 
+## Saved floors and mobile walking
+
+Local branch `fix/walk-saved-storeys` uses fictional places. The 358 unit tests and production build passed. The guided home, interview and storeys files passed 14 Chrome scenarios. No real account, microphone, provider credits or shared database changes were needed.
+
+1. In `e2e/guided-home.spec.ts` create a five-storey home, save it and reload. Confirm five living levels plus a rooftop. Check that Study and Dining room have successful GLB responses on their named floors. Inspect the street, phone and roof captures. Switch between the map and walk, then use the stairs to reach the rooftop and return.
+2. For a floor with six bedrooms, check that **Find a room** opens the later bedrooms by name. Reload, add a dining room, save and return to it. Extra rooms must not increase the building height.
+3. In `e2e/interview.spec.ts`, send “Add a storeroom in behind the kitchen in the ground floor.” from upstairs. Confirm a single ground-floor back wing after approval and reload. Check the earlier upstairs edit is unchanged. Unit cases also cover a full view, an occupied back, a missing kitchen, ambiguous kitchens and Hindi wording.
+4. On a physical phone, repeat tap, hold, release, cancel and automatic walk interruption. Confirm the arrows leave the nearby story controls reachable. Chrome touch emulation is the local evidence so far.
+
 ## Responsive room and landing checks
 
 Local Dec 29 results on `feat/landing-family-story` include 299 passing unit tests, a production build and all 117 Chrome tests in the full run. After reserving the third line for the mobile player, the production build and eight focused tests passed. Those eight include a new check for steady playback controls, the radio shortcut and both closing scenes. See the [landing rehearsal](components/ui/REHEARSAL.md). No new live site or device pass is claimed.

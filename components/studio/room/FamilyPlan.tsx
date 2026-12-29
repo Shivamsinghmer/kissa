@@ -1,4 +1,5 @@
 "use client";
+import { multiStoreyDescription } from "../../../lib/placement/interview";
 import { catalogue } from "../../../lib/catalogue";
 import { wings, rooms } from "../../../lib/placement/home";
 import { roomText } from "../roomText";
@@ -144,6 +145,13 @@ export function FamilyPlan({
             : "This preview is too large. Add a smaller group at a time.",
         );
         return;
+      }
+      if (first && guided && houses && supportsMarkers) {
+        const multi = multiStoreyDescription(text,lang,base);
+        if (multi) {
+          preview(multi);
+          return;
+        }
       }
       let actions = details?.actions ?? fixture(text);
       let plan = details ? details.plan : describeHome(text, base);

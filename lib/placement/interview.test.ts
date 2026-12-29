@@ -467,3 +467,31 @@ test("adding one more floor is reviewable and preserves existing rooms",async()=
   }
   expect(await suggestPrompt(room,"Don't add one more floor","en",1,async()=>undefined)).toBeUndefined();
 });
+
+test("behind the kitchen resolves the saved ground floor kitchen and previews one storeroom",async()=>{
+  const room=home({...begin, floors:2, answers:{1:"kitchen on the left",2:"kitchen on the right"}});
+  const before=JSON.stringify(room);
+  for(const text of ["Add a storeroom in behind the kitchen in the ground floor.", "On the ground floor, add a store room behind my kitchen","भूतल पर रसोई के पीछे एक भंडार कक्ष बना दो"]){
+    const result=await suggestPrompt(room,text,"en",2,async()=>{throw Error("local placement expected")});
+    expect(result?.change.added).toEqual(["Storeroom"]);
+    expect(result?.placement).toMatchObject({direction:"back",alternative:false});
+    expect(result?.change.level).toBe(1);
+    const layout=result!.change.draft!.objects;
+    expect(floorBoard(layout,0,false)?.rooms.find(r=>r.side==="back")?.feature?.kind).toBe("storeroom");
+    expect(layout).toHaveLength(room.objects.length+1);
+  }
+  expect(JSON.stringify(room)).toBe(before);
+});
+test("behind never replaces a room or silently chooses between kitchens",async()=>{
+  const text="Add a storeroom behind the kitchen";
+  for(const [answer,separate] of [["kitchen on the left, bedroom at the back",false],["kitchen on the left, bedroom at the back, hall on the right",true]] as const){
+    const room=home({...begin,answers:{1:answer}});
+    const result=await suggestPrompt(room,text,"en",1,async()=>undefined);
+    expect(result?.placement).toMatchObject({alternative:true,separate});
+    expect(result?.change.draft?.objects.length).toBe(room.objects.length+1);
+  }
+  for(const answer of ["bedroom","two kitchens"]){
+    const room=home({...begin,answers:{1:answer}});
+    expect(await suggestPrompt(room,text,"en",1,async()=>undefined)).toBeUndefined();
+  }
+});

@@ -285,6 +285,11 @@ export function interviewEdit(state: Interview, locale: string): HouseEdit {
       }
     }
   }
+  // An empty storey still exists when a family skips its room question.
+  const populated = new Set(edit.markers!.map(m=>floorNumber(m.label)));
+  for(let n=3;n<=Math.min(999,state.floors ?? 1);n++){
+    if(!populated.has(n)) edit.markers!.push(marker(floorPrefix(n)+openSpace));
+  }
   if (state.outside) {
     const d = localDescription(state.outside, emptyHome, locale);
     edit.assets.push(...d.actions);
@@ -353,6 +358,18 @@ function sketchLabels(
   return { rooms, yard };
 }
 
+const storeyCount = /\b(?:two|three|four|five|six|seven|eight|nine|ten|\d{1,3})[- ](?:storeys?|story|stories|floors)\b|(?:दो|तीन|चार|पाँच|[०-९\d]+) मंज़?िल(?:ें|ा)?/i;
+
+export function multiStoreyDescription(text:string, locale:string, base:Home) {
+  const declared=count(text.match(storeyCount)?.[0] ?? "") ?? 0;
+  const highest=Math.max(declared,...(text.match(new RegExp(floorPhrase.source,"gi"))??[]).map(s=>location(s)??0));
+  if(highest<3 || highest>999)return;
+  const plan=localCallPlan([{question:"",answer:text}],locale);
+  const edit=spokenEdit({...plan, floors:highest,setting:plan.setting??base.setting},locale);
+  if(edit)edit.home.finish=base.finish;
+  return edit;
+}
+
 // Offline recovery works only from the person's answers. The question can
 // supply a floor, never a room or object that the speaker did not confirm.
 export function localCallPlan(
@@ -361,6 +378,7 @@ export function localCallPlan(
   initialLevel = 1,
 ): ConversationPlan {
   const rows = new Map<number, string[]>();
+  let floors: number | null = null;
   let level = initialLevel,
     focus: number | null = null,
     setting: ConversationPlan["setting"] = null;
@@ -369,10 +387,11 @@ export function localCallPlan(
     if (/\b(city|town|shahar|sheher)\b|शहर/i.test(answer)) setting = "city";
     else if (/\b(village|gaon|gaav)\b|गाँव|गांव/i.test(answer))
       setting = "village";
+    floors = count(answer.match(storeyCount)?.[0] ?? "") ?? floors;
     level = location(question) ?? level;
     const chunks = answer
       .replace(
-        /\b(?:two|three|four|five|\d+) (?:storeys|stories|floors)\b/gi,
+        new RegExp(storeyCount.source,"gi"),
         "",
       )
       .split(floorBoundary);
@@ -407,7 +426,7 @@ export function localCallPlan(
   }
   return {
     setting,
-    floors: null,
+    floors,
     levels: [...rows].map(([level, list]) => ({
       level,
       rooms: list.join(", "),
@@ -450,7 +469,7 @@ export function reconcileCallPlan(
     return {...turn,answer:room+(side ? " on the "+side : "")+" with "+command};
   });
   const heard = localCallPlan(contextual, locale, previous?.focus ?? 1);
-  if (!heard.levels.length && !heard.outside) return model;
+  if (!heard.levels.length && !heard.outside && !heard.floors) return model;
   const rows = new Map(model?.levels.map(row => [row.level, row.rooms]));
   let recovered = false;
   for (const row of [...(previous?.levels ?? []), ...heard.levels]) {
@@ -498,10 +517,10 @@ export function reconcileCallPlan(
   }
   const outside = [...new Set([model?.outside, previous?.outside, heard.outside]
     .flatMap(value => value?.split(/,\s*/) ?? []).filter(Boolean))].join(", ");
-  if (!recovered && model && outside === model.outside) return model;
+  if (!recovered && model && outside === model.outside && (!heard.floors || model.floors)) return model;
   const result = conversationPlan.safeParse({
     setting: model?.setting ?? heard.setting ?? previous?.setting ?? null,
-    floors: model?.floors ?? previous?.floors ?? null,
+    floors: model?.floors ?? heard.floors ?? previous?.floors ?? null,
     people: model?.people ?? previous?.people,
     focus: heard.focus ?? model?.focus ?? previous?.focus ?? null,
     levels: [...rows].map(([level, rooms]) => ({level, rooms})),
@@ -665,6 +684,7 @@ export async function suggestFamilyChange(
 type PromptTarget = { index: number; targetId?: string; label: string };
 type PromptSuggestion = {
   courtyard?: boolean;
+  placement?: {direction:Side; alternative:boolean; separate:boolean; anchor:string};
   change: Pick<
     NonNullable<ReturnType<typeof familyChange>>,
     "draft" | "section" | "level" | "added"
@@ -673,6 +693,17 @@ type PromptSuggestion = {
   story: string;
   device: boolean;
 };
+
+const names = [
+  ["bedroom","bedroom","bed room","बेडरूम","शयनकक्ष"],
+  ["kitchen","kitchen","रसोई","किचन"],
+  ["bathroom","bathroom","bath room","स्नानघर","बाथरूम"],
+  ["puja","puja room","pooja room","मंदिर","पूजा घर"],
+  ["storeroom","storeroom","store room","भंडार कक्ष"],
+  ["living","living room","sitting room","hall","बैठक"],
+  ["toilet","toilet","शौचालय"],["study","study","study room"],["dining","dining room","भोजन कक्ष"],
+] as const;
+const roomKind = (name: string) => names.find(([, ...words])=>words.some(w=>w===name))?.[0];
 
 // Parse direct replacements locally. Never infer destructive intent from a
 // generated paraphrase or a story. Keep the user's floor and side explicit.
@@ -686,16 +717,7 @@ export function roomReplacement(layout: Layout, text: string, activeLevel: numbe
   const rest = (withoutPrefix !== located ? withoutPrefix :
     located.replace(/ (?:on |in )?(?:the )?(?:ground floor|upper floor|upstairs|downstairs|third floor|floor \d+)$/,""))
     .replace(/^please /,"");
-  const names = [
-    ["bedroom","bedroom","bed room","बेडरूम","शयनकक्ष"],
-    ["kitchen","kitchen","रसोई","किचन"],
-    ["bathroom","bathroom","bath room","स्नानघर","बाथरूम"],
-    ["puja","puja room","pooja room","मंदिर","पूजा घर"],
-    ["storeroom","storeroom","store room","भंडार कक्ष"],
-    ["living","living room","sitting room","hall","बैठक"],
-    ["toilet","toilet","शौचालय"],["study","study","study room"],["dining","dining room","भोजन कक्ष"],
-  ] as const;
-  const kind = (name: string) => names.find(([, ...words])=>words.some(w=>w===name))?.[0];
+  const kind=roomKind;
   const parts = /^(?:i want (?:one |a )?(.+?) )?(?:remove|delete) (.+?) (?:and |then )?(?:add|build|make) (.+)$/.exec(rest);
   const swap = /^(?:replace|change|turn|convert) (.+?) (?:with|into|to) (.+)$/.exec(rest)
     ?? /^(.+?) (?:की जगह|हटाकर|हटा कर|को हटाकर) (.+?) (?:बनाओ|बना दो|बनाएँ)$/.exec(rest);
@@ -760,6 +782,29 @@ export function placementRooms(room: SavedRoom, text: string, locale: string,
 
 // A recollection can name several objects without ever saying "add".
 // Resolve explicit courtyard items together so one review covers the whole scene.
+// A reference room names an existing landmark, not a second room to add.
+export function relativeAddition(layout:Layout, text:string, activeLevel:number) {
+  const raw=splitStory(text).command.normalize().toLowerCase().replace(/[,.!?।]/g," ").replace(/\s+/g," ").trim();
+  const floors=raw.match(new RegExp(floorPhrase.source,"gi"))??[];
+  if(floors.length>1 || negativePlacement(raw)) return;
+  const level=location(raw) ?? activeLevel;
+  const cmd=raw.replace(new RegExp("(?:(?:in|on) )?(?:the )?(?:"+floorPhrase.source+")(?: पर| में)?","i")," ").replace(/\s+/g," ").trim();
+  const match=/^(?:please )?(?:add|build|make|create|put|place) (?:a |an |one |another |the )?(.+?) (?:in )?(?:behind|at the back of) (?:the |my |our )?(?:(left|right|back) )?(.+)$/.exec(cmd);
+  const hi=/^(.+?) के पीछे (?:एक )?(.+?) (?:बनाओ|बना दो|बनाएँ|जोड़ो|जोड़ें|जोड़ दो)$/.exec(cmd);
+  if(!match && !hi) return;
+  const to=roomKind(match?.[1]??hi![2]);
+  const from=roomKind(match?.[3]??hi![1]);
+  if(!to || !from) return;
+  const options:PlacementRoom[]=[];
+  for(const section of new Set(layout.map(sectionOf))){
+    for(const r of roomsOnFloor(layout,section,level===2)){
+      if((r.floor || (r.edit.upper?2:1))!==level || r.kind!==from || (match?.[2] && r.edit.side!==match[2])) continue;
+      options.push({level,section,side:r.edit.side,name:featureName({kind:from,upper:false},false)});
+    }
+  }
+  return {from,to,options,level};
+}
+
 export async function suggestPrompt(
   room: SavedRoom,
   value: string,
@@ -780,6 +825,33 @@ export async function suggestPrompt(
   if (negativePlacement(parts.command)) return;
   const baseFloor = room.objects.find((o) => o.asset === "floor");
   if (!note && baseFloor?.asset === "floor" && baseFloor.home) {
+    const relative=relativeAddition(room.objects,original,activeLevel);
+    if(relative){
+      const {level,options,to}=relative;
+      const anchor=here ? options.find(r=>r.side===here.side && r.section===here.section && r.level===here.level)
+        : options.length===1 ? options[0] : undefined;
+      if(!anchor)return;
+      const upper=level===2;
+      const entry=marker(floorPrefix(level)+featureName({kind:to,upper},false));
+      const free=floorBoard(room.objects,anchor.section,upper)?.rooms.filter(r=>!r.occupied);
+      if(!free)return;
+      // Prefer the rear wing. If already occupied, describe the actual
+      // alternative before approval. Never move or replace an existing room.
+      const draft=proposeScene(room,{type:"house",home:baseFloor.home,assets:[],
+        markers:[{...entry,side:"back",targetSection:free.length ? anchor.section : undefined}]});
+      if(!draft)return;
+      const index=draft.objects.findIndex(o=>o.id===entry.id);
+      if(index<0)return;
+      const section=sectionOf(draft.objects[index]);
+      const placed=roomsOnFloor(draft.objects,section,upper).find(r=>r.marker===entry.id);
+      if(!placed)return;
+      const separate=section!==anchor.section;
+      return {
+        change:{draft,section,level,added:[entry.label]},
+        story:parts.story,targets:[{index,label:entry.label}],device:true,
+        placement:{direction:placed.edit.side,alternative:separate || placed.edit.side!=="back",separate,anchor:anchor.name}
+      };
+    }
     // A floor is a layout edit, not an object or a story target. Only
     // match a complete request so compound requests aren't silently truncated.
     if (/^(?:(?:please |can you |could you )?(?:add|create|build|make)\s+(?:(?:me|us)\s+)?(?:(?:another|one more|one|a|an)(?:\s+(?:new|extra|additional))?|new|extra|additional)\s+(?:floor|storey|story)(?:\s+(?:to (?:the|my|our) (?:house|home)|please))?|(?:एक और|एक नई|एक)\s+(?:मंज़?िल|फ़?्लोर)\s+(?:जोड़ो|जोड़ें|बनाओ|जोड़ दो|बना दो)|ek (?:aur |naya )?(?:floor|manzil) (?:add karo|bana do|jod do))[.?!।]*$/iu.test(original)) {

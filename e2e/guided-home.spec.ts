@@ -240,7 +240,7 @@ test("one tap starts dictation and text sharing remains optional before preview"
   );
 });
 
-test("a larger family home keeps extra sections after reload and a subsequent edit", async ({
+test("a larger family home keeps rooms accessible by name after reload and a subsequent edit", async ({
   page,
 }) => {
   // Two reloads of furnished homes on software WebGL can exceed 100 seconds.
@@ -265,9 +265,10 @@ test("a larger family home keeps extra sections after reload and a subsequent ed
       "6 bedrooms. Upstairs 4 bathrooms and a study. A mango tree and a well, a bucket, a stool, a water tap, a cooler and a lota.",
     );
   await press("Show me a preview");
-  const sections = page.getByLabel("Home section", { exact: true });
-  await expect(sections).toBeVisible();
-  await sections.selectOption("1");
+  await expect(page.getByLabel("Home section",{exact:true})).toHaveCount(0);
+  const find = page.getByText("Find a room",{exact:true});
+  await find.click();
+  await page.getByRole("button",{name:/Bedroom 4 ·/}).click();
   await expect(
     page.getByText(/Left · Bedroom.*Back · Bedroom.*Right · Bedroom/),
   ).toBeVisible();
@@ -278,14 +279,14 @@ test("a larger family home keeps extra sections after reload and a subsequent ed
   await press("Keep changes");
   await expect(page.getByLabel("Add a room", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(sections).toBeVisible();
+  await expect(find).toBeVisible();
   await page.getByLabel("Add a room", { exact: true }).selectOption("dining");
-  await expect(sections).toHaveValue("2");
   await expect(page.getByText("Left · Dining room", {exact:true})).toBeVisible();
   await press("Keep changes");
   await expect(page.getByLabel("Add a room", {exact:true})).toBeVisible();
   await page.reload();
-  await sections.selectOption("2");
+  await find.click();
+  await press("Dining room · Left");
   await expect(page.getByText("Left · Dining room", {exact:true})).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => document.body.scrollWidth))
@@ -364,4 +365,73 @@ test("long kitchen object names never shift the memory panel past its left edge"
     }
     await panel.getByRole("button", { name: /Close memories/ }).click();
   }
+});
+
+test.describe("touch walkthrough",()=>{
+  test.use({hasTouch:true, viewport:{width:390,height:844},reducedMotion:"reduce"});
+  test("five saved storeys, real study and dining models, movement and rooftop from the street",async({page})=>{
+    test.setTimeout(150000);
+    const errors:string[]=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    const button=(name:string)=>page.getByRole("button",{name,exact:true});
+    const press=async(name:string)=>button(name).click({timeout:15000});
+    await page.goto("/login");
+    await page.getByLabel("Email address").fill("tower@example.invalid");
+    await press("Send code");
+    await page.getByLabel("Email code").fill("123456");
+    await press("Verify code");
+    await page.getByLabel("Display name").fill("Guest");
+    await press("Continue");
+    await page.getByRole("link",{name:"Create a place"}).click();
+    await page.getByLabel("Place name").fill("Summer house");
+    await press("Create a place");
+    await press("Skip interview");
+    await page.getByLabel("What do you remember?").fill("Five-storey house. Ground floor kitchen. Upstairs bathroom. Floor 3 study. Floor 4 bedroom. Floor 5 dining room. Rooftop clothesline.");
+    await press("Show me a preview");
+    await press("Keep changes");
+    await expect(page.getByLabel("Add a room",{exact:true})).toBeVisible();
+    await page.reload();
+    await press("Ground floor");
+    await press("Walk through home");
+    const picker=page.getByLabel("Go to floor",{exact:true});
+    await expect(picker.locator("option")).toHaveText(["Ground floor","Upper floor","Floor 3","Floor 4","Floor 5","Rooftop"]);
+    const arrows=page.getByRole("group",{name:"Move around"});
+    await expect(arrows.getByRole("button")).toHaveCount(4);
+    await page.waitForTimeout(2100);
+    await page.screenshot({path:test.info().outputPath("tower.png")});
+    const surface=page.locator("canvas").first();
+    const before=await surface.screenshot();
+    await button("Move right").tap();
+    await expect.poll(async()=>!(await surface.screenshot()).equals(before)).toBe(true);
+    await press("Visit a room");
+    await press("Courtyard");
+    await button("Move forward").tap();
+    await expect(button("Stop walking")).toHaveCount(0);
+    for(const name of ["Move backward","Move left","Move right"]) await button(name).tap();
+    await press("Map");
+    await expect(arrows).toBeHidden();
+    await press("Map");
+    for(const [value,kind] of [["2","study"],["4","dining"]]){
+      const model=page.waitForResponse(r=>r.url().endsWith("/rooms/"+kind+".glb") && r.ok());
+      await picker.selectOption(value);
+      await model;
+      await press("Visit a room");
+      await expect(page.getByRole("dialog").getByRole("button",{name:kind==="study"?/Study ·/:/Dining room ·/})).toBeVisible();
+      await press("Close");
+    }
+    await press("Go to rooftop");
+    await expect(picker).toHaveValue("5",{timeout:40000});
+    await page.waitForTimeout(800);
+    await page.screenshot({path:test.info().outputPath("roof.png")});
+    await press("Visit a room");
+    await expect(page.getByRole("dialog").getByRole("button",{name:"Rooftop",exact:true})).toBeVisible();
+    await press("Close");
+    await press("Go downstairs");
+    await expect(picker).toHaveValue("4",{timeout:40000});
+    await picker.selectOption("0");
+    await page.setViewportSize({width:1280,height:760});
+    await page.waitForTimeout(900);
+    await page.screenshot({path:test.info().outputPath("street.png")});
+    expect(errors).toEqual([]);
+  });
 });

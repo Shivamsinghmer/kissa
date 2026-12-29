@@ -1,5 +1,9 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Dec 29 · Saved home walkthrough
+
+`RoomEditor`, `Walk` and `lib/placement/walkLevels.ts` navigate named rooms and saved floors. `District`, `WalkCamera` and `lib/placement/walk.ts` handle the exterior, stair routes and mobile movement. `FamilyHelper`, `FamilyPlan` and `interview.ts` handle floor counts and reviewed rear-wing additions. The floor plan still uses left, back and right positions. Review the suggested position for “behind” before accepting it. [Local checks and the physical phone follow-up](../TESTING.md#saved-floors-and-mobile-walking).
+
 ## Family editor and owner controls
 
 The owner test in `e2e/place-owner.spec.ts` now waits for the confirmation dialog to unmount and checks the dashboard link directly. Three consecutive Chrome repeats passed. An isolated Storage fixture also confirmed that a voice file prevents deletion and an anonymous session cannot delete a place.
@@ -103,7 +107,7 @@ X draft — “Where did your family hang the washing? Describe the chhat in Kis
 
 ## Larger homes and courtyard models · Dec 28
 
-Saved homes can grow past four markers and 18 entries. `lib/placement/{room,markers,homeFeatures,guidedHome}.ts` allocates independent footprints while retaining IDs. Use **Add a room** on the desired floor or describe repeated objects. **Home section** switches the preview, floor plan and walk when space runs out. `RoomEditor`, `FamilyPlan`, `HomeFeature`, `MemoryMarker`, `HouseholdOptions`, `world` and `Walk` use the new paths. Each section retains up to three wings per floor and two floors. Repeated furniture uses named miniature models. The standalone demo is unchanged. Very large descriptions should be split into smaller batches. Supabase guards the whole proposed layout at 1 MiB.
+Saved homes can grow past four markers and 18 entries. `lib/placement/{room,markers,homeFeatures,guidedHome}.ts` allocates independent footprints while retaining IDs. Use **Add a room** on the desired floor or describe repeated objects. **Find a room** and **Visit a room** expose additional rooms by name on each floor. `RoomEditor`, `FamilyPlan`, `HomeFeature`, `MemoryMarker`, `HouseholdOptions`, `world` and `Walk` use the new paths. Each section retains up to three wings per floor and two floors. Repeated furniture uses named miniature models. The standalone demo is unchanged. Very large descriptions should be split into smaller batches. Supabase guards the whole proposed layout at 1 MiB.
 
 [Migration 12](../supabase/README.md#larger-homes) applied after a verified encrypted backup. All isolated SQL suites passed. The authenticated rollback trial shared and approved 210 objects, attached a story to the last, edited and undid the change, and rejected malformed layouts and nonmember reads. After commit all eight existing layouts, histories, pending previews and function permissions matched. No test records retained.
 

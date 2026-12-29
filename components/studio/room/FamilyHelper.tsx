@@ -4,6 +4,7 @@ import { useApp } from "../../i18n/AppProviders";
 import {
   deletionRequest,
   roomReplacement,
+  relativeAddition,
   suggestPrompt,
   type PlacementRoom,
   placementRooms,
@@ -127,7 +128,7 @@ export function FamilyHelper({
     if (!answer.trim() || busy || locked) return;
     warn("");
     const original = answer.trim();
-    const replacement = roomReplacement(room.objects,original,activeLevel);
+    const replacement = roomReplacement(room.objects,original,activeLevel) ?? relativeAddition(room.objects,original,activeLevel);
     if (replacement && !replacement.options.length) {
       const name = featureName({kind:replacement.from, upper:false}, lang==="hi");
       warn(t("No matching room on this floor. Check the floor and side.", "इस मंज़िल पर वह कमरा नहीं मिला। मंज़िल और दिशा जाँचें।") + " · " + name + " · " + replacement.level);
@@ -522,20 +523,20 @@ export function FamilyHelper({
               </div>
               {choosing ? (
                 <div className={m.destinations}>
-                  {choosing.map((place) => (
+                  {choosing.map((place,i) => (
                     <button
                       key={place.section + "-" + (place.side ?? "yard")}
                       type="button"
                       onClick={() => void suggest(place)}
                     >
                       {place.side
-                        ? (place.swap ? (place.level === 2 ? t("Upper floor","ऊपरी मंज़िल") : t("Floor ","मंज़िल ") + place.level) + (place.section ? " · " + t("Section ","हिस्सा ") + place.section : "") + " · " : "") + displayLabel(place.name) +
+                        ? (place.swap ? (place.level === 2 ? t("Upper floor","ऊपरी मंज़िल") : t("Floor ","मंज़िल ") + place.level) + " · " : "") + displayLabel(place.name) +
                           " · " +
                           {
                             left: t("Left", "बाएँ"),
                             right: t("Right", "दाएँ"),
                             back: t("Back", "पीछे"),
-                          }[place.side]
+                          }[place.side] + (choosing.some((p,j)=>j!==i && p.side===place.side && p.level===place.level && p.name===place.name) ? " · "+(i+1) : "")
                         : t("Courtyard", "आँगन")}
                     </button>
                   ))}
@@ -673,6 +674,16 @@ export function FamilyHelper({
                     <strong>
                       {decision.change.added.map(displayLabel).join(" + ")}
                     </strong>
+                    {decision.placement && <>
+                      <p>{decision.change.level===1 ? t("Ground floor","भूतल") :
+                        decision.change.level===2 ? t("Upper floor","ऊपरी मंज़िल") : t("Floor ","मंज़िल ")+decision.change.level}
+                        {" · "}{({left:t("Left","बाएँ"),right:t("Right","दाएँ"),back:t("Back","पीछे")})[decision.placement.direction]}</p>
+                      <p>{decision.placement.separate
+                        ? t("That area is full. This adds a separate room on the same floor. Open Find a room to visit it.","यहाँ जगह नहीं है। इसी मंज़िल पर अलग कमरा बनेगा। उसे देखने के लिए कमरा खोजें दबाएँ।")
+                        : decision.placement.alternative
+                          ? t("The back is occupied. Would this position work instead?","पीछे जगह नहीं है। क्या यह जगह ठीक है?")
+                          : t("At the back of the house, behind","घर के पिछले हिस्से में, इसके पीछे") + " "+displayLabel(decision.placement.anchor)}</p>
+                    </>}
                     {sameTargets && decision.story.trim() && (
                       <p>
                         {decision.targets.length > 1

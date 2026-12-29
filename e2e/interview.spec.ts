@@ -424,7 +424,7 @@ test("approach a bat, hear its saved story and use E to interact", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await press("Controls");
   await expect(dialog.getByText("Walk forward or back")).not.toBeVisible();
-  await expect(dialog.getByText(/Tap the floor where/)).toBeVisible();
+  await expect(dialog.getByText(/Tap an arrow to step/)).toBeVisible();
   await expect(dialog.getByText(/Tap Listen to memory/)).toBeVisible();
   await press("Close controls");
   await nearby.getByRole("button", { name: "Interact", exact:true }).click();
@@ -553,4 +553,16 @@ test("Mithu replaces an upstairs bedroom with a bathroom only after review", asy
   await expect(page.getByRole("button",{name:"Undo last change"})).toBeVisible();
   await page.reload();
   await expect(page.getByText(/Upstairs.*Left · Bathroom.*Right · Bedroom/)).toBeVisible({timeout:15000});
+  await press("Upper floor");
+  const input=bar.getByLabel("Your change and story");
+  await input.fill("Add a storeroom in behind the kitchen in the ground floor.");
+  await input.press("Enter");
+  const review=page.getByRole("dialog");
+  await expect(review).toContainText("Storeroom");
+  await expect(review).toContainText("Ground floor · Back");
+  await press("Approve");
+  await expect(bar.getByRole("status")).toContainText("Change saved");
+  await page.reload();
+  await expect(page.locator("small").filter({hasText:/Back · Storeroom/})).toBeVisible();
+  await expect(page.getByText(/Upstairs.*Left · Bathroom.*Right · Bedroom/)).toBeVisible();
 });
