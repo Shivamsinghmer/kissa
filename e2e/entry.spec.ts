@@ -38,9 +38,8 @@ for (const width of [390, 1280])
       await expect(p.getByRole("heading", { level: 1 })).toContainText(
         "Rooms you remember",
       );
-      await link(p, "Try a courtyard").click();
-      await expect(p).toHaveURL(/\/demo$/);
-      await expect(p.getByRole("button", { name: "Sample courtyard" })).toBeVisible();
+      await expect(p.locator('a[href="/demo"]')).toHaveCount(0);
+      await expect(p.locator('#start a[href="/login"]').last()).toBeVisible();
       await login(p);
       await expect(p.getByText("Where would you like to begin?")).toBeVisible();
       await link(p, "Create a place").click();
@@ -585,7 +584,7 @@ test("illustrated sign-in and onboarding fit narrow screens and preserve input",
   await expect(button(page, "Continue")).toBeEnabled();
   await button(page, "Sign out").click();
   await expect(
-    page.getByRole("link", { name: "Try a courtyard", exact: true }),
+    page.locator("#start").getByRole("link", { name: "Start a place", exact: true }),
   ).toBeVisible();
 });
 
@@ -726,7 +725,7 @@ test("entry links resolve and private routes stay protected after sign-out and B
     if (href!.startsWith("#")) {
       await expect(page.locator(href!)).toHaveCount(1);
     } else {
-      expect(["/demo", "/login", "/walkthrough.html"]).toContain(href);
+      expect(["/login", "/walkthrough.html"]).toContain(href);
       expect((await page.request.get(href!)).ok()).toBe(true);
     }
   }

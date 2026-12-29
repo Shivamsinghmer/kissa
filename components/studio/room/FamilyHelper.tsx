@@ -76,6 +76,7 @@ export function FamilyHelper({
   const [decision, review] = useState<Decision>();
   const [unsent, keepUnsent] = useState<{ roomId: string; text: string }>();
   const [saving, save] = useState(false);
+  const [reviewHeight, setReviewHeight] = useState<number>();
   const [failed, fail] = useState("");
   const [saved, setSaved] = useState<{
     section: number;
@@ -140,7 +141,7 @@ export function FamilyHelper({
       if (!suggestion) {
         warn(
           t(
-            "Which object or room do you mean? Try “Add a kite to the bedroom.”",
+            "Name the room and its side or floor. For example, “Add a kite to the left bedroom.”",
             "एक बदलाव बताइए, जैसे “ऊपर पूजा घर बनाओ”। कमरा पहले से है तो उसमें रखने की चीज़ बताइए।",
           ),
         );
@@ -151,7 +152,7 @@ export function FamilyHelper({
         revision: room.revision,
         memberId: user?.id,
         story:
-          revisionStory &&
+          suggestion.targets.length > 0 && revisionStory &&
           (revisionStory.request === original || !suggestion.story.trim())
             ? revisionStory.text
             : suggestion.story,
@@ -523,6 +524,7 @@ export function FamilyHelper({
       <dialog
         className={m.dialog}
         ref={modal}
+        style={saving ? { height: reviewHeight } : undefined}
         aria-labelledby="mithu-title"
         onCancel={(e) => {
           e.preventDefault();
@@ -544,7 +546,9 @@ export function FamilyHelper({
             </div>
             <div className={m.step}>
               <h2 id="mithu-title">
-                {t("Does this look right?", "क्या यह सही है?")}
+                {!decision.change.draft && !decision.story.trim()
+                  ? t("Already here. Add a story?", "यह पहले से है। कहानी जोड़ें?")
+                  : t("Does this look right?", "क्या यह सही है?")}
               </h2>
               <div className={m.summary}>
                 {decision.change.added.length > 0 && (
@@ -585,7 +589,7 @@ export function FamilyHelper({
                   </small>
                 )}
               </div>
-              <label className={m.field}>
+              {decision.targets.length > 0 && <label className={m.field}>
                 <BookHeart size={18} />{" "}
                 {decision.change.draft
                   ? t("Story (optional)", "कहानी (वैकल्पिक)")
@@ -605,10 +609,10 @@ export function FamilyHelper({
                     review({ ...decision, story: e.target.value });
                   }}
                 />
-              </label>
+              </label>}
               {!failed && (
                 <>
-                  <div className={s.speak}>
+                  {decision.targets.length > 0 && <div className={s.speak}>
                     <Voice
                       hi={lang === "hi"}
                       command
@@ -638,8 +642,8 @@ export function FamilyHelper({
                         "बोलने पर ऊपर की कहानी बदल जाएगी।",
                       )}
                     </small>
-                  </div>
-                  {permission}
+                  </div>}
+                  {decision.targets.length > 0 && permission}
                   {error && <p role="alert">{error}</p>}
                   <button
                     className={m.link}
@@ -681,6 +685,11 @@ export function FamilyHelper({
                     !!error ||
                     (!decision.change.draft && !decision.story.trim())
                   }
+                  onPointerDown={() => {
+                    // Android expands the viewport as soon as the field blurs.
+                    setReviewHeight(modal.current?.getBoundingClientRect().height);
+                  }}
+                  onKeyDown={() => { setReviewHeight(undefined); }}
                   onClick={approve}
                 >
                   <Check size={18} />

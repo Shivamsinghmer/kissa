@@ -9,7 +9,7 @@ import {
   type Exchange,
 } from "../../../lib/placement/guideTurn";
 import {
-  localCallPlan,
+  reconcileCallPlan,
   spokenEdit,
   type HouseEdit,
 } from "../../../lib/placement/interview";
@@ -101,6 +101,7 @@ export function HomeCall({
     "service" | "clarify" | "fit" | "session" | "length" | "busy"
   >("service");
   const hasPreview = useRef(false);
+  const version = useRef(0);
   const update = useEffectEvent(draw);
   function turn(role: "bot" | "user", text: string) {
     if (role === "bot") {
@@ -108,12 +109,14 @@ export function HomeCall({
       ask(text);
       return;
     }
+    version.current++;
     const next = { question: latest.current, answer: text };
     record((previous) => [...collectAnswer(previous, next)]);
     show("updating");
   }
   useEffect(() => {
     if (!consent || !turns.length) return;
+    const snapshot = version.current;
     const job = new AbortController();
     const { signal } = job;
     // Keep voice streaming independently of extraction. A correction supersedes
@@ -193,46 +196,16 @@ export function HomeCall({
         }
         const plan = conversationPlan.parse(await response.json());
         signal.throwIfAborted();
-        // A valid but empty model response must not consume a room answer.
-        if (!plan.levels.length && !hasPreview.current) {
-          const local = localCallPlan(turns, language);
-          if (
-            local.levels.length &&
-            render(
-              {
-                ...local,
-                setting:
-                  local.setting ?? plan.setting ?? summary?.setting ?? null,
-                floors: plan.floors ?? summary?.floors ?? null,
-                people: plan.people ?? summary?.people,
-                outside: local.outside || plan.outside,
-              },
-              true,
-            )
-          )
-            return;
-        }
-        if (render(plan)) return;
+        if (snapshot !== version.current) return;
+        const merged = reconcileCallPlan(summary, turns, language, plan);
+        if (merged && render(merged, merged !== plan)) return;
       } catch {
         if (signal.aborted) return;
       }
-      if (signal.aborted) return;
-      // Avoid replaying old corrections on top of a previously valid plan.
-      // The fallback is for a first usable sketch only, never an automatic save.
-      if (!hasPreview.current && issue !== "session" && issue !== "length") {
-        const local = localCallPlan(turns, language);
-        if (
-          render(
-            {
-              ...local,
-              setting: local.setting ?? summary?.setting ?? null,
-              floors: summary?.floors ?? null,
-              people: summary?.people,
-            },
-            true,
-          )
-        )
-          return;
+      if (signal.aborted || snapshot !== version.current) return;
+      if (issue !== "session" && issue !== "length") {
+        const local = reconcileCallPlan(summary, turns, language);
+        if (local && render(local, true)) return;
       }
       explain(issue);
       show("failed");

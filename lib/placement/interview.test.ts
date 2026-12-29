@@ -4,6 +4,9 @@ import {
   begin,
   familyChange,
   interviewEdit,
+  localCallPlan,
+  reconcileCallPlan,
+  spokenEdit,
   splitStory,
   suggestFamilyChange,
   suggestPrompt,
@@ -388,4 +391,79 @@ test("a model cannot invent a story or attach extra actions", () => {
   expect(parseTurn(turn, data)).toEqual(data);
   expect(() => parseTurn(turn, { ...data, story: "we sold it." })).toThrow();
   expect(() => parseTurn(turn, { ...data, approve: true })).toThrow();
+});
+
+test.each(["As we go light to it, there is a kitchen and a bathroom.",
+  "To the right there is a kitchen and a bathroom.", "दाईं ओर किचन और बाथरूम है।"])(
+  "a follow-up after an open space redraws both rooms (%s)", answer => {
+    const previous = {
+      ...localCallPlan([{answer:"open space",question:"Ground floor?"}],"en"),
+      floors:3, people:6, setting:"city" as const,
+    };
+    const turns = [{answer, question:"Where was the bedroom?"}];
+    for(const response of [previous, undefined, {...previous,levels:[{level:1,rooms:"kitchen"}]}]){
+      const next = reconcileCallPlan(previous,turns,"en",response)!;
+      expect(next).toMatchObject({people:6,floors:3,setting:"city",focus:1});
+      const edit = spokenEdit(next)!;
+      expect(edit.markers?.some(m=>m.label==="Open space")).toBe(true);
+      const board = floorBoard(preview([],edit)!,0,false)!;
+      expect(board.rooms.filter(r=>r.occupied).map(r=>r.feature?.kind ?? r.kind).sort())
+        .toEqual(["bathroom","kitchen"]);
+    }
+  },
+);
+test("a direction stays with its room across a comma after an open space", () => {
+  for (const answer of [
+    "open space, kitchen on the left, bathroom at the back, bedroom on the right",
+    "open space, on the left, a kitchen, bathroom at the back and a bedroom on the right",
+  ]) {
+    const plan = localCallPlan([{question:"Ground floor?",answer}],"en");
+    const board = floorBoard(preview([],spokenEdit(plan)!)!,0,false)!;
+    expect(Object.fromEntries(board.rooms.map(r=>[r.side, r.feature?.kind ?? r.kind])))
+      .toEqual({left:"kitchen",back:"bathroom",right:"bedroom"});
+  }
+});
+test("follow-ups preserve other floors without reviving corrections", () => {
+  const previous = localCallPlan([{question:"Upstairs?",answer:"bedroom"}],"en");
+  const turns = [{question:"What else?", answer:"a kitchen"}];
+  const next = reconcileCallPlan(previous,turns,"en")!;
+  expect(next.levels).toEqual([{level:2,rooms:"bedroom, kitchen"}]);
+  expect(reconcileCallPlan(next,[{question:"",answer:"Actually no kitchen"}],"en",previous)).toBe(previous);
+  expect(reconcileCallPlan(next,[{question:"",answer:"no kitchen"}],"en")).toBeUndefined();
+});
+test("a bedroom kite uses the real room even if a different floor is visible", async () => {
+  const initial = home(answer("city","4","2","kitchen","left","bedroom","right"));
+  for (const prompt of ["Add a kite to the bedroom.", "add kite to bed room"]) {
+    const result = await suggestPrompt(initial,prompt,"en",1,async()=>undefined);
+    expect(result?.change.added).toEqual(["Upper · Bedroom · Kite"]);
+    const objects = result!.change.draft!.objects;
+    expect([...floorBoard(objects,0,true)!.inside.values()][0].item.label).toBe("Kite");
+    const again = await suggestPrompt({...initial,objects},prompt,"en",1,async()=>undefined);
+    expect(again?.change.draft).toBeNull();
+    expect(again?.targets[0].targetId).toBe(objects.at(-1)?.id);
+  }
+});
+test("duplicate bedrooms need a side and the kite follows a room swap", async () => {
+  const initial = home(answer("city","4","1","two bedrooms"));
+  expect(familyChange(initial,"Add a kite to the bedroom","en")).toBeUndefined();
+  const board = floorBoard(initial.objects,0,false)!;
+  const [first,second] = board.rooms.filter(r=>r.occupied);
+  const placed = familyChange(initial,"Add kite to "+second.side+" bedroom","en")!.draft!.objects;
+  const key = placed.at(-1)!.id;
+  expect(floorBoard(placed,0,false)?.inside.get(key)?.side).toBe(second.side);
+  const swapped = preview(placed,{type:"arrange",edits:[{section:0,upper:false,shift:{type:"wing",from:first.side,to:second.side}}]})!;
+  expect(floorBoard(swapped,0,false)?.inside.get(key)?.side).toBe(first.side);
+});
+test("adding one more floor is reviewable and preserves existing rooms",async()=>{
+  const initial = home(answer("city","4","1","bedroom with kite","left"));
+  let room = initial;
+  for(const level of [2,3,4]){
+    const proposal = (await suggestPrompt(room,"Add one more floor","en",1,async()=>undefined))!;
+    expect(proposal.change.level).toBe(level);
+    expect(proposal.targets).toEqual([]);
+    room={...room,objects:JSON.parse(JSON.stringify(proposal.change.draft!.objects))};
+    expect(floorBoard(room.objects,0,false)?.inside.size).toBe(1);
+    expect(floorBoard(room.objects,proposal.change.section,level===2)?.rooms.some(r=>r.occupied)).toBe(false);
+  }
+  expect(await suggestPrompt(room,"Don't add one more floor","en",1,async()=>undefined)).toBeUndefined();
 });

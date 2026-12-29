@@ -181,6 +181,14 @@ export function createLiveClient(): KissaClient {
       return { sent: true } as const;
     },
 
+    async signInWithPassword(email: string, password: string) {
+      const client = await supabase();
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error || !data.user || !data.session)
+        throw new KissaError("unauthenticated", "Sign-in failed.");
+      return { id: data.user.id, email: data.user.email ?? null };
+    },
+
     async verifyCode(email: string, code: string) {
       const client = await supabase();
       const { data, error } = await client.auth.verifyOtp({

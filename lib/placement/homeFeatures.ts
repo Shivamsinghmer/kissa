@@ -132,7 +132,13 @@ export function placeFeatures(home: Home, markers: NamedMarker[], ground?:Level,
     if(!level || !kind)continue;
     // Add a room appends a marker. Never let a new duplicate displace
     // a keepsake from the original furnished wing or the oldest marker.
-    const side=(["left","right","back"] as const)
+    const arrangement = upper ? upperLevel : ground;
+    const side = link.origin
+      ? (["left","right","back"] as const)
+        .filter(w => w === link.origin)
+        .map(w => destination(arrangement, w))
+        .find(w => (onLevel(upper).find(f => f.side === w)?.kind ?? displayLevel(level, arrangement)[w]) === kind)
+      : (["left","right","back"] as const)
       .map(w=>level[w]===kind ? destination(upper?upperLevel:ground,w):undefined).find(Boolean)
       ?? onLevel(upper).find(f=>f.kind===kind)?.side;
     if(!side)continue;

@@ -23,7 +23,8 @@ English and Hindi are the main walkthrough paths. The interface offers English p
 ## Judge access
 
 - [Watch the fictional walkthrough](https://kissa-sage.vercel.app/walkthrough.html) or [download the MP4](https://raw.githubusercontent.com/Shivamsinghmer/kissa/3b6a3d01d6c9de9e7e5fa149b8aa869228f5eca8/Kissa-walkthrough.mp4). The video uses live screen captures, two fictional accounts and Sarvam Bulbul narration. No sign-in is needed.
-- [Source](https://github.com/Shivamsinghmer/kissa) · [Kissa](https://kissa-sage.vercel.app/) · [Public practice](https://kissa-sage.vercel.app/demo)
+- [Source](https://github.com/Shivamsinghmer/kissa) · [Kissa](https://kissa-sage.vercel.app/) · [Sign in](https://kissa-sage.vercel.app/login)
+- Choose **Use a password** with the account supplied privately to judges. Use fictional stories only. The judging account is shared. Keep its details out of all public links, screenshots and repository files.
 - For collaboration, use two separate email sign-ins. Create a home and type “A courtyard with two charpais and a neem tree.” Review, share and keep the layout. Invite the second person privately. Ask a question on Charpai 2. Reply from the other account and reload. Check Charpai 1 remains separate.
 - [Floor plan and 3D post](https://x.com/ShivamSinghMer/status/2137762329802789153) · [Family story post](https://x.com/ShivamSinghMer/status/2137466672105852989)
 

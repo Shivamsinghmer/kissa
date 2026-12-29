@@ -140,3 +140,9 @@ On reconnect refetch the latest permitted snapshot and ignore duplicate revision
 ## Review walkthrough
 
 Run the local demo. Add a courtyard, then three walls, then a neem and two beds. Discard the first furniture preview and retry. Undo after accepting. The next design test starts here. Ask which bed was near the kitchen, highlight both, move only the chosen bed and leave “Who slept here?” for a returning relative. This last sequence requires Day 2–3 work.
+
+## Entry and follow-up changes · Dec 29
+
+Start a place leads to sign-in. Email codes remain the default. Existing password accounts can choose **Use a password**. Each method uses the same profile, membership and onboarding checks. The public landing page keeps the illustrated tour, audio examples and walkthrough. Practice routes are reserved for local fixtures.
+
+Describe the open area, then the rooms around it. Review the updated floor before sharing. In a saved place try “Add a kite to the bedroom.” Name the floor or side if several bedrooms match. A repeated request can add a story to the existing kite. “Add one more floor” proposes a blank level. Review or discard it before anything is saved.
