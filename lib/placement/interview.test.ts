@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
 import {
   advance,
+  deletionRequest,
+  removalOptions,
   begin,
   familyChange,
   interviewEdit,
@@ -466,6 +468,84 @@ test("adding one more floor is reviewable and preserves existing rooms",async()=
     expect(floorBoard(room.objects,proposal.change.section,level===2)?.rooms.some(r=>r.occupied)).toBe(false);
   }
   expect(await suggestPrompt(room,"Don't add one more floor","en",1,async()=>undefined)).toBeUndefined();
+});
+
+test.each([
+  ["In the upper floor, create a puja room and a store room.",1],
+  ["Could we have a storeroom plus a prayer room upstairs?",1],
+  ["I want a pooja room and a storage room",2],
+  ["पूजा घर और भंडार कक्ष ऊपर बना दो",1],
+  ["Upstairs: a mandir, a store room please",1],
+] as const)("Mithu reviews a whole room list together: %s",async (text,active)=>{
+  const room = home({...begin,floors:2,answers:{1:"open space, left kitchen, bathroom at the back, bedroom on the right"}});
+  const before = structuredClone(room.objects);
+  let calls = 0;
+  const result = await suggestPrompt(room,text,"en",active,async()=>{calls++;return undefined;});
+  expect(calls).toBe(0);
+  expect(result?.change.level).toBe(2);
+  expect(result?.change.added.slice().sort()).toEqual(["Upstairs · Puja room","Upstairs · Storeroom"]);
+  expect(result?.story).toBe("");
+  expect(room.objects).toEqual(before);
+  const saved = result!.change.draft!.objects;
+  expect(saved).toHaveLength(before.length+2);
+  expect(floorBoard(saved,0,true)!.rooms.filter(r=>r.occupied).map(r=>r.feature?.kind).sort()).toEqual(["puja","storeroom"]);
+  expect(floorBoard(saved,0,false)!.rooms).toEqual(floorBoard(before,0,false)!.rooms);
+});
+
+test("adding a room upstairs keeps its downstairs counterpart intact",async()=>{
+  const room=home({...begin,floors:2,answers:{1:"puja room"}});
+  const add=await suggestPrompt(room,"In the upper floor, create a puja room.","en",1,async()=>undefined);
+  expect(add?.change.added).toEqual(["Upstairs · Puja room"]);
+  const layout=add!.change.draft!.objects;
+  expect(removalOptions(layout,"Remove the puja room")?.options.map(o=>o.level)).toEqual([1,2]);
+});
+
+test("one chat can create a floor, add or remove a room there and keep the other floors",async()=>{
+  const start=home({...begin,floors:4,answers:{1:"study",4:"storeroom"}});
+  const offline=async()=>undefined;
+  const floor=await suggestPrompt(start,"Could we have another floor with a puja room and a study?","en",1,offline);
+  expect(floor?.change.level).toBe(5);
+  expect(floor?.change.added).toEqual(["Floor 5","Floor 5 · Puja room","Floor 5 · Study"]);
+  const next={...start,objects:floor!.change.draft!.objects};
+  const add=await suggestPrompt(next,"On the fifth floor, I'd like a store room please","en",1,offline);
+  expect(add?.change.added).toEqual(["Floor 5 · Storeroom"]);
+  const layout=add!.change.draft!.objects;
+  expect(removalOptions(layout,"Remove the study")?.options).toHaveLength(2);
+  expect(deletionRequest(layout,"Remove the study")).toBeUndefined();
+  const edit=deletionRequest(layout,"On the 5th floor, could you please remove the study?");
+  expect(edit?.section).toBe(floor?.change.section);
+  const saved=preview(layout,edit!)!;
+  expect(saved.some(o=>o.asset==="marker" && o.label==="Floor 5 · Study")).toBe(false);
+  expect(saved.some(o=>o.asset==="marker" && o.label==="Floor 5 · Storeroom")).toBe(true);
+  expect(deletionRequest(saved,"Please remove the store room from floor 5")?.section).toBe(edit?.section);
+  expect(deletionRequest(saved,"पाँचवीं मंज़िल से भंडार कक्ष हटा दो")?.section).toBe(edit?.section);
+  expect(deletionRequest(saved,"Do not delete the store room on floor 5")).toBeUndefined();
+});
+
+test("Mithu places a keepsake with its story, then attaches another to the same item",async()=>{
+  const room=home({...begin,floors:2,answers:{2:"bedroom"}});
+  const offline=async()=>undefined;
+  const create=await suggestPrompt(room,"Put a kite in the upstairs bedroom and add a story to it: We flew it every Sunday.","en",1,offline);
+  expect(create?.story).toBe("We flew it every Sunday.");
+  expect(create?.change.added).toEqual(["Upper · Bedroom · Kite"]);
+  const saved=create!.change.draft!.objects;
+  const again=await suggestPrompt({...room,objects:saved},"Share a memory about the kite: We made it from paper.","en",1,offline);
+  expect(again?.story).toBe("We made it from paper.");
+  expect(again?.change.draft).toBeNull();
+  expect(again?.targets[0].targetId).toBe(saved[create!.targets[0].index].id);
+});
+
+test("a translated room list preserves the requested floor and never accepts a conflicting floor",async()=>{
+  const room=home({...begin,floors:2,answers:{1:"kitchen"}});
+  const ask=async()=>({command:"puja room, storeroom",story:""});
+  const translated=await suggestPrompt(room,"Upstairs, un lieu de prière et un débarras","en",1,ask);
+  expect(translated?.device).toBe(false);
+  expect(translated?.change.added).toEqual(["Upstairs · Puja room","Upstairs · Storeroom"]);
+  expect(await suggestPrompt(room,"Upstairs, un lieu de prière et un débarras","en",1,
+    async()=>({command:"ground floor: puja room, storeroom",story:""}))).toBeUndefined();
+  for(const input of ["Don't add a puja room and a store room","Move the kitchen and bedroom upstairs","Add a study upstairs and a bathroom downstairs"]){
+    expect(await suggestPrompt(room,input,"en",2,ask)).toBeUndefined();
+  }
 });
 
 test("behind the kitchen resolves the saved ground floor kitchen and previews one storeroom",async()=>{

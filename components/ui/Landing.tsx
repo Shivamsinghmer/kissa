@@ -126,7 +126,7 @@ function Hero() {
           </Link>
           {!user && (
             <Link className={s.secondary} prefetch={false} href="/demo">
-              Try a courtyard
+              {t.tryDemo}
             </Link>
           )}
         </div>

@@ -1,5 +1,11 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+### Dec 29 · Judge entry and courtyard languages
+
+- [ ] X draft held for approval. “You can explore Kissa without signing in. Try the sample courtyard to hear a family story, then exit the sample and describe your own place. The courtyard link follows your language choice. Mithu can now add rooms together in one preview. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+- [ ] Sarvam social claim unsent. Check existing receipts before claiming an approved public link.
+- [ ] Sarvam project update unsent. Verify the deployed entry flow first and avoid duplicate submissions. [Judge steps](README.md#sixty-seconds), [entry checks](e2e/entry.spec.ts) and [Mithu checks](e2e/interview.spec.ts) provide the evidence.
+
 ### Dec 29 · Saved floors and mobile walking
 
 The draft and both pending checks below also cover the [PR #89](https://github.com/Shivamsinghmer/kissa/pull/89) review fixes for stairs, upstairs room labels and outdoor objects.

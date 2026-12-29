@@ -520,6 +520,43 @@ test("Mithu places a dictated Hindi mugga in the visited bathroom and keeps its 
   await expect(dialog.getByText(story, { exact: true })).toHaveCount(1);
 });
 
+test("a spoken-style room list gets a single preview and saves both rooms upstairs", async ({page})=>{
+  test.setTimeout(90000);
+  const press = (name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("rooms@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link",{name:"Create a place"}).click();
+  await page.getByLabel("Place name").fill("Two storeys");
+  await press("Create a place");
+  await press("Skip interview");
+  await page.getByLabel("What do you remember?").fill("Two floors. Ground floor open space, kitchen on the left, bathroom at the back, bedroom on the right.");
+  await press("Show me a preview");
+  await press("Keep changes");
+  await press("Upper floor");
+  const bar=page.getByRole("region",{name:"Ask Mithu"});
+  const input=bar.getByLabel("Your change and story");
+  await input.fill("In the upper floor, create a puja room and a store room.");
+  await input.press("Enter");
+  const review=page.getByRole("dialog");
+  await expect(review).toContainText("Puja room");
+  await expect(review).toContainText("Storeroom");
+  await press("Approve");
+  await expect(bar.getByRole("status")).toContainText("Change saved");
+  await page.reload();
+  await expect(page.locator("small").filter({hasText:/Upstairs.*Puja room.*Storeroom/})).toBeVisible();
+  await expect(page.locator("small").filter({hasText:/Left · Kitchen.*Back · Bathroom.*Right · Bedroom/})).toBeVisible();
+  await input.fill("Could you remove the store room from the upper floor?");
+  await input.press("Enter");
+  await expect(page.getByText(/Delete this room.*Upper floor.*Storeroom/)).toBeVisible();
+  await press("Cancel deletion");
+  await expect(page.locator("small").filter({hasText:/Upstairs.*Puja room.*Storeroom/})).toBeVisible();
+});
+
 test("Mithu replaces an upstairs bedroom with a bathroom only after review", async ({page})=>{
   test.setTimeout(90000);
   const press = (name:string)=>page.getByRole("button",{name,exact:true}).click();
