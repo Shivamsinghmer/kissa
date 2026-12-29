@@ -2,7 +2,7 @@
 
 Kissa rebuilds a family's home out of the way people describe it. Speak or type a memory in an Indian language and it becomes a 3D room where each object carries the voice of the person who remembered it: Sarvam 105B turns a description into objects, Saaras transcribes what was said, Bulbul reads a memory aloud and Mayura carries the same memory between languages.
 
-**For judges** · [Watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (89 seconds, fictional accounts, Bulbul narration). [Sign in](https://kissa-sage.vercel.app/login) and choose **Use a password** for the shared account supplied privately to judges. Use fictional stories only. You can also use an email code with your own account. Keep invitation links and codes private.
+**For judges** · [Watch the two-minute demo](https://drive.google.com/file/d/1ycfToUbQblX77hYqQTMBEfIC4SkwxbJg/view) (1:57, a screen recording of the live app: describe a home in Hindi, preview it, keep it, walk the village, build the house) or [watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (89 seconds, fictional accounts, Bulbul narration). The live app itself needs no account: [open the studio](https://kissa-sage.vercel.app/demo) and choose **Try a courtyard**, or open the [practice courtyard](https://kissa-sage.vercel.app/room/demo-home). [Sign in](https://kissa-sage.vercel.app/login) and choose **Use a password** for the shared account supplied privately to judges. Use fictional stories only. You can also use an email code with your own account. Keep invitation links and codes private.
 
 **Try a return visit** · In a private place, describe a courtyard with a neem tree and two charpais. Keep the preview. Open **Hear or share a memory → Charpai 2 → Questions → Ask a question**. Save a fictional question. Reopen through **My places**. With up to 12 saved memory targets, the choices open automatically on return. In larger homes, expand **Hear or share a memory**. Answer on Charpai 2 and reload. Charpai 1 should still have no questions.
 
@@ -28,7 +28,7 @@ In the saved editor, open **Ask Mithu** and try “Put a kite in the third floor
 
 ## Try the connected family home locally
 
-For local testing only, set `KISSA_FIXTURE_MODE=1` before starting the app. Open [the practice room](http://127.0.0.1:3000/room/demo-home). Choose **Describe your home → Try a Hindi example → Preview description**. Use **Walk preview → Build house** to change a room or add a floor, then return and **Keep changes**. Select the radio, open Memories and save a story. Reload, choose **Search this home** and search for a word from the story.
+The same practice courtyard is on the live link at [the practice room](https://kissa-sage.vercel.app/room/demo-home), with no account. For local testing, set `KISSA_FIXTURE_MODE=1` before starting the app and open [the practice room](http://127.0.0.1:3000/room/demo-home). Choose **Describe your home → Try a Hindi example → Preview description**. Use **Walk preview → Build house** to change a room or add a floor, then return and **Keep changes**. Select the radio, open Memories and save a story. Reload, choose **Search this home** and search for a word from the story.
 
 To start with an existing studio plan, choose **Continue with family · layout only** in the studio, create or open a place and choose **Preview studio plan**. Only standard pieces and the room configuration transfer. Stories, speech, marker labels and exact courtyard positions stay behind. The practice flow uses the current browser.
 
@@ -42,7 +42,7 @@ Shared homes require the [family homes migration](supabase/migrations/2026122801
 
 Start with the [illustrated tour](docs/review/entry/full.jpg) at `/`. Switch between the house, floor plan and bedroom. Choose one of the four Kissa screenshots in **Memories** to hear its Hindi sample. Switch between the village and city at the bottom of the page. Your 3D scene opens in your place. **Languages** changes the captions independently. Choose **Start a place** to try sign-in and invitations.
 
-In local fixture mode only, open `/demo` directly. Start with a blank scene or continue a layout saved in this browser. Describe the place, open **Examples** for prompts or choose **Add objects**. Only confirmed layouts enter the history. **Add a memory** saves text for this tab until reload. With objects in the scene, open **Voices** to add or read a memory.
+On the live link, [open `/demo`](https://kissa-sage.vercel.app/demo) directly; it needs no account. In local fixture mode it runs the same way. Start with a blank scene or continue a layout saved in this browser. Describe the place, open **Examples** for prompts or choose **Add objects**. Only confirmed layouts enter the history. **Add a memory** saves text for this tab until reload. With objects in the scene, open **Voices** to add or read a memory.
 
 From a blank scene, choose **Sample courtyard → Play the room** to hear four [generated family voices](public/demo/README.md). **Exit sample** returns to your own workspace. **Use this courtyard** previews the layout alone. The fictional stories and any edits inside the sample stay out of your workspace.
 
