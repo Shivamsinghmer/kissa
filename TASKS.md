@@ -1,5 +1,10 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+### Dec 29 · Responsive fixes
+
+- [ ] [Landing rehearsal](components/ui/REHEARSAL.md) draft. “Explore the same home from outside, on the floor plan and upstairs. Listen to one family story and switch the captions as it plays. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” X draft only. Hold social claim and project update.
+- [ ] [Room checks](TESTING.md#responsive-room-and-landing-checks) draft. “A kitchen story should fit on a phone. We fixed cut-off object names and made Mithu wait for you to open a saved memory. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” X draft only. Hold social claim and project update. Five prior claims recorded. No duplicate submission.
+
 ### Dec 29 · Final release queue
 
 - [ ] [Review fixes](TESTING.md#release-verification) draft. “Two relatives try one invitation at once. Only one gets in. We also checked what happens when someone starts a recording as a place is being deleted. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” Hold X, the social claim and the project update.

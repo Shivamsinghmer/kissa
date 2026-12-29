@@ -1,5 +1,16 @@
 # Verification
 
+## Responsive room and landing checks
+
+Local Dec 29 results on `feat/landing-family-story` include 299 passing unit tests, a production build and all 117 Chrome tests in the full run. After reserving the third line for the mobile player, the production build and eight focused tests passed. Those eight include a new check for steady playback controls, the radio shortcut and both closing scenes. See the [landing rehearsal](components/ui/REHEARSAL.md). No new live site or device pass is claimed.
+
+Use a fixture build with fictional details. The browser checks use Chrome, simulated viewport sizes and local storage. No private recordings belong in the repository.
+
+- From a new home, skip the interview, describe a kitchen on the left and keep it. Choose **Hear or share a memory**. Open the pressure cooker, then the spice cupboard. Check the full heading, close button, both tabs and **Add a story**. At 1280 × 580 and 1600 × 724 this is a side panel. At 320 × 568 it is a bottom sheet. There should be no horizontal scrolling. See `e2e/guided-home.spec.ts`.
+- Tell Mithu “Every evening we played cricket in the courtyard.” Approve once. During a delayed write, the same suggestion stays visible with editing disabled. Success returns to the home. No memories dialog should open until **Open memories** is pressed. Check one story after a retry and reload. See `e2e/interview.spec.ts`.
+- In the empty demo at 320 × 568 and 844 × 390, check the location selector, prompt, sample button and composer for overlap. On very short screens scroll vertically to reach captions. See `e2e/studio.spec.ts`.
+- The responsive sweep covered 25 states at 320 × 568, 390 × 844, 768 × 1024, 844 × 390, 1024 × 768, 1280 × 580 and 1600 × 724. These included the landing and demo, sign-in and code, onboarding, dashboard, settings, creation, interview, description and preview, guided and manual editing, invitations, joining, floor plan, walk, visits, memories, story entry, Mithu and the saved state. This is viewport coverage, separate from a physical phone or a family rehearsal.
+
 ## Day 5 release evidence
 
 ### First story on a slow connection

@@ -1,5 +1,9 @@
 # Janvi · Kissa · December 25–29, 2026
 
+## Dec 29 · Kitchen panel follow-up
+
+`components/memories/MemoryPanel.module.css` now lets the title wrap before the close button. The [fixture checks](../TESTING.md#responsive-room-and-landing-checks) include the pressure cooker and spice cupboard. Retest these with the next deployment. Keep private screen recordings out of outreach.
+
 **Current handoff** · Use [Day 5](../DAY-5.md) and [the judge script](../docs/demo-script.md). The [two-phone session](../tests/usability/2026-12-28-family-session.md) and [Shivam’s original account return](../TESTING.md#day-5-release-evidence) passed. A participant return and the full-team rehearsal are still open. Earlier checklists record development history.
 
 ## Paste this into your coding agent

@@ -1,5 +1,9 @@
 # Anshika · Kissa · December 25–29, 2026
 
+## Dec 29 · Landing and demo follow-up
+
+Changes in `components/ui/Landing.tsx`, `landing.module.css` and `studioTheme.css` preserve the hero, add the six revised chapters and arrange the empty demo controls on short screens. Check the [rehearsal](../components/ui/REHEARSAL.md) and the entry and studio specs before release. The next check is a physical phone in landscape after deployment.
+
 ## Dec 29 · Returning visitors and speech
 
 [PR #73](https://github.com/Shivamsinghmer/kissa/pull/73) was published from Anshika’s account and merged after #72. The [combined deployment](../TESTING.md#day-5-release-evidence) passed all 260 unit tests, a production build, 108 browser checks and the synthetic voice flow on the final tree.

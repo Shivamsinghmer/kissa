@@ -414,6 +414,18 @@
 [data-kissa-room] .notice button {
   background: transparent;
 }
+[data-kissa-room] .notice .viewStory {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  flex: 0 1 auto;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dock > .notice {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .tips [role="alert"] {
   color: var(--rust);
 }
@@ -501,7 +513,31 @@
     width: 44px;
     height: 44px;
   }
+  [data-kissa-room]:has(.dock > .notice) aside {
+    padding-bottom: calc(188px + env(safe-area-inset-bottom));
+  }
   .dialog {
     padding: 16px;
   }
+}
+
+/* Leave space for the bird's raised wing at its smaller breakpoint. */
+@media (max-width: 800px) {
+  [data-kissa-room] .identity button.repeat {
+    padding: 4px;
+    flex: none;
+  }
+}
+.dialog {
+  scroll-padding-block-end: 86px;
+}
+.dialog .row {
+  position: sticky;
+  bottom: -1px;
+  padding-block-start: 8px;
+  background: var(--paper);
+  box-shadow: 0 20px 0 var(--paper);
+}
+@media (max-height: 360px) {
+  .dialog .row { position: static; }
 }

@@ -77,7 +77,11 @@ export function FamilyHelper({
   const [unsent, keepUnsent] = useState<{ roomId: string; text: string }>();
   const [saving, save] = useState(false);
   const [failed, fail] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<{
+    section: number;
+    upper: boolean;
+    storyId?: string;
+  }>();
   const inFlight = useRef(false);
   const generation = useRef(0);
   const alive = useRef(true);
@@ -197,6 +201,8 @@ export function FamilyHelper({
     save(true);
     fail("");
     let placed = !change.draft;
+    // Keep the reviewed summary stable during writes, including retries.
+    let retry = decision;
     try {
       const confirmed = change.draft
         ? await commit({ type: "approveDraft", draft: change.draft })
@@ -221,7 +227,7 @@ export function FamilyHelper({
           change: { ...change, draft: null, added: [] },
           targets,
         };
-        review(pending);
+        retry = pending;
         for (const [index, target] of targets.entries()) {
           if (!alive.current || user.id !== decision.memberId) return;
           if (target.sent) continue;
@@ -237,13 +243,13 @@ export function FamilyHelper({
           });
           if (receipt.objectId !== target.targetId || receipt.roomId !== roomId)
             throw Error();
-          review({
+          retry = {
             ...pending,
             targets: targets.map((item, i) => ({
               ...item,
               sent: i <= index || item.sent,
             })),
-          });
+          };
         }
       }
       if (!alive.current) return;
@@ -254,13 +260,15 @@ export function FamilyHelper({
       expand(false);
       review(undefined);
       keepUnsent(undefined);
-      setSaved(true);
-      visit(
-        change.section,
-        change.level === 2,
-        story.trim() ? targets[0].targetId : undefined,
-      );
+      const upper = change.level === 2;
+      setSaved({
+        section: change.section,
+        upper,
+        storyId: story.trim() ? targets[0]?.targetId : undefined,
+      });
+      visit(change.section, upper);
     } catch {
+      review(retry);
       if (story.trim()) keepUnsent({ roomId, text: story.trim() });
       fail(
         placed
@@ -354,10 +362,20 @@ export function FamilyHelper({
         >
           {saved && (
             <p className={m.notice} role="status">
-              {t("Change saved", "बदलाव सहेजा गया")}
+              <span>{t("Change saved", "बदलाव सहेजा गया")}</span>
+              {saved.storyId && (
+                <button
+                  className={m.viewStory}
+                  onClick={() =>
+                    visit(saved.section, saved.upper, saved.storyId)
+                  }
+                >
+                  {t("Open memories", "यादें पढ़ें")}
+                </button>
+              )}
               <button
                 aria-label={t("Close", "बंद करें")}
-                onClick={() => setSaved(false)}
+                onClick={() => setSaved(undefined)}
               >
                 <X size={17} />
               </button>
@@ -443,7 +461,7 @@ export function FamilyHelper({
               readOnly={busy}
               onFocus={() => {
                 expand(true);
-                setSaved(false);
+                setSaved(undefined);
               }}
               onChange={(e) => {
                 write(e.target.value);
@@ -588,7 +606,7 @@ export function FamilyHelper({
                   }}
                 />
               </label>
-              {!failed && !saving && (
+              {!failed && (
                 <>
                   <div className={s.speak}>
                     <Voice
@@ -597,6 +615,7 @@ export function FamilyHelper({
                       guided
                       uiLanguage={lang}
                       enabled
+                      disabled={saving}
                       onActive={speak}
                       onText={(text) => {
                         if (text.length > 2000) {
@@ -624,7 +643,7 @@ export function FamilyHelper({
                   {error && <p role="alert">{error}</p>}
                   <button
                     className={m.link}
-                    disabled={speaking}
+                    disabled={saving || speaking}
                     onClick={editRequest}
                   >
                     <Pencil size={16} />
@@ -665,11 +684,13 @@ export function FamilyHelper({
                   onClick={approve}
                 >
                   <Check size={18} />
-                  {saving
-                    ? "…"
-                    : failed
-                      ? t("Retry", "फिर कोशिश करें")
-                      : t("Approve", "मंज़ूर करें")}
+                  {saving ? (
+                    <span role="status">{t("Saving…", "सहेज रहे हैं…")}</span>
+                  ) : failed ? (
+                    t("Retry", "फिर कोशिश करें")
+                  ) : (
+                    t("Approve", "मंज़ूर करें")
+                  )}
                 </button>
               </div>
             </div>

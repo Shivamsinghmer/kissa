@@ -327,3 +327,41 @@ test("a remembered clothesline opens above the living floors and survives reload
   await press("Visit a room");
   await expect(page.getByRole("dialog").getByRole("button",{name:"Rooftop",exact:true})).toBeVisible();
 });
+
+test("long kitchen object names never shift the memory panel past its left edge", async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const press = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("kitchen@example.invalid");
+  await press("Send code");
+  await page.getByLabel("Email code").fill("123456");
+  await press("Verify code");
+  await page.getByLabel("Display name").fill("Guest");
+  await press("Continue");
+  await page.getByRole("link", { name: "Create a place" }).click();
+  await page.getByLabel("Place name").fill("Summer home");
+  await press("Create a place");
+  await press("Skip interview");
+  await page.getByLabel("What do you remember?").fill("Kitchen on the left.");
+  await press("Show me a preview");
+  await press("Keep changes");
+  await press("Hear or share a memory");
+  for (const label of [/Pressure cooker/, /Spice cupboard/]) {
+    await page.getByRole("button", { name: label }).first().click();
+    const panel = page.getByRole("dialog", { name: label });
+    await panel.getByRole("button", { name: "Add a story" }).waitFor();
+    for (const [width, height] of [[1280, 580], [1600, 724], [844, 390], [320, 568]]) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => panel.evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        return [...el.querySelectorAll("h2, header button, [role=tablist], [role=tabpanel]")].every(item => {
+          const rect = item.getBoundingClientRect();
+          return rect.left >= bounds.left && rect.right <= bounds.right + 1
+            && item.scrollWidth <= item.clientWidth + 1;
+        }) && el.scrollLeft === 0;
+      })).toBe(true);
+    }
+    await panel.getByRole("button", { name: /Close memories/ }).click();
+  }
+});

@@ -489,8 +489,10 @@ test("Start a place keeps the landing visible until the sign-in form is ready", 
     observer.observe(document.body, { childList: true, subtree: true });
   });
   try {
-    await start.click({ noWaitAfter: true });
+    // Wait for the hydrated link to request its prefetch. A native, pre-hydration
+    // navigation blocks all Playwright queries until the intercepted request resolves.
     await pending;
+    await start.click({ noWaitAfter: true });
     await expect(start).toBeVisible();
   } finally {
     release();
@@ -724,7 +726,7 @@ test("entry links resolve and private routes stay protected after sign-out and B
     if (href!.startsWith("#")) {
       await expect(page.locator(href!)).toHaveCount(1);
     } else {
-      expect(["/demo", "/login"]).toContain(href);
+      expect(["/demo", "/login", "/walkthrough.html"]).toContain(href);
       expect((await page.request.get(href!)).ok()).toBe(true);
     }
   }
@@ -929,4 +931,31 @@ test("one language choice configures the whole first visit", async ({ page }) =>
   for (const control of await page.getByRole("combobox").all())
     await expect(control).toHaveAttribute("value", "hi");
   await expect(page.getByRole("combobox")).toHaveCount(4);
+});
+
+test("small phone keeps the player steady and lets the visitor switch the closing scene", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const gallery = page.locator("#listen");
+  await gallery.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  const choices = gallery.getByRole("group").getByRole("button");
+  await expect(choices).toHaveCount(4);
+  const first = await choices.first().boundingBox();
+  for (const index of [1, 2, 3, 0]) {
+    await choices.nth(index).click();
+    await expect(choices.nth(index)).toHaveAttribute("aria-pressed", "true");
+    const location = await choices.first().boundingBox();
+    expect(Math.abs(location!.y - first!.y)).toBeLessThan(2);
+  }
+  const radio = page.locator("#together figcaption button");
+  await radio.click();
+  await expect(choices.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#questions a[href='/walkthrough.html']")).toBeVisible();
+  const footer = page.locator("footer");
+  await footer.getByRole("button", { name: "City" }).click();
+  await expect(footer.locator("img[data-selected=true]")).toHaveAttribute("src", "/story/city.webp");
+  await footer.getByRole("button", { name: "Village" }).click();
+  await expect(footer.locator("img[data-selected=true]")).toHaveAttribute("src", "/story/street.webp");
 });

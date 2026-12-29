@@ -66,20 +66,20 @@
   grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 430px);
   grid-template-rows: auto 1fr;
 }
-.room header,
+.room > header,
 .line,
 .toggle {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.room header {
+.room > header {
   grid-column: 1/-1;
   padding: 16px clamp(20px, 3.2vw, 62px);
   border-bottom: 1px solid var(--line);
   gap: 14px;
 }
-.room header a {
+.room > header a {
   display: flex;
   font-size: clamp(31px, 2.7vw, 41px);
 }
@@ -96,10 +96,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.room header:not(:has(.name)) a {
+.room > header:not(:has(.name)) a {
   margin-inline-end: auto;
 }
-.room header [role="combobox"] {
+.room > header [role="combobox"] {
   max-width: min(42vw, 190px);
 }
 .room[dir="rtl"] select {
@@ -112,14 +112,14 @@
 .room[dir="rtl"] .introduction {
   direction: rtl;
 }
-.room header > :not(.name) {
+.room > header > :not(.name) {
   flex: none;
 }
-.room header > span[data-tone="neutral"] {
+.room > header > span[data-tone="neutral"] {
   background: #f7e1c9;
   color: #8b371c;
 }
-.room header > span[data-tone] {
+.room > header > span[data-tone] {
   font:
     590 12px var(--sans),
     sans-serif;
@@ -395,11 +395,11 @@
   }
 }
 @media (max-width: 920px) {
-  .room header {
+  .room > header {
     gap: 8px;
     padding: 10px 14px;
   }
-  .room header button {
+  .room > header button {
     padding: 8px 11px;
   }
   .name {
@@ -415,28 +415,28 @@
   .room:has(.view > .toggle) {
     grid-template-rows: auto minmax(clamp(320px, 92vw, 365px), 1fr) auto;
   }
-  .room header {
+  .room > header {
     flex-wrap: wrap;
   }
-  .room header:has(.invite) .name,
-  .room header:has(bdi) .name {
+  .room > header:has(.invite) .name,
+  .room > header:has(bdi) .name {
     width: calc(100% - 130px);
     text-align: end;
     border: 0;
     margin-inline-start: auto;
     margin-inline-end: 0;
   }
-  .room header > a {
+  .room > header > a {
     font-size: 29px;
   }
-  .room header > span[data-tone] {
+  .room > header > span[data-tone] {
     font-size: 11px;
     padding: 6px 9px;
   }
-  .room header:has(bdi) span[data-tone="warning"] {
+  .room > header:has(bdi) span[data-tone="warning"] {
     display: none;
   }
-  .room header:has(bdi) button:last-child {
+  .room > header:has(bdi) button:last-child {
     margin-inline-start: auto;
   }
   .room aside {
@@ -480,24 +480,24 @@
   }
 }
 @media (max-width: 540px) {
-  .room header > span.name {
+  .room > header > span.name {
     display: none;
   }
-  .room header > a {
+  .room > header > a {
     margin-inline-end: auto;
   }
-  .room header > span[data-tone] {
+  .room > header > span[data-tone] {
     padding-inline: 6px;
     font-size: 10px;
     max-width: 34vw;
   }
 }
 @media (max-width: 370px) {
-  .room header button {
+  .room > header button {
     font-size: 13px;
     padding-inline: 9px;
   }
-  .room header button svg {
+  .room > header button svg {
     display: none;
   }
   .room .line {
@@ -612,10 +612,10 @@
   .room[data-simple="true"] .introduction img { mask-image: linear-gradient(transparent 3%, #0003 28%, black 65%); }
 }
 
-.room[data-guided="true"] header button[role="combobox"] {
+.room[data-guided="true"] > header button[role="combobox"] {
   width: auto; max-width: 100%; min-height: 46px; height: auto;
 }
-.room[data-guided="true"] header button[role="combobox"] bdi {
+.room[data-guided="true"] > header button[role="combobox"] bdi {
   position: static; clip-path: none; width: auto; line-height: 1.65; padding-block: .12em;
 }
 
