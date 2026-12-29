@@ -356,6 +356,10 @@ All times IST. The [release plan](DAY-5.md) distinguishes the saved return visit
 - [ ] Shivam · verify all links signed out. Submit through the official final route with authorization by 16:00 if open. Record the receipt privately.
 - [ ] Shivam and Janvi · by 20:00 confirm entry and demo access, then check Shipped status and awards separately. Resolve any issues before 23:59 tonight.
 
-**Held X draft for #71–73 and documentation** · “Two charpais, one question. We reopened yesterday’s courtyard in Kissa and found the reply on Charpai 2. The first bed was still clear. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
+**Release follow-up** · [#74](https://github.com/Shivamsinghmer/kissa/pull/74) merged and deployed. [Public checks](team/SHIVAM.md#dec-29--release-checks) cover signed-out desktop and phone-width visits. The rehearsal and final entry are still pending. Keep the draft and both Sarvam checks on hold.
+
+**First story follow-up, held** · “We slowed down the first story in Kissa to see what a family would see on a weak connection. The courtyard now stays visible while the Voices view loads.” [Local regression evidence](TESTING.md#first-story-on-a-slow-connection). No additional social claim or project submission. Verify the deployed change before sharing.
+
+**Held X draft for #71–74 and documentation** · “Two charpais, one question. We reopened yesterday’s courtyard in Kissa and found the reply on Charpai 2. The first bed was still clear. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 
 Keep the draft unsent. No sixth post, duplicate claim or repeat project update for these notes. Recheck only after new evidence and authorization.

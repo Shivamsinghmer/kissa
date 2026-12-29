@@ -27,19 +27,26 @@ test("a returning visitor can answer on the right bed without opening the editor
   await press("Ask a question");
   await dialog.locator("textarea").fill("Who slept here?");
   await press("Save");
-  await expect(dialog.getByText("Who slept here?")).toBeVisible();
+  // A controlled textarea also matches getByText while the write is in flight.
+  // Wait for the saved thread to render before navigating away.
+  const thread = dialog.getByRole("article", { name: "Who slept here?", exact: true });
+  await expect(thread).toBeVisible();
   await page.reload();
   await press("Charpai 2");
   await dialog.getByRole("tab", { name: /Questions/ }).click();
   await press("Answer");
   await dialog.locator("textarea").fill("The little sparrow.");
   await press("Save");
-  await expect(dialog.getByText("The little sparrow.")).toBeVisible();
+  const reply = thread.getByText("The little sparrow.", { exact: true });
+  await expect(reply).toBeVisible();
   await page.reload();
   await press("Charpai 1");
   await expect(dialog.getByRole("tab", { name: "Questions (0)" })).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
   await press("Charpai 2");
+  await expect(dialog).toHaveAccessibleName("Charpai 2");
   await dialog.getByRole("tab", { name: /Questions/ }).click();
-  await expect(dialog.getByText("The little sparrow.")).toHaveCount(1);
+  await expect(reply).toHaveCount(1);
+  await expect(reply).toBeVisible();
 });
