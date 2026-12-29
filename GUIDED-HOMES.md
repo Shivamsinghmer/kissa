@@ -12,6 +12,8 @@ A saved story or question on a room, its furniture or a keepsake blocks deletion
 
 ## Mithu and the home interview
 
+**Adding a room later**. Open **Ask Mithu** in a saved home and try “Add a puja room on the second floor.” Kissa understands clear additions on the device even with voice sharing enabled. A named floor takes priority over the selected floor. Second floor means the upper floor in this editor. Review the named floor and room, then approve or deny. For several changes, describe one at a time. A voice recording still needs transcription. Other phrasing can use the connected guide with consent.
+
 **Start with a walk.** Describe what you saw as you came in. Say which floor you mean when you go upstairs. If a room is missing, stop and use **Edit summary** to change that floor. You can leave directions out. Suggested positions are approximate until you review them.
 
 The model receives separate interviewer and resident lines. A transcript-shaped reply fails validation. When the first reply is empty or unusable, a labelled local sketch can recover recognized room and object names. It uses catalogue labels to avoid carrying the original sentences into the next request. The summary lasts only for the current interview.

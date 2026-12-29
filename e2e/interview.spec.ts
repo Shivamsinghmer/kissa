@@ -27,6 +27,18 @@ test("a mandir loads the puja model and stays in its wing after reload", async (
   expect((await model).ok()).toBe(true);
   await press("Preview now");
   await press("Keep changes");
+  await press("Ask Mithu");
+  const helper = page.getByRole("dialog");
+  await helper
+    .getByLabel("Your change and story")
+    .fill("In the 2nd floor, add Pooja room also.");
+  await helper.getByRole("checkbox").check();
+  await press("Review suggestion");
+  await expect(
+    helper.getByText("Upstairs · Puja room", { exact: true }),
+  ).toBeVisible();
+  await press("Deny");
+  await press("Close");
   await expect(page.getByLabel("Add a room", { exact: true })).toBeVisible();
   await page.reload();
   await expect(

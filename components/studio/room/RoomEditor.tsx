@@ -1221,7 +1221,7 @@ function Editor({
           </aside>
           {guided && editable && supportsHouse && supportsMarkers && room.objects.some(o=>o.asset==="floor")
             && !openMemoryTarget && <FamilyHelper room={room} roomId={roomId} local={local}
-                setting={baseHome?.setting??"village"} locked={locked} commit={commit} previewRemoval={preview}
+                  setting={baseHome?.setting??"village"} activeLevel={extraFloor || (upstairs ? 2 : 1)} locked={locked} commit={commit} previewRemoval={preview}
                 visit={(next,upper,key)=>{
                   setPage(next);showUpper(upper);selectRoof(false);toggle(false);setManual(false);select(null);
                   if(key){seed(undefined);setArrival(undefined);setMemoryObjectId(key);}

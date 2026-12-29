@@ -216,6 +216,8 @@ export function useGuide(roomId: string, local: boolean) {
         },
         body: JSON.stringify(input),
       });
+      if (res.status === 401 || res.status === 403)
+        throw new DOMException("Check room access", "NotAllowedError");
       if (!res.ok) throw Error();
       const result = parseTurn(input, await res.json());
       controller.signal.throwIfAborted();

@@ -2,6 +2,10 @@
 
 ## Dec 29 · Voice review and release
 
+Release f3a9464. The second fictional live call returned a 200 summary with correct sides for kitchen and prayer room. Edited three floors, approved and reloaded the puja room and third-floor kite. Verified account and home cleanup. No physical speaker test.
+
+Saved home follow-up. FamilyHelper and placement/interview resolve clear additions locally before calling the guide. The visible floor supplies context when no floor is named. A conflicting translation requires clarification. Home guide access denials stay explicit. 294 tests, a build and three browser cases passed. The fixture check reviews and denies an upper-floor puja addition. A unit test checks it beside the existing bathroom and store. Check the public deployment after merge.
+
 Live release f33af07. One synthetic Mithu call connected. The plan endpoint returned 422 and the local sketch recovered. The edited three-storey plan, including a puja room and third-floor storeroom, survived shared approval and reload. Verified cleanup of the fictional account and home. A separate text-only check reproduced a transcript echo. Updated the guide prompt and recovery in HomeCall, guideTurn and interview. Synthetic text checks returned a correct two-sided layout and a mixed-language two-floor layout during tuning. 293 local unit tests, build and three focused browser tests passed. Verify deployment and keep real-speaker review open.
 
 PR #77 review follow-up. The hosted v3 prompt asks for a walk through the home with up to six follow-ups. HomeCall keeps the starting language and guideTurn separates identical replies to different floor questions. The guide API bounds requests by size and per-worker usage. The placement and room store tests cover duplicate bedrooms, fifth-floor corrections, furnished radios and undo with memories. FamilyHelper keeps an unsent story available to copy in the same room while mounted after an interrupted layout approval. It never attaches to an unverified target. 291 tests and the production build passed locally. Check the deployed voice path after merge. Unspecified room sides remain suggestions.

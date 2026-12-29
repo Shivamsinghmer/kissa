@@ -4,7 +4,7 @@ import { useApp } from "../../i18n/AppProviders";
 import {
   deletionRequest,
   familyChange,
-  splitStory,
+  suggestFamilyChange,
 } from "../../../lib/placement/interview";
 import type { RoomRemoval } from "../../../lib/placement/removeRoom";
 import { familyTargets } from "../../../lib/placement/family";
@@ -18,6 +18,7 @@ import m from "./mithu.module.css";
 
 type Change = NonNullable<ReturnType<typeof familyChange>>;
 type Decision = {
+  device: boolean;
   change: Change;
   revision: number;
   story: string;
@@ -29,6 +30,7 @@ export function FamilyHelper({
   roomId,
   local,
   setting,
+  activeLevel,
   locked,
   commit,
   previewRemoval,
@@ -38,6 +40,7 @@ export function FamilyHelper({
   roomId: string;
   local: boolean;
   setting: Home["setting"];
+  activeLevel: number;
   locked: boolean;
   commit: (action: RoomAction) => Promise<EditorRoom>;
   previewRemoval: (edit: RoomRemoval) => void;
@@ -96,31 +99,39 @@ export function FamilyHelper({
       return;
     }
     try {
-      const result = await ask(
-        { topic: "change", setting, level: 1 },
+      const suggestion = await suggestFamilyChange(
+        room,
         original,
+        lang,
+        activeLevel,
+        () => ask({ topic: "change", setting, level: activeLevel }, original),
       );
       if (!alive.current || request !== generation.current) return;
-      const { command, story } = result ?? splitStory(original);
-      const change = familyChange(room, command, lang);
-      if (!change || (!change.draft && !story)) {
+      if (!suggestion) {
         warn(
           t(
-            "Name one object and its room. If there are two matches, include the floor.",
-            "एक चीज़ और कमरा बताइए। दो जगह होने पर मंज़िल भी बताइए।",
+            "Try one change, such as “Add a puja room upstairs”. If the room exists, name the object to add.",
+            "एक बदलाव बताइए, जैसे “ऊपर पूजा घर बनाओ”। कमरा पहले से है तो उसमें रखने की चीज़ बताइए।",
           ),
         );
         return;
       }
       review({
-        change,
+        ...suggestion,
         revision: room.revision,
-        story,
         requestId: crypto.randomUUID(),
       });
       fail("");
-    } catch {
-      if (alive.current && request === generation.current) warn(unavailable);
+    } catch (error) {
+      if (alive.current && request === generation.current)
+        warn(
+          error instanceof DOMException && error.name === "NotAllowedError"
+            ? t(
+                "Check your sign-in and room access.",
+                "साइन इन और कमरे की अनुमति जाँचें।",
+              )
+            : unavailable,
+        );
     }
   }
   function close() {
@@ -278,6 +289,14 @@ export function FamilyHelper({
               <strong>
                 {decision.change.added.join(" + ") || decision.change.label}
               </strong>
+              {decision.device && !local && (
+                <small>
+                  {t(
+                    "Preview prepared on this device.",
+                    "झलक इस डिवाइस पर बनी है।",
+                  )}
+                </small>
+              )}
               <label className={m.field}>
                 <BookHeart size={18} />{" "}
                 {t(

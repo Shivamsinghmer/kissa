@@ -1,5 +1,7 @@
 # Kissa handoff · Dec 29 · Day 5
 
+**Saved home edits** · [Ask Mithu](GUIDED-HOMES.md#mithu-and-the-home-interview) can prepare a simple room addition on the device. Confirm the requested floor before approving. [Live interview and local edit checks](team/SHIVAM.md#dec-29--voice-review-and-release).
+
 **Voice recovery** · A production test caught an echoed conversation instead of a plan. See [test evidence](team/SHIVAM.md#dec-29--voice-review-and-release) and [the beginner flow](GUIDED-HOMES.md#mithu-and-the-home-interview). Review the named rooms before approval. Local recovery can miss unusual wording.
 
 **Mithu v3** · The hosted home interviewer now follows the walk from the entrance. See [the summary flow](GUIDED-HOMES.md#mithu-and-the-home-interview) and [PR #77 verification](team/SHIVAM.md#dec-29--voice-review-and-release). Keep the object interview separate. The app saves the approved layout. The call summary is temporary.
