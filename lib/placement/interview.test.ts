@@ -6,6 +6,7 @@ import {
   interviewEdit,
   splitStory,
   suggestFamilyChange,
+  suggestPrompt,
   type Interview,
 } from "./interview";
 import { preview, sectionOf } from "./room";
@@ -13,6 +14,125 @@ import { floorBoard } from "./floorBoard";
 import { placeFeatures, sectionPlan } from "./homeFeatures";
 import { parseTurn, type Turn } from "./guideTurn";
 import { emptyHome } from "./guidedHome";
+test("an entry hall leads to a clear space between a kitchen and bathroom", async () => {
+  const text =
+    "As we go inside our entrance, there is a huge rectangular shape hall. And as we go in it, there is a empty space from where the right side, there is a kitchen and in the left of that empty space there is a bathroom.";
+  const initial = home(answer("village", "3", "1", ""));
+  const proposal = await suggestPrompt(
+    initial,
+    text,
+    "en",
+    1,
+    async () => undefined,
+  );
+  const interviewed = home(answer("village", "3", "1", text));
+  for (const layout of [interviewed.objects, proposal!.change.draft!.objects]) {
+    const board = floorBoard(layout, 0, false)!;
+    expect(board.rooms.find((r) => r.side === "right")?.kind).toBe("kitchen");
+    expect(board.rooms.find((r) => r.side === "left")?.feature?.kind).toBe(
+      "bathroom",
+    );
+    expect(board.rooms.find((r) => r.side === "back")?.occupied).toBe(false);
+    expect(
+      layout.filter(
+        (o) => o.asset === "marker" && o.label === "Entrance hall · Open space",
+      ),
+    ).toHaveLength(1);
+  }
+  expect(proposal?.story).toBe("");
+});
+test("courtyard memories preserve the narration and reuse existing objects across previews", async () => {
+  const original = home(answer("village", "4", "1", "kitchen", "left"));
+  const offline = async () => {
+    throw new Error("unexpected model call");
+  };
+  expect(
+    await suggestPrompt(
+      original,
+      "Add cricket to the ground floor courtyard and gilli danda to the upper floor",
+      "en",
+      1,
+      offline,
+    ),
+  ).toBeUndefined();
+  const cricket = "In the courtyard we play cricket every time in the evening.";
+  const first = await suggestPrompt(original, cricket, "en", 2, offline);
+  expect(first?.story).toBe(cricket);
+  expect(first?.change.added).toEqual(["Cricket bat"]);
+  const room = { ...original, objects: first!.change.draft!.objects };
+  const bat = room.objects[first!.targets[0].index];
+  const both =
+    "Every evening in the courtyard, we used to play cricket and Gilli Danda.";
+  const second = await suggestPrompt(room, both, "en", 1, offline);
+  expect(second?.story).toBe(both);
+  expect(second?.targets[0].targetId).toBe(bat.id);
+  expect(second?.change.added).toEqual(["Gilli danda"]);
+  const saved = { ...room, objects: second!.change.draft!.objects };
+  const again = await suggestPrompt(
+    saved,
+    "हम हर शाम आँगन में क्रिकेट और गिल्ली-डंडा खेलते थे।",
+    "hi",
+    1,
+    offline,
+  );
+  expect(again?.change.draft).toBeNull();
+  expect(again?.targets.map((t) => t.label)).toEqual([
+    "Cricket bat",
+    "Gilli danda",
+  ]);
+  expect(
+    await suggestPrompt(
+      saved,
+      "Do not add cricket or gilli danda",
+      "en",
+      1,
+      offline,
+    ),
+  ).toBeUndefined();
+  expect(
+    await suggestPrompt(
+      saved,
+      "Move cricket bat to courtyard",
+      "en",
+      1,
+      offline,
+    ),
+  ).toBeUndefined();
+  expect(
+    (
+      await suggestPrompt(
+        original,
+        "Add cricket and gilli danda to the courtyard",
+        "en",
+        1,
+        offline,
+      )
+    )?.story,
+  ).toBe("");
+});
+test("a named story keeps just the note and only targets the named object", async () => {
+  const room = home(answer("village", "4", "1", "kitchen", "left"));
+  const offline = async () => {
+    throw new Error("unexpected model call");
+  };
+  const first = await suggestPrompt(
+    room,
+    "Add a cricket bat in the courtyard",
+    "en",
+    1,
+    offline,
+  );
+  const saved = { ...room, objects: first!.change.draft!.objects };
+  const story = "We played gilli danda while we waited for Nana.";
+  const request = "Add a story to the cricket bat: " + story;
+  const proposal = await suggestPrompt(saved, request, "en", 1, offline);
+  expect(proposal?.story).toBe(story);
+  expect(proposal?.change.draft).toBeNull();
+  expect(proposal?.targets).toHaveLength(1);
+  expect(proposal?.targets[0].targetId).toBe(
+    saved.objects[first!.targets[0].index].id,
+  );
+});
 test("an explicit second-floor puja addition is reviewable without paid extraction", async () => {
   const original = home(
     answer(

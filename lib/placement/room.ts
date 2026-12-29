@@ -4,6 +4,7 @@ import { floorNumber, keepsake } from "./levels";
 import { z } from "zod";
 import type { Position } from "./description";
 import { featureFor, placeFeatures, rooftop, sectionPlan } from "./homeFeatures";
+import { isPassage, passageIn } from "./passage";
 import type { Home } from "./home";
 import { catalogue } from "../catalogue";
 import {
@@ -200,6 +201,7 @@ function appendMarkers(items:Layout, additions:Addition[]) {
   const sites = new Map<number,number>();
   let nextFree=sections.size+1;
   for(const addition of additions){
+    if(isPassage(addition.label) && passageIn(result)===addition.label) continue;
     const parsed=roomMarkerSchema.safeParse({asset:"marker", id:addition.id,label:addition.label,x:0,z:0,rotation:0,size:[.6,1,.6]});
     if(!parsed.success)return null;
     const marker=parsed.data;

@@ -2,6 +2,14 @@
 
 This release combines [family entry](team/ANSHIKA.md) and [private home editing](team/SHIVAM.md). Use the [walkthrough](FLOW.md#guided-private-homes) for a first visit. The public demo and the signed-in editor have different storage and controls.
 
+## First visit and place controls
+
+1. Name your home. Choose Village or City with Mithu, or skip the questions and describe the home in one go.
+2. Try “A rectangular hall at the entrance, then an open space with a bathroom on the left and a kitchen on the right.” The ground floor uses two connected open zones. The plan shows their names and the 3D view uses different floor finishes. These are parts of the central floor, with no extra furniture or dividing wall.
+3. Check the preview. In a shared home, share and approve the proposed layout before inviting someone. Both editing modes use the same furniture and floor selection.
+4. Use **Share a private link** or **Invite**. Each person needs their own link. Choose an object together, then use **Hear or share a memory** to listen or add a story.
+5. In **My places**, the owner can choose **Delete place**. Check the name and confirm with **Delete permanently** or cancel with **Keep this place**. Deletion removes the entire place, invitations, layout history and memories for everyone. Places with stored voice files are protected from deletion. The server rechecks ownership and the layout revision.
+
 ## Removing a room in local practice
 
 Open a saved practice home, choose a floor and use **Delete a room** below **Add a room**. You can also ask Mithu “Delete the puja room” or “मंदिर हटा दो”. A direct request with one matching room opens a preview. If several bedrooms match, use the selector to choose by position.
@@ -12,7 +20,20 @@ A saved story or question on a room, its furniture or a keepsake blocks deletion
 
 ## Mithu and the home interview
 
-**Adding a room later**. Open **Ask Mithu** in a saved home and try “Add a puja room on the second floor.” Kissa understands clear additions on the device even with voice sharing enabled. A named floor takes priority over the selected floor. Second floor means the upper floor in this editor. Review the named floor and room, then approve or deny. For several changes, describe one at a time. A voice recording still needs transcription. Other phrasing can use the connected guide with consent.
+**Hear a memory while walking**
+
+Choose **Walk through home**. Approach the bat and face it, or choose **Visit a room → Walk to an object → Cricket bat**. Press **E** or tap the interaction button to start a conversation. Choose **Listen to memory** on the right or inside the conversation to hear the latest saved story. **Open memories** shows the full collection.
+
+The player uses the family recording when available. It reads written stories with a matching local voice and shows the words if that voice is missing. Leaving the object stops playback. Unsaved previews cannot read private memories.
+
+**Ask Mithu in a saved home**
+
+1. Type in the bar at the bottom of the home, or tap the microphone once. Allow microphone access if the browser asks. Sarvam transcribes the clip. Sending text and layout for extra suggestions is a separate option. Stop recording to check the words. Press **Enter** or tap the arrow to review. **Shift+Enter** starts another line.
+2. Try “Every evening in the courtyard, we used to play cricket and gilli danda.” The review lists the cricket bat and gilli danda. Mithu reuses matching courtyard objects and proposes only missing ones. To save a note on one object, try “Add a story to the cricket bat: This was Nana’s gift.”
+3. **Edit request** brings the words back to the bar. Type or dictate a replacement. In the popup, edit the story itself or dictate a new one. Check the named objects. **Deny** dismisses the suggestion. **Approve** saves the layout and attaches a separate copy of the story to each listed object. Edits to one copy stay with that object.
+4. If the objects saved but a story could not be confirmed, keep the review open and choose **Retry**. Kissa uses the same request key for each pending story. If the room changed, check the current layout before reviewing again.
+
+For a room addition try “Add a puja room on the second floor.” A named floor takes priority over the selected floor. Second floor means the upper floor here. Use separate requests for different rooms and use the floor plan for repositioning. Clear additions work on this device. Other phrasing can use the connected guide with consent. Dictation needs transcription.
 
 **Start with a walk.** Describe what you saw as you came in. Say which floor you mean when you go upstairs. If a room is missing, stop and use **Edit summary** to change that floor. You can leave directions out. Suggested positions are approximate until you review them.
 
@@ -50,11 +71,12 @@ flowchart TD
   Start -->|Skip interview| One[Describe in one go]
   One --> Preview
   Preview -->|Keep or share and approve| Saved[Saved home]
-  Saved --> Ask[Ask Mithu]
-  Ask --> Review[Review room, object and editable story]
+  Saved --> Ask[Type or dictate in the Mithu bar]
+  Ask --> Review[Review room, objects and editable story]
+  Review -->|Edit request| Ask
   Review -->|Deny| Ask
   Review -->|Approve| Verify[Verify saved object]
-  Verify -->|With a story| Attach[Attach story by confirmed object ID]
+  Verify -->|With a story| Attach[Attach one copy per confirmed object ID]
   Attach -->|Lost acknowledgement| Retry[Retry same story request]
   Retry --> Attach
 ```

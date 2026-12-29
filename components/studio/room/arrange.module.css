@@ -96,3 +96,6 @@
     font-size: 14px;
   }
 }
+@media(min-width:801px) {
+  [data-kissa-room]:has([data-mithu-bar]) .board { bottom:calc(108px + env(safe-area-inset-bottom)); }
+}

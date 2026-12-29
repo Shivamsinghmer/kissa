@@ -24,6 +24,8 @@ import { HomeFeature } from "../../scene/HomeFeature";
 import { levelKey, origin } from "../../../lib/placement/arrangement";
 import { featureName, placeFeatures } from "../../../lib/placement/homeFeatures";
 import { MemoryMarker } from "../../scene/MemoryMarker";
+import { PassageFloor } from "../../scene/PassageFloor";
+import { entranceHall, isPassage, passageIn } from "../../../lib/placement/passage";
 import {
   type Home,
   centers,
@@ -45,6 +47,7 @@ import {
 import { objectLabel } from "../ObjectPicker";
 import { Builder } from "./Builder";
 import { Conversation, type Turn } from "./Conversation";
+import { ListenMemory, type ReadMemory } from "./ListenMemory";
 import ui from "./walk.module.css";
 
 // Keep the controls at native resolution. Reduce only the 3D work on
@@ -67,6 +70,7 @@ export default function Walk({
   onRoof = false,
   section = 0,
   family,
+  readMemory,
   readOnly,
   commit,
   undo,
@@ -81,6 +85,7 @@ export default function Walk({
   onRoof?: boolean;
   section?: number;
   family?: (id: string, reply?: string) => void;
+  readMemory?: ReadMemory;
   readOnly?: boolean;
   scene: DemoItem[];
   home: Home;
@@ -112,9 +117,10 @@ export default function Walk({
   const features=useMemo(()=>placeFeatures(plan,guided ? scene.filter(o=>o.asset==="marker") : [],lower,higher),[plan,scene,guided,lower,higher]);
   const level=upstairs && features.display.upper ? features.display.upper : features.display;
   const floorFeatures=features.onLevel(upstairs);
+  const passage = guided ? passageIn(scene) : undefined;
   const ground = useMemo(
-    () => [...furnished(features.display, features.project(scene,false),lower), ...vendors],
-    [scene,features,lower],
+    () => [...furnished(features.display, features.project(scene.filter(item=>!guided || item.asset!=="marker" || !isPassage(item.label)),false),lower), ...vendors],
+    [scene,features,lower,guided],
   );
   const upper = useMemo(() => [...upperItems(features.display,higher), ...features.project([],true)], [features,higher]);
   const roof = onRoof && features.roof;
@@ -214,7 +220,7 @@ export default function Walk({
       )
         return;
       const k = e.key.toLowerCase();
-      if (k === "e" && near && !journey) walk(near, near);
+      if (k === "e" && !e.repeat && !e.isComposing && near && !journey) walk(near, near);
       if (
         [
           "w",
@@ -255,6 +261,16 @@ export default function Walk({
         [hi ? "पिछली गली" : (copy?.lane ?? "Back lane")]: { x: 0, z: -9.72 },
       };
   const roomStops = new Set<string>();
+  if (passage && !roof && !upstairs) {
+    if(passage===entranceHall){
+      const hall=t("Entrance hall","प्रवेश हॉल");
+      destinations[hall]={x:0,z:2.25};
+      roomStops.add(hall);
+    }
+    const space=t("Open space","खाली जगह");
+    destinations[space]={x:0,z:-.72};
+    roomStops.add(space);
+  }
   wings.forEach((side) => {
     const [x, z] = centers[side];
     if (!roof && (level[side] !== "none" || floorFeatures.some(f=>f.side===side))) {
@@ -297,6 +313,7 @@ export default function Walk({
             shadow-mapSize={[1536, 1536]}
           />
           {!roof && <District upstairs={upstairs} home={features.shell} roomName={roomName} map={overhead} hi={hi} />}
+          {passage && !roof && !upstairs && <PassageFloor passage={passage}/>}
           <mesh
             rotation-x={-Math.PI / 2}
             position-y={0.016 + (upstairs ? rise : 0)}
@@ -520,6 +537,7 @@ export default function Walk({
         <Conversation
           key={active.id}
           item={active}
+          readMemory={"name" in active ? undefined : readMemory}
           family={family && !("name" in active) ? (reply) => family(active.id, reply) : undefined}
           switched={!!switched[active.id]}
           toggle={() =>
@@ -638,6 +656,16 @@ export default function Walk({
               ))}
             </div>
           )}
+          {guided && near && !journey && !map && (
+            <section key={near.id} className={ui.nearby} aria-label={t("Nearby object", "पास की चीज़")}>
+              <strong aria-live="polite">{label(near)}</strong>
+              <button className={ui.green} aria-keyshortcuts="E" onClick={() => walk(near, near)}>
+                {locale==="hi" ? <>बात करने के लिए <kbd>E</kbd> दबाएँ</> :
+                  <>Press <kbd>E</kbd> to interact</>}
+              </button>
+              {readMemory && !("name" in near) && <ListenMemory id={near.id} read={readMemory}/>}
+            </section>
+          )}
           <div className={ui.bottom}>
             {journey ? (
               <button onClick={stop}>
@@ -656,7 +684,7 @@ export default function Walk({
                   ? "चलने के लिए ज़मीन या वस्तु चुनें"
                   : (copy?.tap ?? "Tap the ground or an object to walk there")}
               </span>
-            ) : near ? (
+            ) : guided && near ? null : near ? (
               <button className={ui.green} onClick={() => walk(near, near)}>
                 <Footprints />
                 {label(near)} · E

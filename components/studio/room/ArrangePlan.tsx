@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type PointerEvent } from "react";
+import { isPassage, passageIn, entranceHall } from "../../../lib/placement/passage";
 import {
   ArrowDown,
   ArrowLeft,
@@ -74,6 +75,7 @@ export function ArrangePlan({ layout, section, upper, locked, submit }: Props) {
   const board = floorBoard(layout, section, upper);
   if (!board) return null;
   const items = sectionItems(layout, section);
+  const passage = !upper && passageIn(items);
   const objects = solids(items);
   const { width: w, depth: d } = board;
   const wings: Token[] = board.rooms.map((r) => ({
@@ -109,7 +111,7 @@ export function ArrangePlan({ layout, section, upper, locked, submit }: Props) {
   });
   if (!upper)
     for (const o of objects) {
-      if (!movable(o) || board.inside.has(o.id) || (o.asset === "marker" && featureFor(o.label)))
+      if (!movable(o) || board.inside.has(o.id) || (o.asset === "marker" && (featureFor(o.label) || isPassage(o.label))))
         continue;
       const size = o.asset === "neem" ? [0.62, 1, 0.62] : o.size;
       pieces.push({
@@ -275,6 +277,15 @@ export function ArrangePlan({ layout, section, upper, locked, submit }: Props) {
           height={d}
           fill="url(#plan-grid)"
         />
+        {passage && <g textAnchor="middle" fontSize=".46" fontWeight="600" fill="#24483e" pointerEvents="none">
+          <rect x={-w/2+.09} y={-d/2+.09} width={w-.18} height={d-.18} fill="#f1edd8"/>
+          {passage===entranceHall && <>
+            <rect x={-w/2+.09} y={0} width={w-.18} height={d/2-.09} fill="#f0c5a6"/>
+            <text y={d/4+.12} fill="#71321c">{t("Entrance hall","प्रवेश हॉल")}</text>
+          </>}
+          <text y={-d/4+.12}>{t("Open space","खाली जगह")}</text>
+          <path d="M0 .58V-.58M-.22 -.36L0 -.58L.22 -.36" fill="none" stroke="#246450" strokeWidth=".055"/>
+        </g>}
         {wings.map((r, i) => {
           const active = board.rooms[i].occupied;
           const over =

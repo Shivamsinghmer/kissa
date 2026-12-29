@@ -265,6 +265,41 @@ export function entryClient(live: boolean) {
   };
   return {
     client,
+    async deletePlace(place: RoomSummary, actor: string) {
+      const start = generation;
+      checkAccount(start, actor);
+      if (!actor || place.role !== "host") throw new KissaError("denied", "Owner required.");
+      if (live) {
+        const db = await supabase();
+        const auth = await db.auth.getUser();
+        if (auth.error || auth.data.user?.id !== actor) throw new KissaError("denied", "Account changed.");
+        checkAccount(start, actor);
+        const { data, error } = await db.rpc("kissa_delete_place", {
+          p_room: place.id, p_revision: place.revision,
+        });
+        if (error) throw new KissaError("network", "Deletion unavailable.");
+        if (data === "audio" || data === "changed") return data as "audio" | "changed";
+        if (data !== "deleted") throw new KissaError("denied", "Owner required.");
+        return "deleted" as const;
+      }
+      await shared.getProfile();
+      return withInviteLock(() => {
+        checkAccount(start, actor);
+        const rooms = readPracticeRooms();
+        if (!isDemoId(place.id) || visiting() || !rooms.some(r => r.id === place.id && r.role === "host"))
+          throw new KissaError("denied", "Owner required.");
+        const keys = Object.keys(localStorage).filter(key => {
+          if (key.startsWith("kissa:memories:v1:" + place.id + ":")) return true;
+          if (!key.startsWith(prefix + "practice-")) return false;
+          try { return JSON.parse(localStorage.getItem(key) ?? "null")?.id === place.id; }
+          catch { return false; }
+        });
+        localStorage.setItem(prefix + "rooms",JSON.stringify(rooms.filter(r=>r.id!==place.id)));
+        localStorage.removeItem("kissa:floor-plan:v1:" + place.id);
+        for (const key of keys) localStorage.removeItem(key);
+        return "deleted" as const;
+      });
+    },
     async revokePracticeInvite(roomId: string, token: string) {
       if (live || !isDemoId(token) || !navigator.locks)
         throw new KissaError("unavailable", "Practice invitations only.");

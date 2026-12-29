@@ -28,8 +28,8 @@ test("a family member can build, find a memory and revisit it without manual edi
   await press("City");
   await expect(page.locator('img[src="/story/city.webp"]')).toBeVisible();
   await press("Skip interview");
-  await press("Tap to speak");
-  await expect(page.getByText(/Allow access to speak/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Tap to speak"})).toBeEnabled();
+  await expect(page.getByText(/The mic sends your voice/)).toBeVisible();
   await page.getByLabel("What do you remember?").fill("zzzzzz");
   await press("Show me a preview");
   await expect(page.locator("aside").getByRole("alert")).toContainText(
@@ -158,7 +158,7 @@ test.use({
     args: ["--use-fake-device-for-media-stream", "--enable-unsafe-swiftshader"],
   },
 });
-test("microphone requires consent and leaves the transcript editable before preview", async ({
+test("one tap starts dictation and text sharing remains optional before preview", async ({
   page,
 }) => {
   test.setTimeout(80000);
@@ -202,9 +202,7 @@ test("microphone requires consent and leaves the transcript editable before prev
   const field = page.getByLabel("What do you remember?");
   await field.fill("a tree and");
   await press("Tap to speak");
-  await expect(page.getByText(/Allow access to speak/)).toBeVisible();
-  await page.getByLabel(/Allow Sarvam to process/).check();
-  await press("Tap to speak");
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Tap again to stop" }),
   ).toBeVisible();
@@ -219,6 +217,7 @@ test("microphone requires consent and leaves the transcript editable before prev
   await expect(field).toHaveValue("a tree and a radio");
   expect(recordings).toBe(1);
   expect(sent).toBe("");
+  await page.getByRole("button", {name:/Use Sarvam for text/}).click();
   await field.fill("a neem tree and a radio");
   await press("Show me a preview");
   await expect(page.getByText(/Does this look right/)).toBeVisible();

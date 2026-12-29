@@ -4,6 +4,7 @@ import { localDescription, emptyHome } from "./guidedHome";
 import { wings, type Home } from "./home";
 import { featureName, rooftop, type Feature } from "./homeFeatures";
 import { householdLabel, householdModel } from "./household";
+import { entranceHall, passageIn } from "./passage";
 import { floorNumber, floorPrefix, keepsake } from "./levels";
 import { floorBoard } from "./floorBoard";
 import { roomsOnFloor } from "./removeRoom";
@@ -136,7 +137,8 @@ export function advance(
       const info = details(text, locale);
       if (
         !info ||
-        !info.rooms.length ||
+        (!info.rooms.length && !info.d.passage) ||
+        (info.d.passage && current.level !== 1) ||
         info.d.plan?.upper ||
         info.rooms.some((f) => f.upper)
       )
@@ -227,6 +229,7 @@ export function interviewEdit(state: Interview, locale: string): HouseEdit {
     const info = details(answer, locale);
     if (!info) continue;
     const level = n === 1 ? home : n === 2 ? home.upper : undefined;
+    if (n === 1 && info.d.passage) edit.markers!.push(marker(info.d.passage));
     for (const f of info.rooms.sort(
       (a, b) => Number(!!b.side) - Number(!!a.side),
     )) {
@@ -339,6 +342,12 @@ function sketchLabels(
         : "";
     return name + contents + side;
   });
+  if (info.d.passage)
+    rooms.unshift(
+      info.d.passage === entranceHall
+        ? "rectangular entrance hall then open space"
+        : "open space",
+    );
   return { rooms, yard };
 }
 
@@ -372,7 +381,7 @@ export function localCallPlan(
       if (!info) continue;
       const list = rows.get(level) ?? [];
       const { rooms, yard } = sketchLabels(text, info);
-      if (info.rooms.length) {
+      if (info.rooms.length || info.d.passage) {
         const description = rooms.join(", ");
         if (!list.includes(description)) list.push(description);
         rows.set(level, list);
@@ -555,6 +564,209 @@ export async function suggestFamilyChange(
   if (usable) return { change: local, story, device: true };
 }
 
+type PromptTarget = { index: number; targetId?: string; label: string };
+type PromptSuggestion = {
+  courtyard?: boolean;
+  change: Pick<
+    NonNullable<ReturnType<typeof familyChange>>,
+    "draft" | "section" | "level" | "added"
+  >;
+  targets: PromptTarget[];
+  story: string;
+  device: boolean;
+};
+
+// A recollection can name several objects without ever saying "add".
+// Resolve explicit courtyard items together so one review covers the whole scene.
+export async function suggestPrompt(
+  room: SavedRoom,
+  value: string,
+  locale: string,
+  activeLevel: number,
+  ask: Parameters<typeof suggestFamilyChange>[4],
+): Promise<PromptSuggestion | undefined> {
+  const original = value.trim();
+  const baseFloor = room.objects.find((o) => o.asset === "floor");
+  if (baseFloor?.asset === "floor" && baseFloor.home) {
+    const layout = localDescription(original, baseFloor.home, locale);
+    if (layout.passage) {
+      if (
+        !layout.plan ||
+        layout.tooLarge ||
+        passageIn(room.objects) ||
+        (location(original) ?? activeLevel) !== 1 ||
+        (layout.plan.upper !== undefined && !baseFloor.home.upper) ||
+        layout.actions.some((a) => a !== "floor") ||
+        layout.households?.length ||
+        wings.some(
+          (w) =>
+            baseFloor.home![w] !== "none" &&
+            baseFloor.home![w] !== layout.plan![w],
+        )
+      )
+        return;
+      const passage = marker(layout.passage);
+      const markers = [
+        { ...passage, targetSection: 0 },
+        ...(layout.features ?? []).map((f) => ({
+          ...marker(featureName(f, false)),
+          side: f.side,
+          targetSection: 0,
+        })),
+      ];
+      const draft = proposeScene(room, {
+        type: "house",
+        home: layout.plan,
+        assets: [],
+        markers,
+      });
+      if (!draft) return;
+      const index = draft.objects.findIndex((o) => o.id === passage.id);
+      if (index < 0) return;
+      const board = floorBoard(draft.objects, 0, false);
+      const added = [layout.passage as string];
+      for (const wing of board?.rooms ?? []) {
+        if (!wing.occupied) continue;
+        const kind = wing.feature?.kind ?? wing.kind;
+        if (kind !== "none" && baseFloor.home[wing.side] !== kind)
+          added.push(
+            wing.side +
+              " · " +
+              featureName({ kind, upper: false }, locale === "hi"),
+          );
+      }
+      return {
+        change: { draft, section: 0, level: 1, added },
+        targets: [{ index, label: layout.passage }],
+        story: "",
+        device: true,
+      };
+    }
+  }
+  // Separate an explicit note from its destination before matching objects.
+  // A game mentioned inside the note should never become another addition.
+  const note =
+    /^(?:(?:please\s+)?(?:add|attach|save|tell|leave)\s+)?(?:a |this |my )?(?:story|memory|note)\s+(?:to|for|on|about)\s+(.+?)\s*(?:[:–—]|[.]\s+)\s*(.+)$/is.exec(
+      original,
+    );
+  const parts = note
+    ? { command: note[1], story: note[2] }
+    : splitStory(original);
+  const narrative =
+    !note &&
+    /\b(?:we|i|my|our|used to|every (?:day|evening|morning|night))\b|हम|मैं|मेरी|मेरे|हर शाम|रोज़?/i.test(
+      original,
+    ) &&
+    !/\b(?:add|put|build|create|place|because)\b|\bstory\s*:|जोड़|रखो|बना|क्योंकि|याद\s*:/i.test(
+      original,
+    );
+  const command = (narrative ? original : parts.command)
+    .replace(
+      /\bcricket\b(?:[\s-]+bat\b)?|क्रिकेट(?: का बल्ला| बैट)?/gi,
+      "Cricket bat",
+    )
+    .replace(/\bgilli[\s-]*danda\b|गिल्ली[\s-]*डंडा/gi, "Gilli danda");
+  const story = narrative ? original : parts.story;
+  if (
+    /\b(no|not|remove|move|delete|replace|without|don't|don’t|never|instead)\b|नहीं|हटाओ/i.test(
+      command,
+    )
+  )
+    return;
+  const mentioned = command.match(new RegExp(floorPhrase.source, "gi")) ?? [];
+  if (new Set(mentioned.map(location)).size > 1) return;
+  const courtyard = /\b(?:courtyard|a+nga+n)\b|आ[ँं]?गन/i.test(command);
+  const info = details(command, locale);
+  const items = info?.d.households ?? [];
+  if (
+    info &&
+    items.length &&
+    !info.rooms.length &&
+    (courtyard || items.length > 1)
+  ) {
+    if (
+      new Set(items).size !== items.length ||
+      info.d.actions.some(
+        (a) => a !== "floor" && catalogue[a].placement === "ground",
+      ) ||
+      info.d.features?.length ||
+      (location(command) ?? (courtyard ? 1 : activeLevel)) !== 1 ||
+      (/\bfloor\b|मंज़?िल/i.test(command) && !location(command))
+    )
+      return;
+    const base = room.objects.find((o) => o.asset === "floor");
+    if (base?.asset !== "floor") return;
+    const markers: NonNullable<HouseEdit["markers"]> = [];
+    const targets: PromptTarget[] = [];
+    for (const key of items) {
+      const label = householdLabel("household:" + key, false)!;
+      const matches = room.objects.filter(
+        (o) =>
+          o.asset === "marker" &&
+          sectionOf(o) === 0 &&
+          householdModel(o.label) === key,
+      );
+      if (matches.length > 1) return;
+      if (!matches.length) markers.push({ ...marker(label), targetSection: 0 });
+      targets.push({ index: -1, targetId: matches[0]?.id, label });
+    }
+    if (!markers.length && !story) return;
+    const draft = markers.length
+      ? proposeScene(room, {
+          type: "house",
+          home: base.home ?? emptyHome,
+          assets: [],
+          markers,
+        })
+      : null;
+    if (markers.length && !draft) return;
+    const objects = draft?.objects ?? room.objects;
+    for (const target of targets) {
+      const id =
+        target.targetId ?? markers.find((m) => m.label === target.label)?.id;
+      target.index = objects.findIndex((o) => o.id === id);
+      if (target.index < 0) return;
+    }
+    return {
+      courtyard: true,
+      change: {
+        draft,
+        section: 0,
+        level: 1,
+        added: markers.map((m) => m.label),
+      },
+      targets,
+      story,
+      device: true,
+    };
+  }
+  if (narrative || note) {
+    const change = familyChange(
+      room,
+      command,
+      locale,
+      courtyard ? 1 : undefined,
+    );
+    if (change) return { change, targets: [change], story, device: true };
+    if (note) return;
+  }
+  const result = await suggestFamilyChange(
+    room,
+    command === parts.command || narrative
+      ? original
+      : command + (story ? " because " + story : ""),
+    locale,
+    activeLevel,
+    ask,
+  );
+  if (result)
+    return {
+      ...result,
+      targets: [result.change],
+      story: narrative ? original : result.story,
+    };
+}
+
 export function familyChange(
   room: SavedRoom,
   command: string,
@@ -628,7 +840,12 @@ export function familyChange(
         added: [] as string[],
       };
   }
-  const assets = d.actions.filter((a) => catalogue[a].placement === "ground");
+  const assets = d.actions.filter(
+    (a) =>
+      catalogue[a].placement === "ground" &&
+      (a !== "floor" ||
+        (!feature && !d.households?.length && d.actions.length === 1)),
+  );
   const names = [
     ...(d.households ?? []).map(
       (key) => householdLabel("household:" + key, false)!,

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { isKissaError, type Invite, type KissaClient } from "../../lib/contracts/rooms";
 import { useApp } from "../i18n/AppProviders";
 import s from "../ui/entry.module.css";
+import { FamilyPath } from "../ui/FamilyPath";
 export function InviteDialog({
   roomId,
   roomTitle,
@@ -109,9 +110,10 @@ export function InviteDialog({
           </p>
         )}
         <p>{t.oneUse}</p>
-        {client.mode === "fixture" && <p>{t.sameBrowser}</p>}
+        {!link && (lang==="en" || lang==="hi") ? <FamilyPath stage="invite"/> : client.mode==="fixture" && <p>{t.sameBrowser}</p>}
         {link ? (
           <>
+            {(lang==="en"||lang==="hi") && <p>{lang==="hi"?"लिंक कॉपी करके परिवार के किसी एक सदस्य को निजी संदेश में भेजें।":"Copy this link and paste it into a private message to one family member."}</p>}
             <input
               aria-label={t.share}
               ref={field}

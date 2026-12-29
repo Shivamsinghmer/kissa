@@ -1,5 +1,26 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Family editor and owner controls
+
+The owner test in `e2e/place-owner.spec.ts` now waits for the confirmation dialog to unmount and checks the dashboard link directly. Three consecutive Chrome repeats passed. An isolated Storage fixture also confirmed that a voice file prevents deletion and an anonymous session cannot delete a place.
+
+PR #80 extends RoomEditor, FamilyHelper, the walkthrough, Entry, the entry client and the invite flow. See [the guide](../GUIDED-HOMES.md#first-visit-and-place-controls) and [database notes](../supabase/README.md#owner-only-place-deletion). A short draft is held in TASKS.md.
+
+297 unit tests and production build passed. Six focused browser tests covered the entrance hall and manual plan, deletion and cancellation, duplicate names in RTL, one-tap speech, review corrections, room undo and bat interaction. The owner-only RPC passed the isolated SQL suites and a shared rollback trial before installation. Check the deployed client next. Keep the separate room-removal migration and test local.
+
+## Mithu prompt bar
+
+PR #80 review fixes in FamilyHelper, the room client, interview planner and walk audio prevent cross-account story writes, handle corrections and ambiguous floors, and stop overlapping playback. 296 unit tests, production build and five focused browser cases passed. Verify the deployment next.
+
+PR #80 also updates `Walk.tsx`, `Conversation.tsx`, `ListenMemory.tsx`, `walk.module.css` and `RoomEditor.tsx`. The nearby prompt stays visible with Next room. E and tap open the encounter. Listen reads only the latest story matching the confirmed room and object. No preview reads. Checked the cricket bat at desktop and phone widths, playback cancellation on interaction and opening the same saved story in Chrome. The additional walk test in `e2e/interview.spec.ts`, 296 unit tests and production build passed locally.
+
+Local branch `feat/mithu-prompt-bar`. Saved private and practice homes with edit access now have a bottom bar and a centered review. See the [walkthrough](../GUIDED-HOMES.md#mithu-and-the-home-interview). The public demo is unchanged.
+
+- `components/studio/room/FamilyHelper.tsx`, `Mithu.tsx` and `mithu.module.css` handle text, consent, dictation, request edits, story corrections and approval. Each confirmed target gets a separate story and retry key. A partial write can be retried from the open dialog.
+- `lib/placement/interview.ts` resolves courtyard games, existing objects and explicit notes. Ambiguous matches need clarification. Reposition objects in the floor plan.
+- `lib/placement/interview.test.ts` and `e2e/interview.spec.ts` cover the courtyard request, named stories, Hindi, corrections, denial, reload and recovery from a lost acknowledgement on the second story. All 296 unit tests, the fixture production build and four Chrome tests across the interview and home-call specs passed. Checked desktop and 390 px screens. Audio and transcription were simulated.
+- Next check a shared room with live dictation after release approval. No live account or provider check for this branch. Migration 14 stays local. [Outreach queue](../TASKS.md#dec-29--mithu-branch-outreach-queue) held.
+
 ## Dec 29 · Voice review and release
 
 Release f3a9464. The second fictional live call returned a 200 summary with correct sides for kitchen and prayer room. Edited three floors, approved and reloaded the puja room and third-floor kite. Verified account and home cleanup. No physical speaker test.

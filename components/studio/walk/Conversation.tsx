@@ -5,6 +5,7 @@ import { Send, Volume2, X } from "lucide-react";
 import type { Encounter as PlacedObject } from "../../../lib/placement/walk";
 import { interiors } from "../../../lib/placement/interiors";
 import { followUp } from "./guide";
+import { ListenMemory, type ReadMemory } from "./ListenMemory";
 import { accessToken } from "../../../lib/client/kissa";
 import type { Language } from "../../../lib/languages";
 import notices from "../../../messages/studio/walkNotice.json";
@@ -121,11 +122,13 @@ export function Conversation({
   turns,
   remember,
   family,
+  readMemory,
   close,
 }: {
   hi: boolean;
   item: PlacedObject;
   family?: (reply?: string) => void;
+  readMemory?: ReadMemory;
   switched: boolean;
   toggle: () => void;
   name: string;
@@ -189,7 +192,9 @@ export function Conversation({
       .catch(() => {});
     return () => ctrl.abort();
   }, [question, lang, target, live]);
+  const stopMemory=useRef<(()=>void)|null>(null);
   async function listen() {
+    stopMemory.current?.();
     const synth = window.speechSynthesis;
     if (!synth) {
       noVoice(true);
@@ -314,9 +319,12 @@ export function Conversation({
             <X />
           </button>
         </div>
+        <div className={ui.memoryActions}>
         {family && <button type="button" onClick={() => family(latest?.reply)}>
           {latest ? hi ? "जवाब को कहानी बनाएं" : "Review reply as a story" : hi ? "यादें पढ़ें" : "Open memories"}
         </button>}
+        {readMemory && !speaking && <ListenMemory id={item.id} read={readMemory} stop={stopMemory}/>}
+        </div>
         {latest && (
           <details>
             <summary>

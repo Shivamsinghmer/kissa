@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { X, Check, BookHeart } from "lucide-react";
+import { X, Check, BookHeart, ArrowUp, Pencil } from "lucide-react";
 import { useApp } from "../../i18n/AppProviders";
 import {
   deletionRequest,
-  familyChange,
-  suggestFamilyChange,
+  suggestPrompt,
 } from "../../../lib/placement/interview";
 import type { RoomRemoval } from "../../../lib/placement/removeRoom";
 import { familyTargets } from "../../../lib/placement/family";
@@ -12,17 +11,19 @@ import { practiceMemories } from "../../../lib/memories/practice";
 import { getClient } from "../../../lib/client";
 import type { Home } from "../../../lib/placement/home";
 import type { EditorRoom, RoomAction } from "../../../lib/placement/sharedRoom";
+import { Voice } from "../walk/Voice";
 import { Mithu, useGuide } from "./Mithu";
 import s from "./room.module.css";
 import m from "./mithu.module.css";
 
-type Change = NonNullable<ReturnType<typeof familyChange>>;
-type Decision = {
-  device: boolean;
-  change: Change;
+type Proposal = NonNullable<Awaited<ReturnType<typeof suggestPrompt>>>;
+type Decision = Omit<Proposal, "targets"> & {
+  targets: (Proposal["targets"][number] & {
+    requestId: string;
+    sent?: boolean;
+  })[];
+  memberId?: string;
   revision: number;
-  story: string;
-  requestId: string;
 };
 
 export function FamilyHelper({
@@ -46,10 +47,31 @@ export function FamilyHelper({
   previewRemoval: (edit: RoomRemoval) => void;
   visit: (section: number, upper: boolean, id?: string) => void;
 }) {
-  const { api } = useApp();
-  const { ask, answer, reset, warn, unavailable, t, input, lang, busy, ai } =
-    useGuide(roomId, local);
-  const [open, setOpen] = useState(false);
+  const { api, user } = useApp();
+  const {
+    ask,
+    answer,
+    reset,
+    warn,
+    unavailable,
+    t,
+    lang,
+    busy,
+    write,
+    consent,
+    allow,
+    error,
+    speaking,
+    speak,
+    thinking,
+  } = useGuide(roomId, local);
+  const [expanded, expand] = useState(false);
+  const prompt = useRef<HTMLTextAreaElement>(null);
+  const [revisionStory, setRevisionStory] = useState<{
+    request: string;
+    text: string;
+  }>();
+  const [replace, setReplace] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
   const [decision, review] = useState<Decision>();
   const [unsent, keepUnsent] = useState<{ roomId: string; text: string }>();
@@ -65,8 +87,12 @@ export function FamilyHelper({
       alive.current = false;
     };
   }, []);
+  useEffect(() => {
+    if (decision && !modal.current?.open) modal.current?.showModal();
+  }, [decision]);
   async function suggest() {
     if (!answer.trim() || busy || locked) return;
+    warn("");
     const original = answer.trim();
     const request = ++generation.current;
     if (
@@ -99,7 +125,7 @@ export function FamilyHelper({
       return;
     }
     try {
-      const suggestion = await suggestFamilyChange(
+      const suggestion = await suggestPrompt(
         room,
         original,
         lang,
@@ -110,7 +136,7 @@ export function FamilyHelper({
       if (!suggestion) {
         warn(
           t(
-            "Try one change, such as “Add a puja room upstairs”. If the room exists, name the object to add.",
+            "Which object or room do you mean? Try “Add a kite to the bedroom.”",
             "एक बदलाव बताइए, जैसे “ऊपर पूजा घर बनाओ”। कमरा पहले से है तो उसमें रखने की चीज़ बताइए।",
           ),
         );
@@ -119,7 +145,18 @@ export function FamilyHelper({
       review({
         ...suggestion,
         revision: room.revision,
-        requestId: crypto.randomUUID(),
+        memberId: user?.id,
+        story:
+          revisionStory &&
+          (revisionStory.request === original || !suggestion.story.trim())
+            ? revisionStory.text
+            : suggestion.story,
+        targets: suggestion.targets.map(({ index, targetId, label }) => ({
+          index,
+          targetId,
+          label,
+          requestId: crypto.randomUUID(),
+        })),
       });
       fail("");
     } catch (error) {
@@ -141,17 +178,21 @@ export function FamilyHelper({
     review(undefined);
     fail("");
     reset();
-    setOpen(false);
+    expand(false);
+    setReplace(false);
+    setRevisionStory(undefined);
   }
   async function approve() {
     if (
       !decision ||
+      !user ||
+      user.id !== decision.memberId ||
       inFlight.current ||
       locked ||
       room.revision !== decision.revision
     )
       return;
-    const { change, story, requestId } = decision;
+    const { change, story } = decision;
     inFlight.current = true;
     save(true);
     fail("");
@@ -162,45 +203,65 @@ export function FamilyHelper({
         : room;
       if (!alive.current) return;
       // commitRoom verifies the exact ordered scene, including the server UUIDs.
-      const target = change.targetId
-        ? familyTargets(confirmed.objects).find(
-            (item) => item.id === change.targetId,
-          )
-        : confirmed.objects[change.index];
-      if (!target || !confirmed.canEdit) throw Error();
+      const targets = decision.targets.map((target) => {
+        const item = target.targetId
+          ? familyTargets(confirmed.objects).find(
+              (o) => o.id === target.targetId,
+            )
+          : confirmed.objects[target.index];
+        if (!item || !confirmed.canEdit) throw Error();
+        return { ...target, targetId: item.id };
+      });
       placed = true;
       if (story.trim()) {
-        // On a retry only submit this same story, never propose a second piece.
-        review({
+        // Save one copy per object. Keep stable keys across lost acknowledgements.
+        const pending = {
           ...decision,
           revision: confirmed.revision,
-          change: { ...change, targetId: target.id, draft: null, added: [] },
-        });
-        const client = local
-          ? practiceMemories(roomId, target.id, api.client)
-          : getClient("live");
-        if (!client.addStory) throw Error();
-        const receipt = await client.addStory(roomId, target.id, {
-          text: story.trim(),
-          requestId,
-          language: lang,
-        });
-        if (receipt.objectId !== target.id || receipt.roomId !== roomId)
-          throw Error();
+          change: { ...change, draft: null, added: [] },
+          targets,
+        };
+        review(pending);
+        for (const [index, target] of targets.entries()) {
+          if (!alive.current || user.id !== decision.memberId) return;
+          if (target.sent) continue;
+          const client = local
+            ? practiceMemories(roomId, target.targetId, api.client)
+            : getClient("live");
+          if (!client.addStory) throw Error();
+          const receipt = await client.addStory(roomId, target.targetId, {
+            text: story.trim(),
+            requestId: target.requestId,
+            ...(!local && { expectedMemberId: decision.memberId }),
+            language: lang,
+          });
+          if (receipt.objectId !== target.targetId || receipt.roomId !== roomId)
+            throw Error();
+          review({
+            ...pending,
+            targets: targets.map((item, i) => ({
+              ...item,
+              sent: i <= index || item.sent,
+            })),
+          });
+        }
       }
       if (!alive.current) return;
       modal.current?.close();
       reset();
-      setOpen(false);
+      setRevisionStory(undefined);
+      setReplace(false);
+      expand(false);
       review(undefined);
+      keepUnsent(undefined);
       setSaved(true);
       visit(
         change.section,
         change.level === 2,
-        story.trim() ? target.id : undefined,
+        story.trim() ? targets[0].targetId : undefined,
       );
     } catch {
-      if (!placed && story.trim()) keepUnsent({ roomId, text: story.trim() });
+      if (story.trim()) keepUnsent({ roomId, text: story.trim() });
       fail(
         placed
           ? t(
@@ -218,32 +279,228 @@ export function FamilyHelper({
     }
   }
   const changed = locked || (decision && decision.revision !== room.revision);
+  const sameTargets =
+    decision &&
+    decision.change.added.length === decision.targets.length &&
+    decision.targets.every(
+      (target, i) => decision.change.added[i] === target.label,
+    );
+  function editRequest() {
+    if (!decision || saving || failed) return;
+    modal.current?.close();
+    review(undefined);
+    setReplace(true);
+    expand(true);
+    requestAnimationFrame(() => {
+      prompt.current?.focus();
+      prompt.current?.select();
+    });
+  }
+  const permission = local ? (
+    <small className={s.centerHint}>
+      {t(
+        "The mic sends your voice to Sarvam for typing.",
+        "माइक से आपकी आवाज़ लिखने के लिए Sarvam को भेजी जाती है।",
+      )}
+    </small>
+  ) : (
+    <div className={s.dictationNote}>
+      <small className={s.centerHint}>
+        {t(
+          "The mic sends your voice to Sarvam for typing.",
+          "माइक से आपकी आवाज़ लिखने के लिए Sarvam को भेजी जाती है।",
+        )}
+      </small>
+      <button
+        type="button"
+        aria-pressed={consent}
+        disabled={busy || saving}
+        onClick={() => {
+          allow(!consent);
+          warn("");
+        }}
+      >
+        {consent
+          ? t(
+              "Sharing text and layout with Sarvam · Turn off",
+              "विवरण और नक्शा Sarvam को भेजेंगे · बंद करें",
+            )
+          : t(
+              "Use Sarvam for text and layout too",
+              "विवरण और नक्शा भी Sarvam को भेजें",
+            )}
+      </button>
+    </div>
+  );
+  const send = t("Review suggestion", "सुझाव देखें");
+  const guide = t("Ask Mithu", "मिट्ठू से पूछें");
   return (
     <>
-      {!locked && (
-        <button
-          className={m.launch}
-          aria-haspopup="dialog"
-          onClick={() => {
-            setSaved(false);
-            setOpen(true);
-            modal.current?.showModal();
+      {!locked && !decision && (
+        <section
+          className={m.dock}
+          data-mithu-bar
+          aria-label={guide}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget) && !busy)
+              expand(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !busy) {
+              expand(false);
+              prompt.current?.blur();
+            }
           }}
         >
-          <Mithu size={50} />
-          {t("Ask Mithu", "मिट्ठू से पूछें")}
-        </button>
-      )}
-      {saved && !locked && (
-        <p className={m.receipt} role="status">
-          {t("Change saved", "बदलाव सहेजा गया")}
-          <button
-            aria-label={t("Close", "बंद करें")}
-            onClick={() => setSaved(false)}
-          >
-            <X size={16} />
-          </button>
-        </p>
+          {saved && (
+            <p className={m.notice} role="status">
+              {t("Change saved", "बदलाव सहेजा गया")}
+              <button
+                aria-label={t("Close", "बंद करें")}
+                onClick={() => setSaved(false)}
+              >
+                <X size={17} />
+              </button>
+            </p>
+          )}
+          {unsent?.roomId === roomId && (
+            <div className={m.tips}>
+              <label className={m.field}>
+                {t(
+                  "Unsent story · Copy it before leaving this room",
+                  "कहानी नहीं भेजी गई · जाने से पहले इसे कॉपी करें",
+                )}
+                <textarea readOnly rows={2} value={unsent.text} dir="auto" />
+              </label>
+              <button onClick={() => keepUnsent(undefined)}>
+                {t("Dismiss unsent story", "अनभेजी कहानी हटाएँ")}
+              </button>
+            </div>
+          )}
+          {(expanded || busy || error) && (
+            <div className={m.tips}>
+              <div className={m.notice}>
+                {error ? (
+                  <span role="alert">{error}</span>
+                ) : thinking ? (
+                  <span role="status">
+                    {t("Preparing your preview…", "झलक बना रहे हैं…")}
+                  </span>
+                ) : speaking ? (
+                  t(
+                    "Tap stop when you finish speaking.",
+                    "बोलने के बाद रोकें दबाएँ।",
+                  )
+                ) : replace ? (
+                  t(
+                    "Type or speak a replacement for your request.",
+                    "अपना नया अनुरोध लिखें या बोलें।",
+                  )
+                ) : (
+                  t(
+                    "Try “Every evening we played cricket in the courtyard.”",
+                    "जैसे “हम हर शाम आँगन में क्रिकेट खेलते थे।”",
+                  )
+                )}
+                {!busy && (
+                  <button
+                    aria-label={t("Hide tips", "सुझाव छुपाएँ")}
+                    onClick={() => {
+                      expand(false);
+                      warn("");
+                    }}
+                  >
+                    <X size={18} />
+                  </button>
+                )}
+              </div>
+              {permission}
+            </div>
+          )}
+          <div className={m.bar} data-recording={speaking}>
+            <button
+              className={m.avatar}
+              aria-label={guide}
+              title={guide}
+              onClick={() => {
+                expand(true);
+                prompt.current?.focus();
+              }}
+            >
+              <Mithu size={46} mood={busy ? "listening" : "idle"} />
+            </button>
+            <textarea
+              ref={prompt}
+              rows={1}
+              dir="auto"
+              maxLength={2000}
+              aria-label={t("Your change and story", "आपका बदलाव और कहानी")}
+              placeholder={t(
+                "Ask Mithu to change the room or add a story…",
+                "मिट्ठू से कमरा बदलवाएँ या कहानी जोड़ें…",
+              )}
+              value={answer}
+              readOnly={busy}
+              onFocus={() => {
+                expand(true);
+                setSaved(false);
+              }}
+              onChange={(e) => {
+                write(e.target.value);
+                setReplace(false);
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  void suggest();
+                }
+              }}
+            />
+            <div className={m.mic} onFocus={() => expand(true)}>
+              <Voice
+                hi={lang === "hi"}
+                command
+                guided
+                uiLanguage={lang}
+                disabled={thinking}
+                onActive={speak}
+                onText={(text) => {
+                  const next = replace
+                    ? text
+                    : [answer, text].filter(Boolean).join(" ");
+                  if (next.length > 2000) {
+                    warn(
+                      t(
+                        "Please shorten your request.",
+                        "कृपया अपना अनुरोध छोटा करें।",
+                      ),
+                    );
+                    return;
+                  }
+                  write(next);
+                  setReplace(false);
+                  expand(true);
+                }}
+              />
+            </div>
+            {!speaking && (
+              <button
+                className={m.send}
+                title={send}
+                aria-label={send}
+                aria-haspopup="dialog"
+                disabled={busy || !answer.trim()}
+                onClick={suggest}
+              >
+                <ArrowUp size={23} />
+              </button>
+            )}
+          </div>
+        </section>
       )}
       <dialog
         className={m.dialog}
@@ -254,66 +511,127 @@ export function FamilyHelper({
           close();
         }}
       >
-        <div className={m.identity}>
-          <Mithu
-            size={74}
-            mood={busy ? "listening" : decision ? "happy" : "idle"}
-          />
-          <strong>{t("Mithu", "मिट्ठू")}</strong>
-          <button
-            disabled={saving}
-            aria-label={t("Close", "बंद करें")}
-            onClick={close}
-          >
-            <X size={20} />
-          </button>
-        </div>
-        <div
-          key={decision ? "decision" : "request"}
-          className={m.step + " t-panel-slide"}
-          data-welcome
-          data-open="true"
-        >
-          <h2 id="mithu-title" aria-live="polite">
-            {decision
-              ? t("Does this look right?", "क्या यह सही है?")
-              : t("What would you like to change?", "क्या बदलना चाहेंगे?")}
-          </h2>
-          {decision ? (
-            <>
-              <p>
-                {decision.change.added.length
-                  ? t("Add to the home", "घर में जोड़ें")
-                  : t("Attach to", "इससे जोड़ें")}
-              </p>
-              <strong>
-                {decision.change.added.join(" + ") || decision.change.label}
-              </strong>
-              {decision.device && !local && (
-                <small>
-                  {t(
-                    "Preview prepared on this device.",
-                    "झलक इस डिवाइस पर बनी है।",
+        {decision && (
+          <>
+            <div className={m.identity}>
+              <Mithu size={56} mood={speaking ? "listening" : "happy"} />
+              <strong>{t("Mithu", "मिट्ठू")}</strong>
+              <button
+                disabled={saving}
+                aria-label={t("Close", "बंद करें")}
+                onClick={close}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div className={m.step}>
+              <h2 id="mithu-title">
+                {t("Does this look right?", "क्या यह सही है?")}
+              </h2>
+              <div className={m.summary}>
+                {decision.change.added.length > 0 && (
+                  <div>
+                    <p>
+                      {decision.courtyard
+                        ? t("Add to the courtyard", "आँगन में जोड़ें")
+                        : t("Add to the home", "घर में जोड़ें")}
+                    </p>
+                    <strong>{decision.change.added.join(" + ")}</strong>
+                    {sameTargets && decision.story.trim() && (
+                      <p>
+                        {decision.targets.length > 1
+                          ? t(
+                              "Save this story on each object.",
+                              "हर चीज़ पर यह कहानी सहेजें।",
+                            )
+                          : t("Save this story here.", "यहाँ यह कहानी सहेजें।")}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {!sameTargets &&
+                  (!decision.change.added.length || decision.story.trim()) && (
+                    <div>
+                      <p>{t("Attach story to", "कहानी इससे जोड़ें")}</p>
+                      <strong>
+                        {decision.targets.map((item) => item.label).join(" + ")}
+                      </strong>
+                    </div>
                   )}
-                </small>
-              )}
+                {decision.device && !local && (
+                  <small>
+                    {t(
+                      "Preview prepared on this device.",
+                      "झलक इस डिवाइस पर बनी है।",
+                    )}
+                  </small>
+                )}
+              </div>
               <label className={m.field}>
                 <BookHeart size={18} />{" "}
-                {t(
-                  "Story for this object (optional)",
-                  "इस चीज़ की कहानी (वैकल्पिक)",
-                )}
+                {decision.change.draft
+                  ? t("Story (optional)", "कहानी (वैकल्पिक)")
+                  : t("Story", "कहानी")}
                 <textarea
                   rows={3}
                   dir="auto"
                   maxLength={2000}
                   value={decision.story}
-                  disabled={saving || !!failed}
-                  onChange={(e) =>
-                    review({ ...decision, story: e.target.value })
-                  }
+                  disabled={saving || !!failed || speaking}
+                  onChange={(e) => {
+                    warn("");
+                    setRevisionStory({
+                      request: answer.trim(),
+                      text: e.target.value,
+                    });
+                    review({ ...decision, story: e.target.value });
+                  }}
                 />
               </label>
+              {!failed && !saving && (
+                <>
+                  <div className={s.speak}>
+                    <Voice
+                      hi={lang === "hi"}
+                      command
+                      guided
+                      uiLanguage={lang}
+                      enabled
+                      onActive={speak}
+                      onText={(text) => {
+                        if (text.length > 2000) {
+                          warn(
+                            t(
+                              "Please shorten your story.",
+                              "कृपया अपनी कहानी छोटी करें।",
+                            ),
+                          );
+                          return;
+                        }
+                        warn("");
+                        setRevisionStory({ request: answer.trim(), text });
+                        review({ ...decision, story: text });
+                      }}
+                    />
+                    <small>
+                      {t(
+                        "Dictation replaces the story above.",
+                        "बोलने पर ऊपर की कहानी बदल जाएगी।",
+                      )}
+                    </small>
+                  </div>
+                  {permission}
+                  {error && <p role="alert">{error}</p>}
+                  <button
+                    className={m.link}
+                    disabled={speaking}
+                    onClick={editRequest}
+                  >
+                    <Pencil size={16} />
+                    {t("Edit request", "अनुरोध बदलें")}
+                  </button>
+                </>
+              )}
               <small>
                 {local
                   ? t("This browser only", "सिर्फ़ इस ब्राउज़र में")
@@ -323,21 +641,25 @@ export function FamilyHelper({
                     )}
               </small>
               {failed && <p role="alert">{failed}</p>}
+              {!saving && changed && (
+                <p role="alert">
+                  {t(
+                    "The room changed. Please review again.",
+                    "कमरा बदल गया है। फिर से जाँचें।",
+                  )}
+                </p>
+              )}
               <div className={m.row}>
-                <button
-                  disabled={saving}
-                  onClick={() => {
-                    if (failed) close();
-                    else review(undefined);
-                  }}
-                >
+                <button disabled={saving} onClick={close}>
                   {failed ? t("Close", "बंद करें") : t("Deny", "मंज़ूर नहीं")}
                 </button>
                 <button
                   className={s.primary}
                   disabled={
                     saving ||
+                    busy ||
                     !!changed ||
+                    !!error ||
                     (!decision.change.draft && !decision.story.trim())
                   }
                   onClick={approve}
@@ -350,65 +672,9 @@ export function FamilyHelper({
                       : t("Approve", "मंज़ूर करें")}
                 </button>
               </div>
-            </>
-          ) : (
-            <>
-              <p>
-                {t(
-                  "Tell me where it belongs and why you remember it.",
-                  "बताइए यह कहाँ था और आपको क्यों याद है।",
-                )}
-              </p>
-              {unsent?.roomId === roomId && (
-                <div>
-                  <label className={m.field}>
-                    {t(
-                      "Unsent story · Copy it before leaving this room",
-                      "कहानी नहीं भेजी गई · जाने से पहले इसे कॉपी करें",
-                    )}
-                    <textarea
-                      readOnly
-                      rows={3}
-                      value={unsent.text}
-                      dir="auto"
-                    />
-                  </label>
-                  <button onClick={() => keepUnsent(undefined)}>
-                    {t("Dismiss unsent story", "अनभेजी कहानी हटाएँ")}
-                  </button>
-                </div>
-              )}
-              {open &&
-                input(
-                  t("Your change and story", "आपका बदलाव और कहानी"),
-                  t(
-                    "Put a kite in the third floor storeroom because we flew it every afternoon.",
-                    "तीसरी मंज़िल के स्टोर रूम में पतंग रखो क्योंकि हम रोज़ दोपहर में उड़ाते थे।",
-                  ),
-                )}
-              <button
-                className={s.primary}
-                disabled={busy || locked || !answer.trim()}
-                onClick={suggest}
-              >
-                {t("Review suggestion", "सुझाव देखें")}
-              </button>
-              <small>
-                {ai
-                  ? "Sarvam 105B"
-                  : t("This browser only", "सिर्फ़ इस ब्राउज़र में")}
-              </small>
-            </>
-          )}
-          {!saving && changed && (
-            <p role="alert">
-              {t(
-                "The room changed. Please review again.",
-                "कमरा बदल गया है। फिर से जाँचें।",
-              )}
-            </p>
-          )}
-        </div>
+            </div>
+          </>
+        )}
       </dialog>
     </>
   );
