@@ -584,3 +584,18 @@ label.toggle {
   .banner[data-returning="true"] .summary { padding-bottom: 72px; }
   .banner[data-returning="true"] .summary p { margin-block: 6px 12px; }
 }
+
+.actions {position:relative; display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-block-start:8px; border-top:1px solid #80573d25; padding-block-start:6px}
+.place .actions .invite,.place .actions .delete {margin:0;max-width:100%;min-height:48px;font-size:16px;gap:7px;padding-inline:10px;color:#25483f}
+.place .actions .delete { color:#94321b }
+.confirm {margin:auto; width:min(440px,92vw); color:#38251b; background:#fffaf0; border:1px solid #80573d38; border-radius:24px; padding:26px; overflow-wrap:anywhere}
+.confirm::backdrop {background:#30231973}
+.confirm h2 {font: 500 32px/1.2 var(--book),serif;margin:0 0 12px}
+.confirm p {font-size:17px;line-height:1.5;margin:12px 0 20px}
+.confirm button {display:flex;width:100%;font-size:17px;min-height:52px;margin-top:10px;border:1px solid #80573d55;border-radius:32px;justify-content:center}
+.confirm button.erase {background:#992f16;color:white}
+.confirm [role="alert"] {color:#992f16}
+@media(prefers-reduced-motion:no-preference) {
+  .confirm[open] {animation:appearPlace 175ms ease-out}
+  @keyframes appearPlace {from{opacity:0;transform:translateY(6px) scale(.985)}}
+}

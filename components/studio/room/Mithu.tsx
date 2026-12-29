@@ -248,27 +248,48 @@ export function useGuide(roomId: string, local: boolean) {
             command
             guided
             uiLanguage={lang}
-            enabled={consent}
+            enabled
             disabled={busy}
             onActive={speak}
             onText={(text) => write([answer, text].filter(Boolean).join(" "))}
           />
         </div>
-        <label className={s.permission}>
-          <input
-            type="checkbox"
-            disabled={speaking || busy}
-            checked={consent}
-            onChange={(e) => {
-              allow(e.target.checked);
-              warn("");
-            }}
-          />
-          {t(
-            "Allow Sarvam to process my voice, description and layout.",
-            "मेरी आवाज़, विवरण और नक्शा समझने के लिए Sarvam को भेजने दें।",
-          )}
-        </label>
+        {local ? (
+          <small className={s.centerHint}>
+            {t(
+              "The mic sends your voice to Sarvam for typing.",
+              "माइक से आपकी आवाज़ लिखने के लिए Sarvam को भेजी जाती है।",
+            )}
+          </small>
+        ) : (
+          <div className={s.dictationNote}>
+            <small className={s.centerHint}>
+              {t(
+                "The mic sends your voice to Sarvam for typing.",
+                "माइक से आपकी आवाज़ लिखने के लिए Sarvam को भेजी जाती है।",
+              )}
+            </small>
+            <button
+              type="button"
+              aria-pressed={consent}
+              disabled={busy || speaking}
+              onClick={() => {
+                allow(!consent);
+                warn("");
+              }}
+            >
+              {consent
+                ? t(
+                    "Sharing text and layout with Sarvam · Turn off",
+                    "विवरण और नक्शा Sarvam को भेजेंगे · बंद करें",
+                  )
+                : t(
+                    "Use Sarvam for text and layout too",
+                    "विवरण और नक्शा भी Sarvam को भेजें",
+                  )}
+            </button>
+          </div>
+        )}
         {busy && (
           <small role="status">
             {t("Listening to your answer…", "आपका जवाब समझ रहे हैं…")}

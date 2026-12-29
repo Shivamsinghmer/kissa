@@ -822,7 +822,7 @@ test("large dashboard keeps long and duplicate names reachable in RTL and at 200
     await last.scrollIntoViewIfNeeded();
     await expect(last.getByRole("link")).toContainText("000059");
     await expect(last.getByRole("link")).toHaveAttribute("title", title);
-    const invite = last.getByRole("button");
+    const invite = last.getByRole("button", {name: language==="hi" ? /आमंत्रित/ : /دعوت/});
     await expect(invite).toHaveAccessibleDescription(title + " 000059");
     await invite.press("Enter");
     const dialog = page.getByRole("dialog");

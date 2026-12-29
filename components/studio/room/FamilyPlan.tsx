@@ -100,6 +100,7 @@ export function FamilyPlan({
   const recognised =
     matched && !matched.tooLarge
       ? [
+          ...(matched.passage ? [matched.passage] : []),
           ...[matched.plan, matched.plan?.upper].flatMap((level, i) =>
             level
               ? wings.flatMap((side) => {
@@ -151,7 +152,7 @@ export function FamilyPlan({
       let newFeatures = [...features];
       let copies = details?.copies ?? [];
       let models = details?.households ?? [];
-      if (consent && (live || guided)) {
+      if (consent && (live || guided) && !details?.passage) {
         const body = new FormData();
         body.set("text", text);
         if (houses) body.set("home", JSON.stringify(base));
@@ -173,7 +174,11 @@ export function FamilyPlan({
         actions = schema.parse(result.actions);
         // Roof markers are outside the provider's room schema. Keep a
         // concrete local match even if the provider asks which wing to use.
-        if (result.clarification && details && features.some(f => rooftop(f.kind))) {
+        if (
+          result.clarification &&
+          details &&
+          features.some((f) => rooftop(f.kind))
+        ) {
           plan = details.plan;
           actions = details.actions;
           positions = details.positions ?? [];
@@ -208,7 +213,10 @@ export function FamilyPlan({
       if (
         privateEditor &&
         !supportsMarkers &&
-        (newFeatures.length || models.length || copies.length)
+        (newFeatures.length ||
+          models.length ||
+          copies.length ||
+          details?.passage)
       ) {
         warn(
           t(
@@ -222,7 +230,13 @@ export function FamilyPlan({
         ...newFeatures.map((f) => featureName(f, hi)),
         ...copies.map((a) => (hi ? catalogue[a].hi : catalogue[a].en)),
         ...models.map((key) => householdLabel("household:" + key, hi)!),
-      ].map((label, i) => ({ id: crypto.randomUUID(), label, side: newFeatures[i]?.side, location: details?.copyPositions?.[i-newFeatures.length] }));
+        ...(details?.passage ? [details.passage] : []),
+      ].map((label, i) => ({
+        id: crypto.randomUUID(),
+        label,
+        side: newFeatures[i]?.side,
+        location: details?.copyPositions?.[i - newFeatures.length],
+      }));
       const arranged = houses && (positions.length > 0 || markers.length > 0);
       if (
         privateEditor &&
@@ -381,8 +395,7 @@ export function FamilyPlan({
             </div>
             {recognised.length > 0 && (
               <p className={s.detected}>
-                {t("Preview", "झलक")} ·{" "}
-                {groupLabels(recognised).join(" · ")}
+                {t("Preview", "झलक")} · {groupLabels(recognised).join(" · ")}
               </p>
             )}
             <div className={s.speak}>
@@ -391,7 +404,7 @@ export function FamilyPlan({
                 command
                 uiLanguage={lang}
                 guided
-                enabled={consent}
+                enabled
                 disabled={busy}
                 onActive={speak}
                 onText={(value) => {
@@ -402,21 +415,33 @@ export function FamilyPlan({
                 }}
               />
             </div>
-            <label className={s.permission}>
-              <input
-                type="checkbox"
-                checked={consent}
+            <div className={s.dictationNote}>
+              <small className={s.centerHint}>
+                {t(
+                  "The mic sends your voice to Sarvam for typing.",
+                  "माइक से आपकी आवाज़ लिखने के लिए Sarvam को भेजी जाती है।",
+                )}
+              </small>
+              <button
+                type="button"
+                aria-pressed={consent}
                 disabled={busy || speaking}
-                onChange={(e) => {
-                  allow(e.target.checked);
+                onClick={() => {
+                  allow(!consent);
                   warn("");
                 }}
-              />
-              {t(
-                "Allow Sarvam to process my voice, description and layout.",
-                "मेरी आवाज़, विवरण और नक्शा समझने के लिए Sarvam को भेजने दें।",
-              )}
-            </label>
+              >
+                {consent
+                  ? t(
+                      "Sharing text and layout with Sarvam · Turn off",
+                      "विवरण और नक्शा Sarvam को भेजेंगे · बंद करें",
+                    )
+                  : t(
+                      "Use Sarvam for text and layout too",
+                      "विवरण और नक्शा भी Sarvam को भेजें",
+                    )}
+              </button>
+            </div>
             <button
               className={s.primary}
               disabled={
@@ -466,20 +491,35 @@ export function FamilyPlan({
             </button>
           )}
           {live && (
-            <label>
-              <input
-                type="checkbox"
-                checked={consent}
+            <div className={s.dictationNote}>
+              <small className={s.centerHint}>
+                {t(
+                  "The mic sends your voice to Sarvam for typing.",
+                  "माइक से आपकी आवाज़ लिखने के लिए Sarvam को भेजी जाती है।",
+                )}
+              </small>
+              <button
+                type="button"
+                aria-pressed={consent}
                 disabled={busy || speaking}
-                onChange={(e) => allow(e.target.checked)}
-              />
-              {t(
-                "Allow Sarvam to process my voice, description and layout.",
-                "आवाज़, विवरण और नक्शा Sarvam को भेजने की अनुमति है।",
-              )}
-            </label>
+                onClick={() => {
+                  allow(!consent);
+                  warn("");
+                }}
+              >
+                {consent
+                  ? t(
+                      "Sharing text and layout with Sarvam · Turn off",
+                      "विवरण और नक्शा Sarvam को भेजेंगे · बंद करें",
+                    )
+                  : t(
+                      "Use Sarvam for text and layout too",
+                      "विवरण और नक्शा भी Sarvam को भेजें",
+                    )}
+              </button>
+            </div>
           )}
-          {consent && live ? (
+          {live ? (
             <Voice
               hi={hi}
               uiLanguage={lang}

@@ -197,11 +197,11 @@ export function HomeInterview({
           </small>
         </div>
       </div>
-      <div className={m.track} aria-hidden="true">
+      {topic!=="place" && <div className={m.track} aria-hidden="true">
         {[0, 1, 2, 3, 4].map((n) => (
           <i key={n} data-on={progress < 0 || n <= progress} />
         ))}
-      </div>
+      </div>}
       <div
         ref={box}
         tabIndex={-1}
@@ -221,10 +221,13 @@ export function HomeInterview({
         {topic === "place" ? (
           <>
             {call && (
+              <>
               <button className={s.primary} onClick={call}>
                 <AudioLines />
                 {t("Talk to Mithu", "मिट्ठू से बात करें")}
               </button>
+              <p className={s.orChoose}>{t("Or choose below", "या नीचे चुनें")}</p>
+              </>
             )}
             <div className={s.places}>
               <button onClick={() => submit("village")}>
@@ -339,6 +342,7 @@ export function HomeInterview({
           {t("Skip interview", "सीधे घर का विवरण दें")}
           <ArrowRight size={17} />
         </button>
+        {topic==="place" && <small className={s.centerHint}>{t("Skip to describe the whole home in your own words.", "पूरा घर एक साथ अपने शब्दों में बताने के लिए यह विकल्प चुनें।")}</small>}
       </div>
     </div>
   );

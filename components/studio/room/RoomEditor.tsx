@@ -2,8 +2,10 @@
 import { LanguagePicker } from "../../ui/LanguagePicker";
 import indic from "../../../messages/studio/indic.json";
 import { roomText } from "../roomText";
+import { passageIn, entranceHall, openSpace } from "../../../lib/placement/passage";
 import { Wordmark } from "../../ui/Wordmark";
 import { RoomNavigation } from "../../invites/RoomNavigation";
+import { FamilyPath } from "../../ui/FamilyPath";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -133,6 +135,7 @@ function Editor({
   const guided = roomId !== FIXTURE_ROOM_ID;
   const description = useRef<{ text: string; setting: Home["setting"]; consent?:boolean } | null>(null);
   const [saved, setSaved] = useState(false);
+  const [familySlot, setFamilySlot] = useState<HTMLDivElement|null>(null);
   const [backdrop, setBackdrop] = useState<Home["setting"]>("village");
   const [manual, setManual] = useState(false);
   const [interview,setInterview]=useState<Interview[]>([]);
@@ -256,8 +259,9 @@ function Editor({
   const home = features?.display;
   const arranged = !!(features && positions && (higher || lower));
   const roof = roofSelected ? features?.roof : undefined;
-  const upstairs = !!(!roof && simple && upper && home?.upper);
-  const deletable = simple && !interviewing && editable && !locked && baseHome && !roof && (local || room?.removalVersion===1)
+  const upstairs = !!(!roof && guided && upper && home?.upper);
+  const removalEnabled = local || room?.removalVersion===1;
+  const deletable = guided && !interviewing && editable && !locked && baseHome && !roof
     ? roomsOnFloor(layout,section,upstairs) : [];
   const removal = room && (reviewing || current?.edit.type==="removeRoom") ? removedRoom(room.objects,reviewing?.objects??layout) : undefined;
   const roomTitle=(r:ReturnType<typeof roomsOnFloor>[number])=>[
@@ -267,7 +271,7 @@ function Editor({
     featureName({kind:r.kind,upper:false},hi),
   ].filter(Boolean).join(" · ");
   const level = upstairs && home ? {...home,...home.upper} : home;
-  const guidedMap = simple && showingPlan && !!home;
+  const guidedMap = guided && showingPlan && !!home;
   const showing = roof ? [roof] : features?.onLevel(upstairs) ?? [];
   const pieces={supportsMarkers};
   const targets =
@@ -488,13 +492,14 @@ function Editor({
               }))
               .join(", ");
   function houseName(plan: Home) {
+    const passage = passageIn(objects);
     const directions = {
       left:t("Left","बाएँ"),right:t("Right","दाएँ"),back:t("Back","पीछे")
     };
     const row = (level: Pick<Home, "left" | "right" | "back">) =>
       wings.flatMap(side=>{
           const feature=features?.onLevel(level===plan.upper).find(f=>f.side===side);
-          if(simple && level[side]==="none" && !feature) return [];
+          if(guided && level[side]==="none" && !feature) return [];
           return [directions[side] + " · " + (feature ? featureName({...feature,upper:false},hi) : t(rooms[level[side]][0],rooms[level[side]][1]))];
         })
         .join(" / ");
@@ -504,7 +509,7 @@ function Editor({
           {plan.setting === "city" ? t("City","शहर") : t("Village","गाँव")} ·{" "}
           {{blue:t("Blue","नीला"),rose:t("Pink","गुलाबी"),ochre:t("Yellow","पीला")}[plan.finish]}
         </strong>
-        {simple && (plan.upper || features?.roof || !!floorPages.length) && <div className={styles.levels}>
+        {guided && (plan.upper || features?.roof || !!floorPages.length) && <div className={styles.levels}>
           <button aria-pressed={!extraFloor && !upstairs && !roof} onClick={()=>{if(extraFloor)setPage(0);selectRoof(false);showUpper(false)}}>
             {ui==="hi"?"भूतल":ui==="en"?"Ground floor":indic[ui].ground}
           </button>
@@ -515,6 +520,7 @@ function Editor({
           {features?.roof && <button aria-pressed={!!roof} onClick={()=>selectRoof(true)}>{hi ? "छत" : "Rooftop"}</button>}
         </div>}
         {features?.roof && <small>{featureName(features.roof,hi)}</small>}
+        {passage && <small>{passage===entranceHall?t("Entrance hall → Open space","प्रवेश हॉल → खाली जगह"):t("Open space","खाली जगह")}</small>}
         <small>{row(plan)}</small>
         {plan.upper && (
           <small>
@@ -602,7 +608,7 @@ function Editor({
           <Wordmark />
         </a>
         {roomId !== "demo-home" && status === "ready" && (
-          <RoomNavigation key={roomId} roomId={roomId} />
+          <RoomNavigation key={roomId} roomId={roomId} familySlot={familySlot} />
         )}
         {roomId === "demo-home" && (
           <span className={styles.name}>{t("Room plan", "नक्शा")}</span>
@@ -677,8 +683,8 @@ function Editor({
                 overhead={guidedMap}
                 upstairs={upstairs}
                 arrangement={upstairs?higher:lower}
-                items={roof ? [roof.item] : simple && features ? features.project(upstairs && floor ? [floor] : objects,upstairs) : objects}
-                features={simple ? showing : []}
+                items={roof ? [roof.item] : guided && features ? features.project(upstairs && floor ? [floor] : objects,upstairs) : objects}
+                features={guided ? showing : []}
                 reset={reset}
                 selectedObjectId={selected?.id ?? null}
                 onSelect={key => {
@@ -692,8 +698,8 @@ function Editor({
                 focusId={null}
                 openings={ports}
                 hi={hi}
-                plan={simple ? level : undefined}
-                scale={Math.max(simple && level && (showing.length || wings.some(side=>level[side]!=="none")) ? (guidedMap?1.85:1.56) : 1, width / 8, depth / 7)}
+                plan={guided ? level : undefined}
+                scale={Math.max(guided && level && (showing.length || wings.some(side=>level[side]!=="none")) ? (guidedMap?1.85:1.56) : 1, width / 8, depth / 7)}
                 previewIds={changed.map((o) => o.id)}
               />
             )}
@@ -736,10 +742,13 @@ function Editor({
             )}
           </section>
           <aside
+            data-family={simple && !!floor && !locked && !interviewing}
             data-room-id={memoryTarget?.roomId}
             data-object-id={memoryTarget?.objectId}
             data-object-label={memoryTarget?.objectLabel}
           >
+            {simple && !calling && (!floor || interviewing || draft || reviewing || saved) &&
+              <FamilyPath stage={draft||reviewing?"check":saved&&floor?"share":"describe"}/>}
             {calling && voice && call && <HomeCall voice={voice} language={call} roomId={roomId}
               draw={(edit,n,setting)=>{
                 if(setting)setBackdrop(setting);
@@ -772,6 +781,10 @@ function Editor({
               {!interviewing && (editable || !!floor) && <Prompt text={!floor
                 ? t("Where was your home?", "आपका घर कहाँ था?")
                 : t("What would you like to do?", "आप क्या करना चाहेंगे?")} />}
+              {!!targets.length && <>
+                <p className={styles.familyNote}>{t("Pick something in the home or choose it from the list. You can listen first or leave a story.", "घर में किसी चीज़ पर दबाएँ या सूची से चुनें। याद सुनें या अपनी कहानी जोड़ें।")}</p>
+                <div ref={setFamilySlot} className={styles.familySlot}/>
+              </>}
               {!!targets.length && <MemoryIndex startOpen={!saved && targets.length <= 12} targets={targets.map(item => {
                 const obj = objects.find(o => o.id === item.id);
                 return obj ? { ...item, title: label(obj) } : item;
@@ -816,19 +829,31 @@ function Editor({
               </label>
             </div>}
             {home && !calling && houseName(home)}
-            {simple && !interviewing && editable && !locked && baseHome && supportsMarkers && <label>
+            {guided && !interviewing && editable && !locked && baseHome && supportsMarkers && <label>
               {hi?"कमरा जोड़ें":"Add a room"}
               <select aria-label={hi?"कमरा जोड़ें":"Add a room"} value="" onChange={e=>{
                 const kind=roomChoices.find(k=>k===e.target.value);
+                if(e.target.value===openSpace || e.target.value===entranceHall){
+                  preview({type:"house",home:baseHome,assets:[],markers:[{id:crypto.randomUUID(),label:e.target.value,targetSection:0}]});
+                  return;
+                }
                 if(!kind)return;
                 const prefix=rooftop(kind)?"":floorPrefix(extraFloor);
                 preview({type:"house",home:baseHome,assets:[],markers:[{id:crypto.randomUUID(),label:prefix+featureName({kind,upper:upstairs && !rooftop(kind)},hi)}]});
               }}>
                 <option value="" disabled>{hi?"कमरा चुनें":"Choose a room"}</option>
+                {!section && !upstairs && !roof && !passageIn(objects) && <>
+                  <option value={openSpace}>{t("Open space","खाली जगह")}</option>
+                  <option value={entranceHall}>{t("Entrance hall → Open space","प्रवेश हॉल → खाली जगह")}</option>
+                </>}
                 {roomChoices.filter(kind => !rooftop(kind) || (!features?.roof || (features.roof.kind==="terrace" && kind==="clothesline"))).map(kind=><option key={kind} value={kind}>{featureName({kind,upper:upstairs && !rooftop(kind)},hi)}</option>)}
               </select>
             </label>}
-            {!!deletable.length && <label>
+            {!!deletable.length && !removalEnabled && <details className={styles.deleteNote}>
+              <summary>{t("Delete a room", "कमरा हटाएँ")}</summary>
+              <p>{t("Room removal is available in practice homes only. Shared homes are waiting for the database update. Your rooms and memories are safe.", "अभी केवल अभ्यास वाले घर में कमरा हटा सकते हैं। साझा घर के लिए अपडेट बाकी है। आपके कमरे और यादें सुरक्षित हैं।")}</p>
+            </details>}
+            {!!deletable.length && removalEnabled && <label className={styles.deleteNote}>
               {t("Delete a room","कमरा हटाएँ")}
               <select value="" aria-label={t("Delete a room","कमरा हटाएँ")} onChange={e=>{
                 const choice=deletable.find(r=>r.edit.side===e.target.value);
@@ -1158,7 +1183,7 @@ function Editor({
             )}
             {draft && editable && (
               <section className={styles.review}>
-                {simple && !local && <p>{t("Show your family first. The home changes only after approval.", "पहले परिवार को दिखाएँ। मंज़ूरी के बाद ही घर बदलेगा।")}</p>}
+                {simple && !local && <p>{t("Choose “Show my family” to preview this together. Then choose “Yes, keep this” to save. You can do both yourself.", "“परिवार को दिखाएँ” से झलक देखें। फिर “हाँ, ऐसा ही रखें” से सहेजें। दोनों काम आप खुद कर सकते हैं।")}</p>}
                 <p role="status">
                   {pending
                     ? t(

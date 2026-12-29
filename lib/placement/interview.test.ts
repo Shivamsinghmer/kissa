@@ -14,6 +14,33 @@ import { floorBoard } from "./floorBoard";
 import { placeFeatures, sectionPlan } from "./homeFeatures";
 import { parseTurn, type Turn } from "./guideTurn";
 import { emptyHome } from "./guidedHome";
+test("an entry hall leads to a clear space between a kitchen and bathroom", async () => {
+  const text =
+    "As we go inside our entrance, there is a huge rectangular shape hall. And as we go in it, there is a empty space from where the right side, there is a kitchen and in the left of that empty space there is a bathroom.";
+  const initial = home(answer("village", "3", "1", ""));
+  const proposal = await suggestPrompt(
+    initial,
+    text,
+    "en",
+    1,
+    async () => undefined,
+  );
+  const interviewed = home(answer("village", "3", "1", text));
+  for (const layout of [interviewed.objects, proposal!.change.draft!.objects]) {
+    const board = floorBoard(layout, 0, false)!;
+    expect(board.rooms.find((r) => r.side === "right")?.kind).toBe("kitchen");
+    expect(board.rooms.find((r) => r.side === "left")?.feature?.kind).toBe(
+      "bathroom",
+    );
+    expect(board.rooms.find((r) => r.side === "back")?.occupied).toBe(false);
+    expect(
+      layout.filter(
+        (o) => o.asset === "marker" && o.label === "Entrance hall · Open space",
+      ),
+    ).toHaveLength(1);
+  }
+  expect(proposal?.story).toBe("");
+});
 test("courtyard memories preserve the narration and reuse existing objects across previews", async () => {
   const original = home(answer("village", "4", "1", "kitchen", "left"));
   const offline = async () => {

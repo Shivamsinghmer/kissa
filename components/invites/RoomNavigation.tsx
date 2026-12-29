@@ -30,8 +30,8 @@ function useMembership(id: string) {
   }, [user, api, id]);
   return user === null ? null : value;
 }
-export function RoomNavigation({ roomId }: { roomId: string }) {
-  const { api, t } = useApp(),
+export function RoomNavigation({ roomId, familySlot }: { roomId: string; familySlot?: HTMLElement | null }) {
+  const { api, t, lang } = useApp(),
     router = useRouter();
   const room = useMembership(roomId);
   const [open, set] = useState(false);
@@ -48,7 +48,12 @@ export function RoomNavigation({ roomId }: { roomId: string }) {
       </button>
       {room?.role === "host" && (
         <>
-          <button className={styles.invite} onClick={() => set(true)}>
+          {familySlot && createPortal(
+            <button className={styles.shareFamily} onClick={() => set(true)} aria-haspopup="dialog">
+              <UserPlus size={22} />
+              {lang==="en"?"Share a private link":lang==="hi"?"निजी लिंक भेजें":t.makeLink}
+            </button>,familySlot)}
+          <button className={styles.invite} aria-haspopup="dialog" onClick={() => set(true)}>
             <UserPlus size={16} />
             {t.invite}
           </button>
@@ -56,6 +61,7 @@ export function RoomNavigation({ roomId }: { roomId: string }) {
             createPortal(
               <InviteDialog
                 roomId={roomId}
+                roomTitle={room.title}
                 client={api.client}
                 onClose={() => set(false)}
               />,

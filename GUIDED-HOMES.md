@@ -2,6 +2,14 @@
 
 This release combines [family entry](team/ANSHIKA.md) and [private home editing](team/SHIVAM.md). Use the [walkthrough](FLOW.md#guided-private-homes) for a first visit. The public demo and the signed-in editor have different storage and controls.
 
+## First visit and place controls
+
+1. Name your home. Choose Village or City with Mithu, or skip the questions and describe the home in one go.
+2. Try “A rectangular hall at the entrance, then an open space with a bathroom on the left and a kitchen on the right.” The ground floor uses two connected open zones. The plan shows their names and the 3D view uses different floor finishes. These are parts of the central floor, with no extra furniture or dividing wall.
+3. Check the preview. In a shared home, share and approve the proposed layout before inviting someone. Both editing modes use the same furniture and floor selection.
+4. Use **Share a private link** or **Invite**. Each person needs their own link. Choose an object together, then use **Hear or share a memory** to listen or add a story.
+5. In **My places**, the owner can choose **Delete place**. Check the name and confirm with **Delete permanently** or cancel with **Keep this place**. Deletion removes the entire place, invitations, layout history and memories for everyone. Places with stored voice files are protected from deletion. The server rechecks ownership and the layout revision.
+
 ## Removing a room in local practice
 
 Open a saved practice home, choose a floor and use **Delete a room** below **Add a room**. You can also ask Mithu “Delete the puja room” or “मंदिर हटा दो”. A direct request with one matching room opens a preview. If several bedrooms match, use the selector to choose by position.
@@ -20,7 +28,7 @@ The player uses the family recording when available. It reads written stories wi
 
 **Ask Mithu in a saved home**
 
-1. Type in the bar at the bottom of the home, or tap the microphone, allow Sarvam to process the recording and tap the microphone again. Stop recording to check the words. Press **Enter** or tap the arrow to review. **Shift+Enter** starts another line.
+1. Type in the bar at the bottom of the home, or tap the microphone once. Allow microphone access if the browser asks. Sarvam transcribes the clip. Sending text and layout for extra suggestions is a separate option. Stop recording to check the words. Press **Enter** or tap the arrow to review. **Shift+Enter** starts another line.
 2. Try “Every evening in the courtyard, we used to play cricket and gilli danda.” The review lists the cricket bat and gilli danda. Mithu reuses matching courtyard objects and proposes only missing ones. To save a note on one object, try “Add a story to the cricket bat: This was Nana’s gift.”
 3. **Edit request** brings the words back to the bar. Type or dictate a replacement. In the popup, edit the story itself or dictate a new one. Check the named objects. **Deny** dismisses the suggestion. **Approve** saves the layout and attaches a separate copy of the story to each listed object. Edits to one copy stay with that object.
 4. If the objects saved but a story could not be confirmed, keep the review open and choose **Retry**. Kissa uses the same request key for each pending story. If the room changed, check the current layout before reviewing again.

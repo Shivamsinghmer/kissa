@@ -24,6 +24,8 @@ import { HomeFeature } from "../../scene/HomeFeature";
 import { levelKey, origin } from "../../../lib/placement/arrangement";
 import { featureName, placeFeatures } from "../../../lib/placement/homeFeatures";
 import { MemoryMarker } from "../../scene/MemoryMarker";
+import { PassageFloor } from "../../scene/PassageFloor";
+import { entranceHall, isPassage, passageIn } from "../../../lib/placement/passage";
 import {
   type Home,
   centers,
@@ -115,9 +117,10 @@ export default function Walk({
   const features=useMemo(()=>placeFeatures(plan,guided ? scene.filter(o=>o.asset==="marker") : [],lower,higher),[plan,scene,guided,lower,higher]);
   const level=upstairs && features.display.upper ? features.display.upper : features.display;
   const floorFeatures=features.onLevel(upstairs);
+  const passage = guided ? passageIn(scene) : undefined;
   const ground = useMemo(
-    () => [...furnished(features.display, features.project(scene,false),lower), ...vendors],
-    [scene,features,lower],
+    () => [...furnished(features.display, features.project(scene.filter(item=>!guided || item.asset!=="marker" || !isPassage(item.label)),false),lower), ...vendors],
+    [scene,features,lower,guided],
   );
   const upper = useMemo(() => [...upperItems(features.display,higher), ...features.project([],true)], [features,higher]);
   const roof = onRoof && features.roof;
@@ -258,6 +261,16 @@ export default function Walk({
         [hi ? "पिछली गली" : (copy?.lane ?? "Back lane")]: { x: 0, z: -9.72 },
       };
   const roomStops = new Set<string>();
+  if (passage && !roof && !upstairs) {
+    if(passage===entranceHall){
+      const hall=t("Entrance hall","प्रवेश हॉल");
+      destinations[hall]={x:0,z:2.25};
+      roomStops.add(hall);
+    }
+    const space=t("Open space","खाली जगह");
+    destinations[space]={x:0,z:-.72};
+    roomStops.add(space);
+  }
   wings.forEach((side) => {
     const [x, z] = centers[side];
     if (!roof && (level[side] !== "none" || floorFeatures.some(f=>f.side===side))) {
@@ -300,6 +313,7 @@ export default function Walk({
             shadow-mapSize={[1536, 1536]}
           />
           {!roof && <District upstairs={upstairs} home={features.shell} roomName={roomName} map={overhead} hi={hi} />}
+          {passage && !roof && !upstairs && <PassageFloor passage={passage}/>}
           <mesh
             rotation-x={-Math.PI / 2}
             position-y={0.016 + (upstairs ? rise : 0)}

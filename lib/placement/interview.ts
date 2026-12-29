@@ -4,6 +4,7 @@ import { localDescription, emptyHome } from "./guidedHome";
 import { wings, type Home } from "./home";
 import { featureName, rooftop, type Feature } from "./homeFeatures";
 import { householdLabel, householdModel } from "./household";
+import { entranceHall, passageIn } from "./passage";
 import { floorNumber, floorPrefix, keepsake } from "./levels";
 import { floorBoard } from "./floorBoard";
 import { roomsOnFloor } from "./removeRoom";
@@ -136,7 +137,8 @@ export function advance(
       const info = details(text, locale);
       if (
         !info ||
-        !info.rooms.length ||
+        (!info.rooms.length && !info.d.passage) ||
+        (info.d.passage && current.level !== 1) ||
         info.d.plan?.upper ||
         info.rooms.some((f) => f.upper)
       )
@@ -227,6 +229,7 @@ export function interviewEdit(state: Interview, locale: string): HouseEdit {
     const info = details(answer, locale);
     if (!info) continue;
     const level = n === 1 ? home : n === 2 ? home.upper : undefined;
+    if (n === 1 && info.d.passage) edit.markers!.push(marker(info.d.passage));
     for (const f of info.rooms.sort(
       (a, b) => Number(!!b.side) - Number(!!a.side),
     )) {
@@ -339,6 +342,12 @@ function sketchLabels(
         : "";
     return name + contents + side;
   });
+  if (info.d.passage)
+    rooms.unshift(
+      info.d.passage === entranceHall
+        ? "rectangular entrance hall then open space"
+        : "open space",
+    );
   return { rooms, yard };
 }
 
@@ -372,7 +381,7 @@ export function localCallPlan(
       if (!info) continue;
       const list = rows.get(level) ?? [];
       const { rooms, yard } = sketchLabels(text, info);
-      if (info.rooms.length) {
+      if (info.rooms.length || info.d.passage) {
         const description = rooms.join(", ");
         if (!list.includes(description)) list.push(description);
         rows.set(level, list);
@@ -577,6 +586,63 @@ export async function suggestPrompt(
   ask: Parameters<typeof suggestFamilyChange>[4],
 ): Promise<PromptSuggestion | undefined> {
   const original = value.trim();
+  const baseFloor = room.objects.find((o) => o.asset === "floor");
+  if (baseFloor?.asset === "floor" && baseFloor.home) {
+    const layout = localDescription(original, baseFloor.home, locale);
+    if (layout.passage) {
+      if (
+        !layout.plan ||
+        layout.tooLarge ||
+        passageIn(room.objects) ||
+        (location(original) ?? activeLevel) !== 1 ||
+        (layout.plan.upper !== undefined && !baseFloor.home.upper) ||
+        layout.actions.some((a) => a !== "floor") ||
+        layout.households?.length ||
+        wings.some(
+          (w) =>
+            baseFloor.home![w] !== "none" &&
+            baseFloor.home![w] !== layout.plan![w],
+        )
+      )
+        return;
+      const passage = marker(layout.passage);
+      const markers = [
+        { ...passage, targetSection: 0 },
+        ...(layout.features ?? []).map((f) => ({
+          ...marker(featureName(f, false)),
+          side: f.side,
+          targetSection: 0,
+        })),
+      ];
+      const draft = proposeScene(room, {
+        type: "house",
+        home: layout.plan,
+        assets: [],
+        markers,
+      });
+      if (!draft) return;
+      const index = draft.objects.findIndex((o) => o.id === passage.id);
+      if (index < 0) return;
+      const board = floorBoard(draft.objects, 0, false);
+      const added = [layout.passage as string];
+      for (const wing of board?.rooms ?? []) {
+        if (!wing.occupied) continue;
+        const kind = wing.feature?.kind ?? wing.kind;
+        if (kind !== "none" && baseFloor.home[wing.side] !== kind)
+          added.push(
+            wing.side +
+              " · " +
+              featureName({ kind, upper: false }, locale === "hi"),
+          );
+      }
+      return {
+        change: { draft, section: 0, level: 1, added },
+        targets: [{ index, label: layout.passage }],
+        story: "",
+        device: true,
+      };
+    }
+  }
   // Separate an explicit note from its destination before matching objects.
   // A game mentioned inside the note should never become another addition.
   const note =

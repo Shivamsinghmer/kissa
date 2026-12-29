@@ -7,6 +7,8 @@ import { centers, furnished, wings, type Home } from "../lib/placement/home";
 import { HomeFeature } from "../components/scene/HomeFeature";
 import type { PlacedFeature } from "../lib/placement/homeFeatures";
 import { MemoryMarker } from "../components/scene/MemoryMarker";
+import { PassageFloor } from "../components/scene/PassageFloor";
+import { isPassage, passageIn } from "../lib/placement/passage";
 import { markerCaptions, type DemoItem } from "../lib/placement/markers";
 import { householdModel } from "../lib/placement/household";
 import { RoomWall } from "../components/scene/RoomWall";
@@ -232,6 +234,7 @@ export default function World({
   // Track the whole gesture, including orbits that end where they started.
   const captions = plan ? markerCaptions(items, selectedObjectId) : null;
   const floor = items.find(item=>item.asset==="floor");
+  const passage = !upstairs && passageIn(items);
   const loading = useProgress((state) => state.active);
   const gesture = useRef({ x: 0, y: 0, drag: false });
   return (
@@ -293,7 +296,9 @@ export default function World({
         />
         {plan && floor && <RoomWings level={arrangement} plan={plan} floor={floor} extra={features.map(f=>f.side)}
           visit={id => { if (!gesture.current.drag) onSelect(floor.id.replaceAll("-","")+"-"+(upstairs?"upper-":"")+id); }} />}
+        {passage && floor && <PassageFloor passage={passage} width={floor.size[0]} depth={floor.size[2]}/>}
         {items.map((item) => {
+          if(item.asset==="marker" && isPassage(item.label))return null;
           const feature = features.find(f=>f.item.id===item.id);
           const dx = floor && feature && feature.side !== "back"
             ? Math.sign(item.x) * (floor.size[0] - 8) / 2 : 0;

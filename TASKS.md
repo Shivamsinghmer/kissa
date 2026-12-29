@@ -2,6 +2,8 @@
 
 ### Dec 29 · Mithu branch outreach queue
 
+- [ ] Family editor draft. “From the entrance hall, the kitchen was on the right. Describe it to Mithu, check the floor plan and invite someone who remembers it too. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#family-editor-and-owner-controls). X unsent. Sarvam social and project forms held.
+
 - [ ] Review fixes draft. “Changed your mind about a memory? Mithu now uses your corrected story and checks the account before saving. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#mithu-prompt-bar). X unsent. Both Sarvam forms held.
 
 - [ ] Walk draft held. “Walk up to a cricket bat in Kissa. Press E to interact or listen to the family story saved there. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#mithu-prompt-bar). X unsent. Sarvam social claim and project update both held.

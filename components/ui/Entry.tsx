@@ -1,5 +1,6 @@
 "use client";
 import { Wordmark } from "./Wordmark";
+import { FamilyPath } from "./FamilyPath";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -9,6 +10,7 @@ import {
   Plus,
   ArrowLeft,
   UserPlus,
+  Trash2,
   LockKeyhole,
   Monitor,
   Check,
@@ -35,7 +37,7 @@ import "./welcomeMotion.css";
 import d from "./places.module.css";
 import { entryPhrase } from "./entryPhrase";
 import { Welcome, Listen, SpeakName } from "./Welcome";
-import { FamilyHighlights, PlanPrint, useOverview } from "./FamilyHighlights";
+import { FamilyHighlights, useOverview } from "./FamilyHighlights";
 import { Doorway } from "./Doorway";
 function Frame({ children, onSignIn }: { children: ReactNode; onSignIn?: () => void }) {
   const { t, dir, lang, setLang, live, user } = useApp();
@@ -576,6 +578,40 @@ export function Onboarding() {
   );
 }
 
+function DeletePlace({place,duplicate,done}:{place:RoomSummary;duplicate:boolean;done:()=>void}) {
+  const {api,user,lang} = useApp();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [confirming,confirm] = useState(false);
+  useEffect(()=>{ if(confirming)dialog.current?.showModal(); },[confirming]);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState("");
+  const phrase = (en:string,hi:string)=>entryPhrase(lang,en,hi);
+  const label = phrase("Delete place","जगह हटाएँ");
+  async function remove(){
+    if (busy || !user) return;
+    setBusy(true);
+    try {
+      const result = await api.deletePlace(place,user.id);
+      if (result==="deleted"){dialog.current?.close(); done();return;}
+      setError(result==="audio" ? phrase("Remove the saved voice recordings first. This place has been kept.","पहले सहेजी हुई रिकॉर्डिंग हटाएँ। जगह सुरक्षित है।") : phrase("This place changed. Close this window and open My places again.","इस जगह में बदलाव हुआ है। मेरी जगहें दोबारा खोलें।"));
+    }catch{
+      setError(phrase("Couldn’t confirm deletion. Check My places again.","जगह हटने की पुष्टि नहीं हुई। मेरी जगहें फिर देखें।"));
+    }finally{setBusy(false)}
+  }
+  return <>
+    <button type="button" aria-describedby={duplicate ? `room-${place.id} suffix-${place.id}` : "room-"+place.id} className={d.delete} aria-haspopup="dialog"
+      onClick={()=>{setError("");confirm(true)}}><Trash2 size={17}/>{label}</button>
+    {confirming && <dialog onClose={()=>confirm(false)} className={d.confirm} ref={dialog} aria-labelledby={"delete-"+place.id} onCancel={e=>{if(busy)e.preventDefault()}}>
+      <h2 id={"delete-"+place.id}>{phrase("Delete this place?","यह जगह हटाएँ?")}</h2>
+      <strong><bdi>{place.title}</bdi>{duplicate && <> · <bdi dir="ltr">{place.id.slice(-6)}</bdi></>}</strong>
+      <p>{phrase("Everyone will lose access. All rooms, stories and invitations here will be permanently deleted. You can’t undo this.","सभी की पहुँच खत्म हो जाएगी। यहाँ के सभी कमरे, कहानियाँ और निमंत्रण हमेशा के लिए हट जाएँगे। इसे वापस नहीं ला सकते।")}</p>
+      {error && <p role="alert">{error}</p>}
+      <button type="button" disabled={busy} onClick={()=>dialog.current?.close()}>{phrase("Keep this place","जगह रहने दें")}</button>
+      <button type="button" className={d.erase} disabled={busy || !!error} onClick={remove}>{busy ? phrase("Deleting…","हटा रहे हैं…") : phrase("Delete permanently","हमेशा के लिए हटाएँ")}</button>
+    </dialog>}
+  </>;
+}
+
 function List() {
   const { api, t, live, lang, dir, setLang, user } = useApp();
   const [rooms, set] = useState<RoomSummary[]>(),
@@ -667,7 +703,7 @@ function List() {
             </div>
             <div>
               <h2>{t.empty}</h2>
-              {host && <p>{t.emptyNote}</p>}
+              {host && <p>{lang==="en"?"Start with a name. Mithu will help you draw the rooms. Then choose an object and tell its story.":lang==="hi"?"घर का नाम दें। मिट्ठू कमरे बनाने में मदद करेगा। फिर कोई चीज़ चुनकर उसकी कहानी सुनाएँ।":t.emptyNote}</p>}
               <Link href="/demo">
                 <Play size={15} fill="currentColor" />
                 {t.tryDemo}
@@ -685,7 +721,7 @@ function List() {
                   href={"/room/" + encodeURIComponent(r.id)}
                   prefetch={false}
                 >
-                  {overview?.[r.id]?.map.length ? <PlanPrint map={overview[r.id].map} /> : <Doorway id={r.id} />}
+                  <Doorway id={r.id} />
                   <span>
                     <bdi id={"room-" + r.id}>{r.title}</bdi>
                     <small>
@@ -708,6 +744,7 @@ function List() {
                 </Link>
                 {overview?.[r.id] && <FamilyHighlights id={r.id} home={overview[r.id]} lang={lang} />}
                 {r.role === "host" && (
+                  <div className={d.actions}>
                   <button
                     className={d.invite}
                     aria-describedby={
@@ -719,6 +756,11 @@ function List() {
                     <UserPlus size={17} />
                     {t.invite}
                   </button>
+                  <DeletePlace place={r} duplicate={duplicate(r)} done={()=>{
+                    set(list=>list?.filter(item=>item.id!==r.id));
+                    retry(i=>i+1);
+                  }}/>
+                  </div>
                 )}
               </li>
             ))}
@@ -752,7 +794,7 @@ function CreateForm() {
     router = useRouter();
   const [speaking, speak] = useState(false);
   const [spokenLanguage, setSpokenLanguage] = useState<typeof lang>();
-  const instruction = lang === "en" ? "Give it a name your family will recognise." : t.emptyNote;
+  const instruction = lang === "en" ? "Give it a name your family will recognise." : lang==="hi"?"घर को ऐसा नाम दें जिसे परिवार पहचानता हो। फिर मिट्ठू कमरों के बारे में पूछेगा।":t.emptyNote;
   const [title, edit] = useState(""),
     [busy, wait] = useState(false),
     [error, say] = useState("");
@@ -793,6 +835,7 @@ function CreateForm() {
             )}
           </h1>
           <p>{instruction}</p>
+          <FamilyPath stage="name"/>
         </div>
         <form
           aria-busy={busy}
@@ -911,6 +954,7 @@ export function Join({ token }: { token: string }) {
         <Mail />
         <h1>{t.join}</h1>
         <p>{t.joinInfo}</p>
+        {(lang==="en"||lang==="hi") && <FamilyPath stage="join"/>}
         <Listen text={t.joinInfo} />
         {!live && <small>{t.sameBrowser}</small>}
         <Feedback error={error === t.liveInvite && !user ? (entryPhrase(lang, "Use your email to sign in and return to this invitation.", "ईमेल से साइन इन करके इसी निमंत्रण पर लौटें।")) : error} />

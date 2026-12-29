@@ -1,6 +1,12 @@
 # Kissa database: migrations, environment and rollback
 
-The shared Kissa project has 13 verified migrations as of Dec 28. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
+The shared Kissa project uses the first 13 migrations and the independent whole-place deletion function as of Dec 29. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
+
+## Owner-only place deletion
+
+The independent [delete place function](migrations/202612290200_delete_place.sql) runs after floor arrangement without the local room-removal migration. [The rollback test](tests/delete_place.sql) checks the anonymous role, an invited guest, stale revisions, a repeated request, the cascade and a control place. It passed in isolation and during a rollback trial on the shared project. The encrypted pre-change data snapshot was verified locally. A post-install comparison found no changes to existing place records.
+
+To disable this action, remove the UI and run `drop function public.kissa_delete_place(uuid,bigint);`. This only removes the capability. It does not restore deleted places. The function blocks deletion if the room has files in private Storage.
 
 ## Migration order
 
@@ -24,7 +30,7 @@ For an empty development project, apply these files in timestamp order.
 
 ### Room removal review
 
-Migration 14 and its SQL test are held locally outside this release. The shared project stays on 13. The new editor response advertises `removalVersion: 1`. Earlier clients and databases can still read the original layout format.
+Migration 14 and its SQL test are held locally outside this release. The shared editor still uses the layout contract from migration 13. The new editor response advertises `removalVersion: 1`. Earlier clients and databases can still read the original layout format.
 
 Review against migration 13. The proposal preserves floor IDs and marker labels, allows omission of a room set and its matching keepsakes, and checks stories and questions when sharing and accepting. The room row lock also covers incoming story and question inserts. Keep the room aliases and keepsake list aligned with `homeFeatures.ts`, `household.ts` and `catalogue.ts`. Existing history and undo semantics are unchanged.
 

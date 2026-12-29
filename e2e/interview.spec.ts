@@ -32,10 +32,6 @@ test("a mandir loads the puja model and stays in its wing after reload", async (
   await page
     .getByLabel("Your change and story")
     .fill("In the 2nd floor, add Pooja room also.");
-  await page
-    .getByRole("region", { name: "Ask Mithu" })
-    .getByRole("checkbox")
-    .check();
   await press("Review suggestion");
   await expect(
     helper.getByText("Upstairs · Puja room", { exact: true }),
@@ -69,9 +65,14 @@ test("a mandir loads the puja model and stays in its wing after reload", async (
   ).toHaveCount(0);
   await press("View preview");
   await press("Delete room");
+  await expect(
+    page.getByRole("button", { name: "Undo last change" }),
+  ).toBeVisible();
   await expect(remove).toHaveCount(0);
   await page.reload();
-  await expect(page.getByLabel("Add a room", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Add a room", { exact: true })).toBeVisible({
+    timeout: 15000,
+  });
   await expect(remove).toHaveCount(0);
   await press("Undo last change");
   await expect(
@@ -268,10 +269,7 @@ test("Mithu reviews a courtyard memory, accepts spoken corrections and saves onc
       return destination.stream;
     };
   });
-  await bar.getByRole("button", { name: "Tap to speak" }).click();
-  await expect(bar.getByText(/Allow voice below/)).toBeVisible();
-  expect(clips).toHaveLength(2);
-  await bar.getByRole("checkbox").check();
+  await expect(bar.getByRole("checkbox")).toHaveCount(0);
   const dictate = async (surface: typeof bar) => {
     await surface.getByRole("button", { name: "Tap to speak" }).click();
     const stop = surface.getByRole("button", { name: "Tap again to stop" });

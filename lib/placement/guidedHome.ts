@@ -4,6 +4,7 @@ import { describeHome, wings, type Home, type Room } from "./home";
 import type { Position } from "./description";
 import { type Feature } from "./homeFeatures";
 import { households } from "./household";
+import { readPassage, type Passage } from "./passage";
 import guided from "../../messages/studio/guided.json";
 import labels from "../../messages/studio/room.json";
 import walk from "../../messages/studio/walk.json";
@@ -78,7 +79,9 @@ export function localDescription(text: string, base: Home, locale: string) {
     ))
       input = input.replaceAll(word, " " + command.toLowerCase() + " ");
   }
-  return parseDetails(input, base);
+  const {input: description,passage}=readPassage(input);
+  const details=parseDetails(description,base);
+  return passage ? {...details,passage,plan:details.plan ?? base} : details;
 }
 
 const props: [Position["asset"], RegExp][] = [
@@ -109,6 +112,7 @@ const two =
 const roomWords =
   /\b(kitchens?|rasoi|bed\s?rooms?|living rooms?|living areas?|sitting rooms?|drawing rooms?|lounges?|halls?|baithak)\b|रसोई|किचन|शयनकक्ष|बेडरूम|बैठक|हॉल|सोने का कमरा/gu;
 type Details = {
+  passage?: Passage;
   actions: Scene;
   copies?: Scene;
   copyPositions?: (Position | undefined)[];

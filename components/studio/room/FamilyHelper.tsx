@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, Check, BookHeart, Mic, ArrowUp, Pencil } from "lucide-react";
+import { X, Check, BookHeart, ArrowUp, Pencil } from "lucide-react";
 import { useApp } from "../../i18n/AppProviders";
 import {
   deletionRequest,
@@ -66,7 +66,6 @@ export function FamilyHelper({
     thinking,
   } = useGuide(roomId, local);
   const [expanded, expand] = useState(false);
-  const [needsVoice, needVoice] = useState(false);
   const prompt = useRef<HTMLTextAreaElement>(null);
   const [revisionStory, setRevisionStory] = useState<{
     request: string;
@@ -297,32 +296,50 @@ export function FamilyHelper({
       prompt.current?.select();
     });
   }
-  const permission = (
-    <label className={s.permission}>
-      <input
-        type="checkbox"
+  const permission = local ? (
+    <small className={s.centerHint}>
+      {t(
+        "The mic sends your voice to Sarvam for typing.",
+        "माइक से आपकी आवाज़ लिखने के लिए Sarvam को भेजी जाती है।",
+      )}
+    </small>
+  ) : (
+    <div className={s.dictationNote}>
+      <small className={s.centerHint}>
+        {t(
+          "The mic sends your voice to Sarvam for typing.",
+          "माइक से आपकी आवाज़ लिखने के लिए Sarvam को भेजी जाती है।",
+        )}
+      </small>
+      <button
+        type="button"
+        aria-pressed={consent}
         disabled={busy || saving}
-        checked={consent}
-        onChange={(e) => {
-          allow(e.target.checked);
-          needVoice(false);
+        onClick={() => {
+          allow(!consent);
           warn("");
         }}
-      />
-      {t(
-        "Allow Sarvam to process my voice, description and layout.",
-        "मेरी आवाज़, विवरण और नक्शा समझने के लिए Sarvam को भेजने दें।",
-      )}
-    </label>
+      >
+        {consent
+          ? t(
+              "Sharing text and layout with Sarvam · Turn off",
+              "विवरण और नक्शा Sarvam को भेजेंगे · बंद करें",
+            )
+          : t(
+              "Use Sarvam for text and layout too",
+              "विवरण और नक्शा भी Sarvam को भेजें",
+            )}
+      </button>
+    </div>
   );
   const send = t("Review suggestion", "सुझाव देखें");
-  const speakLabel = t("Tap to speak", "बोलने के लिए दबाएँ");
   const guide = t("Ask Mithu", "मिट्ठू से पूछें");
   return (
     <>
       {!locked && !decision && (
         <section
           className={m.dock}
+          data-mithu-bar
           aria-label={guide}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget) && !busy)
@@ -369,11 +386,6 @@ export function FamilyHelper({
                   <span role="status">
                     {t("Preparing your preview…", "झलक बना रहे हैं…")}
                   </span>
-                ) : needsVoice && !consent ? (
-                  t(
-                    "Allow voice below, then tap the microphone again.",
-                    "पहले अनुमति दें, फिर माइक दबाएँ।",
-                  )
                 ) : speaking ? (
                   t(
                     "Tap stop when you finish speaking.",
@@ -449,44 +461,31 @@ export function FamilyHelper({
               }}
             />
             <div className={m.mic} onFocus={() => expand(true)}>
-              {consent ? (
-                <Voice
-                  hi={lang === "hi"}
-                  command
-                  guided
-                  uiLanguage={lang}
-                  disabled={thinking}
-                  onActive={speak}
-                  onText={(text) => {
-                    const next = replace
-                      ? text
-                      : [answer, text].filter(Boolean).join(" ");
-                    if (next.length > 2000) {
-                      warn(
-                        t(
-                          "Please shorten your request.",
-                          "कृपया अपना अनुरोध छोटा करें।",
-                        ),
-                      );
-                      return;
-                    }
-                    write(next);
-                    setReplace(false);
-                    expand(true);
-                  }}
-                />
-              ) : (
-                <button
-                  aria-label={speakLabel}
-                  title={speakLabel}
-                  onClick={() => {
-                    needVoice(true);
-                    expand(true);
-                  }}
-                >
-                  <Mic size={22} />
-                </button>
-              )}
+              <Voice
+                hi={lang === "hi"}
+                command
+                guided
+                uiLanguage={lang}
+                disabled={thinking}
+                onActive={speak}
+                onText={(text) => {
+                  const next = replace
+                    ? text
+                    : [answer, text].filter(Boolean).join(" ");
+                  if (next.length > 2000) {
+                    warn(
+                      t(
+                        "Please shorten your request.",
+                        "कृपया अपना अनुरोध छोटा करें।",
+                      ),
+                    );
+                    return;
+                  }
+                  write(next);
+                  setReplace(false);
+                  expand(true);
+                }}
+              />
             </div>
             {!speaking && (
               <button
@@ -597,7 +596,7 @@ export function FamilyHelper({
                       command
                       guided
                       uiLanguage={lang}
-                      enabled={consent}
+                      enabled
                       onActive={speak}
                       onText={(text) => {
                         if (text.length > 2000) {
