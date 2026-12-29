@@ -16,7 +16,7 @@
 
 ## Dec 29 · Handoff
 
-Use the [schedule](../DAY-5.md) and [shared checklist](../TASKS.md#day-5--dec-29). Confirm the final route, video limit and exact time in Discord now. Record the release decision, public links and receipt status. The older queue below is historical.
+Use the [schedule](../DAY-5.md) and [shared checklist](../TASKS.md#day-5--dec-29). The event ends at midnight IST tonight. Confirm the final form, video limit and any earlier cutoff in Discord. Record the release decision, public links and receipt status. The older queue below is historical.
 
 ## Floor plan editing · Dec 28
 

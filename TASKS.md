@@ -345,7 +345,8 @@ All times IST. The [release plan](DAY-5.md) distinguishes the saved return visit
 - [x] Five X posts published and five social claims acknowledged. One project update acknowledged. Awards await verification.
 - [x] Shivam · [live return visit](team/SHIVAM.md#dec-29--release-checks) in the original fictional room. One answer on Charpai 2 survived reload. Charpai 1 had zero questions.
 - [x] Local Motorola · touch movement of a bed and radio, room swap, 3D, persistence after reload, roof walk and expired invitation. See the same device record.
-- [ ] Shivam · confirm the Discord instructions and official closing time. Janvi’s separate participant check is still open.
+- [x] Shivam · [Official event window](https://www.sarvam.ai/year-end-hackathon/faq) ends at 00:00 IST on Dec 30.
+- [ ] Shivam · confirm the final form and submission instructions in Discord. Janvi’s separate participant check is still open.
 - [ ] All four · rehearse in a fresh home, report blockers and record individual decisions in [REVIEW.md](REVIEW.md). Confirm the release commit at noon.
 - [ ] Nandi · check concurrent approvals, access, recovery and release configuration. Repeat live login and reopen at 13:00.
 - [x] Shivam · #72 merged and deployed. The scene upload guard rejected malformed and 30-second audio in production. Judge instructions and language limits are current.

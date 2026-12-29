@@ -1,6 +1,6 @@
 # Kissa · BRX Devs · Tuesday, 29 December 2026
 
-**Submit by 16:00 IST if the form is open. Verify the receipt by 20:00. The team cutoff is 23:59 IST tonight.** [Sarvam](https://www.sarvam.ai/year-end-hackathon#update) lists Dec 30 for closing and directs entrants to Discord for final instructions. The exact closing time and final link still need confirmation. Follow any earlier official deadline.
+**Submit by 16:00 IST if the form is open. Verify the receipt by 20:00. Finish before midnight tonight.** [Sarvam’s FAQ](https://www.sarvam.ai/year-end-hackathon/faq) confirms the event ends at 00:00 IST on Dec 30. Dec 29 is the last full day. Check Discord for the final form and any earlier submission cutoff.
 
 **First action for Shivam** — Find the official Discord announcement now. Check the track, format, video limit, link permissions and timezone. If the link is missing, ask an organizer early and have the package ready offline. The leaderboard update, social receipts, earlier checkpoints and [TTS survey](https://tally.so/r/jex4QY) are separate.
 
@@ -33,7 +33,7 @@ If someone cannot join, record who participated and which steps actually passed.
 ### [Shivam](team/SHIVAM.md)
 
 - [x] Reopened the saved home, verified the live fixes and updated the README, judge instructions, limitations and licence credits. Local Motorola checks covered dragging, room swaps, persistence and roof access.
-- [ ] Confirm the official submission route and time. Lead the rehearsal, retest blockers with Nandi and record the connected editor decision. Agree on the release commit by noon.
+- [ ] Confirm the final form, track, teammate fields and video rules. Lead the rehearsal, retest blockers with Nandi and record the connected editor decision. Agree on the release commit by noon.
 - [ ] Rehearse with Janvi at 13:00, check the public package signed out, submit once authorized and verify the receipt.
 - [ ] **Today** — Resolve any blocked edits, wrong-object replies or lost saves with Nandi. Confirm room and furniture moves match 3D after approval and reload. Update the README, licence credits, judge instructions and limitations. Rehearse with Janvi, consolidate evidence and own the final submission.
 

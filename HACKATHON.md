@@ -4,7 +4,7 @@
 
 [Five social claims and one project update](TASKS.md#dec-29--floor-plan-release-and-x-posts) have receipts. Before these submissions the board showed rank 126, 301 points and 20 approved posts. No subsequent award is recorded. Hold the [release draft](TASKS.md#day-5--dec-29) and both update checks. Do not repeat today’s submissions.
 
-Use [Sarvam’s Discord instructions](https://www.sarvam.ai/year-end-hackathon#update) to confirm the final route, deadline, video limit and access requirements. Follow [the submission schedule](DAY-5.md). Record the final timestamp and confirmation privately. Check Shipped status and leaderboard points separately.
+[Sarvam’s FAQ](https://www.sarvam.ai/year-end-hackathon/faq) confirms a midnight IST finish at the start of Dec 30. Have all four teammates’ details, problem statement and chosen track ready. Check Discord for the final form, video requirements and any earlier cutoff. Follow [the schedule](DAY-5.md) and keep the confirmation private. Check Shipped status and points separately.
 
 ## Earlier evidence and outreach history
 
