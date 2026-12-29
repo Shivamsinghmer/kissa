@@ -8,6 +8,7 @@ import {
   fromProvider,
 } from "../../../lib/languages";
 import { translateCaption } from "../../../lib/server/captions";
+import { shortSceneClip } from "../../../lib/server/sceneClip";
 export async function POST(req: Request) {
   const key =
     process.env.KISSA_FIXTURE_MODE === "1"
@@ -63,8 +64,8 @@ export async function POST(req: Request) {
   }
   try {
     if (file instanceof File) {
-      if (file.size > 3900000 || !file.type.startsWith("audio/"))
-        return fail("Select a short audio clip");
+      if (!(await shortSceneClip(file)))
+        return fail("Select a readable audio clip under 30 seconds.");
       const body = new FormData();
       // Chrome includes codec parameters that Saaras rejects. Keep the original
       // bytes and filename and send just the container media type.

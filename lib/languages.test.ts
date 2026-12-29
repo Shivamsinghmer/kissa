@@ -1,4 +1,5 @@
 import { it, expect, vi, afterEach } from "vitest";
+import { silentWav } from "./testSceneClip";
 import { languages, providerCode, fromProvider } from "./languages";
 import { captionRequestSchema } from "./server/captions";
 import { languageSchema } from "./server/memories";
@@ -79,7 +80,7 @@ it("forwards the chosen speech and caption codes, rejecting unsupported language
     target_language_code: "hi-IN",
   });
   body.delete("translate");
-  body.set("file", new File(["audio"], "a.wav", { type: "audio/wav" }));
+  body.set("file", silentWav(1));
   expect(await (await send(body)).json()).toEqual({
     text: "வீடு",
     language: "ta",

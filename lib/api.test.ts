@@ -1,6 +1,7 @@
 import { it, expect, vi, afterEach } from "vitest";
 import { POST } from "../app/api/memory/route";
 import { POST as voice } from "../app/api/voice/route";
+import { silentWav } from "./testSceneClip";
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -11,13 +12,30 @@ it("sends Chrome voice clips to Saaras without codec parameters or byte changes"
   const mock = vi.fn().mockResolvedValue(Response.json({ transcript: "A radio" }));
   vi.stubGlobal("fetch", mock);
   const body = new FormData();
-  body.set("file", new File(["fictional"], "voice.webm", { type: "audio/webm;codecs=opus" }));
+  // One 20ms silent Opus packet in a streaming WebM container.
+  const bytes = Buffer.from("GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZ/8VSalmvCrXsYMPQkBEYYgLYfv0rwPhQE2Akk1lZGlhYnVubnkgdjEuNjYuOFdBkk1lZGlhYnVubnkgdjEuNjYuOBZUrmuwrq7XgQFzxYEBg4ECnIEAIrWcg3VuZIaGQV9PUFVTVruEF9eEAOGJtYRHO4AAn4EBH0O2df/ngQCgjKGHgQAAAPj//puBFBxTu2uQu46zgQC3ifeBAfGBdvCBAw==","base64");
+  body.set("file", new File([new Uint8Array(bytes)], "voice.webm", { type: "audio/webm;codecs=opus" }));
   const response = await POST(new Request("http://localhost/api/memory", { method: "POST", body }));
   expect(response.status).toBe(200);
   const file = mock.mock.calls[0][1].body.get("file") as File;
   expect(file.type).toBe("audio/webm");
   expect(file.name).toBe("voice.webm");
-  expect(await file.text()).toBe("fictional");
+  expect(Buffer.from(await file.arrayBuffer())).toEqual(bytes);
+});
+
+it.each([0, 29.999, 30, 45, "invalid"] as const)("validates %s before sending audio", async seconds => {
+  vi.stubEnv("SARVAM_API_KEY", "fixture-only");
+  vi.stubEnv("KISSA_FIXTURE_MODE", "0");
+  const mock = vi.fn().mockResolvedValue(Response.json({ transcript: "Test" }));
+  vi.stubGlobal("fetch", mock);
+  const body = new FormData();
+  body.set("file", seconds === "invalid"
+    ? new File(["not audio"], "clip.wav", { type: "audio/wav" })
+    : silentWav(seconds));
+  const response = await POST(new Request("http://localhost/api/memory", { method: "POST", body }));
+  const valid = seconds === 29.999;
+  expect(response.status).toBe(valid ? 200 : 400);
+  expect(mock).toHaveBeenCalledTimes(valid ? 1 : 0);
 });
 for (const [endpoint, payload, expected] of [
   ["speech-to-text", { transcript: "आँगन" }, { text: "आँगन", engine: "saaras" }],
@@ -44,7 +62,7 @@ for (const [endpoint, payload, expected] of [
     if (endpoint === "speech-to-text")
       body.set(
         "file",
-        new File(["fixture"], "sample.wav", { type: "audio/wav" }),
+        silentWav(1),
       );
     const response = await POST(
       new Request("http://localhost/api/memory", { method: "POST", body }),

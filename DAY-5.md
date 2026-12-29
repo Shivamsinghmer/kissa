@@ -8,8 +8,8 @@
 
 | IST | Owner | Deliverable |
 | --- | --- | --- |
-| Now | Shivam + Janvi | Finish the outstanding morning return visit below. Anshika checks the return path and Nandi checks the saved state. |
-| 10:30–11:00 | All four | Run the fresh-room rehearsal. Report a failed step immediately with device, build and expected result. |
+| Morning | Shivam + Janvi | [Saved room passed](team/SHIVAM.md#dec-29--release-checks). Janvi’s participant visit and Nandi’s cross-client check are separate. |
+| As soon as all four are available | All four | Run the fresh-room rehearsal. Report a failed step immediately with device, build and expected result. |
 | 11:00–12:00 | All four | Fix release blockers only. Retest on the affected device. Send Shivam tested commit, result, limitations and [review decision](REVIEW.md). |
 | 12:00 | Shivam + Nandi | Agree on a release commit, check CI and deployment, record exceptions and freeze features. Confirm the site runs the intended build. |
 | 13:00–14:30 | Janvi + Anshika | Record and edit the walkthrough with Shivam. Nandi repeats login, permissions and reopen on the release. |
@@ -28,7 +28,7 @@ If someone cannot join, record who participated and which steps actually passed.
 
 ### [Shivam](team/SHIVAM.md)
 
-- [ ] **Earlier** — Lead the full rehearsal, close the unconfirmed freeze and record the connected editor decision. The existing approval covers the practice editor. Check dragging on an actual phone if available. Earlier physical view-switch checks and touch emulation cover different actions.
+- [ ] **Earlier** — Lead the full rehearsal, close the unconfirmed freeze and record the connected editor decision. The practice editor approval and local Motorola drag checks are recorded separately.
 - [ ] **Today** — Resolve any blocked edits, wrong-object replies or lost saves with Nandi. Confirm room and furniture moves match 3D after approval and reload. Update the README, licence credits, judge instructions and limitations. Rehearse with Janvi, consolidate evidence and own the final submission.
 
 ### [Nandi](team/NANDI.md)
@@ -39,7 +39,7 @@ If someone cannot join, record who participated and which steps actually passed.
 ### [Anshika](team/ANSHIKA.md)
 
 - [ ] **Earlier** — Observe a consenting newcomer creating a place, choosing languages and inviting family without coaching. Give Janvi anonymous observations. Seek fluent feedback on Hindi, English, Hinglish and another language, including the open Manipuri doorway and window wording. Record transcript correction, original-text fallback and withdrawal wording decisions.
-- [ ] **Today** — Check same-device return, expired invitation on another device, mobile navigation, language selection and empty states. With Janvi, check whether Voices makes a home without memories look lost. Fix any blocked journey. Capture landing → dashboard → invite without exposing credentials. List unreviewed translations and speech limits.
+- [ ] **Today** — The local return, expired invitation, phone, language, Voices and capture checks passed. Publish the local branch from Anshika’s account, verify the release with Janvi and share the fictional captures privately.
 
 ### [Janvi](team/JANVI.md)
 
@@ -49,8 +49,8 @@ If someone cannot join, record who participated and which steps actually passed.
 
 ## Follow-up from Nandi’s merged PRs
 
-- [ ] **Shivam + Nandi, before recording** — Correct the counts in [#70](https://github.com/Shivamsinghmer/kissa/pull/70). [The registry](lib/languages.ts) has 22 scheduled languages plus English. Eleven choices have a configured Sarvam speaker. The other twelve depend on a device voice, with text available if playback fails. Report tested examples separately. [The composer](components/studio/StoryLanguage.tsx) bypasses translation for built-in examples, Hindi, English and ASCII-only input. Confirm the list of live samples before claiming coverage.
-- [ ] **Anshika + Nandi, before the audio capture** — [#69](https://github.com/Shivamsinghmer/kissa/pull/69) covers the notice across 23 choices. The [file picker](app/studio.tsx) still has an English tooltip and needs a localized accessible name. Check the translated provider name with fluent speakers. Selection immediately sends the file. The [upload route](app/api/memory/route.ts) checks type and size but does not enforce the advertised duration before forwarding. Keep the recording short and use a fictional example.
+- [x] **Shivam** — Corrected the [#70](https://github.com/Shivamsinghmer/kissa/pull/70) counts in the release branch. The [registry](lib/languages.ts) has 22 scheduled languages plus English. Eleven choices have a configured Sarvam speaker. The other twelve depend on a device voice. Keep tested examples separate from general language support.
+- [x] **Shivam + Anshika** — The release branch checks duration before forwarding audio. The separate local entry branch localizes the picker and binds it to the [#69](https://github.com/Shivamsinghmer/kissa/pull/69) notice. Both were tested together. Fluent feedback and deployed verification remain open.
 
 ## Release decision
 
