@@ -175,7 +175,8 @@ function Editor({
   const reviewing = !draft && pending && editable ? pending : null;
   const comparing = !!reviewing && compare === reviewing.id;
   const canInterview=simple && editable && !!room && !room.objects.length && !pending && !quick && !draft;
-  const calling=!!(call && canInterview && voice && call===ui);
+  // A call keeps its starting language, even when the header changes.
+  const calling=!!(call && canInterview && voice);
   useEffect(()=>{
     if(!canInterview || local || voice)return;
     const job=new AbortController();

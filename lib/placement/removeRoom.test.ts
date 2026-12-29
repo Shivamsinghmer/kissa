@@ -120,7 +120,7 @@ test.each([diya, puja, "floor1-upper-left-bedroom-wardrobe"])(
     const id = "practice-" + crypto.randomUUID();
     const data = new Map<string, string>();
     const key = layoutKey(id);
-    data.set(key, JSON.stringify({ revision: 1, steps: [start] }));
+    data.set(key, JSON.stringify({ revision: 1, steps: [[], start] }));
     const store = roomStore(
       {
         getItem: (key) => data.get(key) ?? null,
@@ -140,6 +140,7 @@ test.each([diya, puja, "floor1-upper-left-bedroom-wardrobe"])(
     expect(() => store.decide("review", "accept")).toThrow("room_has_memories");
     expect(store.getScene().pending?.id).toBe("review");
     expect(store.decide("review", "discard").revision).toBe(1);
+    expect(() => store.undoScene(1)).toThrow("room_has_memories");
     expect(() => store.reviewProposal(draft, "accept")).toThrow(
       "room_has_memories",
     );

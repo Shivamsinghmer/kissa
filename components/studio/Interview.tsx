@@ -79,19 +79,23 @@ export function Interview({
       const audio = new sdk.BrowserAudioInterface();
       if (home) {
         let voiceEffect = mithuVoice();
+        let queuedUntil = 0;
         const output = audio.output.bind(audio),
           interrupt = audio.interrupt.bind(audio);
         audio.output = async (bytes, rate = 16000) => {
           if (current.current !== call) return;
           home.speaking(true);
           clearTimeout(playback.current);
+          const now = performance.now();
+          queuedUntil = Math.max(now, queuedUntil) + (500 * bytes.byteLength) / rate;
           playback.current = setTimeout(
             () => home.speaking(false),
-            100 + (500 * bytes.byteLength) / rate,
+            100 + queuedUntil - now,
           );
           await output(voiceEffect(bytes, rate), rate);
         };
         audio.interrupt = () => {
+          queuedUntil = 0;
           voiceEffect = mithuVoice();
           if (current.current === call) {
             clearTimeout(playback.current);

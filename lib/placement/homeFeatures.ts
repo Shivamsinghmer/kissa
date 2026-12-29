@@ -130,8 +130,11 @@ export function placeFeatures(home: Home, markers: NamedMarker[], ground?:Level,
     const level=upper ? home.upper : home;
     const kind=featureFor(link.room)?.kind;
     if(!level || !kind)continue;
-    const side=onLevel(upper).find(f=>f.kind===kind)?.side ??
-      (["left","right","back"] as const).map(w=>level[w]===kind ? destination(upper?upperLevel:ground,w):undefined).find(Boolean);
+    // Add a room appends a marker. Never let a new duplicate displace
+    // a keepsake from the original furnished wing or the oldest marker.
+    const side=(["left","right","back"] as const)
+      .map(w=>level[w]===kind ? destination(upper?upperLevel:ground,w):undefined).find(Boolean)
+      ?? onLevel(upper).find(f=>f.kind===kind)?.side;
     if(!side)continue;
     const key=side+upper;
     const n=counts.get(key)??0;

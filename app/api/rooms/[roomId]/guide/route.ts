@@ -32,6 +32,47 @@ const liveInstructions = [
   'One entry per level, e.g. {"level":1,"rooms":"kitchen on the left, bedroom on the right, large hall at the back"}. rooms is ONE English string. Put each room in its own comma-separated phrase with its own known side, count and contents. Do not prefix rooms with a floor. Resolve left/right, behind/back and opposite an explicitly sided room. Leave unstated sides unspecified. Include duplicates using counts like "two bedrooms". Keep "storeroom with a kite" or "puja room with a diya" together.',
   "Use kitchen, bedroom, hall, dining room, bathroom, toilet, storeroom, puja room, wash area, study. Rasoi is kitchen, mandir is puja room, baithak is hall. Preserve the distinction between a well and a hand pump. Put trees, courtyard objects, roof terrace and clothesline in outside as a comma-separated English string. No room or object yet means levels [] and outside an empty string. Do not invent furnishings or infer directions from the order of mention.",
 ].join("\n");
+// Separate per-worker allowance for multi-turn voice interviews.
+const budget = new Map<string, number>();
+let windowMinute = 0;
+function allowTurn(userId: string) {
+  const minute = Math.floor(Date.now() / 60000);
+  if (minute !== windowMinute) {
+    windowMinute = minute;
+    budget.clear();
+  }
+  const used = budget.get(userId) ?? 0;
+  const total = budget.get("*") ?? 0;
+  if (used >= 20 || total >= 100) return false;
+  budget.set(userId, used + 1);
+  budget.set("*", total + 1);
+  return true;
+}
+
+async function readTurn(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const bytes = new Uint8Array(64000);
+  let size = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done)
+        return JSON.parse(new TextDecoder().decode(bytes.subarray(0, size)));
+      if (size + value.byteLength > bytes.length) {
+        void reader.cancel().catch(() => {});
+        return undefined;
+      }
+      bytes.set(value, size);
+      size += value.byteLength;
+    }
+  } catch {
+    return null;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ roomId: string }> },
@@ -41,15 +82,16 @@ export async function POST(
   if (Number(request.headers.get("content-length")) > 64000) return fail(413);
   const { roomId } = await params;
   if (!z.uuid().safeParse(roomId).success) return fail(400);
-  const parsed = z
-    .union([turnInput, conversationInput])
-    .safeParse(await request.json().catch(() => null));
+  const body = await readTurn(request);
+  if (body === undefined) return fail(413);
+  const parsed = z.union([turnInput, conversationInput]).safeParse(body);
   if (!parsed.success) return fail(400);
   const key = process.env.SARVAM_API_KEY;
   if (!key || process.env.KISSA_FIXTURE_MODE === "1") return fail(503);
   try {
-    const { client } = await requireCaller(request);
+    const { client, userId } = await requireCaller(request);
     await requireMember(client, roomId);
+    if (!allowTurn(userId)) return fail(429);
   } catch (error) {
     return toResponse(error);
   }

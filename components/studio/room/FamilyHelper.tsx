@@ -49,10 +49,12 @@ export function FamilyHelper({
   const [open, setOpen] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
   const [decision, review] = useState<Decision>();
+  const [unsent, keepUnsent] = useState<{ roomId: string; text: string }>();
   const [saving, save] = useState(false);
   const [failed, fail] = useState("");
   const [saved, setSaved] = useState(false);
   const inFlight = useRef(false);
+  const generation = useRef(0);
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -63,6 +65,7 @@ export function FamilyHelper({
   async function suggest() {
     if (!answer.trim() || busy || locked) return;
     const original = answer.trim();
+    const request = ++generation.current;
     if (
       /^(?:please )?(?:delete|remove)\b|हटा(?:ओ|एँ| दो| दें)[.।!]?$/i.test(
         original,
@@ -97,6 +100,7 @@ export function FamilyHelper({
         { topic: "change", setting, level: 1 },
         original,
       );
+      if (!alive.current || request !== generation.current) return;
       const { command, story } = result ?? splitStory(original);
       const change = familyChange(room, command, lang);
       if (!change || (!change.draft && !story)) {
@@ -116,11 +120,12 @@ export function FamilyHelper({
       });
       fail("");
     } catch {
-      warn(unavailable);
+      if (alive.current && request === generation.current) warn(unavailable);
     }
   }
   function close() {
     if (inFlight.current) return;
+    generation.current++;
     modal.current?.close();
     review(undefined);
     fail("");
@@ -184,6 +189,7 @@ export function FamilyHelper({
         story.trim() ? target.id : undefined,
       );
     } catch {
+      if (!placed && story.trim()) keepUnsent({ roomId, text: story.trim() });
       fail(
         placed
           ? t(
@@ -334,6 +340,25 @@ export function FamilyHelper({
                   "बताइए यह कहाँ था और आपको क्यों याद है।",
                 )}
               </p>
+              {unsent?.roomId === roomId && (
+                <div>
+                  <label className={m.field}>
+                    {t(
+                      "Unsent story · Copy it before leaving this room",
+                      "कहानी नहीं भेजी गई · जाने से पहले इसे कॉपी करें",
+                    )}
+                    <textarea
+                      readOnly
+                      rows={3}
+                      value={unsent.text}
+                      dir="auto"
+                    />
+                  </label>
+                  <button onClick={() => keepUnsent(undefined)}>
+                    {t("Dismiss unsent story", "अनभेजी कहानी हटाएँ")}
+                  </button>
+                </div>
+              )}
               {open &&
                 input(
                   t("Your change and story", "आपका बदलाव और कहानी"),

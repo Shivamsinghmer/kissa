@@ -59,9 +59,7 @@ export type Exchange = z.infer<typeof conversationInput>["turns"][number];
 export type ConversationPlan = z.infer<typeof conversationPlan>;
 
 // Streaming speech can send the same sentence repeatedly as it grows.
-// Keep only the latest revision of the utterance, even if the agent has
-// already started another question. Never combine short replies like "yes"
-// or a floor count across different questions.
+// Only combine within one question. Two floors may have identical rooms.
 export function collectAnswer(previous: Exchange[], next: Exchange) {
   const last = previous.at(-1);
   if (!last) return [next];
@@ -74,13 +72,12 @@ export function collectAnswer(previous: Exchange[], next: Exchange) {
   const a = clean(last.answer),
     b = clean(next.answer);
   if (!b) return previous;
-  if (a === b && (last.question === next.question || a.length > 20))
-    return previous;
+  if (last.question !== next.question) return [...previous, next];
+  if (a === b) return previous;
   const words = a.split(" ");
   const prefix = words.slice(0, Math.min(words.length, 6)).join(" ");
   if (
-    (b.startsWith(a + " ") &&
-      (last.question === next.question || words.length >= 3)) ||
+    b.startsWith(a + " ") ||
     (words.length >= 7 &&
       b.startsWith(prefix + " ") &&
       b.length >= a.length * 0.8)

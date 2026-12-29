@@ -392,7 +392,8 @@ function parseDetails(input: string, base: Home): Details {
     // Two rooms may both be described on one side. Keep the first rather
     // than overwriting it with the second, and allocate the overflow below.
     const reserved = new Set(features.filter(f=>f.upper===upper && f.side).map(f=>f.side));
-    if (side && (level[side]==="none" || base[side]===level[side]) && !reserved.has(side)) level[side] = room;
+    const original = upper ? base.upper : base;
+    if (side && (level[side]==="none" || original?.[side]===level[side]) && !reserved.has(side)) level[side] = room;
     const key = (upper ? "up-" : "down-") + room;
     const total = (totals.get(key) ?? 0) + count;
     totals.set(key,total);

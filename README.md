@@ -12,7 +12,7 @@ In a family home, open **Floor plan** to move individual pieces or drag a room n
 
 [Sign in](https://kissa-sage.vercel.app/login), choose a language and create a place. Choose **Village** or **City** and answer Mithu one question at a time. Select **Preview now** after giving a room detail, or **Skip interview** for the single description below.
 
-Choose **Talk to Mithu** in a new shared room. The 3D draft changes as you answer follow-up questions. Select **Stop and review** and use **Edit summary** to correct a floor before sharing. See [voice setup and limits](GUIDED-HOMES.md#mithu-and-the-home-interview).
+For a voice conversation, choose **Talk to Mithu** at the first question before choosing Village or City. The 3D draft changes as you answer follow-up questions. Select **Stop and review** and use **Edit summary** to correct a floor before sharing. See [voice setup and limits](GUIDED-HOMES.md#mithu-and-the-home-interview).
 
 > Six bedrooms and a kitchen. Outside we had a mango tree, a well and a hand pump. Upstairs there were four bathrooms and a study.
 

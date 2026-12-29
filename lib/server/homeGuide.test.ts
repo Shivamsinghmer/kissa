@@ -24,6 +24,49 @@ test("streaming revisions collapse before a long bilingual interview reaches the
 import { preview } from "../placement/room";
 import { floorBoard } from "../placement/floorBoard";
 
+test("separate questions can have identical answers", () => {
+  const answer = "Two bedrooms and one bathroom";
+  expect(
+    collectAnswer([{ question: "Ground floor?", answer }], {
+      question: "Upstairs?",
+      answer,
+    }),
+  ).toHaveLength(2);
+});
+
+test("a later side keeps the contents of a fifth floor room", () => {
+  const plan = localCallPlan(
+    [
+      {
+        question: "Which rooms?",
+        answer: "Ground floor kitchen, fifth floor storeroom with a kite",
+      },
+      { question: "Which side?", answer: "right" },
+    ],
+    "en",
+  );
+  expect(plan.levels.map((l) => l.level)).toEqual([1, 5]);
+  expect(plan.levels[1].rooms).toMatch(/kite.*right/);
+  expect(spokenEdit(plan)?.markers?.map((m) => m.label)).toContain(
+    "Floor 5 · Storeroom · Kite",
+  );
+});
+
+test("guide rejects an oversized body with no declared size", async () => {
+  const request = new Request("http://localhost/guide", {
+    method: "POST",
+    body: "र".repeat(22000),
+  });
+  expect(request.headers.has("content-length")).toBe(false);
+  expect(
+    (
+      await POST(request, {
+        params: Promise.resolve({ roomId: crypto.randomUUID() }),
+      })
+    ).status,
+  ).toBe(413);
+});
+
 test("voice plan repairs split floor rows and reserves the mandir side before unspecified rooms", () => {
   const plan = parsePlan(
     JSON.stringify({
@@ -165,13 +208,47 @@ test("voice turns use the latest full plan, including corrections, without savin
 
 const membership = vi.hoisted(() => vi.fn());
 vi.mock("./session", () => ({
-  requireCaller: async () => ({ client: {} }),
+  requireCaller: async (request: Request) => ({
+    client: {},
+    userId: request.headers.get("test-user") ?? "tester",
+  }),
   requireMember: membership,
 }));
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.clearAllMocks();
+});
+test("guide bounds per-member paid work and reopens in a new minute", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-29T08:00:00Z"));
+  vi.stubEnv("KISSA_FIXTURE_MODE", "0");
+  vi.stubEnv("SARVAM_API_KEY", "test-only");
+  const call = vi.fn().mockResolvedValue({ ok: false });
+  vi.stubGlobal("fetch", call);
+  const roomId = crypto.randomUUID();
+  const ask = (user: string) =>
+    POST(
+      new Request("http://localhost/guide", {
+        method: "POST",
+        headers: { "test-user": user },
+        body: JSON.stringify({
+          topic: "conversation",
+          language: "en",
+          consent: true,
+          turns: [{ question: "", answer: "Kitchen" }],
+        }),
+      }),
+      { params: Promise.resolve({ roomId }) },
+    );
+  for (let i = 0; i < 20; i++) await ask("first");
+  expect((await ask("first")).status).toBe(429);
+  expect(call).toHaveBeenCalledTimes(20);
+  await ask("second");
+  vi.advanceTimersByTime(60000);
+  await ask("first");
+  expect(call).toHaveBeenCalledTimes(22);
 });
 test("only consented room members can ask for a single structured interview turn", async () => {
   const roomId = crypto.randomUUID();

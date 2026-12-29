@@ -85,8 +85,10 @@ export function roomStore(
       if (!next) throw new KissaError("invalid", "This change no longer fits.");
       protect(history, next.objects);
       history.steps = [...history.steps, next.objects].slice(-32);
-    } else if (history.steps.length > 1) history.steps.pop();
-    else throw new KissaError("invalid", "Nothing to undo.");
+    } else if (history.steps.length > 1) {
+      protect(history, history.steps.at(-2)!);
+      history.steps.pop();
+    } else throw new KissaError("invalid", "Nothing to undo.");
     history.revision++;
     return write(history);
   }

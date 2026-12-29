@@ -2,6 +2,8 @@
 
 ## Dec 29 · Voice review and release
 
+PR #77 review follow-up. The hosted v3 prompt asks for a walk through the home with up to six follow-ups. HomeCall keeps the starting language and guideTurn separates identical replies to different floor questions. The guide API bounds requests by size and per-worker usage. The placement and room store tests cover duplicate bedrooms, fifth-floor corrections, furnished radios and undo with memories. FamilyHelper keeps an unsent story available to copy in the same room while mounted after an interrupted layout approval. It never attaches to an unverified target. 291 tests and the production build passed locally. Check the deployed voice path after merge. Unspecified room sides remain suggestions.
+
 HomeCall now merges partial answers, sends a compact previous plan and shows an editable floor summary. The guide route checks consent and membership and validates model output. The placement code reserves explicitly named wings, groups objects with their room and offers a first local sketch during service failure. See [the guide](../GUIDED-HOMES.md#mithu-and-the-home-interview). The allocation prompt belongs to Kissa’s 105B guide. Hosted voice delivery is separate.
 
 284 unit tests and the production build passed. The simulated browser call covered a late result, provider failure, retaining the sketch and correcting a floor. Verify production after the merge. Keep the room removal SQL and regression local until review. A fluent speaker should still check natural pauses and mixed-language room descriptions.

@@ -2,6 +2,8 @@
 
 ### Dec 29 · Mithu branch outreach queue
 
+- [ ] Review fixes draft held. “Tell Mithu what you see as you walk in. Check the rooms floor by floor, then share the sketch when it looks right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Sarvam social claim and project update held to avoid duplicates.
+
 - [ ] Summary draft held. “Tell Mithu about home, one floor at a time. Review a short sketch, fix a room and show your family when it feels right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Social claim and project update on hold. Keep today’s receipts and skip duplicates.
 
 - [ ] Room removal draft held. “In a local Kissa practice home, ask Mithu to remove a room. See what would go, cancel or undo. If a story or question is attached, the room stays. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--room-removal). X unsent. Sarvam social claim held without a permalink. Project update held until rollout. Avoid duplicate claims.

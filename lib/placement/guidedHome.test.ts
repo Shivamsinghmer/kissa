@@ -7,6 +7,11 @@ import { featureName, placeFeatures } from "./homeFeatures";
 import { canStand, district, pathTo } from "./walk";
 import { familyTargets } from "./family";
 
+test("an upper-floor correction compares with its own floor", () => {
+  const base = {...emptyHome, upper: {left:"none", right:"kitchen", back:"none"} as const};
+  expect(localDescription("upstairs bedroom on the right",base,"en").plan?.upper?.right).toBe("bedroom");
+});
+
 test("new descriptions only add the requested room and objects", () => {
   const base = { ...emptyHome, setting: "city" as const };
   const { actions, plan } = localDescription(

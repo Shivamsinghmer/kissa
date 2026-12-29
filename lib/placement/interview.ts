@@ -257,6 +257,19 @@ export function interviewEdit(state: Interview, locale: string): HouseEdit {
       const kind = group.rooms[0].kind;
       if (info.rooms.filter((r) => r.kind === kind).length !== 1) continue;
       const name = featureName({ kind, upper: false }, false);
+      for (const asset of group.d.actions) {
+        if (catalogue[asset].placement !== "ground") continue;
+        // A furnished wing already owns its radio or water pot.
+        if (
+          level &&
+          wings.some((w) => level[w] === kind) &&
+          ((kind === "living" && asset === "radio") ||
+            (kind === "kitchen" && asset === "matka"))
+        )
+          continue;
+        const label = locatedName(n, name, catalogue[asset].en);
+        if (label.length <= 48) edit.markers!.push(marker(label));
+      }
       for (const id of group.d.households ?? []) {
         const label = locatedName(
           n,
@@ -281,6 +294,10 @@ export function interviewEdit(state: Interview, locale: string): HouseEdit {
   return edit;
 }
 
+const floorPhrase =
+  /\b(?:upstairs|downstairs|(?:ground|upper|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|\d+(?:st|nd|rd|th)?)[- ]floor|floor \d+)\b|ऊपर|नीचे|भूतल|(?:पहली|दूसरी|तीसरी|चौथी|पाँचवीं) मंज़?िल/i;
+const floorBoundary = new RegExp("(?=" + floorPhrase.source + ")", "i");
+
 // Offline recovery works only from the person's answers. The question can
 // supply a floor, never a room or object that the speaker did not confirm.
 export function localCallPlan(
@@ -302,17 +319,10 @@ export function localCallPlan(
         /\b(?:two|three|four|five|\d+) (?:storeys|stories|floors)\b/gi,
         "",
       )
-      .split(
-        /(?=\b(?:upstairs|downstairs|ground floor|upper floor|first floor|second floor|third floor|fourth floor|floor \d+|\d+(?:st|nd|rd|th) floor)\b|ऊपर|भूतल|(?:पहली|दूसरी|तीसरी) मंज़?िल)/i,
-      );
+      .split(floorBoundary);
     for (const chunk of chunks) {
       level = location(chunk) ?? level;
-      const text = chunk
-        .replace(
-          /\b(?:upstairs|downstairs|ground floor|upper floor|first floor|second floor|third floor|fourth floor|floor \d+|\d+(?:st|nd|rd|th) floor)\b|ऊपर|भूतल|(?:पहली|दूसरी|तीसरी) मंज़?िल/gi,
-          " ",
-        )
-        .trim();
+      const text = chunk.replace(floorPhrase, " ").trim();
       if (!text) continue;
       const info = details(text, locale);
       if (!info) continue;
@@ -331,10 +341,10 @@ export function localCallPlan(
         const last = details(list.at(-1)!, locale);
         if (last?.rooms.length === 1)
           list[list.length - 1] =
-            featureName(last.rooms[0], false) + " on the " + sideOf(text);
+            list[list.length - 1] + " on the " + sideOf(text);
       }
       if (
-        info.d.actions.some((a) => a !== "floor") ||
+        (!info.rooms.length && info.d.actions.some((a) => a !== "floor")) ||
         info.d.features?.some(exterior) ||
         (!info.rooms.length && info.d.households?.length)
       )
@@ -354,7 +364,7 @@ export function localCallPlan(
 }
 
 function location(text: string) {
-  const cleaned = text.toLowerCase();
+  const cleaned = text.toLowerCase().replace(/-floor\b/g, " floor");
   if (/\b(?:ground floor|downstairs)\b|भूतल|नीचे/.test(cleaned)) return 1;
   if (
     /\b(?:upper floor|upstairs|first floor|second floor|1st floor|2nd floor)\b|पहली मंज़?िल|ऊपर|दूसरी मंज़?िल/.test(
@@ -478,11 +488,19 @@ export function familyChange(room: SavedRoom, command: string, locale: string) {
       ) ||
       (key === "wardrobe" && text.includes("अलमारी")),
   );
-  if (itemKinds.length) {
-    if (itemKinds.length !== 1 || !base.home || (requested && requested > 2))
-      return;
+  const builtIn =
+    feature?.kind === "living"
+      ? "radio"
+      : feature?.kind === "kitchen"
+        ? "matka"
+        : undefined;
+  const furnished =
+    builtIn && d.actions.includes(builtIn) ? builtIn : undefined;
+  if (itemKinds.length || furnished) {
+    if (itemKinds.length + Number(!!furnished) !== 1 || !base.home) return;
     const options = familyTargets(room.objects).filter((target) => {
-      if (!target.interior || target.asset !== itemKinds[0]) return false;
+      if (!target.interior || target.asset !== (furnished ?? itemKinds[0]))
+        return false;
       const upper = target.walkId.startsWith("upper-");
       if (requested && (upper ? 2 : 1) !== requested) return false;
       const side = wings.find((w) =>
@@ -494,17 +512,18 @@ export function familyChange(room: SavedRoom, command: string, locale: string) {
           (upper ? base.home?.upper : base.home)?.[side] === feature.kind)
       );
     });
-    if (options.length !== 1) return;
+    if (options.length > 1 || (!options.length && !furnished)) return;
     const target = options[0];
-    return {
-      draft: null,
-      index: -1,
-      targetId: target.id,
-      level: target.walkId.startsWith("upper-") ? 2 : 1,
-      section: 0,
-      label: target.title,
-      added: [] as string[],
-    };
+    if (target)
+      return {
+        draft: null,
+        index: -1,
+        targetId: target.id,
+        level: target.walkId.startsWith("upper-") ? 2 : 1,
+        section: 0,
+        label: target.title,
+        added: [] as string[],
+      };
   }
   const assets = d.actions.filter((a) => catalogue[a].placement === "ground");
   const names = [

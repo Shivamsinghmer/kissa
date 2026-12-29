@@ -12,6 +12,32 @@ import { floorBoard } from "./floorBoard";
 import { placeFeatures, sectionPlan } from "./homeFeatures";
 import { parseTurn, type Turn } from "./guideTurn";
 import { emptyHome } from "./guidedHome";
+test("room contents stay in the original bedroom when a second one is added", () => {
+  const draft = interviewEdit(
+    answer("village", "4", "1", "bedroom with a kite on the left"),
+    "en",
+  );
+  draft.markers!.push({ id: crypto.randomUUID(), label: "Bedroom" });
+  const board = floorBoard(preview([], draft)!, 0, false)!;
+  expect(
+    board.rooms.filter((r) => (r.feature?.kind ?? r.kind) === "bedroom"),
+  ).toHaveLength(2);
+  expect([...board.inside.values()][0]?.side).toBe("left");
+});
+test("a kitchen can hold a radio while a hall already has one", () => {
+  const rooms = answer(
+    "village",
+    "4",
+    "1",
+    "kitchen on the left with a radio, hall on the right",
+  );
+  expect(interviewEdit(rooms, "en").markers?.map((m) => m.label)).toContain(
+    "Ground · Kitchen · Radio",
+  );
+  const target = familyChange(home(rooms), "radio in the hall", "en");
+  expect(target?.draft).toBeNull();
+  expect(target?.targetId).toContain("right");
+});
 test("furniture memories require an unambiguous confirmed target", () => {
   const initial = home(
     answer("village", "4", "2", "bedroom on the right", "bedroom on the left"),

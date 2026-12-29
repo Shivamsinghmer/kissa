@@ -98,7 +98,7 @@ export function HomeCall({
   >("waiting");
   const [retry, repeat] = useState(0);
   const [problem, explain] = useState<
-    "service" | "clarify" | "fit" | "session" | "length"
+    "service" | "clarify" | "fit" | "session" | "length" | "busy"
   >("service");
   const hasPreview = useRef(false);
   const update = useEffectEvent(draw);
@@ -180,13 +180,15 @@ export function HomeCall({
         });
         if (!response.ok) {
           issue =
-            response.status === 401 || response.status === 403
-              ? "session"
-              : response.status === 422
-                ? "clarify"
-                : response.status === 400 || response.status === 413
-                  ? "length"
-                  : "service";
+            response.status === 429
+              ? "busy"
+              : response.status === 401 || response.status === 403
+                ? "session"
+                : response.status === 422
+                  ? "clarify"
+                  : response.status === 400 || response.status === 413
+                    ? "length"
+                    : "service";
           throw Error();
         }
         const plan = conversationPlan.parse(await response.json());
@@ -352,30 +354,35 @@ export function HomeCall({
                       "I made a rough sketch on this device. Check every floor before sharing.",
                       "इस डिवाइस पर एक अंदाज़ा बनाया है। साझा करने से पहले हर मंज़िल जाँचें।",
                     )
-                  : problem === "session"
+                  : problem === "busy"
                     ? t(
-                        "Check your sign-in and room access.",
-                        "साइन इन और कमरे की अनुमति जाँचें।",
+                        "Please wait a minute, then try again.",
+                        "एक मिनट रुककर फिर कोशिश करें।",
                       )
-                    : problem === "length"
+                    : problem === "session"
                       ? t(
-                          "The interview is too long. Shorten your answers or start again.",
-                          "बातचीत लंबी है। जवाब छोटे करें या फिर शुरू करें।",
+                          "Check your sign-in and room access.",
+                          "साइन इन और कमरे की अनुमति जाँचें।",
                         )
-                      : problem === "fit"
+                      : problem === "length"
                         ? t(
-                            "Some items did not fit. Try one room at a time.",
-                            "कुछ चीज़ें नहीं समाईं। एक बार में एक कमरा बताएँ।",
+                            "The interview is too long. Shorten your answers or start again.",
+                            "बातचीत लंबी है। जवाब छोटे करें या फिर शुरू करें।",
                           )
-                        : problem === "clarify"
+                        : problem === "fit"
                           ? t(
-                              "Please name the floor and a room, for example, a kitchen on the ground floor.",
-                              "मंज़िल और कमरा बताइए, जैसे भूतल पर रसोई।",
+                              "Some items did not fit. Try one room at a time.",
+                              "कुछ चीज़ें नहीं समाईं। एक बार में एक कमरा बताएँ।",
                             )
-                          : t(
-                              "The drawing service didn’t respond. Your answers are still here.",
-                              "नक्शा सेवा से जवाब नहीं मिला। आपके जवाब यहाँ हैं।",
-                            )}{" "}
+                          : problem === "clarify"
+                            ? t(
+                                "Please name the floor and a room, for example, a kitchen on the ground floor.",
+                                "मंज़िल और कमरा बताइए, जैसे भूतल पर रसोई।",
+                              )
+                            : t(
+                                "The drawing service didn’t respond. Your answers are still here.",
+                                "नक्शा सेवा से जवाब नहीं मिला। आपके जवाब यहाँ हैं।",
+                              )}{" "}
                 {status === "failed" &&
                   hasPreview.current &&
                   t(

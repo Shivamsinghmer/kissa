@@ -12,6 +12,8 @@ A saved story or question on a room, its furniture or a keepsake blocks deletion
 
 ## Mithu and the home interview
 
+Home Interviewer v3 follows a walk through the home. Its instructions call for up to six follow-ups, accepting a skip and avoiding repeated questions about directions. The household count is optional. Switching the interface language keeps the interview in its starting language. The guide accepts up to 64,000 bytes per request and budgets 20 calls per signed-in person and 100 in total per minute on each server worker.
+
 Home Interviewer v2 uses 1.15× speed, +0.14 pitch, the Eager response setting and short follow-ups. Interruptions remain enabled. English and Hindi have a shorter in-app greeting. The local browser raises the pitch of the incoming home agent audio, preserving the SDK’s chunk duration. The separate Listen control uses device speech synthesis with its own pitch and rate. The effect leaves the microphone stream and family stories alone.
 
 To add the [furnished puja room](components/scene/models/README.md#puja-room), say “Mandir on the right” or “ऊपर दाईं तरफ पूजा घर”. In a saved home choose **Add a room → Puja room**. The floor plan moves the whole space together. A separate **Puja thali** can have its own story.
@@ -25,8 +27,8 @@ flowchart TD
   Call -->|Completed answer| Extract[105B extracts a corrected plan]
   Extract --> Sketch[Private 3D sketch]
   Sketch -->|Another answer| Call
-  Sketch -->|Stop and review| Check[Check or correct answers]
-  Check -->|Update preview| Extract
+  Sketch -->|Stop and review| Check[Check or correct summary]
+  Check -->|Update preview| Sketch
   Check -->|Review this home| Preview
   Start[City or village] --> People[Who lived here?]
   People --> Count[How many floors?]
