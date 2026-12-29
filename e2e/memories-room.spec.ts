@@ -222,6 +222,17 @@ async function mountMemoryPanel(page: Page, failFirstRead = false, playbackError
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
 }
 
+test("the Questions tab stays selected when the first read arrives late", async ({ page }) => {
+  await mountMemoryPanel(page, false, "", true);
+  await page.waitForFunction(() => Boolean((window as MemoryWindow).memoryResolvers?.["neem-1"]));
+  const questions = page.getByRole("tab", { name: /Questions/ });
+  await questions.click();
+  await page.evaluate(() => (window as MemoryWindow).memoryResolvers?.["neem-1"]?.({ stories: [], questions: [] }));
+  await expect(questions).toHaveText("Questions (0)");
+  await expect(questions).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("button", { name: "Ask a question" })).toBeVisible();
+});
+
 test("uses the reader’s caption preference and keeps the original on failure", async ({ page }) => {
   await page.addInitScript(() => {
     sessionStorage.setItem("kissa:practice:session", "yes");

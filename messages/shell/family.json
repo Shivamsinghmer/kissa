@@ -11,7 +11,15 @@
     "Answer a question": "এটা প্ৰশ্নৰ উত্তৰ দিয়ক",
     "Latest reply": "শেহতীয়া উত্তৰ",
     "Family members": "পৰিয়ালৰ সদস্য",
-    "Choose a language": "এটা ভাষা বাছক"
+    "Choose a language": "এটা ভাষা বাছক",
+    "Name": "নাম",
+    "Describe": "বৰ্ণনা",
+    "Check": "চাওক",
+    "Share": "ভাগ কৰক",
+    "Stories": "কাহিনী",
+    "Delete place": "ঠাই মচক",
+    "Keep this place": "ঠাই ৰাখক",
+    "Share a private link": "ব্যক্তিগত লিংক পঠিয়াওক"
   },
   "bn": {
     "Say the name": "নাম বলুন",
@@ -25,7 +33,15 @@
     "Answer a question": "একটি প্রশ্নের উত্তর দিন",
     "Latest reply": "সর্বশেষ উত্তর",
     "Family members": "পরিবারের সদস্য",
-    "Choose a language": "একটি ভাষা নির্বাচন করুন"
+    "Choose a language": "একটি ভাষা নির্বাচন করুন",
+    "Name": "নাম",
+    "Describe": "বর্ণনা",
+    "Check": "দেখুন",
+    "Share": "শেয়ার করুন",
+    "Stories": "গল্প",
+    "Delete place": "জায়গা মুছুন",
+    "Keep this place": "জায়গা রাখুন",
+    "Share a private link": "ব্যক্তিগত লিঙ্ক পাঠান"
   },
   "brx": {
     "Say the name": "मुंखौ बुं",
@@ -39,7 +55,15 @@
     "Answer a question": "मोनसे सोंथिनि फिन हो",
     "Latest reply": "गोदान फिन होनाय",
     "Family members": "नखरनि सोद्रोमाफोर",
-    "Choose a language": "मोनसे राव सायख'"
+    "Choose a language": "मोनसे राव सायख'",
+    "Name": "मुं",
+    "Describe": "बेखेव",
+    "Check": "नाय",
+    "Share": "रान",
+    "Stories": "सल'",
+    "Delete place": "जायगा खोमोर",
+    "Keep this place": "जायगा दोन",
+    "Share a private link": "गावारि लिंक दैथाय"
   },
   "doi": {
     "Say the name": "नांऽ आखो",
@@ -53,7 +77,15 @@
     "Answer a question": "कुसै सवालै दा जबाब देओ",
     "Latest reply": "नमें शा नमां जबाब",
     "Family members": "परोआर दे सदस्य",
-    "Choose a language": "इक भाशा चुनो"
+    "Choose a language": "इक भाशा चुनो",
+    "Name": "नांऽ",
+    "Describe": "दस्सो",
+    "Check": "दिक्खो",
+    "Share": "सांझा करो",
+    "Stories": "क्हानियां",
+    "Delete place": "थाह्र हटाओ",
+    "Keep this place": "थाह्र रक्खो",
+    "Share a private link": "निजी लिंक भेजो"
   },
   "gu": {
     "Say the name": "નામ બોલો",
@@ -67,7 +99,15 @@
     "Answer a question": "પ્રશ્નનો જવાબ આપો",
     "Latest reply": "નવીનતમ જવાબ",
     "Family members": "કુટુંબના સભ્યો",
-    "Choose a language": "એક ભાષા પસંદ કરો"
+    "Choose a language": "એક ભાષા પસંદ કરો",
+    "Name": "નામ",
+    "Describe": "વર્ણન",
+    "Check": "જુઓ",
+    "Share": "શેર કરો",
+    "Stories": "વાર્તાઓ",
+    "Delete place": "જગ્યા કાઢો",
+    "Keep this place": "જગ્યા રાખો",
+    "Share a private link": "ખાનગી લિંક મોકલો"
   },
   "kn": {
     "Say the name": "ಹೆಸರನ್ನು ಹೇಳಿ",
@@ -81,7 +121,15 @@
     "Answer a question": "ಪ್ರಶ್ನೆಗೆ ಉತ್ತರಿಸಿ",
     "Latest reply": "ಇತ್ತೀಚಿನ ಪ್ರತಿಕ್ರಿಯೆ",
     "Family members": "ಕುಟುಂಬ ಸದಸ್ಯರು",
-    "Choose a language": "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+    "Choose a language": "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+    "Name": "ಹೆಸರು",
+    "Describe": "ವಿವರಿಸಿ",
+    "Check": "ಪರಿಶೀಲಿಸಿ",
+    "Share": "ಹಂಚಿಕೊಳ್ಳಿ",
+    "Stories": "ಕಥೆಗಳು",
+    "Delete place": "ಸ್ಥಳ ಅಳಿಸಿ",
+    "Keep this place": "ಸ್ಥಳ ಉಳಿಸಿ",
+    "Share a private link": "ಖಾಸಗಿ ಲಿಂಕ್ ಕಳುಹಿಸಿ"
   },
   "kok": {
     "Say the name": "नांव सांग",
@@ -95,7 +143,15 @@
     "Answer a question": "प्रश्नाचें जाप दिवचें",
     "Latest reply": "सगळ्यांत नवी जाप",
     "Family members": "कुटुंबांतले वांगडी",
-    "Choose a language": "भास निवडात"
+    "Choose a language": "भास निवडात",
+    "Name": "नांव",
+    "Describe": "वर्णन",
+    "Check": "पळयात",
+    "Share": "वांटात",
+    "Stories": "काणयो",
+    "Delete place": "सुवात काडात",
+    "Keep this place": "सुवात दवरात",
+    "Share a private link": "खाजगी लिंक धाडात"
   },
   "ks": {
     "Say the name": "نام وُنِو",
@@ -109,7 +165,15 @@
     "Answer a question": "اَکھ سوالُک جواب دِو",
     "Latest reply": "تازہ ترین جواب",
     "Family members": "خاندٲنی رُکن",
-    "Choose a language": "اَکھ زبان ژوٗنِو"
+    "Choose a language": "اَکھ زبان ژوٗنِو",
+    "Name": "ناو",
+    "Describe": "وصف",
+    "Check": "وُچھِو",
+    "Share": "شیئر کٔرِو",
+    "Stories": "دَلیٖل",
+    "Delete place": "جاے ہٹٲوِو",
+    "Keep this place": "جاے تھٲوِو",
+    "Share a private link": "ذاتی لِنک سوزِو"
   },
   "mai": {
     "Say the name": "नाम कहू",
@@ -123,7 +187,15 @@
     "Answer a question": "एकटा प्रश्नक उत्तर दिअ",
     "Latest reply": "नवीनतम जवाब",
     "Family members": "परिवारक सदस्य",
-    "Choose a language": "एकटा भाषा चुनू"
+    "Choose a language": "एकटा भाषा चुनू",
+    "Name": "नाम",
+    "Describe": "वर्णन",
+    "Check": "देखू",
+    "Share": "साझा करू",
+    "Stories": "कथा",
+    "Delete place": "ठाम हटाउ",
+    "Keep this place": "ठाम राखू",
+    "Share a private link": "निजी लिंक पठाउ"
   },
   "ml": {
     "Say the name": "പേര് പറയുക",
@@ -137,7 +209,15 @@
     "Answer a question": "ഒരു ചോദ്യത്തിന് ഉത്തരം നൽകുക",
     "Latest reply": "പുതിയ മറുപടി",
     "Family members": "കുടുംബാംഗങ്ങൾ",
-    "Choose a language": "ഒരു ഭാഷ തിരഞ്ഞെടുക്കുക"
+    "Choose a language": "ഒരു ഭാഷ തിരഞ്ഞെടുക്കുക",
+    "Name": "പേര്",
+    "Describe": "വിവരിക്കുക",
+    "Check": "നോക്കുക",
+    "Share": "പങ്കിടുക",
+    "Stories": "കഥകൾ",
+    "Delete place": "സ്ഥലം നീക്കുക",
+    "Keep this place": "സ്ഥലം നിലനിർത്തുക",
+    "Share a private link": "സ്വകാര്യ ലിങ്ക് അയയ്ക്കുക"
   },
   "mni": {
     "Say the name": "ꯃꯤꯡ ꯍꯥꯏꯕꯤꯌꯨ",
@@ -151,7 +231,15 @@
     "Answer a question": "ꯋꯥꯍꯪ ꯑꯃꯒꯤ ꯈꯨꯃꯥꯡ ꯄꯤꯌꯨ",
     "Latest reply": "ꯑꯅꯧꯕ ꯈꯨꯃꯥꯡ",
     "Family members": "ꯏꯃꯨꯡ ꯃꯅꯨꯡꯒꯤ ꯃꯤꯑꯣꯏꯁꯤꯡ",
-    "Choose a language": "ꯂꯣꯟ ꯑꯃ ꯈꯟꯅꯕꯤꯌꯨ"
+    "Choose a language": "ꯂꯣꯟ ꯑꯃ ꯈꯟꯅꯕꯤꯌꯨ",
+    "Name": "ꯃꯤꯡ",
+    "Describe": "ꯁꯟꯗꯣꯛꯎ",
+    "Check": "ꯌꯦꯡꯉꯨ",
+    "Share": "ꯁꯦꯌꯔ ꯇꯧꯕ",
+    "Stories": "ꯋꯥꯔꯤ",
+    "Delete place": "ꯃꯐꯝ ꯃꯨꯠꯂꯨ",
+    "Keep this place": "ꯃꯐꯝ ꯊꯝꯃꯨ",
+    "Share a private link": "ꯄ꯭ꯔꯥꯏꯚꯦꯠ ꯂꯤꯉ꯭ꯛ ꯊꯥꯔꯣ"
   },
   "mr": {
     "Say the name": "नाव सांगा",
@@ -165,7 +253,15 @@
     "Answer a question": "एका प्रश्नाचे उत्तर द्या",
     "Latest reply": "नवीनतम प्रतिसाद",
     "Family members": "कुटुंबातील सदस्य",
-    "Choose a language": "एक भाषा निवडा"
+    "Choose a language": "एक भाषा निवडा",
+    "Name": "नाव",
+    "Describe": "वर्णन",
+    "Check": "तपासा",
+    "Share": "शेअर करा",
+    "Stories": "गोष्टी",
+    "Delete place": "जागा हटवा",
+    "Keep this place": "जागा ठेवा",
+    "Share a private link": "खासगी लिंक पाठवा"
   },
   "ne": {
     "Say the name": "नाम भन्नुहोस्",
@@ -179,7 +275,15 @@
     "Answer a question": "प्रश्नको जवाफ दिनुहोस्",
     "Latest reply": "नवीनतम जवाफ",
     "Family members": "परिवारका सदस्यहरू",
-    "Choose a language": "भाषा छान्नुहोस्"
+    "Choose a language": "भाषा छान्नुहोस्",
+    "Name": "नाम",
+    "Describe": "विवरण",
+    "Check": "हेर्नुहोस्",
+    "Share": "साझा गर्नुहोस्",
+    "Stories": "कथाहरू",
+    "Delete place": "ठाउँ हटाउनुहोस्",
+    "Keep this place": "ठाउँ राख्नुहोस्",
+    "Share a private link": "निजी लिङ्क पठाउनुहोस्"
   },
   "or": {
     "Say the name": "ନାମ କୁହନ୍ତୁ",
@@ -193,7 +297,15 @@
     "Answer a question": "ଏକ ପ୍ରଶ୍ନର ଉତ୍ତର ଦିଅନ୍ତୁ",
     "Latest reply": "ନୂତନ ଉତ୍ତର",
     "Family members": "ପରିବାର ସଦସ୍ୟ",
-    "Choose a language": "ଏକ ଭାଷା ବାଛନ୍ତୁ"
+    "Choose a language": "ଏକ ଭାଷା ବାଛନ୍ତୁ",
+    "Name": "ନାମ",
+    "Describe": "ବର୍ଣ୍ଣନା",
+    "Check": "ଦେଖନ୍ତୁ",
+    "Share": "ସେୟାର କରନ୍ତୁ",
+    "Stories": "କାହାଣୀ",
+    "Delete place": "ସ୍ଥାନ ହଟାନ୍ତୁ",
+    "Keep this place": "ସ୍ଥାନ ରଖନ୍ତୁ",
+    "Share a private link": "ବ୍ୟକ୍ତିଗତ ଲିଙ୍କ ପଠାନ୍ତୁ"
   },
   "pa": {
     "Say the name": "ਨਾਮ ਬੋਲੋ",
@@ -207,7 +319,15 @@
     "Answer a question": "ਇੱਕ ਸਵਾਲ ਦਾ ਜਵਾਬ ਦਿਓ",
     "Latest reply": "ਤਾਜ਼ਾ ਜਵਾਬ",
     "Family members": "ਪਰਿਵਾਰਕ ਮੈਂਬਰ",
-    "Choose a language": "ਇੱਕ ਭਾਸ਼ਾ ਚੁਣੋ"
+    "Choose a language": "ਇੱਕ ਭਾਸ਼ਾ ਚੁਣੋ",
+    "Name": "ਨਾਂ",
+    "Describe": "ਵੇਰਵਾ",
+    "Check": "ਵੇਖੋ",
+    "Share": "ਸਾਂਝਾ ਕਰੋ",
+    "Stories": "ਕਹਾਣੀਆਂ",
+    "Delete place": "ਥਾਂ ਮਿਟਾਓ",
+    "Keep this place": "ਥਾਂ ਰੱਖੋ",
+    "Share a private link": "ਨਿੱਜੀ ਲਿੰਕ ਭੇਜੋ"
   },
   "sa": {
     "Say the name": "नाम वद।",
@@ -221,7 +341,15 @@
     "Answer a question": "प्रश्नस्य उत्तरं दातु।",
     "Latest reply": "नवीनतमं उत्तरम्।",
     "Family members": "परिवारसदस्याः।",
-    "Choose a language": "भाषां चिनुत।"
+    "Choose a language": "भाषां चिनुत।",
+    "Name": "नाम",
+    "Describe": "वर्णयतु",
+    "Check": "पश्यतु",
+    "Share": "संविभजतु",
+    "Stories": "कथाः",
+    "Delete place": "स्थानं निष्कासयतु",
+    "Keep this place": "स्थानं रक्षतु",
+    "Share a private link": "निजीसम्पर्कसूत्रं प्रेषयतु"
   },
   "sat": {
     "Say the name": "ᱧᱩᱛᱩᱢ ᱞᱟᱹᱭ ᱢᱮ",
@@ -235,7 +363,15 @@
     "Answer a question": "ᱢᱤᱫᱴᱟᱝ ᱠᱩᱠᱞᱤ ᱨᱮᱭᱟᱜ ᱛᱮᱞᱟ ᱢᱮ",
     "Latest reply": "ᱱᱟᱣᱟ ᱛᱮᱞᱟ",
     "Family members": "ᱯᱚᱨᱤᱣᱟᱨ ᱨᱮᱱ ᱦᱚᱲᱠᱚ",
-    "Choose a language": "ᱢᱤᱫᱴᱟᱝ ᱯᱟᱹᱨᱥᱤ ᱵᱟᱪᱷᱟᱣ ᱢᱮ"
+    "Choose a language": "ᱢᱤᱫᱴᱟᱝ ᱯᱟᱹᱨᱥᱤ ᱵᱟᱪᱷᱟᱣ ᱢᱮ",
+    "Name": "ᱧᱩᱛᱩᱢ",
+    "Describe": "ᱵᱚᱨᱱᱚᱱ",
+    "Check": "ᱧᱮᱞ",
+    "Share": "ᱦᱟᱹᱴᱤᱧ",
+    "Stories": "ᱠᱟᱛᱷᱟ",
+    "Delete place": "ᱴᱷᱟᱶ ᱢᱮᱴᱟᱣ",
+    "Keep this place": "ᱴᱷᱟᱶ ᱫᱚᱦᱚ",
+    "Share a private link": "ᱱᱤᱡᱮᱨ ᱞᱤᱝᱠ ᱠᱩᱞ"
   },
   "sd": {
     "Say the name": "नालो चवो",
@@ -249,7 +385,15 @@
     "Answer a question": "हिक सवाल जो जवाब ॾियो",
     "Latest reply": "ताज़ा तरीन जवाब",
     "Family members": "कुटुंब जा भेरा",
-    "Choose a language": "हिक ज़बान चूंडियो"
+    "Choose a language": "हिक ज़बान चूंडियो",
+    "Name": "نالو",
+    "Describe": "بيان",
+    "Check": "ڏسو",
+    "Share": "ونڊيو",
+    "Stories": "ڪهاڻيون",
+    "Delete place": "جاءِ ختم ڪريو",
+    "Keep this place": "جاءِ رکو",
+    "Share a private link": "ذاتي لنڪ موڪليو"
   },
   "ta": {
     "Say the name": "பெயரைச் சொல்லுங்கள்",
@@ -263,7 +407,15 @@
     "Answer a question": "ஒரு கேள்விக்கு பதிலளிக்கவும்",
     "Latest reply": "சமீபத்திய பதில்",
     "Family members": "குடும்ப உறுப்பினர்கள்",
-    "Choose a language": "ஒரு மொழியைத் தேர்ந்தெடுக்கவும்"
+    "Choose a language": "ஒரு மொழியைத் தேர்ந்தெடுக்கவும்",
+    "Name": "பெயர்",
+    "Describe": "விவரிக்கவும்",
+    "Check": "சரிபார்க்கவும்",
+    "Share": "பகிரவும்",
+    "Stories": "கதைகள்",
+    "Delete place": "இடத்தை நீக்கு",
+    "Keep this place": "இடத்தை வைத்திரு",
+    "Share a private link": "தனிப்பட்ட இணைப்பை அனுப்பு"
   },
   "te": {
     "Say the name": "పేరు చెప్పండి",
@@ -277,7 +429,15 @@
     "Answer a question": "ఒక ప్రశ్నకు సమాధానం ఇవ్వండి",
     "Latest reply": "తాజా సమాధానం",
     "Family members": "కుటుంబ సభ్యులు",
-    "Choose a language": "ఒక భాషను ఎంచుకోండి"
+    "Choose a language": "ఒక భాషను ఎంచుకోండి",
+    "Name": "పేరు",
+    "Describe": "వివరించండి",
+    "Check": "చూడండి",
+    "Share": "పంచుకోండి",
+    "Stories": "కథలు",
+    "Delete place": "స్థలాన్ని తొలగించు",
+    "Keep this place": "స్థలాన్ని ఉంచు",
+    "Share a private link": "వ్యక్తిగత లింక్ పంపండి"
   },
   "ur": {
     "Say the name": "نام بتائیں",
@@ -291,6 +451,14 @@
     "Answer a question": "ایک سوال کا جواب دیں",
     "Latest reply": "تازہ ترین جواب",
     "Family members": "خاندان کے افراد",
-    "Choose a language": "ایک زبان منتخب کریں"
+    "Choose a language": "ایک زبان منتخب کریں",
+    "Name": "نام",
+    "Describe": "تفصیل",
+    "Check": "دیکھیں",
+    "Share": "شیئر کریں",
+    "Stories": "کہانیاں",
+    "Delete place": "جگہ حذف کریں",
+    "Keep this place": "جگہ رکھیں",
+    "Share a private link": "نجی لنک بھیجیں"
   }
 }

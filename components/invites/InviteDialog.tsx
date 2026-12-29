@@ -110,7 +110,7 @@ export function InviteDialog({
           </p>
         )}
         <p>{t.oneUse}</p>
-        {!link && (lang==="en" || lang==="hi") ? <FamilyPath stage="invite"/> : client.mode==="fixture" && <p>{t.sameBrowser}</p>}
+        {!link ? <FamilyPath stage="invite"/> : client.mode==="fixture" && <p>{t.sameBrowser}</p>}
         {link ? (
           <>
             {(lang==="en"||lang==="hi") && <p>{lang==="hi"?"लिंक कॉपी करके परिवार के किसी एक सदस्य को निजी संदेश में भेजें।":"Copy this link and paste it into a private message to one family member."}</p>}

@@ -197,3 +197,14 @@ Use Node 24 and an ignored .env.local with the settings above. Disable fixture m
 ### Feedback evidence for review
 
 Translate rejected source_language_code auto with HTTP 400. Explicit hi-IN and en-IN succeeded. The initial plain array prompt sometimes yielded no objects for a valid Hindi sentence. JSON object output with examples passed repeated Hindi and Hinglish checks. Track regressions before drawing model-wide conclusions.
+
+## Release verification
+
+Dec 29, with fictional data. [Walkthrough and judge steps](docs/FINAL-SUBMISSION.md).
+
+- Isolated Postgres checks passed for the layout change and then the full ten SQL suites with Storage policies. Verified encrypted pre-change copies, checked permissions and existing layouts, rehearsed both changes in rolled-back transactions and compared existing data after installation. Private audio remained private.
+- Production on the merged #80 client with the new database capability passed bedroom preview, cancel, removal at revision 2, reload and undo at revision 3. Added a puja room upstairs, removed it at revision 5 and restored it at revision 6. The kitchen survived. Owner cancellation and permanent deletion of the temporary place passed.
+- Motorola Chrome against the local practice build passed touch navigation, manual 3D and floor plan, removal, reload, undo, invitation dialog, Mithu cricket suggestion rejection and owner confirmation. USB forwarding removed. This run preceded the separate recording confirmation.
+- The first production walkthrough exposed an early Questions tap being lost to a pending read. A regression in `e2e/memories-room.spec.ts` covers that race. A second run waited for loading and completed the host and guest journey. The second charpai retained the reply after reload and the first stayed clear. Two game objects, proposal discard, a simultaneous acceptance race with one winner, undo and guest restrictions passed.
+- Through the live authenticated API, the owner could not download the guest’s unlinked fictional recording. The first deletion attempt stopped. The guest could not authorize cleanup. Owner confirmation allowed batch removal and the final place deletion succeeded. Verified the test accounts, place and file were gone. This is API coverage for the new confirmation, separate from clicking it in production.
+- Narrated video decoded fully. The standalone player played and sought to 74 seconds in a clean Chrome session. File access uses the public media commit. Only the MP4 and VTT were published there.

@@ -148,3 +148,7 @@ The shared deployment enables private audio. [Migration 5](../supabase/migration
 Everything sits behind `KISSA_AUDIO=1`. Without it the audio routes answer "unavailable", so a deployment that has not applied the migration refuses instead of pretending to save a voice. Cleanup for recordings uploaded and never attached to a story is a host-only route, `POST /api/rooms/[roomId]/audio/cleanup`, and it removes the blob before marking the row gone.
 
 The [shared database](../supabase/README.md#migration-order) has 11 migrations. Do not replay them. Withdrawal prevents issuing new links. A previously issued link can still work for up to 60 seconds. Physical deletion is separate.
+
+## Dec 29 · Shared release evidence
+
+[Supabase changes](../supabase/README.md#recording-cleanup) are installed. [Live checks](../TESTING.md#release-verification) covered the owner and guest boundary, stale simultaneous approval, undo and exact-file cleanup. Review the batch interruption case before sign-off. No manual review is inferred.

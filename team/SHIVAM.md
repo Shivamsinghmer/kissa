@@ -468,3 +468,7 @@ At `/demo`, keep both beds, then preview “Move the charpai right”. Select be
 - Live proposal, review and undo remain open. The dashboard and invite dialog shipped in #20. Coordinate the object panel with Janvi. See the December 26 checklist above.
 - X draft, unsent — “Was the charpai closer to the neem tree? Kissa now asks which bed you mean. Move it on the floor plan, check it in 3D and keep the change when it feels right. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon”
 - See [the tracker](../TASKS.md) for the project receipt and unused drafts. Check approvals before claiming points.
+
+## Dec 29 · Connected room removal
+
+[Live evidence](../TESTING.md#release-verification) supersedes earlier local-only notes. Migration 14 is installed. Both floor tests passed through undo. Check the production player after deployment. Keep [submission](../docs/FINAL-SUBMISSION.md) on hold.

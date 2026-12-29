@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, UserPlus } from "lucide-react";
+import { entryPhrase } from "../ui/entryPhrase";
 import { Wordmark } from "../ui/Wordmark";
 import styles from "../studio/room/room.module.css";
 import { createPortal } from "react-dom";
@@ -51,7 +52,7 @@ export function RoomNavigation({ roomId, familySlot }: { roomId: string; familyS
           {familySlot && createPortal(
             <button className={styles.shareFamily} onClick={() => set(true)} aria-haspopup="dialog">
               <UserPlus size={22} />
-              {lang==="en"?"Share a private link":lang==="hi"?"निजी लिंक भेजें":t.makeLink}
+              {entryPhrase(lang, "Share a private link", "निजी लिंक भेजें")}
             </button>,familySlot)}
           <button className={styles.invite} aria-haspopup="dialog" onClick={() => set(true)}>
             <UserPlus size={16} />

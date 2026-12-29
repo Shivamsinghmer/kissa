@@ -1,5 +1,11 @@
 # Kissa sprint board · 25–29 December 2026 IST
 
+### Dec 29 · Final release queue
+
+- [ ] Film [3b6a3d0](https://github.com/Shivamsinghmer/kissa/commit/3b6a3d01d6c9de9e7e5fa149b8aa869228f5eca8) draft. “Which story did Dadi tell on the second charpai? Watch two family members find the answer in Kissa. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” X, social claim and project update held.
+- [ ] [Release evidence](TESTING.md#release-verification) draft. “A room with stories stays protected. We checked removal, reload and undo on two floors, and fixed a lost tap on Questions. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” X, social claim and project update held. Five daily claims already recorded. Avoid duplicates.
+- [ ] Review [the entry](docs/FINAL-SUBMISSION.md) and verify the production player. Final Tally remains unsent.
+
 ### Dec 29 · Mithu branch outreach queue
 
 - [ ] Deletion walkthrough draft. “Owners can check the place name and back out before deleting a family home. We tested cancel, confirm and reload in Chrome. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#family-editor-and-owner-controls). X, social claim and project update held.

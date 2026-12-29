@@ -1,8 +1,8 @@
 # Kissa · BRX Devs · Tuesday, 29 December 2026
 
-**Aim to submit by 16:00 IST and verify the receipt by 20:00.** The [official final form](https://tally.so/r/GeLR4p?utm_source=luma) gives a deadline of 00:00 IST on Dec 30, 2026. Submit by 23:59 IST on Dec 29. Wait for explicit approval before submitting.
+**[Final handoff and video](docs/FINAL-SUBMISSION.md) ready for team review.** The [official final form](https://tally.so/r/GeLR4p?utm_source=luma) gives a deadline of 00:00 IST on Dec 30, 2026. Submit by 23:59 IST on Dec 29. Wait for explicit approval before submitting.
 
-**First action for Shivam** — Find the official Discord announcement now. Check the track, format, video limit, link permissions and timezone. If the link is missing, ask an organizer early and have the package ready offline. The leaderboard update, social receipts, earlier checkpoints and [TTS survey](https://tally.so/r/jex4QY) are separate.
+**Shivam** — Confirm the four registration details privately, review the final answers and check video access signed out before submitting once. The leaderboard update, social receipts, earlier checkpoints and [TTS survey](https://tally.so/r/jex4QY) are separate.
 
 ## Release candidate
 

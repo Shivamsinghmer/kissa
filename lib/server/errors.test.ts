@@ -8,6 +8,11 @@ async function body(error: unknown) {
 }
 
 describe("route errors", () => {
+  it("signals protected rooms without exposing database details", async () => {
+    expect(await body({code:"22023",message:"room_has_memories",details:"private"})).toEqual({
+      status:409, json:{error:"invalid", message:"room_has_memories"},
+    });
+  });
   it("keeps the code and status of a known refusal", async () => {
     expect(await body(new KissaError("unauthenticated", "no session"))).toMatchObject({
       status: 401,

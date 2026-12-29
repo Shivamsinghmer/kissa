@@ -1,10 +1,10 @@
 # Kissa database: migrations, environment and rollback
 
-The shared Kissa project uses the first 13 migrations and the independent whole-place deletion function as of Dec 29. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
+The shared Kissa project uses all 16 dated SQL files as of Dec 29. See [the first eleven](../TESTING.md#day-4-public-device-check) and [the larger-home rollout](#larger-homes). The first seven were applied via the SQL Editor. Migrations 8 and 9 were applied together from the merged commit `814a9aa` using the Supabase CLI SQL command. This database has no CLI migration ledger. Check the schema before applying later changes. Do not replay the existing files.
 
 ## Owner-only place deletion
 
-The independent [delete place function](migrations/202612290200_delete_place.sql) runs after floor arrangement without the local room-removal migration. [The rollback test](tests/delete_place.sql) checks the anonymous role, an invited guest, stale revisions, a repeated request, the cascade and a control place. It passed in isolation and during a rollback trial on the shared project. The encrypted pre-change data snapshot was verified locally. A post-install comparison found no changes to existing place records.
+The independent [delete place function](migrations/202612290200_delete_place.sql) runs after floor arrangement independently of room removal. [The rollback test](tests/delete_place.sql) checks the anonymous role, an invited guest, stale revisions, a repeated request, the cascade and a control place. It passed in isolation and during a rollback trial on the shared project. The encrypted pre-change data snapshot was verified locally. A post-install comparison found no changes to existing place records.
 
 To disable this action, remove the UI and run `drop function public.kissa_delete_place(uuid,bigint);`. This only removes the capability. It does not restore deleted places. The function blocks deletion if the room has files in private Storage.
 
@@ -27,10 +27,19 @@ For an empty development project, apply these files in timestamp order.
 | 11 | `202612280100_family_homes.sql` | Shared family layouts and object targets across rooms and floors. |
 | 12 | [`202612280200_home_sections.sql`](migrations/202612280200_home_sections.sql) | Replace the editor and geometry functions to allow additional rooms and objects in separate sections. |
 | 13 | [`202612280300_floor_arrangement.sql`](migrations/202612280300_floor_arrangement.sql) | Extend the existing editor function with room order and furniture coordinates. |
+| 14 | [Room removal](migrations/202612290100_room_removal.sql) | Preview and protect remembered rooms during approval. |
+| 15 | [Whole place](migrations/202612290200_delete_place.sql) | Owner only, revision checked, refuses remaining files. |
+| 16 | [Recording cleanup](migrations/202612290300_place_audio_cleanup.sql) | Separate owner confirmation for private recordings. |
+
+### Recording cleanup
+
+The [tests](tests/place_audio_cleanup.sql) cover confirmation, ownership, revision, path and expiry. Kissa reserves only the current place’s exact files for five minutes. The Storage policies allow batch removal only. They grant no additional download or listing permission. The UI removes up to 100 files per request, then requests whole-place deletion under the original revision. Storage and Postgres cannot commit atomically. An interruption can leave a place with missing recordings. Reopen the place list and retry after checking its state.
+
+To disable new removals, disable the UI, drop both place_audio_removal policies on storage.objects, then remove the two functions and the reservation table in reverse dependency order. This cannot restore recordings. Keep the original file guard on whole-place deletion.
 
 ### Room removal review
 
-Migration 14 and its SQL test are held locally outside this release. The shared editor still uses the layout contract from migration 13. The new editor response advertises `removalVersion: 1`. Earlier clients and databases can still read the original layout format.
+Migration 14 and its [rollback test](tests/room_removal.sql) passed in isolation and the shared project now runs the updated editor. The new editor response advertises `removalVersion: 1`. Earlier clients and databases can still read the original layout format.
 
 Review against migration 13. The proposal preserves floor IDs and marker labels, allows omission of a room set and its matching keepsakes, and checks stories and questions when sharing and accepting. The room row lock also covers incoming story and question inserts. Keep the room aliases and keepsake list aligned with `homeFeatures.ts`, `household.ts` and `catalogue.ts`. Existing history and undo semantics are unchanged.
 

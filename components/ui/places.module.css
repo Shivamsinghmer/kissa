@@ -599,3 +599,6 @@ label.toggle {
   .confirm[open] {animation:appearPlace 175ms ease-out}
   @keyframes appearPlace {from{opacity:0;transform:translateY(6px) scale(.985)}}
 }
+.confirm .audioConsent { display:flex; align-items:start; gap:12px; padding:14px; border-radius:14px; background:#faeadc; font-size:17px; line-height:1.5; cursor:pointer; }
+.confirm .audioConsent input { width:23px; height:23px; flex:none; margin-block:2px; accent-color:#902d16; }
+.confirm .erase:disabled {opacity:.55; cursor:not-allowed;}

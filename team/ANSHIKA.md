@@ -318,3 +318,7 @@ X draft or existing post covering this work, project update needed:
 ### Merged review follow-up · December 26
 
 [Entry](../components/ui/Entry.tsx) releases only a new temporary guest session on failed redemption. The studio and editor now use the interface preference separately from the speaking language. [Browser checks](../e2e/family-integrity.spec.ts) cover returning to sign-in and mixed preferences. Repeat failed redemption and account switching with real test sessions after the database rollout. Check fallback text on a phone. Some room controls still use English outside Hindi.
+
+## Dec 29 · Family controls
+
+Entry, FamilyPath and invitation controls now expose the step guide and private sharing in more languages. Key controls have drafts across 21 additional locales. Broader generated batches repeated English or mixed languages and were excluded. Some instructions remain English. Check warnings, small screens, RTL and novice discovery with consenting readers. [Release evidence](../TESTING.md#release-verification).
