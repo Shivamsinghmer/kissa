@@ -1,5 +1,14 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Mithu prompt bar
+
+Local branch `feat/mithu-prompt-bar`. Saved private and practice homes with edit access now have a bottom bar and a centered review. See the [walkthrough](../GUIDED-HOMES.md#mithu-and-the-home-interview). The public demo is unchanged.
+
+- `components/studio/room/FamilyHelper.tsx`, `Mithu.tsx` and `mithu.module.css` handle text, consent, dictation, request edits, story corrections and approval. Each confirmed target gets a separate story and retry key. A partial write can be retried from the open dialog.
+- `lib/placement/interview.ts` resolves courtyard games, existing objects and explicit notes. Ambiguous matches need clarification. Reposition objects in the floor plan.
+- `lib/placement/interview.test.ts` and `e2e/interview.spec.ts` cover the courtyard request, named stories, Hindi, corrections, denial, reload and recovery from a lost acknowledgement on the second story. All 296 unit tests, the fixture production build and four Chrome tests across the interview and home-call specs passed. Checked desktop and 390 px screens. Audio and transcription were simulated.
+- Next check a shared room with live dictation after release approval. No live account or provider check for this branch. Migration 14 stays local. [Outreach queue](../TASKS.md#dec-29--mithu-branch-outreach-queue) held.
+
 ## Dec 29 · Voice review and release
 
 Release f3a9464. The second fictional live call returned a 200 summary with correct sides for kitchen and prayer room. Edited three floors, approved and reloaded the puja room and third-floor kite. Verified account and home cleanup. No physical speaker test.

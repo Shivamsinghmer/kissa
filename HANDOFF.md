@@ -1,5 +1,7 @@
 # Kissa handoff · Dec 29 · Day 5
 
+**Local Mithu prompt bar** · In editable saved homes, use the bottom bar for a typed or dictated request. The [review flow](GUIDED-HOMES.md#mithu-and-the-home-interview) includes corrections, approval and story retries for multiple courtyard objects. The [branch checks](team/SHIVAM.md#mithu-prompt-bar) use fictional rooms. No deployment or database change. Keep migration 14 local for review.
+
 **Saved home edits** · [Ask Mithu](GUIDED-HOMES.md#mithu-and-the-home-interview) can prepare a simple room addition on the device. Confirm the requested floor before approving. [Live interview and local edit checks](team/SHIVAM.md#dec-29--voice-review-and-release).
 
 **Voice recovery** · A production test caught an echoed conversation instead of a plan. See [test evidence](team/SHIVAM.md#dec-29--voice-review-and-release) and [the beginner flow](GUIDED-HOMES.md#mithu-and-the-home-interview). Review the named rooms before approval. Local recovery can miss unusual wording.

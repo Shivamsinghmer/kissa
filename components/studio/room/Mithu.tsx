@@ -294,6 +294,12 @@ export function useGuide(roomId: string, local: boolean) {
     input,
     warn,
     reset,
+    consent,
+    allow,
+    error,
+    speaking,
+    speak,
+    thinking: busy,
     busy: busy || speaking,
     ai: consent && !local,
     unavailable: t(

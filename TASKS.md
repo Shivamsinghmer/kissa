@@ -2,6 +2,8 @@
 
 ### Dec 29 · Mithu branch outreach queue
 
+- [ ] Prompt bar draft held. “Every evening we played cricket and gilli danda in the courtyard. Tell Mithu once, check both objects and save the story on each. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Local evidence](team/SHIVAM.md#mithu-prompt-bar). X unsent. Sarvam social claim and project update both on hold. No new points claimed.
+
 - [ ] Saved home draft held. “Remember a prayer room upstairs? Ask Mithu to add it, then review the floor before sharing the change. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Both Sarvam updates held to avoid duplicates.
 
 - [ ] Recovery draft held. “Mithu can now sketch familiar rooms on your device if the first AI reply comes back empty. Review one floor at a time. @SarvamAI @SarvamForDevs #SarvamYearEndHackathon” [Evidence](team/SHIVAM.md#dec-29--voice-review-and-release). X unsent. Both Sarvam checks held to avoid duplicates.
