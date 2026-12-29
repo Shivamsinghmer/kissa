@@ -1,5 +1,11 @@
 # Verification
 
+## Judge entry and Mithu chat
+
+1. In a clean signed-out browser choose the courtyard link on the homepage. Check the label in English, Hindi and a right-to-left language. The narrow screen test in `e2e/entry.spec.ts` checks all 23 choices. Open **Sample courtyard** and exit it. Confirm the text field returns and complete the [judge steps](README.md#sixty-seconds).
+2. In a fictional two-storey home leave the upper floor blank. In **Ask Mithu**, type “In the upper floor, create a puja room and a store room.” Both rooms must appear in the same review. Approve once and reload. Check the ground floor is unchanged. Ask to remove the upstairs store room and cancel. Both rooms must remain.
+3. `lib/placement/interview.test.ts` covers other phrasings, a simulated translated response, a new fifth floor with rooms, explicit removal, cancellation safeguards and attaching a story to a new kite followed by a second story on the same ID. No live Sarvam credits or family records are required.
+
 ## Saved floors and mobile walking
 
 Local branch `fix/walk-saved-storeys` uses fictional places. The 361 unit tests and production build passed. The three additional regression tests sample the stair route in both directions, check the label for an empty upper landing and preserve an outdoor pump’s position in a three-storey description. The guided home, interview and storeys files passed 14 Chrome scenarios. No real account, microphone, provider credits or shared database changes were needed.

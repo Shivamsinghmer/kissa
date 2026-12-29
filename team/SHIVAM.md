@@ -1,5 +1,9 @@
 # Shivam · Kissa · December 25–29, 2026
 
+## Dec 29 · Judge entry and Mithu chat
+
+`fix/judge-courtyard-entry` updates the landing link, shell dictionaries, README, guide prompt, placement parser and family chat. Unit cases cover alternative phrasing, Hindi, a translated room list, fifth-floor edits and stable story targets. Use the [Mithu examples](../GUIDED-HOMES.md#mithu-and-the-home-interview) and verify the production build after merge. No database migration is required.
+
 ## Dec 29 · Saved home walkthrough
 
 `RoomEditor`, `Walk` and `lib/placement/walkLevels.ts` navigate named rooms and saved floors. `District`, `WalkCamera` and `lib/placement/walk.ts` handle the exterior, stair routes and mobile movement. `FamilyHelper`, `FamilyPlan` and `interview.ts` handle floor counts and reviewed rear-wing additions. The floor plan still uses left, back and right positions. Review the suggested position for “behind” before accepting it. [Local checks and the physical phone follow-up](../TESTING.md#saved-floors-and-mobile-walking).

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X, Check, BookHeart, ArrowUp, Pencil } from "lucide-react";
 import { useApp } from "../../i18n/AppProviders";
 import {
-  deletionRequest,
+  removalOptions,
   roomReplacement,
   relativeAddition,
   suggestPrompt,
@@ -128,10 +128,10 @@ export function FamilyHelper({
     if (!answer.trim() || busy || locked) return;
     warn("");
     const original = answer.trim();
-    const replacement = roomReplacement(room.objects,original,activeLevel) ?? relativeAddition(room.objects,original,activeLevel);
+    const replacement = roomReplacement(room.objects,original,activeLevel) ?? relativeAddition(room.objects,original,activeLevel) ?? removalOptions(room.objects,original);
     if (replacement && !replacement.options.length) {
       const name = featureName({kind:replacement.from, upper:false}, lang==="hi");
-      warn(t("No matching room on this floor. Check the floor and side.", "इस मंज़िल पर वह कमरा नहीं मिला। मंज़िल और दिशा जाँचें।") + " · " + name + " · " + replacement.level);
+      warn(t("No matching room on this floor. Check the floor and side.", "इस मंज़िल पर वह कमरा नहीं मिला। मंज़िल और दिशा जाँचें।") + " · " + name + " · " + (replacement.level ?? activeLevel));
       return;
     }
     const rooms = replacement ? {
@@ -173,7 +173,7 @@ export function FamilyHelper({
         );
         return;
       }
-      const edit = chosen?.swap ?? deletionRequest(room.objects, original);
+      const edit = chosen?.swap;
       if (!edit) {
         warn(
           t(
@@ -483,7 +483,11 @@ export function FamilyHelper({
           {(expanded || busy || error) && (
             <div className={m.tips}>
               <div className={m.notice}>
-                {choosing?.[0]?.swap ? t("Which room should I replace?", "कौन सा कमरा बदलूँ?") : choosing ? (
+                {choosing?.[0]?.swap ? (
+                  choosing[0].swap.replacement
+                    ? t("Which room should I replace?", "कौन सा कमरा बदलूँ?")
+                    : t("Which room should I remove?", "कौन सा कमरा हटाऊँ?")
+                ) : choosing ? (
                   (placementTerms[lang]?.["Where should I put it?"] ??
                   "Where should I put it?")
                 ) : error ? (
@@ -525,12 +529,12 @@ export function FamilyHelper({
                 <div className={m.destinations}>
                   {choosing.map((place,i) => (
                     <button
-                      key={place.section + "-" + (place.side ?? "yard")}
+                      key={place.level + "-" + place.section + "-" + (place.side ?? "yard")}
                       type="button"
                       onClick={() => void suggest(place)}
                     >
                       {place.side
-                        ? (place.swap ? (place.level === 2 ? t("Upper floor","ऊपरी मंज़िल") : t("Floor ","मंज़िल ") + place.level) + " · " : "") + displayLabel(place.name) +
+                        ? (place.swap ? (place.level === 1 ? t("Ground floor","भूतल") : place.level === 2 ? t("Upper floor","ऊपरी मंज़िल") : t("Floor ","मंज़िल ") + place.level) + " · " : "") + displayLabel(place.name) +
                           " · " +
                           {
                             left: t("Left", "बाएँ"),

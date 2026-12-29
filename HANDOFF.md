@@ -1,8 +1,12 @@
 # Kissa handoff · Dec 29 · Day 5
 
+## Dec 29 · Judge entry and courtyard languages
+
+Branch `fix/judge-courtyard-entry` restores localized labels for the signed-out courtyard link. The [judge instructions](README.md#sixty-seconds) distinguish typing in the studio from playing the sample. Browser coverage in `e2e/entry.spec.ts` checks the language selector and returning to the prompt after exiting the sample. Mithu now proposes several rooms on one floor together, supports creating a new floor with rooms, resolves explicit removal requests by floor and side and handles an item and its story together. See [examples](GUIDED-HOMES.md#mithu-and-the-home-interview). Outreach remains on hold in TASKS.md.
+
 ## Dec 29 · Saved home walkthrough
 
-Local branch `fix/walk-saved-storeys` reads the same saved levels in the editor and walkthrough. The room finder keeps older room and memory IDs accessible. No schema changes or removal of saved rooms. The exterior now uses a screened side staircase with balconies and shutters. [Local checks](TESTING.md#saved-floors-and-mobile-walking) cover the roof, room models, directional controls and Mithu's rear-wing suggestion. Physical phone and deployment verification remain open. Outreach is queued in TASKS.md.
+Local branch `fix/walk-saved-storeys` reads the same saved levels in the editor and walkthrough. The room finder keeps older room and memory IDs accessible. No schema changes or removal of saved rooms. The exterior now uses a screened side staircase with balconies and shutters. [Local checks](TESTING.md#saved-floors-and-mobile-walking) cover the roof, room models, directional controls and Mithu's rear-wing suggestion. [PR #89](https://github.com/Shivamsinghmer/kissa/pull/89) deployed successfully. The live five-storey visit, roof, study, dining room, reviewed storeroom and emulated mobile controls passed. The temporary place was deleted and its absence confirmed after reload. A physical phone check remains open. Outreach is queued in TASKS.md.
 
 ## Dec 29 · Landing and room follow-up
 

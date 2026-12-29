@@ -559,56 +559,47 @@ function location(text: string) {
   if (n[3]) return 3 + ["तीसरी", "चौथी", "पाँचवीं"].indexOf(n[3]);
   return Number(n[1] ?? n[2]) || 3 + ordinals.indexOf(n[1]);
 }
-// Resolve only a direct request from the person, never an AI rewrite or
-// an incidental mention in a story. Ambiguous names go to the selector.
-export function deletionRequest(layout: Layout, text: string) {
-  const command = text
-    .trim()
-    .replace(/[.।!]$/, "")
-    .toLowerCase()
-    .normalize();
-  const english = /^(?:please )?(?:delete|remove) (?:the )?(.+)$/.exec(command);
-  const hindi = /^(.+?)(?: को)? (?:हटाओ|हटाएँ|हटा दो|हटा दें)$/.exec(command);
+// Only resident-authored requests can open a removal preview. Keep competing
+// matches as choices, including identical room names on separate floors.
+export function removalOptions(layout: Layout, text: string) {
+  const command = text.normalize().trim().toLowerCase()
+    .replace(/[,،]/g, " ").replace(/[.?!।]+$/, "").replace(/\s+/g, " ").trim();
+  const floors = command.match(new RegExp(floorPhrase.source, "gi")) ?? [];
+  if (floors.length > 1) return;
+  const level = location(command);
+  const rest = command.replace(
+    new RegExp("(?:(?:from|on|in) )?(?:the |my |our )?(?:" + floorPhrase.source + ")(?: पर| में| का| की| से)?","i"),
+    " ",
+  ).replace(/\s+/g," ").trim();
+  const english = /^(?:(?:can|could|would) you |(?:i|we) (?:want|need) to )?(?:please )?(?:remove|delete|take out) (?:please )?(?:(?:the|my|our|a|one) )?(.+?)(?: please)?$/.exec(rest);
+  const hindi = /^(?:कृपया )?(.+?)(?: को)? (?:हटाओ|हटाएँ|हटा दो|हटा दें)$/.exec(rest);
   const target = english?.[1] ?? hindi?.[1];
   if (!target) return;
-  const matches = [];
+  const side = sideOf(target);
+  const name = target.replace(/^(?:left|right|back)(?: side)? /,"")
+    .replace(/ (?:on (?:the )?|at (?:the )?)?(?:left|right|back)$/,"");
+  const from = roomKind(name);
+  if (!from) return;
+  const options: PlacementRoom[] = [];
   for (const section of new Set(layout.map(sectionOf))) {
     for (const upper of [false, true]) {
-      for (const r of roomsOnFloor(layout, section, upper)) {
-        const level = r.floor || (upper ? 2 : 1);
-        const titles = [
-          featureName({ kind: r.kind, upper: false }, !!hindi)
-            .toLowerCase()
-            .normalize(),
-        ];
-        if (r.kind === "puja") titles.push(hindi ? "मंदिर" : "mandir");
-        const levels =
-          level === 1
-            ? ["ground floor", "भूतल का", "भूतल की"]
-            : level === 2
-              ? ["upper floor", "upstairs", "ऊपर का", "ऊपर की"]
-              : ["floor " + level];
-        if (level === 3)
-          levels.push("third floor", "तीसरी मंज़िल का", "तीसरी मंज़िल की");
-        if (
-          titles.some(
-            (title) =>
-              target === title ||
-              levels.some(
-                (l) =>
-                  target === l + " " + title ||
-                  target === title + " on " + l ||
-                  target === title + " on the " + l,
-              ),
-          )
-        )
-          matches.push(r.edit);
+      for (const room of roomsOnFloor(layout, section, upper)) {
+        const number = room.floor || (upper ? 2 : 1);
+        if (room.kind !== from || (side && room.edit.side !== side) || (level && level !== number)) continue;
+        options.push({level:number,section,side:room.edit.side,swap:room.edit,
+          name:featureName({kind:from,upper:false},false)});
       }
     }
   }
-  return matches.length === 1 ? matches[0] : undefined;
+  return {from,level,options};
+}
+export function deletionRequest(layout: Layout, text: string) {
+  const result = removalOptions(layout,text);
+  return result?.options.length === 1 ? result.options[0].swap : undefined;
 }
 export function splitStory(value: string) {
+  const attached = /^(.*?)\s*(?:[,;.]\s*|\s+(?:and|then|और)\s+)(?:(?:add|attach|save|include|tell|leave)\s+)?(?:(?:a|my|this|the)\s+)?(?:story|memory|note|कहानी|याद)(?:\s+(?:to|on|for|about)\s+(?:it|this|that))?\s*(?:[:–—]|is\s+)\s*(.+)$/is.exec(value.trim());
+  if (attached?.[1].trim()) return {command:attached[1].trim(),story:attached[2].trim()};
   const match =
     /\s+(?:because|kyunki|क्योंकि|क्यूंकि|story\s*:|याद\s*:)\s*|[.!?।]\s+|[,\s]+(?=(?:we|i|my \w+) (?:used to|would|always|flew|played)\b|हम रोज़)/i.exec(
       value.trim(),
@@ -628,6 +619,52 @@ export function splitStory(value: string) {
       .trim(),
   };
 }
+// Interpret a list as a single additive edit, independent of wording or the
+// position of the floor in the sentence. Never turn a landmark into a new room.
+function roomList(room: SavedRoom, text: string, locale: string, fallback: number, newFloor = false) {
+  const floor = room.objects.find(o => o.asset === "floor");
+  if (floor?.asset !== "floor" || !floor.home || negativePlacement(text)) return;
+  const mentions = text.match(new RegExp(floorPhrase.source, "gi")) ?? [];
+  if (new Set(mentions.map(location)).size > 1) return;
+  const level = location(text) ?? fallback;
+  if (level < 1 || level > 999) return;
+  const content = text.replace(
+    new RegExp("(?:(?:in|on|to) )?(?:the )?(?:" + floorPhrase.source + ")(?: पर| में)?", "gi"), " ",
+  )
+    .replace(/\b(?:plus|as well as|along with|and also)\b|[&+]|तथा|एवं/gi, ",");
+  const info = details(content, locale);
+  if (!info || !info.rooms.length) return;
+  if (!newFloor && info.rooms.length === 1) {
+    // A clear request for a room belongs on the requested floor even when a
+    // room of the same kind exists elsewhere. An object/story still resolves
+    // against its existing room through familyChange.
+    if (!/\b(?:add|make|build|create|want|need|another|new|more|have|like)\b|बना|जोड़|चाहिए/i.test(content) ||
+        /\b(?:story|memory|note|to the|inside|in the|into|with|put|place|keep)\b|याद|कहानी|रख/i.test(content) ||
+        interiorAssets.some(a => interiors[a].label.some(label => content.toLowerCase().includes(label.toLowerCase())))) return;
+  }
+  const { d, rooms } = info;
+  if (d.passage || d.actions.some(a => a !== "floor") || d.households?.length ||
+      d.features?.some(exterior) ||
+      /\b(?:move|replace|swap|change|turn|convert|instead|except|behind|between|near|beside|next to|from|into|opposite|existing|or|which|where|how many|used to|remember)\b|के पीछे|के पास|के बगल|हटा|बदल|या तो/i.test(content)) return;
+  const home = level > 1 && !floor.home.upper
+    ? { ...floor.home, upper: { ...blank } } : floor.home;
+  const markers = rooms.map(feature => ({
+    ...marker(floorPrefix(level) + featureName({ ...feature, upper: level === 2 }, false)),
+    side: feature.side,
+  }));
+  const draft = proposeScene(room, { type: "house", home, assets: [], markers });
+  if (!draft) return;
+  const indices = new Map(draft.objects.map((item, i) => [item.id, i]));
+  const targets: PromptTarget[] = [];
+  for (const {id, label} of markers) {
+    const index = indices.get(id);
+    if (index === undefined) return;
+    targets.push({ index, label });
+  }
+  const section = sectionOf(draft.objects[targets[0].index]);
+  return { change: { draft, section, level, added: markers.map(m => m.label) }, targets };
+}
+
 // Keep straightforward additions independent of the network. Neither path
 // writes a layout or story. The caller must show the decision for review.
 export async function suggestFamilyChange(
@@ -650,6 +687,9 @@ export async function suggestFamilyChange(
   if (new Set(floors.map(location)).size > 1) return;
   const adding = placingObject(command);
   const level = location(command);
+  const list = roomList(room, command, locale, activeLevel);
+  if (list && (!story || story === original.trim()))
+    return { ...list, story: "", device: true };
   const local = familyChange(
     room,
     command,
@@ -665,6 +705,9 @@ export async function suggestFamilyChange(
       // A translation may omit a floor but may never override one.
       const translated = location(result.command);
       if (level && translated && level !== translated) return;
+      const translatedList = roomList(room, result.command, "en", level ?? activeLevel);
+      if (translatedList && !result.story)
+        return { ...translatedList, story: "", device: false };
       const change = familyChange(
         room,
         result.command,
@@ -701,11 +744,12 @@ type PromptSuggestion = {
 const names = [
   ["bedroom","bedroom","bed room","बेडरूम","शयनकक्ष"],
   ["kitchen","kitchen","रसोई","किचन"],
-  ["bathroom","bathroom","bath room","स्नानघर","बाथरूम"],
-  ["puja","puja room","pooja room","मंदिर","पूजा घर"],
-  ["storeroom","storeroom","store room","भंडार कक्ष"],
+  ["bathroom","bathroom","bath room","washroom","स्नानघर","बाथरूम"],
+  ["puja","puja room","pooja room","prayer room","mandir","मंदिर","पूजा घर","पूजा कक्ष"],
+  ["storeroom","storeroom","store room","storage room","स्टोर रूम","भंडार कक्ष"],
   ["living","living room","sitting room","hall","बैठक"],
-  ["toilet","toilet","शौचालय"],["study","study","study room"],["dining","dining room","भोजन कक्ष"],
+  ["toilet","toilet","शौचालय"],["study","study","study room","पढ़ाई का कमरा"],["dining","dining room","भोजन कक्ष"],
+  ["laundry","wash area","laundry","laundry room","utility room","कपड़े धोने की जगह"],
 ] as const;
 const roomKind = (name: string) => names.find(([, ...words])=>words.some(w=>w===name))?.[0];
 
@@ -820,7 +864,7 @@ export async function suggestPrompt(
   const original = value.trim();
   // Check the instruction only. Negation in an attached memory is allowed.
   const note =
-    /^(?:(?:please\s+)?(?:add|attach|save|tell|leave)\s+)?(?:a |this |my )?(?:story|memory|note)\s+(?:to|for|on|about)\s+(.+?)\s*(?:[:–—]|[.]\s+)\s*(.+)$/is.exec(
+    /^(?:(?:please\s+)?(?:add|attach|save|tell|leave|share|record)\s+)?(?:a |this |my |the )?(?:story|memory|note)\s+(?:to|for|on|about)\s+(.+?)\s*(?:[:–—]|[.]\s+)\s*(.+)$/is.exec(
       original,
     );
   const parts = note
@@ -856,14 +900,27 @@ export async function suggestPrompt(
         placement:{direction:placed.edit.side,alternative:separate || placed.edit.side!=="back",separate,anchor:anchor.name}
       };
     }
-    // A floor is a layout edit, not an object or a story target. Only
-    // match a complete request so compound requests aren't silently truncated.
-    if (/^(?:(?:please |can you |could you )?(?:add|create|build|make)\s+(?:(?:me|us)\s+)?(?:(?:another|one more|one|a|an)(?:\s+(?:new|extra|additional))?|new|extra|additional)\s+(?:floor|storey|story)(?:\s+(?:to (?:the|my|our) (?:house|home)|please))?|(?:एक और|एक नई|एक)\s+(?:मंज़?िल|फ़?्लोर)\s+(?:जोड़ो|जोड़ें|बनाओ|जोड़ दो|बना दो)|ek (?:aur |naya )?(?:floor|manzil) (?:add karo|bana do|jod do))[.?!।]*$/iu.test(original)) {
+    // A floor request can include a list of rooms for the new level.
+    const floorRequest = original.toLowerCase().replace(/[.?!।]+$/u,"")
+      .replace(/\s+/g," ").trim()
+      .replace(/^(?:(?:could|would|can) (?:you|we) |(?:we|i) (?:would like|want|need)(?: to)? |let['’]s )?(?:please )?/,"")
+      .replace(/,? please$/,"");
+    const nextFloor = /^(?:(?:add|create|build|make|have|get|put in) (?:me |us )?)?(?:another |one more |one |an? )?(?:new |extra |additional )?(?:floor|storey|level)(?: to (?:the|my|our) (?:house|home))?(?: (?:with|having|and add|and put) (.+))?$/u.exec(floorRequest);
+    const explicit = /^(?:add|create|build|make|have|get|put in|one more|another|new|extra|additional|a new|an extra)\b/.test(floorRequest) ||
+      /\b(?:want|need|would like)\b/i.test(original);
+    if ((nextFloor && explicit) || /^(?:एक और|एक नई|एक) (?:मंज़?िल|फ़?्लोर) (?:जोड़ो|जोड़ें|बनाओ|जोड़ दो|बना दो)$|^ek (?:aur |naya )?(?:floor|manzil) (?:add karo|bana do|jod do)$|^(?:add|create|build|make) (?:another|one more|a new) story$/iu.test(floorRequest)) {
       let top = baseFloor.home.upper ? 2 : 1;
       for (const item of room.objects)
         if (item.asset === "marker") top = Math.max(top, floorNumber(item.label));
       if (top >= 999) return;
       const level = top + 1;
+      const label = locale === "hi" ? "मंज़िल " + level : level === 2 ? "Upper floor" : "Floor " + level;
+      if (nextFloor?.[1]) {
+        if (floorPhrase.test(nextFloor[1]) || negativePlacement(nextFloor[1])) return;
+        const list = roomList(room, nextFloor[1], locale, level, true);
+        if (!list) return;
+        return { ...list, change:{...list.change,added:[label,...list.change.added]},story:"",device:true };
+      }
       const anchor = level > 2 ? marker(floorPrefix(level) + openSpace) : undefined;
       const draft = proposeScene(room, {
         type: "house",
@@ -874,7 +931,6 @@ export async function suggestPrompt(
       if (!draft) return;
       const page = anchor && draft.objects.find(o => o.id === anchor.id);
       if (anchor && !page) return;
-      const label = locale === "hi" ? "मंज़िल " + level : level === 2 ? "Upper floor" : "Floor " + level;
       return {
         change: { draft, section: page ? sectionOf(page) : 0, level, added: [label] },
         story: "", targets: [], device: true,
@@ -1091,6 +1147,7 @@ export async function suggestPrompt(
     activeLevel,
     ask,
   );
+  if (result && "targets" in result) return result;
   if (result)
     return {
       ...result,

@@ -2,7 +2,11 @@
 
 Kissa rebuilds a family's home out of the way people describe it. Speak or type a memory in an Indian language and it becomes a 3D room where each object carries the voice of the person who remembered it: Sarvam 105B turns a description into objects, Saaras transcribes what was said, Bulbul reads a memory aloud and Mayura carries the same memory between languages.
 
-**For judges** · [Watch the two-minute demo](https://drive.google.com/file/d/1ycfToUbQblX77hYqQTMBEfIC4SkwxbJg/view) (1:57, a screen recording of the live app: describe a home in Hindi, preview it, keep it, walk the village, build the house) or [watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (89 seconds, fictional accounts, Bulbul narration). The live app itself needs no account: [open the studio](https://kissa-sage.vercel.app/demo) and choose **Try a courtyard**, or open the [practice courtyard](https://kissa-sage.vercel.app/room/demo-home). [Sign in](https://kissa-sage.vercel.app/login) and choose **Use a password** for the shared account supplied privately to judges. Use fictional stories only. You can also use an email code with your own account. Keep invitation links and codes private.
+**For judges** · [Watch the two-minute demo](https://drive.google.com/file/d/1ycfToUbQblX77hYqQTMBEfIC4SkwxbJg/view) (1:57, a screen recording of the live app: describe a home in Hindi, preview it, keep it, walk the village, build the house) or [watch two family members rebuild a courtyard](https://kissa-sage.vercel.app/walkthrough.html) (89 seconds, fictional accounts, Bulbul narration).
+
+**Explore without an account** · Choose **Try a courtyard** on the [homepage](https://kissa-sage.vercel.app/) or [open the studio directly](https://kissa-sage.vercel.app/demo). Type in the blank scene to build your own layout. For a guided example, choose **Sample courtyard → Play the room**. Choose **Exit sample** to return to the text box. You can also [open the practice courtyard](https://kissa-sage.vercel.app/room/demo-home).
+
+**Shared homes** · [Sign in](https://kissa-sage.vercel.app/login) and choose **Use a password** for the shared account supplied privately to judges. Use fictional stories only. You can also use an email code with your own account. Keep invitation links and codes private.
 
 **Try a return visit** · In a private place, describe a courtyard with a neem tree and two charpais. Keep the preview. Open **Hear or share a memory → Charpai 2 → Questions → Ask a question**. Save a fictional question. Reopen through **My places**. With up to 12 saved memory targets, the choices open automatically on return. In larger homes, expand **Hear or share a memory**. Answer on Charpai 2 and reload. Charpai 1 should still have no questions.
 
@@ -20,7 +24,9 @@ For a voice conversation, choose **Talk to Mithu** at the first question before 
 
 Select **Show me a preview**. Check the floors of your home. When a floor has more rooms than fit in the view, use **Find a room** to reach them by name. Use **Keep it as before** to revise the description or **Keep changes** to save locally. In a shared room, show your family the proposal and approve it. Use **Add a room** to extend the saved home. The standalone practice demo has its own fixed sites.
 
-In the saved editor, open **Ask Mithu** and try “Put a kite in the third floor storeroom because we flew it every afternoon.” Check the proposed room, object and story before approving. [How it works](GUIDED-HOMES.md#mithu-and-the-home-interview)
+In the saved editor, use **Ask Mithu** to describe a change in your own words. Try “Upstairs, could we have a puja room and a storeroom?” Both rooms should appear together for review. You can add a floor or ask to remove a room. Always check the floor and the room before confirming.
+
+To add a keepsake with its story, try “Put a kite in the third floor storeroom because we flew it every afternoon.” Check the proposed room, object and story before approving. [How it works](GUIDED-HOMES.md#mithu-and-the-home-interview)
 
 [All changes and remaining limits](GUIDED-HOMES.md) · [Walkthrough](FLOW.md#guided-private-homes) · [Blender catalogue](components/scene/models/README.md) · [Verification](TESTING.md#guided-family-homes)
 
@@ -54,11 +60,11 @@ In fixture mode open [the studio](http://127.0.0.1:3000/demo). For the separate 
 
 ## Sixty seconds
 
-1. Open [the demo](https://kissa-sage.vercel.app/demo) and choose **Try a courtyard**.
-2. Type `Neem ke ped ke neeche do charpai thi` and send it.
-3. Read the sheet header before you keep anything: it names the engine that answered, **Sarvam 105B** or **Sarvam Prism** with a key, **Local parser** without one.
-4. Choose **Keep changes**, then undo, and watch the room go back.
-5. Open **Voices** on an object to hear its memory, and switch the language in the header.
+1. Open [the studio](https://kissa-sage.vercel.app/demo) in a new private window to start with a blank scene. If a sample is open, choose **Exit sample**.
+2. In **Describe a place**, type `Neem ke ped ke neeche do charpai thi` and tap the **↑** button to preview it.
+3. Check the proposed layout and the engine label. You may see **Sarvam 105B**, **Sarvam Prism** or **Local parser**.
+4. Choose **Keep changes**, then **Undo** to return to the blank scene.
+5. Choose **Sample courtyard → Play the room** to hear the fictional stories. Choose **Exit sample** before typing another description.
 
 The full script for a recorded demo is in [docs/demo-script.md](docs/demo-script.md).
 

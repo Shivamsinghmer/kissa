@@ -281,6 +281,22 @@ test("returning host restores preferences after reload and a fresh sign-in", asy
   await expect(page.getByLabel("Caption language")).toHaveAttribute("value", "ur");
   await expect(page.getByRole("checkbox")).not.toBeChecked();
 });
+test("judges can type in the studio before and after exploring the sample", async ({ page }) => {
+  await page.goto("/");
+  await link(page, "Try a courtyard").click();
+  const description = page.getByPlaceholder(/Describe a place/);
+  await expect(description).toBeEditable();
+  await button(page, "Sample courtyard").click();
+  await expect(description).toBeHidden();
+  await button(page, "Exit sample").click();
+  await expect(description).toBeEditable();
+  await description.fill("Neem ke ped ke neeche do charpai thi");
+  await button(page, "Preview").click();
+  await button(page, "Keep changes").click();
+  await page.getByTitle("Undo", { exact: true }).click();
+  await expect(button(page, "Sample courtyard")).toBeVisible();
+});
+
 test("RTL and long labels fit at narrow widths", async ({ page: p }) => {
   await p.setViewportSize({ width: 320, height: 640 });
   await p.emulateMedia({ reducedMotion: "reduce" });
@@ -301,6 +317,11 @@ test("RTL and long labels fit at narrow widths", async ({ page: p }) => {
     );
     await expect(p.locator("main")).toHaveAttribute("lang", lang);
     await expect(p.locator("html")).toHaveAttribute("lang", lang);
+    const courtyard = p.locator('a[href="/demo"]');
+    await expect(courtyard).toBeVisible();
+    if (lang === "en") await expect(courtyard).toHaveText("Try a courtyard");
+    else if (lang === "hi") await expect(courtyard).toHaveText("आँगन देखें");
+    else await expect(courtyard).not.toHaveText("Try a courtyard");
     const small = await p.locator("main a, main button, main summary").evaluateAll(
       (controls) => controls.filter((el) => {
         const rect = el.getBoundingClientRect();
